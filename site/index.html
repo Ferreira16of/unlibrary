@@ -1,0 +1,600 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UnLibrary — biblioteca de domínio público</title>
+<meta name="description" content="Busque clássicos em domínio público na Open Library e no Project Gutenberg, monte sua estante e leia legalmente.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,650;0,9..144,900;1,9..144,500&family=IBM+Plex+Mono:wght@400;500;600&family=Archivo:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --papel:#f3ead6; --papel-2:#ece0c6; --cartao:#fbf6e9;
+  --tinta:#22271f; --tinta-suave:#5c6053;
+  --verde:#1d5c4d; --verde-escuro:#123c32;
+  --carimbo:#b23a2a; --ocre:#c98a1b;
+  --linha:#d8c9a6;
+  --sombra:0 1px 0 rgba(34,39,31,.08),0 10px 28px -18px rgba(34,39,31,.45);
+  --raio:10px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;background:var(--papel);color:var(--tinta);
+  font-family:"Archivo",system-ui,sans-serif;line-height:1.5;
+  background-image:radial-gradient(rgba(34,39,31,.055) 1px,transparent 1px);
+  background-size:22px 22px;
+}
+a{color:var(--verde)}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--ocre);outline-offset:2px}
+
+.topo{
+  position:sticky;top:0;z-index:30;background:rgba(243,234,214,.92);
+  backdrop-filter:blur(8px);border-bottom:2px solid var(--tinta);
+}
+.topo-inner{max-width:1180px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:18px}
+.marca{display:flex;align-items:baseline;gap:10px;text-decoration:none;color:var(--tinta)}
+.marca .un{font-family:"Fraunces",serif;font-weight:900;font-size:30px;letter-spacing:-.02em}
+.marca .un em{font-style:normal;color:var(--carimbo)}
+.marca small{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--tinta-suave)}
+.topo nav{margin-left:auto;display:flex;gap:8px;align-items:center}
+.topo nav button{
+  background:none;border:1.5px solid transparent;border-radius:999px;
+  padding:7px 14px;font-weight:600;font-size:14px;color:var(--tinta);
+}
+.topo nav button[aria-pressed="true"]{border-color:var(--tinta);background:var(--cartao)}
+.topo nav .contador{
+  font-family:"IBM Plex Mono",monospace;font-size:12px;background:var(--verde);
+  color:#fff;border-radius:999px;padding:1px 8px;margin-left:6px;vertical-align:2px;
+}
+
+.hero{max-width:1180px;margin:0 auto;padding:52px 20px 8px;position:relative}
+.hero .etiqueta{
+  font-family:"IBM Plex Mono",monospace;font-size:12px;letter-spacing:.18em;
+  text-transform:uppercase;color:var(--verde);display:flex;align-items:center;gap:12px;
+}
+.hero .etiqueta::after{content:"";height:1.5px;background:var(--linha);flex:1}
+.hero h1{
+  font-family:"Fraunces",serif;font-weight:900;letter-spacing:-.025em;
+  font-size:clamp(44px,8.5vw,96px);line-height:.98;margin:16px 0 14px;max-width:12ch;
+}
+.hero h1 .risco{position:relative;white-space:nowrap}
+.hero h1 .risco::after{
+  content:"";position:absolute;left:-2px;right:-2px;bottom:.08em;height:.14em;
+  background:var(--ocre);z-index:-1;transform:rotate(-1.2deg);
+}
+.hero p{font-size:clamp(16px,2.4vw,19px);max-width:56ch;color:var(--tinta-suave);margin:0 0 26px}
+.hero p strong{color:var(--tinta)}
+
+.carimbo-hero{
+  position:absolute;right:28px;top:64px;transform:rotate(9deg);
+  border:3px double var(--carimbo);color:var(--carimbo);border-radius:8px;
+  font-family:"IBM Plex Mono",monospace;font-weight:600;letter-spacing:.16em;
+  padding:8px 14px;font-size:13px;text-transform:uppercase;opacity:.88;
+  mix-blend-mode:multiply;pointer-events:none;
+}
+@media(max-width:760px){.carimbo-hero{display:none}}
+
+.busca{
+  background:var(--cartao);border:2px solid var(--tinta);border-radius:var(--raio);
+  box-shadow:6px 6px 0 var(--verde);padding:14px;
+}
+.busca form{display:flex;gap:10px}
+.busca input[type="search"]{
+  flex:1;min-width:0;border:1.5px solid var(--linha);border-radius:8px;
+  background:#fffdf6;padding:14px 16px;font-size:17px;color:var(--tinta);
+  font-family:"Fraunces",serif;
+}
+.busca input::placeholder{color:#9a927c}
+.busca .ir{
+  background:var(--verde);color:#fff;border:2px solid var(--verde-escuro);
+  border-radius:8px;padding:0 26px;font-weight:700;font-size:16px;
+  transition:transform .12s ease,background .12s ease;
+}
+.busca .ir:hover{background:var(--verde-escuro)}
+.busca .ir:active{transform:translateY(1px)}
+.fontes{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
+.fontes .rotulo{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--tinta-suave);margin-right:2px}
+.chip{
+  border:1.5px solid var(--tinta);background:transparent;border-radius:999px;
+  padding:6px 14px;font-size:14px;font-weight:600;transition:all .12s ease;
+}
+.chip:hover{transform:translateY(-1px)}
+.chip[aria-pressed="true"]{background:var(--tinta);color:var(--papel)}
+.sugestoes{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:12px;font-size:14px;color:var(--tinta-suave)}
+.sugestoes button{background:none;border:none;padding:0;color:var(--verde);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+
+main{max-width:1180px;margin:0 auto;padding:26px 20px 70px}
+.estado-linha{
+  display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin:10px 0 18px;
+}
+.estado-linha h2{font-family:"Fraunces",serif;font-size:clamp(26px,4vw,38px);margin:0;letter-spacing:-.02em}
+.estado-linha .meta{font-family:"IBM Plex Mono",monospace;font-size:13px;color:var(--tinta-suave)}
+
+.grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:18px}
+@media(max-width:560px){.grade{grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:12px}}
+
+.ficha{
+  background:var(--cartao);border:1.5px solid var(--tinta);border-radius:6px;
+  box-shadow:var(--sombra);overflow:hidden;display:flex;flex-direction:column;
+  text-align:left;padding:0;color:var(--tinta);width:100%;
+  transition:transform .15s ease,box-shadow .15s ease;
+}
+.ficha:hover{transform:translateY(-3px) rotate(-.3deg);box-shadow:0 2px 0 rgba(34,39,31,.08),0 18px 34px -18px rgba(34,39,31,.5)}
+.ficha .capa{aspect-ratio:3/4;background:var(--papel-2);position:relative;overflow:hidden;border-bottom:1.5px solid var(--tinta)}
+.ficha .capa img{width:100%;height:100%;object-fit:cover;display:block}
+.capa-tipografica{
+  height:100%;display:flex;flex-direction:column;justify-content:space-between;
+  padding:16px;background:
+    repeating-linear-gradient(transparent 0 27px,rgba(29,92,77,.16) 27px 28px),var(--cartao);
+}
+.capa-tipografica .autor{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--verde)}
+.capa-tipografica .titulo{font-family:"Fraunces",serif;font-weight:900;font-size:24px;line-height:1.08;letter-spacing:-.01em}
+.capa-tipografica .ano{font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--tinta-suave)}
+.selo{
+  position:absolute;top:10px;right:10px;transform:rotate(6deg);
+  border:2px solid var(--carimbo);color:var(--carimbo);border-radius:4px;
+  font-family:"IBM Plex Mono",monospace;font-size:10px;font-weight:600;
+  letter-spacing:.12em;padding:2px 7px;background:rgba(251,246,233,.85);
+  text-transform:uppercase;mix-blend-mode:multiply;
+}
+.ficha .corpo{padding:13px 15px 15px;display:flex;flex-direction:column;gap:5px;flex:1}
+.ficha .chamada{font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--tinta-suave);display:flex;justify-content:space-between;gap:8px}
+.ficha h3{font-family:"Fraunces",serif;font-size:19px;line-height:1.18;margin:2px 0 0;letter-spacing:-.01em}
+.ficha .autores{font-size:14px;color:var(--tinta-suave)}
+.ficha .rodape{margin-top:auto;padding-top:10px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.fonte-tag{font-family:"IBM Plex Mono",monospace;font-size:11px;border:1px solid var(--linha);border-radius:999px;padding:2px 9px;color:var(--tinta-suave);white-space:nowrap}
+.guardado{font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--verde);font-weight:600}
+
+.aviso{
+  border:2px dashed var(--linha);border-radius:var(--raio);padding:38px 24px;
+  text-align:center;background:rgba(251,246,233,.6);
+}
+.aviso .grande{font-family:"Fraunces",serif;font-size:28px;font-weight:650;margin:0 0 8px}
+.aviso p{color:var(--tinta-suave);max-width:48ch;margin:0 auto 16px}
+.aviso button{background:var(--verde);color:#fff;border:none;border-radius:8px;padding:11px 22px;font-weight:700}
+
+.esqueleto{border:1.5px solid var(--linha);border-radius:6px;overflow:hidden;background:var(--cartao)}
+.esqueleto .bloco{aspect-ratio:3/4;background:linear-gradient(100deg,var(--papel-2) 40%,#f7efdb 50%,var(--papel-2) 60%);background-size:200% 100%;animation:brilho 1.2s infinite}
+.esqueleto .linhas{padding:14px}
+.esqueleto .linha{height:12px;border-radius:6px;background:var(--papel-2);margin-bottom:9px}
+@keyframes brilho{to{background-position:-200% 0}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+dialog#detalhe{
+  border:2px solid var(--tinta);border-radius:12px;background:var(--cartao);
+  color:var(--tinta);max-width:min(760px,calc(100vw - 28px));width:100%;
+  padding:0;box-shadow:10px 10px 0 rgba(29,92,77,.85);
+}
+dialog#detalhe::backdrop{background:rgba(34,39,31,.55);backdrop-filter:blur(3px)}
+.detalhe-grid{display:grid;grid-template-columns:230px 1fr;gap:0}
+@media(max-width:620px){.detalhe-grid{grid-template-columns:1fr}}
+.detalhe-capa{background:var(--papel-2);min-height:300px}
+.detalhe-capa img{width:100%;height:100%;object-fit:cover;display:block}
+@media(max-width:620px){.detalhe-capa{max-height:300px;overflow:hidden}}
+.detalhe-corpo{padding:24px 26px 26px;position:relative}
+.detalhe-corpo .chamada{font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--tinta-suave)}
+.detalhe-corpo h2{font-family:"Fraunces",serif;font-size:34px;line-height:1.05;margin:8px 0 6px;letter-spacing:-.02em}
+.detalhe-corpo .autores{color:var(--tinta-suave);font-size:16px}
+.detalhe-corpo .resumo{margin:16px 0;font-size:15.5px;max-height:180px;overflow:auto}
+.etiquetas{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.etiquetas span{font-size:12.5px;border:1px solid var(--linha);border-radius:999px;padding:3px 10px;background:#fffdf6}
+.acoes{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.acoes a,.acoes button{
+  border-radius:8px;padding:12px 20px;font-weight:700;font-size:15px;text-decoration:none;
+  display:inline-flex;align-items:center;gap:8px;
+}
+.acoes .ler{background:var(--verde);color:#fff;border:2px solid var(--verde-escuro)}
+.acoes .ler:hover{background:var(--verde-escuro)}
+.acoes .guardar{background:transparent;border:2px solid var(--tinta);color:var(--tinta)}
+.acoes .guardar[aria-pressed="true"]{background:var(--tinta);color:var(--papel)}
+.acoes .fonte{border:2px solid transparent;color:var(--verde);padding-left:6px;padding-right:6px}
+.fechar{
+  position:absolute;top:12px;right:12px;width:38px;height:38px;border-radius:50%;
+  border:1.5px solid var(--tinta);background:var(--cartao);font-size:18px;line-height:1;z-index:2;
+}
+
+.como{
+  margin-top:64px;border-top:2px solid var(--tinta);padding-top:30px;
+  display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:28px;
+}
+@media(max-width:820px){.como{grid-template-columns:1fr}}
+.como h3{font-family:"Fraunces",serif;font-size:23px;margin:0 0 8px}
+.como p{color:var(--tinta-suave);font-size:15px;margin:0}
+.como code{font-family:"IBM Plex Mono",monospace;font-size:13px;background:var(--papel-2);padding:1px 6px;border-radius:4px;color:var(--tinta)}
+footer{border-top:1.5px solid var(--linha);padding:22px 20px 34px;text-align:center;color:var(--tinta-suave);font-size:13.5px}
+footer .mono{font-family:"IBM Plex Mono",monospace;font-size:12px}
+</style>
+</head>
+<body>
+
+<header class="topo">
+  <div class="topo-inner">
+    <a class="marca" href="#" id="marca">
+      <span class="un"><em>Un</em>Library</span>
+      <small>domínio público</small>
+    </a>
+    <nav aria-label="Seções">
+      <button id="aba-busca" aria-pressed="true">Acervo</button>
+      <button id="aba-estante" aria-pressed="false">Minha estante<span class="contador" id="contador-estante">0</span></button>
+    </nav>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="carimbo-hero">Leitura legal · sem cadastro</div>
+  <div class="etiqueta">Ficha catalográfica nº 001 · Mogi das Cruzes, SP</div>
+  <h1>Os clássicos, <span class="risco">sem cadeado</span>.</h1>
+  <p>A UnLibrary busca em fontes abertas de verdade — <strong>Open Library</strong> e <strong>Project Gutenberg</strong> — e monta a ficha de cada livro. O que está em domínio público, você lê na hora, legalmente. Sem conta, sem mensalidade, sem pegadinha.</p>
+
+  <div class="busca">
+    <form id="form-busca" role="search">
+      <label class="sr" for="campo" style="position:absolute;left:-9999px">Buscar por título ou autor</label>
+      <input type="search" id="campo" placeholder="Dom Casmurro, Machado de Assis, Jane Austen…" autocomplete="off">
+      <button class="ir" type="submit">Buscar</button>
+    </form>
+    <div class="fontes" role="group" aria-label="Fonte da busca">
+      <span class="rotulo">Fonte</span>
+      <button class="chip" data-fonte="todas" aria-pressed="true">Todas</button>
+      <button class="chip" data-fonte="gutenberg" aria-pressed="false">Project Gutenberg</button>
+      <button class="chip" data-fonte="openlibrary" aria-pressed="false">Open Library</button>
+    </div>
+    <div class="sugestoes">
+      <span>Comece por:</span>
+      <button data-termo="Machado de Assis">Machado de Assis</button>
+      <button data-termo="Dom Casmurro">Dom Casmurro</button>
+      <button data-termo="Jane Austen">Jane Austen</button>
+      <button data-termo="Sherlock Holmes">Sherlock Holmes</button>
+      <button data-termo="Clarice Lispector">Clarice Lispector</button>
+    </div>
+  </div>
+</section>
+
+<main>
+  <div class="estado-linha">
+    <h2 id="titulo-secao">Prateleira de abertura</h2>
+    <span class="meta" id="meta-secao">carregando clássicos em português…</span>
+  </div>
+  <div id="conteudo" aria-live="polite"></div>
+
+  <section class="como" aria-label="Como a UnLibrary funciona">
+    <div>
+      <h3>De onde vêm os livros</h3>
+      <p>Do <strong>Project Gutenberg</strong>, que digitaliza obras em domínio público e libera o arquivo aberto, e da <strong>Open Library</strong>, o catálogo aberto do Internet Archive. Nenhuma fonte pirata entra aqui: se o livro ainda tem dono, a ficha mostra onde ele mora, não um atalho.</p>
+    </div>
+    <div>
+      <h3>Provedores plugáveis</h3>
+      <p>Cada fonte é um <em>provedor</em> independente atrás da mesma interface: <code>buscar()</code>, <code>detalhes()</code>, capa, metadados. Trocar ou somar uma fonte autorizada não muda uma linha da tela que você está vendo.</p>
+    </div>
+    <div>
+      <h3>Também fala MCP</h3>
+      <p>Por trás do site roda um servidor <strong>MCP</strong> próprio, com as ferramentas <code>buscar_livros</code>, <code>detalhes_livro</code> e <code>listar_provedores</code>. Uma IA conectada nele pesquisa o mesmo acervo que você, pela mesma porta.</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div>UnLibrary · acervo aberto via Open Library e Project Gutenberg · sua estante fica só no seu navegador</div>
+  <div class="mono">FICHA Nº 001 — DEVOLVER SEM MULTA, FICAR SEM CULPA</div>
+</footer>
+
+<dialog id="detalhe" aria-label="Detalhes do livro"></dialog>
+
+<script>
+"use strict";
+/* ============================================================
+   UnLibrary — camada de provedores (espelho do provedores.py)
+
+   A tela não sabe de onde o livro vem. Cada provedor implementa
+   buscar() e detalhes() e devolve o MESMO formato de livro.
+   Pra plugar uma fonte autorizada nova: crie o objeto, registre
+   em PROVEDORES e pronto — grade, ficha e estante já funcionam.
+   ============================================================ */
+
+const ProvedorGutenberg = {
+  nome: "gutenberg", rotulo: "Project Gutenberg",
+  converter(item) {
+    const f = item.formats || {};
+    return {
+      id: String(item.id), provedor: this.nome, rotulo: this.rotulo,
+      titulo: item.title,
+      autores: (item.authors || []).map(a => a.name),
+      ano: null, idiomas: item.languages || [],
+      capa: f["image/jpeg"] || null,
+      resumo: (item.summaries || [null])[0],
+      assuntos: (item.subjects || []).slice(0, 6),
+      linkLeitura: f["text/html"] || f["application/epub+zip"] || f["text/plain; charset=utf-8"] || null,
+      linkFonte: "https://www.gutenberg.org/ebooks/" + item.id,
+      dominioPublico: !item.copyright,
+    };
+  },
+  async buscar(termo, limite = 16) {
+    const r = await fetch("https://gutendex.com/books/?search=" + encodeURIComponent(termo));
+    if (!r.ok) throw new Error("Gutendex respondeu " + r.status);
+    const dados = await r.json();
+    return (dados.results || []).slice(0, limite).map(i => this.converter(i));
+  },
+  async prateleira() {
+    const r = await fetch("https://gutendex.com/books/?languages=pt&sort=popular");
+    if (!r.ok) throw new Error("Gutendex respondeu " + r.status);
+    const dados = await r.json();
+    return (dados.results || []).slice(0, 12).map(i => this.converter(i));
+  },
+  async detalhes(id) {
+    const r = await fetch("https://gutendex.com/books/" + encodeURIComponent(id));
+    if (!r.ok) throw new Error("Gutendex respondeu " + r.status);
+    return this.converter(await r.json());
+  },
+};
+
+const ProvedorOpenLibrary = {
+  nome: "openlibrary", rotulo: "Open Library",
+  async buscar(termo, limite = 16) {
+    const params = new URLSearchParams({
+      q: termo, limit: limite,
+      fields: "key,title,author_name,first_publish_year,cover_i,language,subject",
+    });
+    const r = await fetch("https://openlibrary.org/search.json?" + params);
+    if (!r.ok) throw new Error("Open Library respondeu " + r.status);
+    const dados = await r.json();
+    return (dados.docs || []).map(doc => ({
+      id: doc.key.replace("/works/", ""), provedor: this.nome, rotulo: this.rotulo,
+      titulo: doc.title, autores: doc.author_name || [],
+      ano: doc.first_publish_year || null,
+      idiomas: (doc.language || []).slice(0, 4),
+      capa: doc.cover_i ? "https://covers.openlibrary.org/b/id/" + doc.cover_i + "-M.jpg" : null,
+      resumo: null, assuntos: (doc.subject || []).slice(0, 6),
+      linkLeitura: null,
+      linkFonte: "https://openlibrary.org" + doc.key,
+      dominioPublico: null,
+    }));
+  },
+  async detalhes(id, base) {
+    const r = await fetch("https://openlibrary.org/works/" + encodeURIComponent(id) + ".json");
+    if (!r.ok) throw new Error("Open Library respondeu " + r.status);
+    const dados = await r.json();
+    let resumo = dados.description;
+    if (resumo && typeof resumo === "object") resumo = resumo.value;
+    return Object.assign({}, base, {
+      resumo: resumo || null,
+      assuntos: (dados.subjects || base.assuntos || []).slice(0, 8),
+      capa: dados.covers && dados.covers[0]
+        ? "https://covers.openlibrary.org/b/id/" + dados.covers[0] + "-L.jpg" : base.capa,
+    });
+  },
+};
+
+const PROVEDORES = { gutenberg: ProvedorGutenberg, openlibrary: ProvedorOpenLibrary };
+
+/* ---------- estado ---------- */
+const $ = s => document.querySelector(s);
+let fonteAtual = "todas";
+let abaAtual = "busca";
+let ultimosLivros = [];
+
+const chaveEstante = "unlibrary-estante-v1";
+const lerEstante = () => { try { return JSON.parse(localStorage.getItem(chaveEstante)) || []; } catch { return []; } };
+const salvarEstante = lista => localStorage.setItem(chaveEstante, JSON.stringify(lista));
+const naEstante = livro => lerEstante().some(l => l.provedor === livro.provedor && l.id === livro.id);
+
+function atualizarContador() { $("#contador-estante").textContent = lerEstante().length; }
+
+function escapar(texto) {
+  return String(texto ?? "").replace(/[&<>"']/g, c =>
+    ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+/* Número de chamada estilo ficha catalográfica: autor + provedor + id curto.
+   É o detalhe que só esta biblioteca teria. */
+function numeroChamada(livro) {
+  const autor = (livro.autores[0] || "ANON").split(" ").pop().slice(0, 4).toUpperCase();
+  const prov = livro.provedor === "gutenberg" ? "GUT" : "OL";
+  return autor + " · " + prov + "-" + String(livro.id).replace(/\D/g, "").slice(-5).padStart(5, "0");
+}
+
+function capaHTML(livro) {
+  if (livro.capa) {
+    return '<img src="' + escapar(livro.capa) + '" alt="Capa de ' + escapar(livro.titulo) +
+      '" loading="lazy" onerror="this.outerHTML=capaTipografica(window.__livroAtual)">';
+  }
+  return capaTipografica(livro);
+}
+window.capaTipografica = function (livro) {
+  if (!livro) return "";
+  return '<div class="capa-tipografica"><span class="autor">' +
+    escapar(livro.autores[0] || "Autor desconhecido") + '</span>' +
+    '<span class="titulo">' + escapar(livro.titulo) + '</span>' +
+    '<span class="ano">' + (livro.ano || "s.d.") + " · " + escapar(livro.rotulo) + "</span></div>";
+};
+
+function fichaHTML(livro, indice) {
+  window.__livroAtual = livro;
+  const selo = livro.dominioPublico ? '<span class="selo">Domínio público</span>' : "";
+  const guardado = naEstante(livro) ? '<span class="guardado">★ na estante</span>' : "";
+  return '<button class="ficha" data-indice="' + indice + '" aria-label="Ver ficha de ' + escapar(livro.titulo) + '">' +
+    '<span class="capa">' + capaHTML(livro) + selo + "</span>" +
+    '<span class="corpo">' +
+      '<span class="chamada"><span>' + numeroChamada(livro) + "</span><span>" + (livro.ano || "") + "</span></span>" +
+      "<h3>" + escapar(livro.titulo) + "</h3>" +
+      '<span class="autores">' + escapar(livro.autores.join(", ") || "Autor desconhecido") + "</span>" +
+      '<span class="rodape"><span class="fonte-tag">' + escapar(livro.rotulo) + "</span>" + guardado + "</span>" +
+    "</span></button>";
+}
+
+function mostrarLivros(livros, titulo, meta) {
+  ultimosLivros = livros;
+  $("#titulo-secao").textContent = titulo;
+  $("#meta-secao").textContent = meta;
+  if (!livros.length) {
+    $("#conteudo").innerHTML =
+      '<div class="aviso"><p class="grande">Ficha não encontrada.</p>' +
+      "<p>Nenhum livro com esse termo nas fontes abertas. Tente o sobrenome do autor, ou um título mais curto — clássico costuma ter apelido.</p></div>";
+    return;
+  }
+  $("#conteudo").innerHTML = '<div class="grade">' + livros.map(fichaHTML).join("") + "</div>";
+  document.querySelectorAll(".ficha").forEach(el =>
+    el.addEventListener("click", () => abrirDetalhe(ultimosLivros[Number(el.dataset.indice)])));
+}
+
+function mostrarCarregando(titulo) {
+  $("#titulo-secao").textContent = titulo;
+  $("#meta-secao").textContent = "consultando as fontes abertas…";
+  $("#conteudo").innerHTML = '<div class="grade">' +
+    Array.from({ length: 8 }, () =>
+      '<div class="esqueleto"><div class="bloco"></div><div class="linhas">' +
+      '<div class="linha" style="width:45%"></div><div class="linha" style="width:85%"></div>' +
+      '<div class="linha" style="width:60%"></div></div></div>').join("") + "</div>";
+}
+
+function mostrarErro(mensagem, tentarDeNovo) {
+  $("#meta-secao").textContent = "algo tropeçou no caminho";
+  $("#conteudo").innerHTML =
+    '<div class="aviso"><p class="grande">A prateleira emperrou.</p><p>' + escapar(mensagem) +
+    "</p><button id=\"de-novo\">Tentar de novo</button></div>";
+  $("#de-novo").addEventListener("click", tentarDeNovo);
+}
+
+/* Busca em um ou todos os provedores; uma fonte fora do ar não
+   derruba a outra — o erro dela aparece na linha de estado. */
+async function buscar(termo) {
+  abaAtual = "busca"; sincronizarAbas();
+  mostrarCarregando("“" + termo + "”");
+  const nomes = fonteAtual === "todas" ? Object.keys(PROVEDORES) : [fonteAtual];
+  const resultados = await Promise.allSettled(nomes.map(n => PROVEDORES[n].buscar(termo)));
+  const livros = [], falhas = [];
+  resultados.forEach((r, i) => {
+    if (r.status === "fulfilled") livros.push(...r.value);
+    else falhas.push(PROVEDORES[nomes[i]].rotulo);
+  });
+  if (!livros.length && falhas.length === nomes.length) {
+    mostrarErro("Nenhuma fonte respondeu agora (" + falhas.join(", ") + "). Pode ser instabilidade da API pública — espera um instante e tenta de novo.",
+      () => buscar(termo));
+    return;
+  }
+  const meta = livros.length + (livros.length === 1 ? " ficha encontrada" : " fichas encontradas") +
+    (falhas.length ? " · " + falhas.join(", ") + " não respondeu desta vez" : "");
+  mostrarLivros(livros, "“" + termo + "”", meta);
+}
+
+async function prateleiraInicial() {
+  mostrarCarregando("Prateleira de abertura");
+  try {
+    const livros = await ProvedorGutenberg.prateleira();
+    mostrarLivros(livros, "Prateleira de abertura",
+      "clássicos em português, direto do Project Gutenberg · todos em domínio público");
+  } catch {
+    try {
+      const livros = await ProvedorOpenLibrary.buscar("Machado de Assis");
+      mostrarLivros(livros, "Prateleira de abertura", "Machado de Assis, via Open Library");
+    } catch {
+      mostrarErro("As fontes abertas não responderam agora. Tenta de novo em instantes.", prateleiraInicial);
+    }
+  }
+}
+
+function mostrarEstante() {
+  abaAtual = "estante"; sincronizarAbas();
+  const livros = lerEstante();
+  if (!livros.length) {
+    $("#titulo-secao").textContent = "Minha estante";
+    $("#meta-secao").textContent = "vazia por enquanto";
+    $("#conteudo").innerHTML =
+      '<div class="aviso"><p class="grande">Estante vazia, cheiro de madeira nova.</p>' +
+      "<p>Busque um clássico, abra a ficha dele e toque em “Guardar na estante”. Fica salvo só neste navegador, sem conta.</p></div>";
+    ultimosLivros = [];
+    return;
+  }
+  mostrarLivros(livros, "Minha estante",
+    livros.length + (livros.length === 1 ? " livro guardado" : " livros guardados") + " neste navegador");
+}
+
+function sincronizarAbas() {
+  $("#aba-busca").setAttribute("aria-pressed", abaAtual === "busca");
+  $("#aba-estante").setAttribute("aria-pressed", abaAtual === "estante");
+}
+
+/* ---------- detalhe ---------- */
+const dialogo = $("#detalhe");
+async function abrirDetalhe(livro) {
+  desenharDetalhe(livro, true);
+  if (!dialogo.open) dialogo.showModal();
+  try {
+    const completo = await PROVEDORES[livro.provedor].detalhes(livro.id, livro);
+    desenharDetalhe(Object.assign({}, livro, completo), false);
+  } catch {
+    desenharDetalhe(livro, false);
+  }
+}
+
+function desenharDetalhe(livro, carregando) {
+  window.__livroAtual = livro;
+  const guardado = naEstante(livro);
+  const selo = livro.dominioPublico ? '<span class="selo">Domínio público</span>' : "";
+  const etiquetas = (livro.assuntos || []).map(a => "<span>" + escapar(a) + "</span>").join("");
+  const idiomas = (livro.idiomas || []).length
+    ? '<div class="chamada">Idiomas: ' + escapar(livro.idiomas.join(" · ")) + "</div>" : "";
+  dialogo.innerHTML =
+    '<button class="fechar" id="fechar" aria-label="Fechar">✕</button>' +
+    '<div class="detalhe-grid">' +
+      '<div class="detalhe-capa" style="position:relative">' + capaHTML(livro) + selo + "</div>" +
+      '<div class="detalhe-corpo">' +
+        '<div class="chamada">' + numeroChamada(livro) + " · " + escapar(livro.rotulo) +
+          (livro.ano ? " · primeira edição " + livro.ano : "") + "</div>" +
+        "<h2>" + escapar(livro.titulo) + "</h2>" +
+        '<div class="autores">' + escapar(livro.autores.join(", ") || "Autor desconhecido") + "</div>" +
+        idiomas +
+        '<p class="resumo">' + (carregando ? "Buscando a ficha completa na fonte…"
+          : escapar(livro.resumo || "Esta fonte não traz sinopse pra este livro. A ficha completa mora na página original.")) + "</p>" +
+        (etiquetas ? '<div class="etiquetas">' + etiquetas + "</div>" : "") +
+        '<div class="acoes">' +
+          (livro.linkLeitura
+            ? '<a class="ler" href="' + escapar(livro.linkLeitura) + '" target="_blank" rel="noopener">Ler agora, de graça ↗</a>'
+            : "") +
+          '<button class="guardar" id="guardar" aria-pressed="' + guardado + '">' +
+            (guardado ? "★ Na minha estante" : "☆ Guardar na estante") + "</button>" +
+          '<a class="fonte" href="' + escapar(livro.linkFonte) + '" target="_blank" rel="noopener">Ver na fonte ↗</a>' +
+        "</div>" +
+      "</div></div>";
+  $("#fechar").addEventListener("click", () => dialogo.close());
+  $("#guardar").addEventListener("click", () => {
+    let lista = lerEstante();
+    if (naEstante(livro)) lista = lista.filter(l => !(l.provedor === livro.provedor && l.id === livro.id));
+    else lista.unshift(livro);
+    salvarEstante(lista); atualizarContador();
+    desenharDetalhe(livro, false);
+    if (abaAtual === "estante") mostrarEstante();
+    else if (ultimosLivros.length) {
+      const titulo = $("#titulo-secao").textContent, meta = $("#meta-secao").textContent;
+      mostrarLivros(ultimosLivros, titulo, meta);
+    }
+  });
+}
+dialogo.addEventListener("click", e => { if (e.target === dialogo) dialogo.close(); });
+
+/* ---------- eventos ---------- */
+$("#form-busca").addEventListener("submit", e => {
+  e.preventDefault();
+  const termo = $("#campo").value.trim();
+  if (termo) buscar(termo);
+});
+document.querySelectorAll(".chip").forEach(chip => chip.addEventListener("click", () => {
+  fonteAtual = chip.dataset.fonte;
+  document.querySelectorAll(".chip").forEach(c => c.setAttribute("aria-pressed", c === chip));
+  const termo = $("#campo").value.trim();
+  if (termo && abaAtual === "busca") buscar(termo);
+}));
+document.querySelectorAll(".sugestoes button").forEach(b => b.addEventListener("click", () => {
+  $("#campo").value = b.dataset.termo;
+  buscar(b.dataset.termo);
+}));
+$("#aba-estante").addEventListener("click", mostrarEstante);
+$("#aba-busca").addEventListener("click", () => { abaAtual = "busca"; sincronizarAbas(); prateleiraInicial(); });
+$("#marca").addEventListener("click", e => { e.preventDefault(); $("#campo").value = ""; prateleiraInicial(); });
+
+atualizarContador();
+prateleiraInicial();
+</script>
+</body>
+</html>
