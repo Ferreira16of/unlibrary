@@ -124,7 +124,7 @@ main{max-width:1180px;margin:0 auto;padding:26px 20px 70px}
 }
 .ficha:hover{transform:translateY(-3px) rotate(-.3deg);box-shadow:0 2px 0 rgba(34,39,31,.08),0 18px 34px -18px rgba(34,39,31,.5)}
 .ficha .capa{aspect-ratio:3/4;background:var(--papel-2);position:relative;overflow:hidden;border-bottom:1.5px solid var(--tinta)}
-.ficha .capa img{width:100%;height:100%;object-fit:cover;display:block}
+.ficha .capa img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .capa-tipografica{
   height:100%;display:flex;flex-direction:column;justify-content:space-between;
   padding:16px;background:
@@ -172,7 +172,7 @@ dialog#detalhe::backdrop{background:rgba(34,39,31,.55);backdrop-filter:blur(3px)
 .detalhe-grid{display:grid;grid-template-columns:230px 1fr;gap:0}
 @media(max-width:620px){.detalhe-grid{grid-template-columns:1fr}}
 .detalhe-capa{background:var(--papel-2);min-height:300px}
-.detalhe-capa img{width:100%;height:100%;object-fit:cover;display:block}
+.detalhe-capa{position:relative}.detalhe-capa img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 @media(max-width:620px){.detalhe-capa{max-height:300px;overflow:hidden}}
 .detalhe-corpo{padding:24px 26px 26px;position:relative}
 .detalhe-corpo .chamada{font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--tinta-suave)}
@@ -255,7 +255,7 @@ footer .mono{font-family:"IBM Plex Mono",monospace;font-size:12px}
 <main>
   <div class="estado-linha">
     <h2 id="titulo-secao">Prateleira de abertura</h2>
-    <span class="meta" id="meta-secao">carregando clássicos em português…</span>
+    <span class="meta" id="meta-secao">clássicos em português, todos em domínio público</span>
   </div>
   <div id="conteudo" aria-live="polite"></div>
 
@@ -293,6 +293,18 @@ footer .mono{font-family:"IBM Plex Mono",monospace;font-size:12px}
    em PROVEDORES e pronto — grade, ficha e estante já funcionam.
    ============================================================ */
 
+/* Nenhuma fonte pode segurar a tela: passado o prazo, ela perde a vez
+   e a outra responde. Gutendex ja pendurou 60s+ sem dar sinal de vida. */
+async function buscarComPrazo(url, prazoMs = 9000) {
+  const controle = new AbortController();
+  const relogio = setTimeout(() => controle.abort(), prazoMs);
+  try {
+    return await fetch(url, { signal: controle.signal });
+  } finally {
+    clearTimeout(relogio);
+  }
+}
+
 const ProvedorGutenberg = {
   nome: "gutenberg", rotulo: "Project Gutenberg",
   converter(item) {
@@ -311,19 +323,19 @@ const ProvedorGutenberg = {
     };
   },
   async buscar(termo, limite = 16) {
-    const r = await fetch("https://gutendex.com/books/?search=" + encodeURIComponent(termo));
+    const r = await buscarComPrazo("https://gutendex.com/books/?search=" + encodeURIComponent(termo));
     if (!r.ok) throw new Error("Gutendex respondeu " + r.status);
     const dados = await r.json();
     return (dados.results || []).slice(0, limite).map(i => this.converter(i));
   },
   async prateleira() {
-    const r = await fetch("https://gutendex.com/books/?languages=pt&sort=popular");
+    const r = await buscarComPrazo("https://gutendex.com/books/?languages=pt&sort=popular", 7000);
     if (!r.ok) throw new Error("Gutendex respondeu " + r.status);
     const dados = await r.json();
     return (dados.results || []).slice(0, 12).map(i => this.converter(i));
   },
   async detalhes(id) {
-    const r = await fetch("https://gutendex.com/books/" + encodeURIComponent(id));
+    const r = await buscarComPrazo("https://gutendex.com/books/" + encodeURIComponent(id));
     if (!r.ok) throw new Error("Gutendex respondeu " + r.status);
     return this.converter(await r.json());
   },
@@ -336,7 +348,7 @@ const ProvedorOpenLibrary = {
       q: termo, limit: limite,
       fields: "key,title,author_name,first_publish_year,cover_i,language,subject",
     });
-    const r = await fetch("https://openlibrary.org/search.json?" + params);
+    const r = await buscarComPrazo("https://openlibrary.org/search.json?" + params);
     if (!r.ok) throw new Error("Open Library respondeu " + r.status);
     const dados = await r.json();
     return (dados.docs || []).map(doc => ({
@@ -352,7 +364,7 @@ const ProvedorOpenLibrary = {
     }));
   },
   async detalhes(id, base) {
-    const r = await fetch("https://openlibrary.org/works/" + encodeURIComponent(id) + ".json");
+    const r = await buscarComPrazo("https://openlibrary.org/works/" + encodeURIComponent(id) + ".json");
     if (!r.ok) throw new Error("Open Library respondeu " + r.status);
     const dados = await r.json();
     let resumo = dados.description;
@@ -367,6 +379,32 @@ const ProvedorOpenLibrary = {
 };
 
 const PROVEDORES = { gutenberg: ProvedorGutenberg, openlibrary: ProvedorOpenLibrary };
+
+/* Prateleira de abertura embutida: fichas reais conferidas na Open Library
+   em 20/12/2026. A pagina abre com livro na tela; a busca ao vivo entra
+   por cima. Se as APIs cairem, a biblioteca continua de pe. */
+const capaOL = id => "https://covers.openlibrary.org/b/id/" + id + "-M.jpg";
+const fichaOL = (id, titulo, autor, ano, capa) => ({
+  id, provedor: "openlibrary", rotulo: "Open Library", titulo,
+  autores: [autor], ano, idiomas: ["por"], capa: capaOL(capa),
+  resumo: null, assuntos: [], linkLeitura: null,
+  linkFonte: "https://openlibrary.org/works/" + id, dominioPublico: true,
+});
+const PRATELEIRA = [
+  fichaOL("OL1003040W", "Dom Casmurro", "Machado de Assis", 1899, 647501),
+  fichaOL("OL1003017W", "Memórias póstumas de Brás Cubas", "Machado de Assis", 1881, 123152),
+  fichaOL("OL10342454W", "O cortiço", "Aluísio Azevedo", null, 8176059),
+  fichaOL("OL1525650W", "Iracema", "José de Alencar", null, 2664651),
+  fichaOL("OL846513W", "Os Maias", "Eça de Queiroz", null, 104218),
+  fichaOL("OL2595426W", "O Ateneu", "Raul Pompéia", null, 12039898),
+  fichaOL("OL7239560W", "O triste fim de Policarpo Quaresma", "Lima Barreto", null, 647503),
+  fichaOL("OL1270267W", "A moreninha", "Joaquim Manuel de Macedo", null, 15203760),
+  fichaOL("OL1525628W", "Senhora", "José de Alencar", null, 5050225),
+  fichaOL("OL19658588W", "Papéis avulsos", "Machado de Assis", null, 8571696),
+  fichaOL("OL1525639W", "O guarani", "José de Alencar", null, 5271115),
+  fichaOL("OL30669670W", "Helena", "Machado de Assis", null, 15143007),
+];
+
 
 /* ---------- estado ---------- */
 const $ = s => document.querySelector(s);
@@ -395,11 +433,13 @@ function numeroChamada(livro) {
 }
 
 function capaHTML(livro) {
-  if (livro.capa) {
-    return '<img src="' + escapar(livro.capa) + '" alt="Capa de ' + escapar(livro.titulo) +
-      '" loading="lazy" onerror="this.outerHTML=capaTipografica(window.__livroAtual)">';
-  }
-  return capaTipografica(livro);
+  /* Capa tipografica sempre atras; a foto entra por cima e, se falhar,
+     sai de cena sem trocar o livro (bug antigo: usava o ultimo da grade). */
+  const foto = livro.capa
+    ? '<img src="' + escapar(livro.capa) + '" alt="Capa de ' + escapar(livro.titulo) +
+      '" loading="lazy" onerror="this.remove()">'
+    : "";
+  return capaTipografica(livro) + foto;
 }
 window.capaTipografica = function (livro) {
   if (!livro) return "";
@@ -460,38 +500,44 @@ function mostrarErro(mensagem, tentarDeNovo) {
    derruba a outra — o erro dela aparece na linha de estado. */
 async function buscar(termo) {
   abaAtual = "busca"; sincronizarAbas();
-  mostrarCarregando("“" + termo + "”");
+  const minha = ++geracaoBusca;
+  mostrarCarregando("\u201c" + termo + "\u201d");
   const nomes = fonteAtual === "todas" ? Object.keys(PROVEDORES) : [fonteAtual];
-  const resultados = await Promise.allSettled(nomes.map(n => PROVEDORES[n].buscar(termo)));
   const livros = [], falhas = [];
-  resultados.forEach((r, i) => {
-    if (r.status === "fulfilled") livros.push(...r.value);
-    else falhas.push(PROVEDORES[nomes[i]].rotulo);
-  });
-  if (!livros.length && falhas.length === nomes.length) {
-    mostrarErro("Nenhuma fonte respondeu agora (" + falhas.join(", ") + "). Pode ser instabilidade da API pública — espera um instante e tenta de novo.",
-      () => buscar(termo));
-    return;
-  }
-  const meta = livros.length + (livros.length === 1 ? " ficha encontrada" : " fichas encontradas") +
-    (falhas.length ? " · " + falhas.join(", ") + " não respondeu desta vez" : "");
-  mostrarLivros(livros, "“" + termo + "”", meta);
+  let pendentes = nomes.length;
+  await Promise.all(nomes.map(async nome => {
+    try {
+      livros.push(...await PROVEDORES[nome].buscar(termo));
+    } catch {
+      falhas.push(PROVEDORES[nome].rotulo);
+    }
+    pendentes--;
+    if (minha !== geracaoBusca) return;
+    if (livros.length) {
+      const meta = livros.length + (livros.length === 1 ? " ficha encontrada" : " fichas encontradas") +
+        (pendentes ? " · ainda consultando a outra fonte\u2026"
+          : falhas.length ? " · " + falhas.join(", ") + " não respondeu desta vez" : "");
+      mostrarLivros([...livros], "\u201c" + termo + "\u201d", meta);
+    }
+  }));
+  if (minha !== geracaoBusca || livros.length) return;
+  mostrarErro("Nenhuma fonte respondeu agora (" + falhas.join(", ") + "). Pode ser instabilidade da API pública — espera um instante e tenta de novo.",
+    () => buscar(termo));
 }
 
+let geracaoBusca = 0;
 async function prateleiraInicial() {
-  mostrarCarregando("Prateleira de abertura");
+  const minha = ++geracaoBusca;
+  /* Livro na tela primeiro, API depois: nunca esqueleto esperando fonte lenta. */
+  mostrarLivros(PRATELEIRA, "Prateleira de abertura",
+    "clássicos em português, fichas conferidas na Open Library · todos em domínio público");
   try {
     const livros = await ProvedorGutenberg.prateleira();
-    mostrarLivros(livros, "Prateleira de abertura",
-      "clássicos em português, direto do Project Gutenberg · todos em domínio público");
-  } catch {
-    try {
-      const livros = await ProvedorOpenLibrary.buscar("Machado de Assis");
-      mostrarLivros(livros, "Prateleira de abertura", "Machado de Assis, via Open Library");
-    } catch {
-      mostrarErro("As fontes abertas não responderam agora. Tenta de novo em instantes.", prateleiraInicial);
+    if (minha === geracaoBusca && abaAtual === "busca" && livros.length) {
+      mostrarLivros(livros, "Prateleira de abertura",
+        "clássicos em português, direto do Project Gutenberg · todos em domínio público");
     }
-  }
+  } catch { /* Gutendex fora do ar: a prateleira embutida fica, sem alarde. */ }
 }
 
 function mostrarEstante() {
