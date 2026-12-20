@@ -375,6 +375,7 @@ dialog#detalhe::backdrop{background:rgba(8,9,7,.62);backdrop-filter:blur(4px)}
 .acoes .ler{background:var(--destaque-fundo);color:var(--destaque-texto);border:1px solid transparent}
 .acoes .baixar{background:none;border:1px solid var(--linha);color:var(--texto)}
 .acoes .baixar:hover{border-color:var(--destaque);color:var(--destaque)}
+.acoes .baixar.modernizada{border-color:var(--destaque);color:var(--destaque);font-weight:700}
 .acoes .baixar.desligado{opacity:.45;cursor:not-allowed}
 .acoes .baixar.desligado:hover{border-color:var(--linha);color:var(--texto)}
 .acoes .guardar{background:none;border:1px solid var(--linha);color:var(--texto)}
@@ -693,18 +694,25 @@ const livroGut = (id, titulo, autor, ano, capa, epub, pdf, html) => ({
   downloads: { epub, pdf },
   linkFonte: "https://www.gutenberg.org/ebooks/" + id,
 });
+/* Edições modernizadas UnLibrary (pt-BR 2026), arquivos em /edicoes/ */
+const EDICOES_MODERNIZADAS = {
+  "55752":"dom-casmurro","54829":"memorias-postumas-de-bras-cubas","55682":"quincas-borba",
+  "40409":"os-maias","3333":"os-lusiadas","67740":"iracema","57001":"papeis-avulsos",
+  "18220":"a-cidade-e-as-serras","42942":"o-primo-basilio","33056":"historias-sem-data",
+  "31347":"contos-eca",
+};
 const PRATELEIRA = [
-  livroGut("55752", "Dom Casmurro", "Machado de Assis", 1899, "https://covers.openlibrary.org/b/id/647501-L.jpg", "https://www.gutenberg.org/ebooks/55752.epub3.images", null, "https://www.gutenberg.org/ebooks/55752.html.images"),
-  livroGut("54829", "Memórias póstumas de Brás Cubas", "Machado de Assis", 1881, "https://covers.openlibrary.org/b/id/123152-L.jpg", "https://www.gutenberg.org/ebooks/54829.epub3.images", null, "https://www.gutenberg.org/ebooks/54829.html.images"),
-  livroGut("55682", "Quincas Borba", "Machado de Assis", 1891, "https://covers.openlibrary.org/b/id/123420-L.jpg", "https://www.gutenberg.org/ebooks/55682.epub3.images", null, "https://www.gutenberg.org/ebooks/55682.html.images"),
-  livroGut("40409", "Os Maias", "Eça de Queiroz", 1888, "https://covers.openlibrary.org/b/id/104218-L.jpg", "https://www.gutenberg.org/ebooks/40409.epub3.images", null, "https://www.gutenberg.org/ebooks/40409.html.images"),
-  livroGut("3333", "Os Lusíadas", "Luís de Camões", 1572, "https://covers.openlibrary.org/b/id/5943496-L.jpg", "https://www.gutenberg.org/ebooks/3333.epub3.images", null, "https://www.gutenberg.org/ebooks/3333.html.images"),
-  livroGut("67740", "Iracema", "José de Alencar", 1865, "https://covers.openlibrary.org/b/id/2664651-L.jpg", "https://www.gutenberg.org/ebooks/67740.epub3.images", null, "https://www.gutenberg.org/ebooks/67740.html.images"),
-  livroGut("57001", "Papéis avulsos", "Machado de Assis", 1882, "https://covers.openlibrary.org/b/id/8571696-L.jpg", "https://www.gutenberg.org/ebooks/57001.epub3.images", null, "https://www.gutenberg.org/ebooks/57001.html.images"),
-  livroGut("18220", "A cidade e as serras", "Eça de Queiroz", 1901, "https://covers.openlibrary.org/b/id/8097148-L.jpg", "https://www.gutenberg.org/ebooks/18220.epub3.images", null, "https://www.gutenberg.org/ebooks/18220.html.images"),
-  livroGut("42942", "O primo Basílio", "Eça de Queiroz", 1878, "https://covers.openlibrary.org/b/id/5258699-L.jpg", "https://www.gutenberg.org/ebooks/42942.epub3.images", null, "https://www.gutenberg.org/ebooks/42942.html.images"),
-  livroGut("33056", "Histórias sem data", "Machado de Assis", 1884, "https://covers.openlibrary.org/b/id/5623339-L.jpg", "https://www.gutenberg.org/ebooks/33056.epub3.images", null, "https://www.gutenberg.org/ebooks/33056.html.images"),
-  livroGut("31347", "Contos", "Eça de Queiroz", null, "https://covers.openlibrary.org/b/id/10474335-L.jpg", "https://www.gutenberg.org/ebooks/31347.epub3.images", null, "https://www.gutenberg.org/ebooks/31347.html.images"),
+  livroGut("55752", "Dom Casmurro", "Machado de Assis", 1899, "/edicoes/dom-casmurro-capa.jpg", "https://www.gutenberg.org/ebooks/55752.epub3.images", null, "https://www.gutenberg.org/ebooks/55752.html.images"),
+  livroGut("54829", "Memórias póstumas de Brás Cubas", "Machado de Assis", 1881, "/edicoes/memorias-postumas-de-bras-cubas-capa.jpg", "https://www.gutenberg.org/ebooks/54829.epub3.images", null, "https://www.gutenberg.org/ebooks/54829.html.images"),
+  livroGut("55682", "Quincas Borba", "Machado de Assis", 1891, "/edicoes/quincas-borba-capa.jpg", "https://www.gutenberg.org/ebooks/55682.epub3.images", null, "https://www.gutenberg.org/ebooks/55682.html.images"),
+  livroGut("40409", "Os Maias", "Eça de Queiroz", 1888, "/edicoes/os-maias-capa.jpg", "https://www.gutenberg.org/ebooks/40409.epub3.images", null, "https://www.gutenberg.org/ebooks/40409.html.images"),
+  livroGut("3333", "Os Lusíadas", "Luís de Camões", 1572, "/edicoes/os-lusiadas-capa.jpg", "https://www.gutenberg.org/ebooks/3333.epub3.images", null, "https://www.gutenberg.org/ebooks/3333.html.images"),
+  livroGut("67740", "Iracema", "José de Alencar", 1865, "/edicoes/iracema-capa.jpg", "https://www.gutenberg.org/ebooks/67740.epub3.images", null, "https://www.gutenberg.org/ebooks/67740.html.images"),
+  livroGut("57001", "Papéis avulsos", "Machado de Assis", 1882, "/edicoes/papeis-avulsos-capa.jpg", "https://www.gutenberg.org/ebooks/57001.epub3.images", null, "https://www.gutenberg.org/ebooks/57001.html.images"),
+  livroGut("18220", "A cidade e as serras", "Eça de Queiroz", 1901, "/edicoes/a-cidade-e-as-serras-capa.jpg", "https://www.gutenberg.org/ebooks/18220.epub3.images", null, "https://www.gutenberg.org/ebooks/18220.html.images"),
+  livroGut("42942", "O primo Basílio", "Eça de Queiroz", 1878, "/edicoes/o-primo-basilio-capa.jpg", "https://www.gutenberg.org/ebooks/42942.epub3.images", null, "https://www.gutenberg.org/ebooks/42942.html.images"),
+  livroGut("33056", "Histórias sem data", "Machado de Assis", 1884, "/edicoes/historias-sem-data-capa.jpg", "https://www.gutenberg.org/ebooks/33056.epub3.images", null, "https://www.gutenberg.org/ebooks/33056.html.images"),
+  livroGut("31347", "Contos", "Eça de Queiroz", null, "/edicoes/contos-eca-capa.jpg", "https://www.gutenberg.org/ebooks/31347.epub3.images", null, "https://www.gutenberg.org/ebooks/31347.html.images"),
   livroGut("31552", "Novo dicionário da língua portuguesa", "Cândido de Figueiredo", null, "https://covers.openlibrary.org/b/id/15712312-L.jpg", "https://www.gutenberg.org/ebooks/31552.epub3.images", "https://www.gutenberg.org/files/31552/31552-pdf.pdf", "https://www.gutenberg.org/ebooks/31552.html.images"),
 ];
 
@@ -1001,6 +1009,11 @@ function metaDetalhe(livro) {
    Sem arquivo na fonte, o botao aparece desligado explicando. */
 function botoesDownload(livro) {
   const d = livro.downloads || {};
+  const slugMod = EDICOES_MODERNIZADAS[String(livro.id)];
+  const modernizada = slugMod
+    ? '<a class="baixar modernizada" href="/edicoes/' + slugMod + '-modernizado.epub" download>EPUB modernizado ↓</a>' +
+      '<a class="baixar modernizada" href="/edicoes/' + slugMod + '-modernizado.pdf" download>PDF modernizado ↓</a>'
+    : "";
   const epub = d.epub
     ? '<a class="baixar" href="' + escapar(d.epub) + '" download>Baixar EPUB ↓</a>'
     : '<button class="baixar desligado" type="button" disabled title="Esta fonte não entrega EPUB deste livro">EPUB indisponível</button>';
@@ -1016,7 +1029,7 @@ function botoesDownload(livro) {
   } else {
     pdf = '<button class="baixar desligado" type="button" disabled title="Esta fonte não entrega PDF deste livro">PDF indisponível</button>';
   }
-  return epub + pdf;
+  return modernizada + epub + pdf;
 }
 
 function desenharDetalhe(livro) {
