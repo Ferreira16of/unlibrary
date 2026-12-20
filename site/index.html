@@ -270,21 +270,22 @@ main .respiro{padding-bottom:96px}
 @media(max-width:560px){.grade{grid-template-columns:repeat(auto-fill,minmax(152px,1fr));gap:14px}}
 .livro{
   background:var(--superficie);border:1px solid var(--linha);border-radius:var(--raio);
-  overflow:hidden;display:flex;flex-direction:column;text-align:left;padding:0;width:100%;
+  overflow:hidden;display:flex;flex-direction:column;text-align:left;padding:0;width:100%;height:100%;
   transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease;
 }
-.livro:hover{transform:translateY(-4px);box-shadow:var(--sombra)}
-/* Capa inteira: a imagem cabe no quadro sem corte, com respiro em volta. */
+.livro:hover{transform:translateY(-4px);box-shadow:var(--sombra);border-color:var(--texto-suave)}
+/* Card limpo: UMA capa so no topo, inteira, altura uniforme na grade.
+   Foto real OU capa tipografica de reserva, nunca as duas. */
 .livro .capa{
-  aspect-ratio:2/3;background:var(--capa-fundo);position:relative;
-  display:grid;place-items:center;padding:20px;
+  aspect-ratio:2/3;background:var(--capa-fundo);position:relative;overflow:hidden;
+  display:grid;place-items:center;padding:18px;flex:none;
 }
 .livro .capa img{
-  max-width:100%;max-height:100%;object-fit:contain;display:block;
+  height:100%;width:auto;max-width:100%;object-fit:contain;display:block;
   box-shadow:0 16px 32px -14px rgba(0,0,0,.55);border-radius:2px;
 }
 .capa-tipografica{
-  width:82%;aspect-ratio:2/3;max-height:100%;
+  height:100%;width:min(84%,240px);max-width:100%;overflow:hidden;
   display:flex;flex-direction:column;justify-content:space-between;gap:12px;
   padding:20px 18px 18px 24px;border-radius:3px;position:relative;
   background:var(--superficie-2);border:1px solid var(--linha);
@@ -293,15 +294,25 @@ main .respiro{padding-bottom:96px}
 .capa-tipografica::before{
   content:"";position:absolute;left:9px;top:0;bottom:0;width:1px;background:var(--linha);
 }
-.capa-tipografica .autor{font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--destaque)}
-.capa-tipografica .titulo{font-family:"Fraunces",serif;font-weight:700;font-size:clamp(19px,2vw,24px);line-height:1.12;letter-spacing:-.01em}
-.capa-tipografica .ano{font-family:"IBM Plex Mono",monospace;font-size:11.5px;color:var(--texto-suave)}
-.livro .corpo{padding:18px 20px 20px;display:flex;flex-direction:column;gap:4px;flex:1}
-.livro h3{
-  font-family:"Fraunces",serif;font-weight:700;font-size:19.5px;line-height:1.2;margin:0;
-  letter-spacing:-.01em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+/* Reserva sem foto: so monograma e ano. Titulo e autor ficam uma vez
+   so, na legenda embaixo da capa, igual ao card com foto. */
+.capa-tipografica .inicial{
+  font-family:"Fraunces",serif;font-style:italic;font-weight:700;
+  font-size:clamp(72px,8vw,104px);line-height:1;color:var(--destaque);
+  text-align:center;align-self:center;
 }
-.livro .autores{font-size:14.5px;color:var(--texto-suave)}
+.capa-tipografica .filete{width:38px;height:1px;background:var(--destaque);opacity:.65}
+.capa-tipografica .ano{font-family:"IBM Plex Mono",monospace;font-size:11.5px;color:var(--texto-suave)}
+.livro .corpo{padding:16px 18px 18px;display:flex;flex-direction:column;gap:4px;flex:1}
+.livro h3{
+  font-family:"Fraunces",serif;font-weight:700;font-size:18.5px;line-height:1.22;margin:0;
+  letter-spacing:-.01em;overflow-wrap:break-word;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+}
+.livro .autores{
+  font-size:14.5px;color:var(--texto-suave);
+  display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;
+}
 .livro .rodape{margin-top:auto;padding-top:14px;display:flex;justify-content:space-between;align-items:center;gap:8px}
 .fonte-tag{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.06em;color:var(--texto-suave)}
 .guardado{font-size:12.5px;font-weight:700;color:var(--destaque);white-space:nowrap}
@@ -325,23 +336,35 @@ main .respiro{padding-bottom:96px}
 /* ---------- detalhe ---------- */
 dialog#detalhe{
   border:1px solid var(--linha);border-radius:24px;background:var(--superficie);
-  color:var(--texto);max-width:min(820px,calc(100vw - 28px));width:100%;
+  color:var(--texto);max-width:min(860px,calc(100vw - 28px));width:100%;
+  max-height:calc(100dvh - 28px);overflow:auto;overscroll-behavior:contain;
   padding:0;box-shadow:var(--sombra);
 }
 dialog#detalhe::backdrop{background:rgba(8,9,7,.62);backdrop-filter:blur(4px)}
-.detalhe-grid{display:grid;grid-template-columns:300px 1fr}
+.detalhe-grid{display:grid;grid-template-columns:300px 1fr;align-items:stretch}
 @media(max-width:680px){.detalhe-grid{grid-template-columns:1fr}}
 .detalhe-capa{
   background:var(--capa-fundo);display:grid;place-items:center;padding:36px 30px;min-height:380px;
 }
 .detalhe-capa img{max-width:100%;max-height:440px;object-fit:contain;display:block;box-shadow:0 22px 44px -18px rgba(0,0,0,.6);border-radius:3px}
+.detalhe-capa .capa-tipografica{width:min(250px,86%);height:auto;aspect-ratio:2/3}
 @media(max-width:680px){.detalhe-capa{min-height:0;padding:30px}.detalhe-capa img{max-height:320px}}
-.detalhe-corpo{padding:36px 38px 38px;position:relative}
+.detalhe-corpo{padding:38px 40px 40px;position:relative;min-width:0}
 @media(max-width:680px){.detalhe-corpo{padding:26px 24px 30px}}
-.detalhe-corpo .fonte-linha{font-family:"IBM Plex Mono",monospace;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--destaque)}
-.detalhe-corpo h2{font-family:"Fraunces",serif;font-weight:900;font-size:clamp(30px,4.5vw,42px);line-height:1.04;margin:12px 0 8px;letter-spacing:-.025em}
+.detalhe-corpo h2{
+  font-family:"Fraunces",serif;font-weight:900;font-size:clamp(27px,3.8vw,38px);
+  line-height:1.08;margin:0 44px 8px 0;letter-spacing:-.02em;overflow-wrap:break-word;
+}
+.detalhe-corpo h2.longo{font-size:clamp(23px,3vw,30px);line-height:1.15}
 .detalhe-corpo .autores{color:var(--texto-suave);font-size:17px}
-.detalhe-corpo .resumo{margin:20px 0 0;font-size:15.5px;color:var(--texto-suave);max-height:190px;overflow:auto}
+/* Sem caixa com rolagem propria: o texto respira e quem rola e o modal. */
+.detalhe-corpo .resumo{margin:20px 0 0;font-size:15.5px;line-height:1.65;color:var(--texto-suave)}
+.meta-lista{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:14px 20px;
+  margin:26px 0 0;padding:18px 0 0;border-top:1px solid var(--linha);
+}
+.meta-lista dt{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--texto-suave);margin:0 0 3px}
+.meta-lista dd{margin:0;font-size:15px;font-weight:600}
 .etiquetas{display:flex;flex-wrap:wrap;gap:7px;margin:20px 0 0}
 .etiquetas span{font-size:12.5px;border:1px solid var(--linha);border-radius:999px;padding:4px 12px;color:var(--texto-suave)}
 .acoes{display:flex;flex-wrap:wrap;gap:10px;margin-top:30px;align-items:center}
@@ -614,12 +637,6 @@ const ProvedorGutenberg = {
     const dados = await r.json();
     return (dados.results || []).slice(0, limite).map(i => this.converter(i));
   },
-  async prateleira() {
-    const r = await buscarComPrazo("https://gutendex.com/books/?languages=pt&sort=popular", 7000);
-    if (!r.ok) throw new Error("Gutendex respondeu " + r.status);
-    const dados = await r.json();
-    return (dados.results || []).slice(0, 12).map(i => this.converter(i));
-  },
   async detalhes(id) {
     const r = await buscarComPrazo("https://gutendex.com/books/" + encodeURIComponent(id));
     if (!r.ok) throw new Error("Gutendex respondeu " + r.status);
@@ -632,7 +649,7 @@ const ProvedorOpenLibrary = {
   async buscar(termo, limite = 16) {
     const params = new URLSearchParams({
       q: termo, limit: limite,
-      fields: "key,title,author_name,first_publish_year,cover_i,language,subject",
+      fields: "key,title,author_name,first_publish_year,cover_i,language,subject,number_of_pages_median",
     });
     const r = await buscarComPrazo("https://openlibrary.org/search.json?" + params);
     if (!r.ok) throw new Error("Open Library respondeu " + r.status);
@@ -641,6 +658,7 @@ const ProvedorOpenLibrary = {
       id: doc.key.replace("/works/", ""), provedor: this.nome, rotulo: this.rotulo,
       titulo: limparTitulo(doc.title), autores: limparAutores(doc.author_name),
       ano: doc.first_publish_year || null,
+      paginas: doc.number_of_pages_median || null,
       idiomas: (doc.language || []).slice(0, 4),
       capa: doc.cover_i ? "https://covers.openlibrary.org/b/id/" + doc.cover_i + "-L.jpg" : null,
       resumo: null, assuntos: (doc.subject || []).slice(0, 6),
@@ -741,21 +759,32 @@ function escapar(texto) {
     ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 }
 
-/* Capa inteira: tipografica atras, foto por cima cabendo no quadro.
-   Se a foto falhar, sai de cena e a tipografica aparece. */
+/* UMA capa so: foto real quando existe; tipografica apenas como reserva
+   (sem foto na fonte, ou se a foto falhar ao carregar). Nunca as duas,
+   senao o titulo aparece repetido no card. */
 function capaHTML(livro) {
-  const foto = livro.capa
-    ? '<img src="' + escapar(livro.capa) + '" alt="Capa de ' + escapar(livro.titulo) +
-      '" loading="lazy" onerror="this.remove()">'
-    : "";
-  return capaTipografica(livro) + foto;
+  if (!livro.capa) return capaTipografica(livro);
+  return '<img src="' + escapar(livro.capa) + '" alt="Capa de ' + escapar(livro.titulo) +
+    '" loading="lazy" data-titulo="' + escapar(livro.titulo) +
+    '" data-autor="' + escapar((livro.autores || [])[0] || "") +
+    '" data-ano="' + escapar(livro.ano || "") + '" onerror="capaFalhou(this)">';
+}
+/* Foto quebrou: troca pela capa tipografica, no mesmo espaco. */
+function capaFalhou(img) {
+  const reserva = document.createElement("div");
+  reserva.innerHTML = capaTipografica({
+    titulo: img.dataset.titulo || "",
+    autores: img.dataset.autor ? [img.dataset.autor] : [],
+    ano: img.dataset.ano || "",
+  });
+  img.replaceWith(reserva.firstChild);
 }
 function capaTipografica(livro) {
-  const autor = livro.autores && livro.autores[0]
-    ? '<span class="autor">' + escapar(livro.autores[0]) + "</span>" : "<span></span>";
-  return '<div class="capa-tipografica">' + autor +
-    '<span class="titulo">' + escapar(livro.titulo) + "</span>" +
-    '<span class="ano">' + (livro.ano || "") + "</span></div>";
+  const inicial = (String(livro.titulo || "").match(/[\p{L}\p{N}]/u) || ["U"])[0].toUpperCase();
+  return '<div class="capa-tipografica" aria-hidden="true">' +
+    '<span class="filete"></span>' +
+    '<span class="inicial">' + escapar(inicial) + "</span>" +
+    '<span class="ano">' + escapar(livro.ano || "") + "</span></div>";
 }
 
 function livroHTML(livro, indice, origem) {
@@ -838,15 +867,12 @@ async function buscar(termo) {
     () => buscar(termo));
 }
 
-async function prateleiraInicial() {
-  const minha = ++geracaoBusca;
+/* Prateleira de abertura curada e estavel: abre com livro na tela e nao
+   e trocada pela lista bruta da fonte (titulo quilometrico, capa generica).
+   A busca ao vivo entra quando a pessoa pesquisa. */
+function prateleiraInicial() {
+  ++geracaoBusca;
   mostrarLivros(PRATELEIRA, "Prateleira de abertura", "clássicos em português");
-  try {
-    const livros = await ProvedorGutenberg.prateleira();
-    if (minha === geracaoBusca && livros.length && !$("#campo").value.trim()) {
-      mostrarLivros(livros, "Prateleira de abertura", "clássicos em português, direto do Project Gutenberg");
-    }
-  } catch { /* Fonte fora do ar: a prateleira embutida fica. */ }
 }
 
 function mostrarEstante() {
@@ -868,15 +894,106 @@ function mostrarEstante() {
 
 /* ---------- detalhe ---------- */
 const dialogo = $("#detalhe");
+let geracaoDetalhe = 0;
+
+/* O detalhe abre COMPLETO com o que o card ja sabe: capa, titulo, autor,
+   botoes. Nada de tela de espera. Complemento lento so entra depois, se
+   faltar alguma coisa, e nunca redesenha por cima de outro livro. */
 async function abrirDetalhe(livro) {
-  desenharDetalhe(livro, true);
+  const minha = ++geracaoDetalhe;
+  desenharDetalhe(livro);
   if (!dialogo.open) dialogo.showModal();
+  const faltaComplemento =
+    (livro.provedor === "openlibrary" && !livro.resumo) ||
+    (livro.provedor === "gutenberg" && !livro.downloads);
+  if (!faltaComplemento) return;
   try {
     const completo = await PROVEDORES[livro.provedor].detalhes(livro.id, livro);
-    desenharDetalhe(Object.assign({}, livro, completo), false);
-  } catch {
-    desenharDetalhe(livro, false);
+    if (minha !== geracaoDetalhe || !dialogo.open) return;
+    desenharDetalhe(Object.assign({}, livro, completo));
+  } catch { /* Sem complemento: o detalhe que ja esta na tela fica. */ }
+}
+
+/* Site em pt-BR: descricao so entra se for portugues de verdade.
+   Texto cru em ingles da fonte e omitido, nunca despejado. */
+function parecePortugues(texto) {
+  const palavras = String(texto || "").toLowerCase()
+    .normalize("NFC").match(/[\p{L}']+/gu) || [];
+  if (palavras.length < 6) return false;
+  const pt = new Set("de que e do da em para com não uma os no se na por mais as dos como mas foi ao ele das tem seu sua ou quando muito já está também só pelo pela até isso ela entre era depois sem mesmo aos seus quem nas esse eles estão você foram essa suas meu minha têm numa pelos elas seja qual será nós tenho lhe deles essas esses este fosse dele vocês lhes meus minhas nosso nossa dela esta estes estas aquele aquela isto aquilo sobre durante onde cada outro outra outros outras livro história vida mundo tempo".split(" "));
+  const en = new Set("the of and to in is you that it he was for on are as with his they at be this have from or one had by but what some we can out other were all there when up use your how said an each she which their will way many then them would write like so these her long make thing see him two more day could go come did number sound no most people my over know water than call first who may down side been now find any new work part take get place made live where after back little only round man year came show every good me give our under name very through just form sentence great think say help low line differ turn cause much mean before move right boy old too same tell does set three want air well also play small end put home read hand port large spell add even land here must big high such follow act why ask men change went light kind off need house picture try us again animal point mother world near build self earth father published written contains dictionary language words book novel story author edition portuguese english french german translated translation volume volumes chapter chapters".split(" "));
+  let pontosPt = 0, pontosEn = 0;
+  for (const p of palavras) {
+    if (pt.has(p)) pontosPt++;
+    /* Palavra-funcao inglesa pesa mais: nome proprio em portugues no meio
+       de frase inglesa nao pode virar o placar. */
+    if (en.has(p)) pontosEn += 2;
+    if (/[ãõçáéíóúâêôà]/.test(p)) pontosPt++;
   }
+  return pontosPt > pontosEn && pontosPt >= 3;
+}
+function resumoPt(livro) {
+  const r = String(livro.resumo || "").trim();
+  return r && parecePortugues(r) ? r : "";
+}
+
+/* Assuntos da fonte vem em ingles (LCSH). Traduz o que e comum e omite
+   o resto: tag em ingles cru nao entra na tela. */
+const ASSUNTOS_PT = {
+  "fiction": "Ficção", "novel": "Romance", "novels": "Romances",
+  "short stories": "Contos", "poetry": "Poesia", "poems": "Poemas",
+  "drama": "Teatro", "plays": "Peças de teatro", "history": "História",
+  "biography": "Biografia", "philosophy": "Filosofia", "religion": "Religião",
+  "bible": "Bíblia", "dictionaries": "Dicionários", "dictionary": "Dicionário",
+  "portuguese language": "Língua portuguesa", "brazil": "Brasil",
+  "brazilian literature": "Literatura brasileira",
+  "portuguese literature": "Literatura portuguesa",
+  "literature": "Literatura", "classic literature": "Literatura clássica",
+  "adventure stories": "Aventura", "adventure": "Aventura",
+  "mystery": "Mistério", "detective and mystery stories": "Mistério policial",
+  "horror tales": "Terror", "horror": "Terror", "fantasy": "Fantasia",
+  "science fiction": "Ficção científica", "romance": "Romance",
+  "love stories": "Histórias de amor", "children's stories": "Literatura infantil",
+  "juvenile fiction": "Literatura juvenil", "fairy tales": "Contos de fadas",
+  "mythology": "Mitologia", "folklore": "Folclore", "essays": "Ensaios",
+  "letters": "Cartas", "memoirs": "Memórias", "travel": "Viagem",
+  "politics": "Política", "economics": "Economia", "science": "Ciência",
+  "psychology": "Psicologia", "education": "Educação", "art": "Arte",
+  "music": "Música", "war": "Guerra", "slavery": "Escravidão",
+  "women": "Mulheres", "family": "Família", "marriage": "Casamento",
+  "death": "Morte", "love": "Amor", "humor": "Humor", "satire": "Sátira",
+};
+function assuntosPt(livro) {
+  const saida = [];
+  for (const bruto of livro.assuntos || []) {
+    const partes = String(bruto).split(/\s+--\s+/).map(p => p.trim().toLowerCase());
+    const traduzidas = partes.map(p => ASSUNTOS_PT[p]);
+    if (traduzidas.every(Boolean)) {
+      const tag = traduzidas.join(" · ");
+      if (!saida.includes(tag)) saida.push(tag);
+    }
+  }
+  return saida.slice(0, 5);
+}
+
+const IDIOMAS_PT = {
+  pt: "Português", por: "Português", en: "Inglês", eng: "Inglês",
+  es: "Espanhol", spa: "Espanhol", fr: "Francês", fre: "Francês", fra: "Francês",
+  de: "Alemão", ger: "Alemão", deu: "Alemão", it: "Italiano", ita: "Italiano",
+  la: "Latim", lat: "Latim",
+};
+function metaDetalhe(livro) {
+  const itens = [];
+  if (livro.ano) itens.push(["Ano", livro.ano]);
+  const idiomas = [...new Set((livro.idiomas || [])
+    .map(i => IDIOMAS_PT[String(i).toLowerCase()]).filter(Boolean))];
+  if (idiomas.length) itens.push(["Idioma", idiomas.join(", ")]);
+  if (livro.paginas) itens.push(["Páginas", livro.paginas]);
+  if (livro.rotulo) itens.push(["Fonte", livro.rotulo]);
+  if (!itens.length) return "";
+  return '<dl class="meta-lista">' + itens.map(([rotulo, valor]) =>
+    "<div><dt>" + escapar(rotulo) + "</dt><dd>" + escapar(valor) + "</dd></div>"
+  ).join("") + "</dl>";
 }
 
 /* EPUB vem pronto da fonte. PDF: direto quando a fonte entrega;
@@ -902,22 +1019,23 @@ function botoesDownload(livro) {
   return epub + pdf;
 }
 
-function desenharDetalhe(livro, carregando) {
+function desenharDetalhe(livro) {
   const guardado = naEstante(livro);
   const autores = livro.autores && livro.autores.length
     ? '<div class="autores">' + escapar(livro.autores.join(", ")) + "</div>" : "";
-  const etiquetas = (livro.assuntos || []).map(a => "<span>" + escapar(a) + "</span>").join("");
-  const fonteLinha = escapar(livro.rotulo) + (livro.ano ? " · primeira edição " + livro.ano : "");
+  const etiquetas = assuntosPt(livro)
+    .map(a => "<span>" + escapar(a) + "</span>").join("");
+  const resumo = resumoPt(livro);
+  const tituloLongo = String(livro.titulo || "").length > 56;
   dialogo.innerHTML =
     '<button class="fechar" id="fechar" type="button" aria-label="Fechar">✕</button>' +
     '<div class="detalhe-grid">' +
       '<div class="detalhe-capa">' + capaHTML(livro) + "</div>" +
       '<div class="detalhe-corpo">' +
-        '<div class="fonte-linha">' + fonteLinha + "</div>" +
-        "<h2>" + escapar(livro.titulo) + "</h2>" + autores +
-        '<p class="resumo">' + (carregando ? "Buscando os detalhes…"
-          : escapar(livro.resumo || "Esta fonte não traz sinopse para este livro. Os detalhes completos estão na página original.")) + "</p>" +
+        '<h2' + (tituloLongo ? ' class="longo"' : "") + ">" + escapar(livro.titulo) + "</h2>" + autores +
+        (resumo ? '<p class="resumo">' + escapar(resumo) + "</p>" : "") +
         (etiquetas ? '<div class="etiquetas">' + etiquetas + "</div>" : "") +
+        metaDetalhe(livro) +
         '<div class="acoes">' +
           (livro.linkLeitura
             ? '<a class="ler" href="' + escapar(livro.linkLeitura) + '" target="_blank" rel="noopener">Ler agora ↗</a>'
@@ -934,7 +1052,7 @@ function desenharDetalhe(livro, carregando) {
     if (naEstante(livro)) lista = lista.filter(l => !(l.provedor === livro.provedor && l.id === livro.id));
     else lista.unshift(livro);
     salvarEstante(lista); atualizarContador();
-    desenharDetalhe(livro, false);
+    desenharDetalhe(livro);
     if (ultimosLivros.length) {
       const titulo = $("#titulo-secao").textContent, meta = $("#meta-secao").textContent;
       mostrarLivros(ultimosLivros, titulo, meta);
@@ -943,6 +1061,7 @@ function desenharDetalhe(livro, carregando) {
   });
 }
 dialogo.addEventListener("click", e => { if (e.target === dialogo) dialogo.close(); });
+dialogo.addEventListener("close", () => { geracaoDetalhe++; });
 
 /* ---------- rotas: landing, acervo e estante sao paginas separadas ---------- */
 function rotaDoHash() {
