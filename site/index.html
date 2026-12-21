@@ -517,7 +517,9 @@ a.livro{text-decoration:none;color:inherit}
 .conta-cartao form{display:grid;gap:1rem}
 .conta-cartao label{display:grid;gap:.4rem;font-weight:600;font-size:.95rem}
 .conta-cartao input{padding:.8rem 1rem;border:1px solid var(--linha);border-radius:10px;background:var(--fundo);color:var(--texto);font:inherit}
-.conta-erro{color:var(--destaque);min-height:1.2em;margin:0;font-size:.95rem}
+.conta-erro{color:var(--destaque);min-height:1.2em;margin:0;font-size:.95rem;line-height:1.5}
+.conta-erro.sucesso{color:var(--texto);background:var(--destaque-fundo);border:1px solid var(--linha);border-radius:12px;padding:12px 14px}
+.conta-painel .botao-principal:disabled{opacity:.65;cursor:wait;transform:none}
 .conta-nota{color:var(--texto-suave);line-height:1.6}
 .botao-link{background:none;border:0;color:var(--texto-suave);cursor:pointer;font:inherit;text-decoration:underline;padding:0;text-align:left}
 .conta-perfil{max-width:640px}
@@ -1186,14 +1188,26 @@ const guardarSessao = s => {
   desenharContaNav();
 };
 async function authFetch(caminho, corpo, metodo) {
-  const r = await fetch(SUPA_URL + caminho, {
+  let r;
+  try {
+    r = await fetch(SUPA_URL + caminho, {
     method: metodo || "POST",
     headers: { apikey: SUPA_KEY, "Content-Type": "application/json",
       ...(sessao ? { Authorization: "Bearer " + sessao.access_token } : {}) },
-    body: corpo ? JSON.stringify(corpo) : undefined,
-  });
+      body: corpo ? JSON.stringify(corpo) : undefined,
+    });
+  } catch {
+    const erro = new Error("sem conexão com o servidor de contas");
+    erro.codigo = "rede";
+    throw erro;
+  }
   const dados = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(dados.msg || dados.message || dados.error_description || "algo tropeçou, tenta de novo");
+  if (!r.ok) {
+    const erro = new Error(dados.msg || dados.message || dados.error_description || "falha sem detalhe do servidor");
+    erro.codigo = dados.error_code || dados.code || "";
+    erro.status = r.status;
+    throw erro;
+  }
   return dados;
 }
 async function sincronizarEstante() {
@@ -1269,6 +1283,7 @@ async function desenharConta() {
       '<label>Email<input required type="email" name="email" autocomplete="email" placeholder="voce@email.com"></label>' +
       '<label>Senha<input required type="password" name="senha" autocomplete="new-password" minlength="6" placeholder="Pelo menos 6 caracteres"></label>' +
       '<button class="botao-principal" type="submit">Criar minha conta</button>' +
+      '<div class="conta-rodape-form"><button class="botao-link" id="reenviar-confirmacao" type="button">Já criei conta e o email não chegou: reenviar confirmação</button></div>' +
       '<p class="conta-erro" id="erro-cadastro" role="alert"></p></form></section>' +
       "</div></div>";
     document.querySelectorAll("[data-aba]").forEach(b => b.addEventListener("click", () => {
@@ -1277,12 +1292,53 @@ async function desenharConta() {
       $("#painel-entrar").classList.toggle("ativo", b.dataset.aba === "entrar");
       $("#painel-criar").classList.toggle("ativo", b.dataset.aba === "criar");
     }));
+    const mostrarConfirmacao = email => {
+      $("#painel-criar").innerHTML =
+        "<h2>Conta criada. Falta confirmar o email.</h2>" +
+        '<p class="sub">Mandamos o link de confirmação pra <strong>' + escapar(email) + "</strong>. " +
+        "Abre esse email, toca em confirmar e depois entra aqui. Se não aparecer em alguns minutos, olha a caixa de spam.</p>" +
+        '<p class="conta-erro sucesso" id="erro-cadastro" role="status">Não precisa criar a conta de novo: ela já existe, só falta confirmar.</p>' +
+        '<div class="conta-rodape-form" style="margin-top:16px">' +
+        '<button class="botao-link" id="ir-entrar" type="button">Já confirmei, quero entrar</button>' +
+        '<button class="botao-link" id="reenviar-confirmacao" type="button">Reenviar email de confirmação</button></div>';
+      $("#ir-entrar").addEventListener("click", () => {
+        document.querySelector('[data-aba="entrar"]').click();
+        const campo = document.querySelector('#form-login [name="email"]');
+        if (campo) campo.value = email;
+      });
+      ligarReenvio(email);
+    };
+    const ligarReenvio = emailFixo => {
+      const botao = $("#reenviar-confirmacao");
+      if (!botao) return;
+      botao.addEventListener("click", async () => {
+        const email = emailFixo || document.querySelector('#form-cadastro [name="email"]').value.trim();
+        const aviso = $("#erro-cadastro");
+        if (!email) { aviso.className = "conta-erro"; aviso.textContent = "Escreve seu email aí em cima primeiro."; return; }
+        botao.disabled = true;
+        try {
+          await authFetch("/auth/v1/resend", { type: "signup", email });
+          aviso.className = "conta-erro sucesso";
+          aviso.textContent = "Email de confirmação reenviado pra " + email + ". Olha também a caixa de spam.";
+        } catch (err) {
+          aviso.className = "conta-erro";
+          aviso.textContent = traduzErroAuth(err, "reenvio");
+        } finally { botao.disabled = false; }
+      });
+    };
+    ligarReenvio(null);
     $("#form-cadastro").addEventListener("submit", async e => {
       e.preventDefault();
       const f = new FormData(e.target);
+      const botao = e.target.querySelector('[type="submit"]');
+      const aviso = $("#erro-cadastro");
+      botao.disabled = true;
+      botao.textContent = "Criando sua conta…";
+      aviso.className = "conta-erro";
+      aviso.textContent = "";
       try {
         const dados = await authFetch("/auth/v1/signup", {
-          email: f.get("email"), password: f.get("senha"),
+          email: String(f.get("email")).trim(), password: f.get("senha"),
           data: { nome: f.get("nome") },
         });
         if (dados.access_token) {
@@ -1290,11 +1346,18 @@ async function desenharConta() {
           await salvarPerfil({ nome: f.get("nome") });
           await sincronizarEstante();
           desenharConta();
+        } else if (Array.isArray(dados.identities) && dados.identities.length === 0) {
+          aviso.textContent = "Esse email já tem conta aqui. Vai em Entrar; se esqueceu a senha, usa “Esqueci minha senha”.";
+          botao.disabled = false;
+          botao.textContent = "Criar minha conta";
         } else {
-          $("#erro-cadastro").textContent =
-            "Conta criada. Confirme pelo email que chegou e depois entre aqui.";
+          mostrarConfirmacao(String(f.get("email")).trim());
         }
-      } catch (err) { $("#erro-cadastro").textContent = traduzErroAuth(err.message); }
+      } catch (err) {
+        aviso.textContent = traduzErroAuth(err, "cadastro");
+        botao.disabled = false;
+        botao.textContent = "Criar minha conta";
+      }
     });
     $("#form-login").addEventListener("submit", async e => {
       e.preventDefault();
@@ -1306,7 +1369,7 @@ async function desenharConta() {
         guardarSessao(dados);
         await sincronizarEstante();
         desenharConta();
-      } catch (err) { $("#erro-login").textContent = traduzErroAuth(err.message); }
+      } catch (err) { $("#erro-login").textContent = traduzErroAuth(err, "login"); }
     });
     $("#esqueci").addEventListener("click", async () => {
       const email = document.querySelector('#form-login [name="email"]').value;
@@ -1314,7 +1377,7 @@ async function desenharConta() {
       try {
         await authFetch("/auth/v1/recover", { email });
         $("#erro-login").textContent = "Se esse email tiver conta, o link de recuperação já saiu pra ele.";
-      } catch (err) { $("#erro-login").textContent = traduzErroAuth(err.message); }
+      } catch (err) { $("#erro-login").textContent = traduzErroAuth(err, "recuperacao"); }
     });
     return;
   }
@@ -1358,7 +1421,7 @@ async function desenharConta() {
     try {
       await salvarPerfil({ nome: f.get("nome"), kindle_email: f.get("kindle") || null });
       $("#erro-perfil").textContent = "Salvo.";
-    } catch (err) { $("#erro-perfil").textContent = traduzErroAuth(err.message); }
+    } catch (err) { $("#erro-perfil").textContent = traduzErroAuth(err, "perfil"); }
   });
   const copiar = $("#copiar-remetente");
   if (copiar) copiar.addEventListener("click", async () => {
@@ -1380,14 +1443,36 @@ async function salvarPerfil(campos) {
   });
   if (!r.ok) throw new Error("não consegui salvar agora");
 }
-function traduzErroAuth(msg) {
-  const m = String(msg || "").toLowerCase();
+function traduzErroAuth(err, contexto) {
+  const m = String((err && err.message) || err || "").toLowerCase();
+  const codigo = String((err && err.codigo) || "").toLowerCase();
+  if (codigo === "rede" || m.includes("failed to fetch") || m.includes("sem conexão"))
+    return "Não consegui falar com o servidor de contas e não sei se o pedido chegou. Confere sua internet; se já tinha tentado, procura o email de confirmação (inclusive no spam) antes de criar de novo.";
+  if (codigo === "over_email_send_rate_limit" || m.includes("only request this after") || m.includes("rate limit")) {
+    const seg = (m.match(/after (\d+) seconds/) || [])[1];
+    const espera = seg ? " Espera " + seg + " segundos antes de pedir outro email." : " Espera um minuto antes de pedir outro email.";
+    if (contexto === "cadastro")
+      return "O email de confirmação já tinha acabado de sair, então o servidor barrou um segundo envio." + espera +
+        " Sua conta pode já estar criada: procura o email de confirmação (inclusive no spam) e confirma por ele, sem criar de novo.";
+    return "Você pediu email há pouco e o servidor barrou outro envio tão cedo." + espera +
+      " Procura o email que já saiu, inclusive na caixa de spam.";
+  }
+  if (codigo === "email_not_confirmed" || m.includes("email not confirmed"))
+    return "Sua conta existe, mas o email ainda não foi confirmado. Abre o email de confirmação que mandamos (olha o spam) ou reenvia em Criar conta.";
   if (m.includes("invalid login")) return "Email ou senha não conferem.";
-  if (m.includes("already registered") || m.includes("already been registered"))
-    return "Esse email já tem conta. Entra ali do lado.";
-  if (m.includes("password")) return "Senha curta demais: pelo menos 6 caracteres.";
-  if (m.includes("email")) return "Confere o email e tenta de novo.";
-  return "Algo tropeçou aqui. Tenta de novo em instantes.";
+  if (codigo === "user_already_exists" || m.includes("already registered") || m.includes("already been registered"))
+    return "Esse email já tem conta. Entra ali do lado; se esqueceu a senha, usa “Esqueci minha senha”.";
+  if (codigo === "weak_password" || m.includes("password should") || m.includes("password is too") || m.includes("weak password"))
+    return "Essa senha foi recusada por ser fraca ou curta. Usa pelo menos 6 caracteres, misturando letras e números.";
+  if (codigo === "email_address_invalid" || m.includes("invalid email") || m.includes("unable to validate email"))
+    return "Esse email não foi aceito. Confere se digitou certinho, sem espaço no começo ou no fim.";
+  if (m.includes("error sending") || m.includes("confirmation email") || codigo === "unexpected_failure")
+    return "O servidor tropeçou ao mandar o email de confirmação. Sua conta pode ter sido criada mesmo assim: espera um minuto e usa “reenviar confirmação” aqui embaixo, sem criar outra conta.";
+  if (codigo === "signup_disabled" || m.includes("signups not allowed"))
+    return "A criação de contas está pausada neste momento. Tenta de novo mais tarde.";
+  return "O servidor de contas recusou sem explicar o motivo (código " +
+    ((err && (err.codigo || err.status)) || "desconhecido") +
+    "). Espera um minuto e tenta de novo; se repetir, me avisa com esse código.";
 }
 
 aplicarRota();
