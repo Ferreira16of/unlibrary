@@ -389,6 +389,9 @@ def fonte(tam, bold=True):
     return ImageFont.load_default()
 
 def capa(livro, caminho):
+    import capas as capas_v2
+    return capas_v2.gerar(livro[1], livro[2], livro[3], livro[4], caminho)
+def capa_antiga(livro, caminho):
     slug,titulo,autor,ano,bg,ac,motivo = livro[1],livro[2],livro[3],livro[4],livro[6],livro[7],livro[8]
     W,H = 1600,2400
     img = Image.new("RGB",(W,H),bg); d = ImageDraw.Draw(img,"RGBA")
@@ -579,14 +582,12 @@ def gerar_pdf(livro, caps, capa_jpg, destino):
         for i in range(p*39,min((p+1)*39,len(toc_linhas))):
             t=toc_linhas[i][:62]
             linhas.append(("F3",11.5,M,yy,t))
-            linhas.append(("F3",11.5,W-M-30,yy,str(cap_pagina[i]+offset)))
             yy-=19
         conteudo="\n".join("BT /%s %s Tf 0.12 0.12 0.10 rg %s %s Td (%s) Tj ET"%(f,tam,x,yy2,esc(tx)) for f,tam,x,yy2,tx in linhas)
         nova_pagina(conteudo)
     # corpo
     for n,pagina in enumerate(paginas,1):
         linhas=list(pagina)
-        linhas.append(("F3",9,M,44,f"{titulo} — {n+offset}"))
         conteudo="\n".join("BT /%s %s Tf 0.13 0.13 0.11 rg %s %s Td (%s) Tj ET"%(f,tam,x,yy,esc(tx)) for f,tam,x,yy,tx in linhas)
         nova_pagina(conteudo)
     objetos[paginas_id-1]=("<< /Type /Pages /Kids [%s] /Count %d >>"%(" ".join(f"{i} 0 R" for i in ids),len(ids))).encode()

@@ -713,7 +713,6 @@ const PRATELEIRA = [
   livroGut("42942", "O primo Basílio", "Eça de Queiroz", 1878, "/edicoes/o-primo-basilio-capa.jpg", "https://www.gutenberg.org/ebooks/42942.epub3.images", null, "https://www.gutenberg.org/ebooks/42942.html.images"),
   livroGut("33056", "Histórias sem data", "Machado de Assis", 1884, "/edicoes/historias-sem-data-capa.jpg", "https://www.gutenberg.org/ebooks/33056.epub3.images", null, "https://www.gutenberg.org/ebooks/33056.html.images"),
   livroGut("31347", "Contos", "Eça de Queiroz", null, "/edicoes/contos-eca-capa.jpg", "https://www.gutenberg.org/ebooks/31347.epub3.images", null, "https://www.gutenberg.org/ebooks/31347.html.images"),
-  livroGut("31552", "Novo dicionário da língua portuguesa", "Cândido de Figueiredo", null, "/edicoes/novo-dicionario-capa.jpg", "https://www.gutenberg.org/ebooks/31552.epub3.images", "https://www.gutenberg.org/files/31552/31552-pdf.pdf", "https://www.gutenberg.org/ebooks/31552.html.images"),
 ];
 
 /* ---------- tema: automatico / escuro / claro ---------- */
@@ -996,7 +995,6 @@ function metaDetalhe(livro) {
   const idiomas = [...new Set((livro.idiomas || [])
     .map(i => IDIOMAS_PT[String(i).toLowerCase()]).filter(Boolean))];
   if (idiomas.length) itens.push(["Idioma", idiomas.join(", ")]);
-  if (livro.paginas) itens.push(["Páginas", livro.paginas]);
   if (livro.rotulo) itens.push(["Fonte", livro.rotulo]);
   if (!itens.length) return "";
   return '<dl class="meta-lista">' + itens.map(([rotulo, valor]) =>
@@ -1029,7 +1027,8 @@ function botoesDownload(livro) {
   } else {
     pdf = '<button class="baixar desligado" type="button" disabled title="Esta fonte não entrega PDF deste livro">PDF indisponível</button>';
   }
-  return modernizada + epub + pdf;
+  if (modernizada) return modernizada;
+  return epub + pdf;
 }
 
 function desenharDetalhe(livro) {
@@ -1050,13 +1049,14 @@ function desenharDetalhe(livro) {
         (etiquetas ? '<div class="etiquetas">' + etiquetas + "</div>" : "") +
         metaDetalhe(livro) +
         '<div class="acoes">' +
-          (livro.linkLeitura
+          (livro.linkLeitura && !EDICOES_MODERNIZADAS[String(livro.id)]
             ? '<a class="ler" href="' + escapar(livro.linkLeitura) + '" target="_blank" rel="noopener">Ler agora ↗</a>'
             : "") +
           botoesDownload(livro) +
           '<button class="guardar" id="guardar" type="button" aria-pressed="' + guardado + '">' +
             (guardado ? "★ Na minha estante" : "☆ Guardar na estante") + "</button>" +
-          '<a class="fonte" href="' + escapar(livro.linkFonte) + '" target="_blank" rel="noopener">Ver na fonte ↗</a>' +
+          (EDICOES_MODERNIZADAS[String(livro.id)] ? "" :
+            '<a class="fonte" href="' + escapar(livro.linkFonte) + '" target="_blank" rel="noopener">Ver na fonte ↗</a>') +
         "</div>" +
       "</div></div>";
   $("#fechar").addEventListener("click", () => dialogo.close());
