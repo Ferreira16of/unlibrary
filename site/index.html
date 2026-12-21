@@ -16,14 +16,14 @@
 <meta property="og:site_name" content="UnLibrary">
 <meta property="og:locale" content="pt_BR">
 <meta property="og:title" content="UnLibrary — clássicos em português de hoje">
-<meta property="og:description" content="Machado, Eça, Grimm, Poe e muito mais: clássicos modernizados pra baixar em EPUB e PDF ou mandar pro Kindle.">
+<meta property="og:description" content="Machado, Eça, Grimm, Poe e muito mais: clássicos modernizados pra baixar em EPUB e PDF ou ler no Kindle.">
 <meta property="og:url" content="https://unlib.vercel.app/">
 <meta property="og:image" content="https://unlib.vercel.app/compartilhar.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="UnLibrary — clássicos em português de hoje">
-<meta name="twitter:description" content="Clássicos modernizados pra baixar em EPUB e PDF ou mandar pro Kindle.">
+<meta name="twitter:description" content="Clássicos modernizados pra baixar em EPUB e PDF ou ler no Kindle.">
 <meta name="twitter:image" content="https://unlib.vercel.app/compartilhar.jpg">
 
 <script>
@@ -915,7 +915,7 @@ a.livro{text-decoration:none;color:inherit}
     <div class="cabeca-pagina">
       <p class="sobrelinha">Conta</p>
       <h1>Sua <em>conta</em>.</h1>
-      <p>Estante em qualquer aparelho e livros direto no seu Kindle.</p>
+      <p>Estante em qualquer aparelho e EPUB por email pra ler no Kindle ou onde quiser.</p>
     </div>
     <div id="conteudo-conta" aria-live="polite"></div>
   </main>
@@ -1175,7 +1175,7 @@ function desenharLivro(slug) {
           '<a class="botao-secundario" href="' + escapar(pdfDe(l)) + '" download>Baixar PDF</a>' +
           '<button class="botao-secundario" id="guardar" type="button">' +
             (guardado ? "★ Na sua estante" : "Guardar na estante") + "</button>" +
-          '<button class="botao-secundario" id="enviar-kindle" type="button">Enviar pro meu Kindle</button>' +
+          '<button class="botao-secundario" id="enviar-kindle" type="button">Receber EPUB por email</button>' +
         "</div>" +
         '<p class="livro-nota">EPUB para Kindle e leitores digitais · PDF para ler ou imprimir · sem cadastro</p>' +
         ((l.nivel || l.idade || l.indicado)
@@ -1206,19 +1206,14 @@ function desenharLivro(slug) {
       const r = await fetch(SUPA_URL + "/rest/v1/perfis?select=*&id=eq." + sessao.user.id, {
         headers: { apikey: SUPA_KEY, Authorization: "Bearer " + sessao.access_token } });
       const perfil = r.ok ? (await r.json())[0] : null;
-      if (!perfil || !perfil.kindle_email) {
-        botao.disabled = false; botao.textContent = "Enviar pro meu Kindle";
-        location.hash = "#/conta";
-        return;
-      }
       const envio = await fetch("/api/enviar-kindle", {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ slug: l.slug, titulo: l.titulo,
-          kindleEmail: perfil.kindle_email, copiaEmail: !!perfil.copia_email,
+          kindleEmail: perfil ? perfil.kindle_email : null,
           emailPessoal: sessao.user.email }),
       });
       const dados = await envio.json().catch(() => ({}));
-      botao.textContent = envio.ok ? "Enviado pro seu Kindle ✓" : (dados.erro || "Não consegui enviar agora");
+      botao.textContent = envio.ok ? "Link enviado pro seu email ✓" : (dados.erro || "Não consegui enviar agora");
       botao.disabled = false;
     } catch {
       botao.disabled = false; botao.textContent = "Não consegui enviar agora";
@@ -1364,7 +1359,7 @@ async function desenharConta() {
       '<p class="conta-erro" id="erro-login" role="alert"></p></form></section>' +
       "</div>" +
       '<p class="conta-nota">Com conta, sua estante acompanha você em qualquer aparelho e você pode ' +
-      "receber os livros direto no seu Kindle.</p>";
+      "receber o EPUB por email e ler no Kindle ou onde quiser.</p>";
     $("#form-cadastro").addEventListener("submit", async e => {
       e.preventDefault();
       const f = new FormData(e.target);
@@ -1422,9 +1417,8 @@ async function desenharConta() {
     '<label>Nome<input name="nome" value="' + escapar(nome) + '" autocomplete="name"></label>' +
     '<label>Email do seu Kindle<input name="kindle" type="email" value="' +
       escapar(perfil.kindle_email || "") + '" placeholder="seunome@kindle.com"></label>' +
-    '<label class="conta-check"><input type="checkbox" name="copia" ' +
-      (perfil.copia_email ? "checked" : "") +
-      "> Enviar cópia pro meu email pessoal</label>" +
+    '<p class="conta-nota">O link do EPUB chega sempre no email da sua conta. ' +
+      'O email do Kindle fica salvo aqui pra entrega direta quando ela estiver disponível.</p>' +
     '<div class="tutorial-kindle"><h3>Como ligar seu Kindle</h3><ol>' +
     '<li>Abra <a href="https://www.amazon.com.br/hz/mycd/preferences/myx#/home/settings/payment" target="_blank" rel="noopener">as preferências da sua conta Amazon</a> e entre com a conta ligada ao seu Kindle.</li>' +
     "<li>Desça até <strong>“Lista de e-mails aprovados para o envio de documentos pessoais”</strong>, toque em <strong>“Adicionar um novo endereço de e-mail”</strong> e adicione o nosso endereço de envio" +
@@ -1434,7 +1428,7 @@ async function desenharConta() {
       : " (ele aparece aqui assim que o envio for ligado)") +
     ".</li>" +
     "<li>Na mesma página, suba até <strong>“Endereço de e-mail do Kindle”</strong>, copie o email do seu Kindle e cole no campo aqui de cima. Depois toque em Salvar.</li>" +
-    "<li>Pronto: em qualquer livro, toque em <strong>“Enviar pro meu Kindle”</strong> e ele chega na sua biblioteca do Kindle.</li>" +
+    "<li>Pronto: em qualquer livro, toque em <strong>“Receber EPUB por email”</strong>. O link chega no email da sua conta; baixe o arquivo e abra no app Kindle ou use o “Enviar para o Kindle” a partir dele.</li>" +
     "</ol></div>" +
     '<button class="botao-principal" type="submit">Salvar</button>' +
     '<p class="conta-erro" id="erro-perfil" role="alert"></p></form>' +
@@ -1445,7 +1439,7 @@ async function desenharConta() {
     e.preventDefault();
     const f = new FormData(e.target);
     try {
-      await salvarPerfil({ nome: f.get("nome"), kindle_email: f.get("kindle") || null, copia_email: !!f.get("copia") });
+      await salvarPerfil({ nome: f.get("nome"), kindle_email: f.get("kindle") || null });
       $("#erro-perfil").textContent = "Salvo.";
     } catch (err) { $("#erro-perfil").textContent = traduzErroAuth(err.message); }
   });
