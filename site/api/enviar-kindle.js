@@ -5,6 +5,8 @@
 // este. Enquanto as variáveis MS_CLIENT_ID/MS_REFRESH_TOKEN não estiverem
 // ligadas no Vercel, cai para o link por email via EmailJS e a resposta
 // declara direto:false, para a interface nunca prometer o que não fez.
+import { modeloEmail, escaparHtml } from "./_modelo-email.js";
+
 const REMETENTE_NOME = "UnLibrary • your Classic Book, on your Kindle";
 
 async function tokenGraph() {
@@ -54,7 +56,7 @@ async function enviarDiretoKindle({ kindleEmail, titulo, slug, base }) {
   return { ok: true, direto: true };
 }
 
-async function enviarLinkEmail({ para, assunto, mensagem }) {
+async function enviarLinkEmail({ para, assunto, mensagem, mensagemHtml }) {
   const r = await fetch("https://api.emailjs.com/api/v1.0/email/send", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -63,7 +65,7 @@ async function enviarLinkEmail({ para, assunto, mensagem }) {
       template_id: process.env.EMAILJS_TEMPLATE_ID || "template_iq9fbpr",
       user_id: process.env.EMAILJS_PUBLIC_KEY,
       accessToken: process.env.EMAILJS_PRIVATE_KEY,
-      template_params: { to_email: para, subject: assunto, message: mensagem },
+      template_params: { to_email: para, subject: assunto, message: mensagem, message_html: mensagemHtml || "" },
     }),
   });
   return r.ok;
@@ -96,7 +98,13 @@ export default async function handler(req, res) {
   }
   const link = `${base}/edicoes/${encodeURIComponent(slug)}-modernizado.epub`;
   const mensagem = `Seu livro da UnLibrary: ${nome}.\n\nBaixe o EPUB aqui:\n${link}\n\nBoa leitura!`;
-  const ok = await enviarLinkEmail({ para: emailPessoal, assunto: nome, mensagem });
+  const mensagemHtml = modeloEmail({
+    sobrelinha: "Seu livro chegou", titulo: nome, tituloDestaque: "",
+    corpo: "Edição em português de hoje, com capa nova. Baixa o EPUB e abre no app Kindle ou manda pro seu aparelho. <strong style=\"color:#ece5d3\">Boa leitura!</strong>",
+    botao: "Baixar o EPUB", link,
+    nota: "Você pediu este livro na UnLibrary. Se não foi você, ignora este email.",
+  });
+  const ok = await enviarLinkEmail({ para: emailPessoal, assunto: nome, mensagem, mensagemHtml });
   if (!ok) return res.status(502).json({ erro: "O envio tropeçou agora. Tenta de novo em instantes." });
   return res.status(200).json({ ok: true, direto: false });
 }

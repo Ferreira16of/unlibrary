@@ -530,6 +530,36 @@ a.livro{text-decoration:none;color:inherit}
 .tutorial-kindle ol{margin:0;padding-left:1.3rem;line-height:1.7}
 .conta-check{display:flex!important;grid-template-columns:none;align-items:center;gap:.6rem;font-weight:500}
 .conta-check input{width:auto}
+
+/* ---------- confirmação de email: carta lacrada ---------- */
+.confirmacao{animation:entra .45s cubic-bezier(.22,1,.36,1)}
+.confirmacao .sobrelinha{font-family:"IBM Plex Mono",monospace;font-size:11.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--destaque);margin:0 0 14px}
+.confirmacao h2{font-family:"Fraunces",serif;font-weight:900;font-size:clamp(32px,4.4vw,42px);line-height:1.03;letter-spacing:-.025em;margin:0 0 16px;max-width:13ch}
+.confirmacao h2 em{font-style:italic;font-weight:700;color:var(--destaque)}
+.carta{position:relative;margin:26px 0 8px;padding:30px 26px 26px;border:1px solid var(--linha);border-radius:6px;background:var(--capa-fundo);overflow:hidden;text-align:center}
+.carta::before,.carta::after{content:"";position:absolute;top:0;width:62%;height:64%;border-bottom:1px solid var(--linha);pointer-events:none}
+.carta::before{left:0;transform-origin:top left;transform:rotate(24deg);background:color-mix(in srgb,var(--superficie) 55%,transparent)}
+.carta::after{right:0;transform-origin:top right;transform:rotate(-24deg);background:color-mix(in srgb,var(--superficie) 55%,transparent)}
+.carta .selo{position:relative;z-index:1;width:64px;height:64px;margin:6px auto 16px;border-radius:50%;display:grid;place-items:center;background:var(--destaque-fundo);color:var(--destaque-texto);font-family:"Fraunces",serif;font-style:italic;font-weight:900;font-size:24px;box-shadow:0 12px 24px -10px rgba(0,0,0,.55),inset 0 0 0 2px color-mix(in srgb,var(--destaque-texto) 35%,transparent)}
+.carta p{position:relative;z-index:1;margin:0;color:var(--texto-suave);font-size:15.5px;line-height:1.6}
+.carta .destino{display:block;margin-top:10px;font-family:"IBM Plex Mono",monospace;font-size:14.5px;color:var(--texto);overflow-wrap:anywhere}
+.confirmacao-passos{list-style:none;margin:24px 0 0;padding:0;display:grid;gap:0}
+.confirmacao-passos li{display:flex;gap:16px;align-items:baseline;padding:13px 2px;border-top:1px solid var(--linha);color:var(--texto-suave);font-size:15.5px;line-height:1.55}
+.confirmacao-passos li:last-child{border-bottom:1px solid var(--linha)}
+.confirmacao-passos .num{font-family:"Fraunces",serif;font-style:italic;font-weight:700;font-size:24px;line-height:1;color:var(--destaque);flex:none;width:26px}
+.confirmacao-passos strong{color:var(--texto);font-weight:600}
+.confirmacao-nota{margin:18px 0 0;padding:14px 16px;border-left:3px solid var(--destaque);background:var(--superficie-2);border-radius:0 12px 12px 0;color:var(--texto-suave);font-size:14.5px;line-height:1.6}
+.confirmacao-nota strong{color:var(--texto)}
+.confirmacao-acoes{display:grid;gap:12px;margin-top:26px}
+.confirmacao-acoes .botao-principal,.confirmacao-acoes .botao-secundario{width:100%;text-align:center;padding:16px 20px}
+.confirmacao-acoes button:disabled{opacity:.6;cursor:wait;transform:none}
+.confirmacao-status{min-height:1.5em;margin:14px 0 0;font-size:14.5px;line-height:1.55;color:var(--destaque);text-align:center}
+.confirmacao-status.sucesso{color:var(--texto-suave)}
+.reenvio-linha{display:flex;align-items:center;gap:14px;margin-top:18px;color:var(--texto-suave);font-size:14.5px}
+.reenvio-linha::before,.reenvio-linha::after{content:"";flex:1;border-top:1px solid var(--linha)}
+.reenvio-linha button{background:none;border:0;padding:6px 2px;font:inherit;font-weight:600;color:var(--texto);text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--destaque);white-space:nowrap}
+.reenvio-linha button:hover{color:var(--destaque)}
+@media(max-width:560px){.carta{padding:26px 18px 22px}.reenvio-linha{font-size:13.5px;gap:10px}}
 </style>
 </head>
 <body>
@@ -1283,7 +1313,7 @@ async function desenharConta() {
       '<label>Email<input required type="email" name="email" autocomplete="email" placeholder="voce@email.com"></label>' +
       '<label>Senha<input required type="password" name="senha" autocomplete="new-password" minlength="6" placeholder="Pelo menos 6 caracteres"></label>' +
       '<button class="botao-principal" type="submit">Criar minha conta</button>' +
-      '<div class="conta-rodape-form"><button class="botao-link" id="reenviar-confirmacao" type="button">Já criei conta e o email não chegou: reenviar confirmação</button></div>' +
+      '<div class="reenvio-linha"><span>Já tem conta e o email não chegou?</span><button id="reenviar-confirmacao" type="button">Reenviar confirmação</button></div>' +
       '<p class="conta-erro" id="erro-cadastro" role="alert"></p></form></section>' +
       "</div></div>";
     document.querySelectorAll("[data-aba]").forEach(b => b.addEventListener("click", () => {
@@ -1294,13 +1324,21 @@ async function desenharConta() {
     }));
     const mostrarConfirmacao = email => {
       $("#painel-criar").innerHTML =
-        "<h2>Conta criada. Falta confirmar o email.</h2>" +
-        '<p class="sub">Mandamos o link de confirmação pra <strong>' + escapar(email) + "</strong>. " +
-        "Abre esse email, toca em confirmar e depois entra aqui. Se não aparecer em alguns minutos, olha a caixa de spam.</p>" +
-        '<p class="conta-erro sucesso" id="erro-cadastro" role="status">Não precisa criar a conta de novo: ela já existe, só falta confirmar.</p>' +
-        '<div class="conta-rodape-form" style="margin-top:16px">' +
-        '<button class="botao-link" id="ir-entrar" type="button">Já confirmei, quero entrar</button>' +
-        '<button class="botao-link" id="reenviar-confirmacao" type="button">Reenviar email de confirmação</button></div>';
+        '<div class="confirmacao">' +
+        '<p class="sobrelinha">Falta um toque</p>' +
+        "<h2>Conta criada. <em>Confirma o email</em> e a estante é sua.</h2>" +
+        '<div class="carta"><div class="selo" aria-hidden="true">Un</div>' +
+        "<p>A carta de confirmação saiu pra" +
+        '<span class="destino">' + escapar(email) + "</span></p></div>" +
+        '<ol class="confirmacao-passos">' +
+        "<li><span class=\"num\">1</span><span>Abre esse email, o remetente é a <strong>UnLibrary</strong>.</span></li>" +
+        "<li><span class=\"num\">2</span><span>Toca em <strong>confirmar</strong>, sem pressa, o link fica te esperando.</span></li>" +
+        "<li><span class=\"num\">3</span><span>Volta aqui e entra. Se não aparecer em alguns minutos, olha a <strong>caixa de spam</strong>.</span></li></ol>" +
+        '<p class="confirmacao-nota"><strong>Não precisa criar de novo.</strong> Sua conta já existe, só falta esse toque pra ela abrir.</p>' +
+        '<div class="confirmacao-acoes">' +
+        '<button class="botao-principal" id="ir-entrar" type="button">Já confirmei, quero entrar</button>' +
+        '<button class="botao-secundario" id="reenviar-confirmacao" type="button">Reenviar email de confirmação</button></div>' +
+        '<p class="confirmacao-status" id="erro-cadastro" role="status"></p></div>';
       $("#ir-entrar").addEventListener("click", () => {
         document.querySelector('[data-aba="entrar"]').click();
         const campo = document.querySelector('#form-login [name="email"]');
@@ -1314,16 +1352,20 @@ async function desenharConta() {
       botao.addEventListener("click", async () => {
         const email = emailFixo || document.querySelector('#form-cadastro [name="email"]').value.trim();
         const aviso = $("#erro-cadastro");
-        if (!email) { aviso.className = "conta-erro"; aviso.textContent = "Escreve seu email aí em cima primeiro."; return; }
+        const naConfirmacao = !!aviso.closest(".confirmacao");
+        const classeBase = naConfirmacao ? "confirmacao-status" : "conta-erro";
+        if (!email) { aviso.className = classeBase; aviso.textContent = "Escreve seu email aí em cima primeiro."; return; }
+        const rotulo = botao.textContent;
         botao.disabled = true;
+        botao.textContent = "Reenviando…";
         try {
           await authFetch("/auth/v1/resend", { type: "signup", email });
-          aviso.className = "conta-erro sucesso";
-          aviso.textContent = "Email de confirmação reenviado pra " + email + ". Olha também a caixa de spam.";
+          aviso.className = classeBase + " sucesso";
+          aviso.textContent = "Pronto, confirmação reenviada pra " + email + ". Olha também a caixa de spam.";
         } catch (err) {
-          aviso.className = "conta-erro";
+          aviso.className = classeBase;
           aviso.textContent = traduzErroAuth(err, "reenvio");
-        } finally { botao.disabled = false; }
+        } finally { botao.disabled = false; botao.textContent = rotulo; }
       });
     };
     ligarReenvio(null);

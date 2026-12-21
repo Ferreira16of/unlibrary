@@ -1,30 +1,40 @@
 // Hook de email do Supabase Auth: recebe confirmação, convite, recuperação,
 // magic link e troca de email, verifica a assinatura e envia pelo EmailJS
-// (serviço Outlook envios.unlibrary@outlook.com). O template do EmailJS usa
-// {{message}} em texto, então o corpo vai em texto com o link, sem HTML.
+// (serviço Outlook envios.unlibrary@outlook.com, nome de exibição
+// "UnLibrary • your Classic Book, on your Kindle").
+// Manda o corpo bonito em message_html e o texto puro em message; o
+// template do EmailJS mostra o HTML quando ele existe
+// ({{#message_html}}{{{message_html}}}{{/message_html}}{{^message_html}}{{message}}{{/message_html}}).
 import crypto from "node:crypto";
+import { modeloEmail, escaparHtml } from "./_modelo-email.js";
 
 const SUPABASE_URL = "https://ysfpkfqoxuzykftohzpg.supabase.co";
 
 const TEXTOS = {
-  signup: ["Confirme sua conta na UnLibrary", "Falta um toque pra sua estante",
-    "Você criou uma conta na UnLibrary. Confirme o email pra guardar livros na sua estante e mandar suas leituras pro Kindle.",
-    "Confirmar minha conta"],
-  invite: ["Você foi convidado pra UnLibrary", "Um convite pra ler os clássicos",
-    "Alguém te convidou pra UnLibrary: clássicos em português de hoje, com capa nova, pra baixar em EPUB e PDF ou mandar direto pro Kindle. Aceite o convite e crie sua senha.",
-    "Aceitar o convite"],
-  recovery: ["Redefinir sua senha da UnLibrary", "Senha nova, leitura de volta",
-    "Você pediu pra redefinir a senha da sua conta na UnLibrary. Toque no botão, escolha a senha nova e volte pra sua estante.",
-    "Criar senha nova"],
-  magiclink: ["Seu link de entrada na UnLibrary", "Entre sem senha",
-    "Toque no botão pra entrar na sua conta da UnLibrary. O link vale por pouco tempo e só funciona uma vez.",
-    "Entrar na UnLibrary"],
-  email_change: ["Confirme a troca de email na UnLibrary", "Confirme seu email novo",
-    "Você pediu pra trocar o email da sua conta na UnLibrary. Confirme pra concluir a troca.",
-    "Confirmar troca de email"],
-  reauthentication: ["Seu código da UnLibrary", "Confirme que é você",
-    "Use o código abaixo pra confirmar esta ação na sua conta da UnLibrary.",
-    null],
+  signup: { assunto: "Falta um toque: confirme sua conta na UnLibrary",
+    sobrelinha: "Falta um toque", titulo: "Conta criada.", destaque: "Confirma o email e a estante é sua.",
+    corpo: "Sua conta na UnLibrary já existe. Confirma o email pra guardar livros na sua estante e mandar suas leituras pro Kindle.",
+    botao: "Confirmar minha conta" },
+  invite: { assunto: "Você foi convidado pra UnLibrary",
+    sobrelinha: "Um convite", titulo: "Os clássicos,", destaque: "na sua estante.",
+    corpo: "Alguém te convidou pra UnLibrary: clássicos em português de hoje, com capa nova, pra baixar em EPUB e PDF ou ler no Kindle. Aceita o convite e cria sua senha.",
+    botao: "Aceitar o convite" },
+  recovery: { assunto: "Senha nova pra voltar à sua estante · UnLibrary",
+    sobrelinha: "Senha nova", titulo: "Esqueceu a senha?", destaque: "A gente resolve.",
+    corpo: "Você pediu pra redefinir a senha da sua conta na UnLibrary. Toca no botão, escolhe a senha nova e volta pra sua estante.",
+    botao: "Criar senha nova" },
+  magiclink: { assunto: "Seu link de entrada na UnLibrary",
+    sobrelinha: "Entrada direta", titulo: "Entre", destaque: "sem senha.",
+    corpo: "Toca no botão pra entrar na sua conta da UnLibrary. O link vale por pouco tempo e só funciona uma vez.",
+    botao: "Entrar na UnLibrary" },
+  email_change: { assunto: "Confirme a troca de email na UnLibrary",
+    sobrelinha: "Troca de email", titulo: "Confirme", destaque: "seu email novo.",
+    corpo: "Você pediu pra trocar o email da sua conta na UnLibrary. Confirma pra concluir a troca.",
+    botao: "Confirmar troca de email" },
+  reauthentication: { assunto: "Seu código da UnLibrary",
+    sobrelinha: "Confirmação", titulo: "Confirme", destaque: "que é você.",
+    corpo: "Usa o código abaixo pra confirmar esta ação na sua conta da UnLibrary.",
+    botao: null },
 };
 
 function assinaturaValida(req, corpoBruto) {
@@ -55,14 +65,24 @@ export default async function handler(req, res) {
   }
   const { user, email_data: dados } = JSON.parse(corpoBruto);
   const tipo = dados.email_action_type;
-  const [assunto, titulo, corpo, botao] = TEXTOS[tipo] || TEXTOS.signup;
+  const texto = TEXTOS[tipo] || TEXTOS.signup;
   const destino = dados.email_new || user.email;
   const link = dados.token_hash
     ? `${SUPABASE_URL}/auth/v1/verify?token=${encodeURIComponent(dados.token_hash)}&type=${encodeURIComponent(tipo)}&redirect_to=${encodeURIComponent(dados.redirect_to || "https://unlib.vercel.app")}`
     : null;
-  const mensagem = botao && link
-    ? `${titulo}\n\n${corpo}\n\n${botao}:\n${link}\n\nSe não foi você que pediu, ignore este email — nada muda na sua conta.`
-    : `${titulo}\n\n${corpo}\n\nCódigo: ${dados.token || ""}\n\nSe não foi você que pediu, ignore este email — nada muda na sua conta.`;
+  const nome = ((user.user_metadata || {}).nome || "").trim().split(" ")[0];
+  const saudacao = nome ? `Oi, ${nome}. ` : "";
+  const corpoHtml = escaparHtml(saudacao + texto.corpo) +
+    (!texto.botao && dados.token
+      ? `<br><br><span style="font-family:'Courier New',monospace;font-size:30px;letter-spacing:6px;color:#ece5d3">${escaparHtml(dados.token)}</span>`
+      : "");
+  const mensagemHtml = modeloEmail({
+    sobrelinha: texto.sobrelinha, titulo: texto.titulo, tituloDestaque: texto.destaque,
+    corpo: corpoHtml, botao: texto.botao, link,
+  });
+  const mensagem = texto.botao && link
+    ? `${texto.titulo} ${texto.destaque}\n\n${saudacao}${texto.corpo}\n\n${texto.botao}:\n${link}\n\nSe não foi você que pediu, ignora este email. Nada muda na sua conta.`
+    : `${texto.titulo} ${texto.destaque}\n\n${saudacao}${texto.corpo}\n\nCódigo: ${dados.token || ""}\n\nSe não foi você que pediu, ignora este email. Nada muda na sua conta.`;
   const resposta = await fetch("https://api.emailjs.com/api/v1.0/email/send", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -71,7 +91,7 @@ export default async function handler(req, res) {
       template_id: process.env.EMAILJS_TEMPLATE_ID || "template_iq9fbpr",
       user_id: process.env.EMAILJS_PUBLIC_KEY,
       accessToken: process.env.EMAILJS_PRIVATE_KEY,
-      template_params: { to_email: destino, subject: assunto, message: mensagem },
+      template_params: { to_email: destino, subject: texto.assunto, message: mensagem, message_html: mensagemHtml },
     }),
   });
   if (!resposta.ok) {
