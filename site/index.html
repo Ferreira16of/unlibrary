@@ -6,13 +6,290 @@
 <title>UnLibrary — clássicos a uma busca de distância</title>
 <meta name="description" content="Clássicos em português de hoje: busque, abra cada livro e monte sua estante.">
 <script>
-/* Tema antes da pintura: automatico segue o sistema; escolha manual fica salva. */
-(function () {
+"use strict";
+/* UnLibrary — coleção editada pela casa. A busca enxerga só os livros
+   da coleção; cada livro tem página própria rica em informações. */
+const SUPA_URL = "https://ysfpkfqoxuzykftohzpg.supabase.co";
+const SUPA_KEY = "sb_publishable_dX50EJ1g8dDOIUnXpt5ZMQ_GOrvXbIQ";
+
+const $ = s => document.querySelector(s);
+let CATALOGO = [];
+let rotaAtual = "inicio";
+
+/* ---------- tema ---------- */
+const MODOS_TEMA = ["automatico", "escuro", "claro"];
+const ROTULOS_TEMA = { automatico: "Automático", escuro: "Escuro", claro: "Claro" };
+function modoTemaAtual() {
   try {
-    var salvo = localStorage.getItem("unlibrary-tema");
-    if (salvo === "claro" || salvo === "escuro") document.documentElement.dataset.tema = salvo;
-  } catch (e) {}
-})();
+    const salvo = localStorage.getItem("unlibrary-tema");
+    return MODOS_TEMA.includes(salvo) ? salvo : "automatico";
+  } catch { return "automatico"; }
+}
+function aplicarTema(modo) {
+  if (modo === "automatico") delete document.documentElement.dataset.tema;
+  else document.documentElement.dataset.tema = modo;
+  try {
+    if (modo === "automatico") localStorage.removeItem("unlibrary-tema");
+    else localStorage.setItem("unlibrary-tema", modo);
+  } catch {}
+  $("#rotulo-tema").textContent = ROTULOS_TEMA[modo];
+}
+$("#botao-tema").addEventListener("click", () => {
+  const proximo = MODOS_TEMA[(MODOS_TEMA.indexOf(modoTemaAtual()) + 1) % MODOS_TEMA.length];
+  aplicarTema(proximo);
+});
+aplicarTema(modoTemaAtual());
+
+/* ---------- utilidades ---------- */
+function escapar(texto) {
+  return String(texto ?? "").replace(/[&<>"']/g, c =>
+    ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+const semAcento = s => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+const capaDe = l => l.capa_url || ("/edicoes/" + l.slug + "-capa.jpg");
+const epubDe = l => l.epub_url || ("/edicoes/" + l.slug + "-modernizado.epub");
+const pdfDe = l => l.pdf_url || ("/edicoes/" + l.slug + "-modernizado.pdf");
+function tempoLeitura(l) {
+  if (l.tempo_leitura_min) return l.tempo_leitura_min;
+  return null;
+}
+function tempoTexto(min) {
+  if (!min) return "";
+  if (min < 60) return "~" + min + " min de leitura";
+  const h = Math.floor(min / 60), m = min % 60;
+  return "~" + h + "h" + (m ? String(m).padStart(2, "0") : "") + " de leitura";
+}
+
+/* ---------- estante ---------- */
+const chaveEstante = "unlibrary-estante-v2";
+const lerEstante = () => {
+  try { return JSON.parse(localStorage.getItem(chaveEstante)) || []; } catch { return []; }
+};
+const salvarEstante = lista => localStorage.setItem(chaveEstante, JSON.stringify(lista));
+const naEstante = slug => lerEstante().includes(slug);
+function atualizarContador() { $("#contador-estante").textContent = lerEstante().length; }
+function alternarEstante(slug) {
+  const lista = lerEstante();
+  const i = lista.indexOf(slug);
+  if (i >= 0) lista.splice(i, 1); else lista.push(slug);
+  salvarEstante(lista); atualizarContador();
+  return i < 0;
+}
+
+/* ---------- catálogo: banco com reserva embutida ---------- */
+async function carregarCatalogo() {
+  try {
+    const r = await fetch("/catalogo.json", { cache: "no-cache" });
+    if (r.ok) CATALOGO = await r.json();
+  } catch {}
+  desenharTudo();
+  try {
+    const controle = new AbortController();
+    const relogio = setTimeout(() => controle.abort(), 6000);
+    const r = await fetch(SUPA_URL + "/rest/v1/livros?select=*&order=ordem.asc,titulo.asc", {
+      headers: { apikey: SUPA_KEY, Authorization: "Bearer " + SUPA_KEY },
+      signal: controle.signal,
+    });
+    clearTimeout(relogio);
+    if (r.ok) {
+      const dados = await r.json();
+      if (Array.isArray(dados) && dados.length >= CATALOGO.length) {
+        CATALOGO = dados;
+        desenharTudo();
+      }
+    }
+  } catch {}
+}
+
+/* ---------- grade de livros ---------- */
+function livroHTML(l) {
+  const guardado = naEstante(l.slug) ? '<span class="guardado">★ na estante</span>' : "";
+  return '<a class="livro" href="#/livro/' + escapar(l.slug) + '" aria-label="Abrir ' + escapar(l.titulo) + '">' +
+    '<span class="capa"><img src="' + escapar(capaDe(l)) + '" alt="Capa de ' + escapar(l.titulo) + '" loading="lazy"></span>' +
+    '<span class="corpo"><h3>' + escapar(l.titulo) + "</h3>" +
+    '<span class="autores">' + escapar(l.autor) + "</span>" +
+    '<span class="rodape"><span class="ano-tag">' + (l.ano || "") + "</span>" + guardado + "</span>" +
+    "</span></a>";
+}
+function gradeHTML(livros) {
+  return '<div class="grade">' + livros.map(livroHTML).join("") + "</div>";
+}
+function mostrarLivros(livros, titulo, meta) {
+  $("#titulo-secao").textContent = titulo;
+  $("#meta-secao").textContent = meta;
+  if (!livros.length) {
+    $("#conteudo").innerHTML =
+      '<div class="aviso"><p class="grande">Nada por aqui com esse nome.</p>' +
+      "<p>A coleção cresce toda semana. Tente o sobrenome do autor ou um título mais curto.</p></div>";
+    return;
+  }
+  $("#conteudo").innerHTML = gradeHTML(livros);
+}
+function prateleiraInicial() {
+  const destaques = CATALOGO.filter(l => l.destaque);
+  const lista = destaques.length ? destaques : CATALOGO.slice(0, 24);
+  mostrarLivros(lista, "Prateleira de abertura",
+    CATALOGO.length + " clássicos em português de hoje");
+}
+function buscar(termo) {
+  const t = semAcento(termo).trim();
+  if (!t) { prateleiraInicial(); return; }
+  const palavras = t.split(/\s+/);
+  const achados = CATALOGO.filter(l => {
+    const alvo = semAcento(l.titulo + " " + l.autor + " " + (l.genero || ""));
+    return palavras.every(p => alvo.includes(p));
+  });
+  mostrarLivros(achados, "“" + termo + "”",
+    achados.length + (achados.length === 1 ? " livro na coleção" : " livros na coleção"));
+}
+function mostrarEstante() {
+  const slugs = lerEstante();
+  const livros = slugs.map(s => CATALOGO.find(l => l.slug === s)).filter(Boolean);
+  $("#meta-estante").textContent = livros.length
+    ? livros.length + (livros.length === 1 ? " livro guardado" : " livros guardados")
+    : "vazia por enquanto";
+  if (!livros.length) {
+    $("#conteudo-estante").innerHTML =
+      '<div class="aviso"><p class="grande">Estante vazia, cheiro de madeira nova.</p>' +
+      "<p>Busque um clássico no acervo, abra o livro e toque em “Guardar na estante”.</p>" +
+      '<a class="botao" href="#/acervo">Ir para o acervo</a></div>';
+    return;
+  }
+  $("#conteudo-estante").innerHTML = gradeHTML(livros);
+}
+
+/* ---------- página própria do livro ---------- */
+function paragrafos(texto) {
+  return String(texto || "").split(/\n\s*\n/).filter(Boolean)
+    .map(p => "<p>" + escapar(p.trim()) + "</p>").join("");
+}
+function relacionados(l) {
+  const mesmoAutor = CATALOGO.filter(x => x.slug !== l.slug && x.autor === l.autor);
+  const mesmoGenero = CATALOGO.filter(x => x.slug !== l.slug && x.autor !== l.autor &&
+    l.genero && x.genero === l.genero);
+  return [...mesmoAutor, ...mesmoGenero].slice(0, 6);
+}
+function desenharLivro(slug) {
+  const l = CATALOGO.find(x => x.slug === slug);
+  const caixa = $("#conteudo-livro");
+  if (!l) {
+    caixa.innerHTML = '<div class="aviso"><p class="grande">Esse livro ainda não entrou na coleção.</p>' +
+      '<p><a href="#/acervo">Voltar ao acervo</a></p></div>';
+    return;
+  }
+  document.title = l.titulo + " · UnLibrary";
+  const meta = [l.genero, tempoTexto(tempoLeitura(l))].filter(Boolean).join(" · ");
+  const guardado = naEstante(l.slug);
+  const temas = (l.temas || []).map(t =>
+    '<article class="tema"><h3>' + escapar(t.titulo) + "</h3><p>" + escapar(t.texto) + "</p></article>").join("");
+  const personagens = (l.personagens || []).map(p =>
+    '<article class="personagem"><h3>' + escapar(p.nome) + "</h3>" +
+    (p.papel ? '<p class="papel">' + escapar(p.papel) + "</p>" : "") +
+    "<p>" + escapar(p.texto) + "</p></article>").join("");
+  const faq = (l.faq || []).map(f =>
+    '<details class="faq"><summary>' + escapar(f.pergunta) + "</summary><p>" +
+    escapar(f.resposta) + "</p></details>").join("");
+  const rel = relacionados(l);
+  const ficha = [
+    ["Tipo", l.genero], ["Autor", l.autor], ["Publicação original", l.ano],
+    ["Nível de leitura", l.nivel], ["Idade sugerida", l.idade],
+    ["Indicado para", l.indicado], ["Tempo de leitura", tempoTexto(tempoLeitura(l))],
+    ["Edição", "Português de hoje, ortografia atual"],
+  ].filter(([, v]) => v).map(([k, v]) =>
+    "<div><dt>" + escapar(k) + "</dt><dd>" + escapar(v) + "</dd></div>").join("");
+  caixa.innerHTML =
+    '<p class="migalha"><a href="#/acervo">Acervo</a> · ' + escapar(l.genero || "Livro") + "</p>" +
+    '<div class="livro-topo">' +
+      '<figure class="livro-capa"><img src="' + escapar(capaDe(l)) + '" alt="Capa de ' + escapar(l.titulo) + '"></figure>' +
+      '<div class="livro-cabeca">' +
+        '<p class="sobrelinha">' + escapar(l.autor) + (l.ano ? " · " + l.ano : "") + "</p>" +
+        "<h1>" + escapar(l.titulo) + "</h1>" +
+        (meta ? '<p class="livro-meta">' + escapar(meta) + "</p>" : "") +
+        (l.citacao ? '<blockquote class="citacao">' + escapar(l.citacao) + "</blockquote>" : "") +
+        '<div class="livro-acoes">' +
+          '<a class="botao-principal" href="' + escapar(epubDe(l)) + '" download>Baixar EPUB</a>' +
+          '<a class="botao-secundario" href="' + escapar(pdfDe(l)) + '" download>Baixar PDF</a>' +
+          '<button class="botao-secundario" id="guardar" type="button">' +
+            (guardado ? "★ Na sua estante" : "Guardar na estante") + "</button>" +
+        "</div>" +
+        '<p class="livro-nota">EPUB para Kindle e leitores digitais · PDF para ler ou imprimir · sem cadastro</p>' +
+        ((l.nivel || l.idade || l.indicado)
+          ? '<p class="livro-indicacao">' +
+            [l.nivel ? "Leitura <strong>" + escapar(l.nivel.toLowerCase()) + "</strong>" : "",
+             l.idade ? "<strong>" + escapar(l.idade) + "</strong>" : "",
+             l.indicado ? "indicado para <strong>" + escapar(l.indicado) + "</strong>" : ""]
+              .filter(Boolean).join(" · ") + "</p>"
+          : "") +
+      "</div>" +
+    "</div>" +
+    (l.sinopse ? '<section class="livro-secao"><h2>Sobre a obra</h2>' + paragrafos(l.sinopse) + "</section>" : "") +
+    (temas ? '<section class="livro-secao"><h2>O que está em jogo</h2><div class="temas">' + temas + "</div></section>" : "") +
+    (personagens ? '<section class="livro-secao"><h2>Personagens</h2><div class="personagens">' + personagens + "</div></section>" : "") +
+    (faq ? '<section class="livro-secao"><h2>Perguntas frequentes</h2>' + faq + "</section>" : "") +
+    (rel.length ? '<section class="livro-secao"><h2>Leia também</h2>' + gradeHTML(rel) + "</section>" : "") +
+    '<section class="livro-secao"><h2>Ficha</h2><dl class="ficha">' + ficha + "</dl></section>" +
+    (l.autor_bio ? '<section class="livro-secao"><h2>Sobre o autor</h2>' + paragrafos(l.autor_bio) + "</section>" : "");
+  $("#guardar").addEventListener("click", e => {
+    const agora = alternarEstante(l.slug);
+    e.target.textContent = agora ? "★ Na sua estante" : "Guardar na estante";
+  });
+  window.scrollTo({ top: 0 });
+}
+
+/* ---------- rotas ---------- */
+function aplicarRota() {
+  const h = location.hash.replace(/^#\/?/, "");
+  const partes = h.split("/");
+  rotaAtual = partes[0] || "inicio";
+  if (!["inicio", "acervo", "estante", "livro"].includes(rotaAtual)) rotaAtual = "inicio";
+  document.querySelectorAll(".pagina").forEach(p =>
+    p.classList.toggle("ativa", p.id === "pagina-" + rotaAtual));
+  document.querySelectorAll("[data-rota]").forEach(a =>
+    a.setAttribute("aria-current", a.dataset.rota === rotaAtual ? "page" : "false"));
+  if (rotaAtual !== "livro") document.title = "UnLibrary — clássicos em português de hoje";
+  if (rotaAtual === "estante") mostrarEstante();
+  if (rotaAtual === "livro") desenharLivro(decodeURIComponent(partes[1] || ""));
+}
+window.addEventListener("hashchange", aplicarRota);
+
+function irParaBusca(termo) {
+  location.hash = "#/acervo";
+  $("#campo").value = termo;
+  buscar(termo);
+}
+$("#form-busca").addEventListener("submit", e => {
+  e.preventDefault(); buscar($("#campo").value);
+});
+$("#campo").addEventListener("input", e => buscar(e.target.value));
+$("#form-busca-hero").addEventListener("submit", e => {
+  e.preventDefault(); irParaBusca($("#campo-hero").value);
+});
+document.querySelectorAll("[data-termo]").forEach(b =>
+  b.addEventListener("click", () => irParaBusca(b.dataset.termo)));
+
+function desenharAutores() {
+  const autores = [...new Set(CATALOGO.map(l => l.autor))].slice(0, 18);
+  const trilho = $("#trilho-autores");
+  if (trilho && autores.length) {
+    const seq = autores.map(a => "<span>" + escapar(a) + "</span>").join('<span class="ponto">·</span>');
+    trilho.innerHTML = seq + '<span class="ponto">·</span>' + seq;
+  }
+  const contador = $("#contador-colecao");
+  if (contador) contador.textContent = CATALOGO.length;
+}
+function desenharTudo() {
+  desenharAutores();
+  atualizarContador();
+  if (rotaAtual === "acervo" && !$("#campo").value) prateleiraInicial();
+  if (rotaAtual === "estante") mostrarEstante();
+  if (rotaAtual === "livro") {
+    const slug = decodeURIComponent(location.hash.replace(/^#\/?livro\//, ""));
+    desenharLivro(slug);
+  }
+}
+aplicarRota();
+carregarCatalogo();
+
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -398,6 +675,47 @@ footer .marca-rodape em{font-style:italic;font-weight:700;color:var(--destaque)}
 footer nav{display:flex;gap:22px}
 footer nav a{text-decoration:none;font-weight:600}
 footer nav a:hover{color:var(--texto)}
+
+/* ---------- página própria do livro ---------- */
+.migalha{color:var(--texto-suave);font-size:.92rem;margin:0 0 1.2rem}
+.migalha a{color:var(--texto)}
+.livro-topo{display:grid;grid-template-columns:300px 1fr;gap:2.6rem;align-items:start;margin-bottom:3rem}
+.livro-capa{margin:0}
+.livro-capa img{width:100%;height:auto;display:block;border-radius:10px;box-shadow:var(--sombra)}
+.livro-cabeca h1{font-size:clamp(2.2rem,5vw,3.6rem);line-height:1.05;margin:.2rem 0 .6rem}
+.livro-meta{color:var(--texto-suave);margin:0 0 1rem}
+.citacao{font-family:Georgia,serif;font-style:italic;font-size:1.25rem;line-height:1.5;margin:0 0 1.4rem;padding-left:1rem;border-left:3px solid var(--destaque)}
+.livro-acoes{display:flex;flex-wrap:wrap;gap:.7rem;margin-bottom:.8rem}
+.livro-nota,.livro-indicacao{color:var(--texto-suave);font-size:.95rem}
+.livro-secao{margin:0 0 2.8rem;max-width:840px}
+.livro-secao h2{font-size:1.7rem;margin:0 0 1rem}
+.livro-secao p{line-height:1.75;font-size:1.06rem}
+.temas,.personagens{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1rem}
+.tema,.personagem{border:1px solid var(--linha);border-radius:12px;padding:1.1rem 1.2rem;background:var(--superficie)}
+.tema h3,.personagem h3{margin:0 0 .5rem;font-size:1.08rem}
+.tema p,.personagem p{margin:0;font-size:.98rem}
+.personagem .papel{color:var(--texto-suave);font-style:italic;margin-bottom:.5rem}
+.faq{border-bottom:1px solid var(--linha);padding:.9rem 0}
+.faq summary{cursor:pointer;font-weight:600;font-size:1.05rem}
+.faq p{margin:.7rem 0 0}
+.ficha{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem;margin:0}
+.ficha dt{color:var(--texto-suave);font-size:.85rem;text-transform:uppercase;letter-spacing:.06em}
+.ficha dd{margin:.25rem 0 0;font-weight:600}
+a.livro{text-decoration:none;color:inherit}
+@media (max-width:720px){.livro-topo{grid-template-columns:1fr;gap:1.4rem}.livro-capa{max-width:240px}}
+
+/* ---------- conta ---------- */
+.conta-grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:1.4rem;max-width:900px}
+.conta-cartao{border:1px solid var(--linha);border-radius:14px;padding:1.6rem;background:var(--superficie)}
+.conta-cartao h2{margin:0 0 1.1rem}
+.conta-cartao form{display:grid;gap:1rem}
+.conta-cartao label{display:grid;gap:.4rem;font-weight:600;font-size:.95rem}
+.conta-cartao input{padding:.8rem 1rem;border:1px solid var(--linha);border-radius:10px;background:var(--fundo);color:var(--texto);font:inherit}
+.conta-erro{color:var(--destaque);min-height:1.2em;margin:0;font-size:.95rem}
+.conta-nota{color:var(--texto-suave);line-height:1.6}
+.botao-link{background:none;border:0;color:var(--texto-suave);cursor:pointer;font:inherit;text-decoration:underline;padding:0;text-align:left}
+.conta-perfil{max-width:640px}
+.conta-acoes{display:flex;gap:.7rem;margin-top:1.4rem;flex-wrap:wrap}
 </style>
 </head>
 <body>
@@ -426,7 +744,7 @@ footer nav a:hover{color:var(--texto)}
       <div>
         <p class="sobrelinha">Biblioteca digital</p>
         <h1>Livros que atravessaram <em>séculos</em>, a uma busca de distância.</h1>
-        <p class="lede">Machado de Assis, Jane Austen, Camões, Sherlock Holmes. A UnLibrary reúne clássicos da literatura num acervo só, com os detalhes de cada livro e a sua estante pessoal do lado.</p>
+        <p class="lede">Machado de Assis, Eça de Queiroz, Camões, Lima Barreto. A UnLibrary reúne clássicos em português de hoje num acervo só, cada livro com sua página, sua história e a sua estante pessoal do lado.</p>
         <div class="hero-acoes">
           <a class="botao-principal" href="#/acervo">Entrar no acervo</a>
           <a class="botao-secundario" href="#/estante">Minha estante</a>
@@ -434,14 +752,14 @@ footer nav a:hover{color:var(--texto)}
         <div class="hero-busca">
           <form id="form-busca-hero" role="search">
             <label for="campo-hero" style="position:absolute;left:-9999px">Buscar por título ou autor</label>
-            <input type="search" id="campo-hero" placeholder="Dom Casmurro, Jane Austen, Os Maias…" autocomplete="off">
+            <input type="search" id="campo-hero" placeholder="Dom Casmurro, Os Maias, Iracema…" autocomplete="off">
             <button type="submit">Buscar</button>
           </form>
           <div class="atalhos">
             <span>Comece por:</span>
             <button type="button" data-termo="Machado de Assis">Machado de Assis</button>
-            <button type="button" data-termo="Jane Austen">Jane Austen</button>
-            <button type="button" data-termo="Sherlock Holmes">Sherlock Holmes</button>
+            <button type="button" data-termo="Eça de Queiroz">Eça de Queiroz</button>
+            <button type="button" data-termo="Lima Barreto">Lima Barreto</button>
           </div>
         </div>
       </div>
@@ -467,12 +785,12 @@ footer nav a:hover{color:var(--texto)}
         <article class="passo">
           <span class="num">1</span>
           <h3>Busque pelo nome</h3>
-          <p>Título, autor ou sobrenome. A busca mostra o que chegar primeiro, sem travar esperando a parte mais lenta do acervo.</p>
+          <p>Título, autor ou sobrenome. A busca enxerga só a coleção editada pela casa: o que aparece, está pronto pra ler.</p>
         </article>
         <article class="passo">
           <span class="num">2</span>
           <h3>Abra o livro</h3>
-          <p>Capa inteira, sinopse, assuntos e ano da primeira edição. Os clássicos da prateleira vêm em português de hoje, prontos para ler.</p>
+          <p>Cada livro tem página própria: sinopse, temas, personagens, perguntas frequentes e a história do autor.</p>
         </article>
         <article class="passo">
           <span class="num">3</span>
@@ -487,7 +805,7 @@ footer nav a:hover{color:var(--texto)}
       <h2>Clássicos em <em>português de hoje</em>.</h2>
       <div class="colecao-grade">
         <article class="colecao-cartao">
-          <h3>Vinte e dois clássicos</h3>
+          <h3><span id="contador-colecao">22</span> clássicos e crescendo</h3>
           <p>Machado, Eça, Alencar, Lima Barreto, Camilo e companhia: capa nova e texto atualizado para a ortografia de agora, sem apagar a voz de cada autor.</p>
         </article>
         <article class="colecao-cartao">
@@ -512,13 +830,13 @@ footer nav a:hover{color:var(--texto)}
     <div class="cabeca-pagina">
       <p class="sobrelinha">Acervo</p>
       <h1>Procure um <em>livro</em>.</h1>
-      <p>A prateleira abaixo já vem com clássicos em português de hoje. Ou procure outro livro pelo nome.</p>
+      <p>Todos os livros da coleção, em português de hoje. Procure por título ou autor.</p>
     </div>
 
     <div class="barra-busca">
       <form id="form-busca" role="search">
         <label for="campo" style="position:absolute;left:-9999px">Buscar por título ou autor</label>
-        <input type="search" id="campo" placeholder="Dom Casmurro, Machado de Assis, Jane Austen…" autocomplete="off">
+        <input type="search" id="campo" placeholder="Dom Casmurro, Machado de Assis, Os Maias…" autocomplete="off">
         <button class="ir" type="submit">Buscar</button>
       </form>
     </div>
@@ -526,8 +844,8 @@ footer nav a:hover{color:var(--texto)}
       <span>Comece por:</span>
       <button type="button" data-termo="Machado de Assis">Machado de Assis</button>
       <button type="button" data-termo="Dom Casmurro">Dom Casmurro</button>
-      <button type="button" data-termo="Jane Austen">Jane Austen</button>
-      <button type="button" data-termo="Sherlock Holmes">Sherlock Holmes</button>
+      <button type="button" data-termo="Eça de Queiroz">Eça de Queiroz</button>
+      <button type="button" data-termo="Lima Barreto">Lima Barreto</button>
       <button type="button" data-termo="Os Lusíadas">Os Lusíadas</button>
     </div>
 
@@ -555,6 +873,27 @@ footer nav a:hover{color:var(--texto)}
   </main>
 </div>
 
+
+<!-- ===================== LIVRO ===================== -->
+<div class="pagina" id="pagina-livro">
+  <main class="envoltura respiro">
+    <div id="conteudo-livro" aria-live="polite"></div>
+  </main>
+</div>
+
+
+<!-- ===================== CONTA ===================== -->
+<div class="pagina" id="pagina-conta">
+  <main class="envoltura respiro">
+    <div class="cabeca-pagina">
+      <p class="sobrelinha">Conta</p>
+      <h1>Sua <em>conta</em>.</h1>
+      <p>Estante em qualquer aparelho e livros direto no seu Kindle.</p>
+    </div>
+    <div id="conteudo-conta" aria-live="polite"></div>
+  </main>
+</div>
+
 <footer>
   <div class="envoltura linha-rodape">
     <span class="marca-rodape"><em>Un</em>Library</span>
@@ -567,160 +906,19 @@ footer nav a:hover{color:var(--texto)}
   </div>
 </footer>
 
-<dialog id="detalhe" aria-label="Detalhes do livro"></dialog>
 
 <script>
 "use strict";
-/* ============================================================
-   UnLibrary — provedores independentes atrás da mesma interface.
-   A tela não sabe de onde o livro vem: cada provedor implementa
-   buscar() e detalhes() e devolve o MESMO formato de livro.
-   ============================================================ */
+/* UnLibrary — coleção editada pela casa. A busca enxerga só os livros
+   da coleção; cada livro tem página própria rica em informações. */
+const SUPA_URL = "https://ysfpkfqoxuzykftohzpg.supabase.co";
+const SUPA_KEY = "sb_publishable_dX50EJ1g8dDOIUnXpt5ZMQ_GOrvXbIQ";
 
-/* Nenhuma parte do acervo pode segurar a tela: passado o prazo, ela perde a vez. */
-async function buscarComPrazo(url, prazoMs = 9000) {
-  const controle = new AbortController();
-  const relogio = setTimeout(() => controle.abort(), prazoMs);
-  try {
-    return await fetch(url, { signal: controle.signal });
-  } finally {
-    clearTimeout(relogio);
-  }
-}
+const $ = s => document.querySelector(s);
+let CATALOGO = [];
+let rotaAtual = "inicio";
 
-/* "Camões, Luís de" vira "Luís de Camões"; "Anonymous" some da tela. */
-function limparAutor(nome) {
-  let n = String(nome || "").trim().replace(/\s+/g, " ");
-  if (!n) return "";
-  if (/^(anonymous|anon\.?|unknown|desconhecido)$/i.test(n)) return "";
-  const virgula = n.indexOf(",");
-  if (virgula > 0) {
-    const sobrenome = n.slice(0, virgula).trim();
-    const resto = n.slice(virgula + 1).trim().replace(/\.$/, "");
-    if (resto && sobrenome) n = resto + " " + sobrenome;
-  }
-  return n;
-}
-function limparAutores(lista) {
-  return [...new Set((lista || []).map(limparAutor).filter(Boolean))];
-}
-function limparTitulo(titulo) {
-  return String(titulo || "").trim().replace(/\s+/g, " ");
-}
-
-const ProvedorGutenberg = {
-  nome: "gutenberg", rotulo: "",
-  converter(item) {
-    const f = item.formats || {};
-    return {
-      id: String(item.id), provedor: this.nome, rotulo: this.rotulo,
-      titulo: limparTitulo(item.title),
-      autores: limparAutores((item.authors || []).map(a => a.name)),
-      ano: null, idiomas: item.languages || [],
-      capa: f["image/jpeg"] || null,
-      resumo: (item.summaries || [null])[0],
-      assuntos: (item.subjects || []).slice(0, 6),
-      downloads: {
-        epub: f["application/epub+zip"] || null,
-        pdf: f["application/pdf"] || null,
-      },
-    };
-  },
-  async buscar(termo, limite = 16) {
-    const r = await buscarComPrazo("https://gutendex.com/books/?search=" + encodeURIComponent(termo));
-    if (!r.ok) throw new Error("Gutendex respondeu " + r.status);
-    const dados = await r.json();
-    return (dados.results || []).slice(0, limite).map(i => this.converter(i));
-  },
-  async detalhes(id) {
-    const r = await buscarComPrazo("https://gutendex.com/books/" + encodeURIComponent(id));
-    if (!r.ok) throw new Error("Gutendex respondeu " + r.status);
-    return this.converter(await r.json());
-  },
-};
-
-const ProvedorOpenLibrary = {
-  nome: "openlibrary", rotulo: "",
-  async buscar(termo, limite = 16) {
-    const params = new URLSearchParams({
-      q: termo, limit: limite,
-      fields: "key,title,author_name,first_publish_year,cover_i,language,subject",
-    });
-    const r = await buscarComPrazo("https://openlibrary.org/search.json?" + params);
-    if (!r.ok) throw new Error("acervo respondeu " + r.status);
-    const dados = await r.json();
-    return (dados.docs || []).map(doc => ({
-      id: doc.key.replace("/works/", ""), provedor: this.nome, rotulo: this.rotulo,
-      titulo: limparTitulo(doc.title), autores: limparAutores(doc.author_name),
-      ano: doc.first_publish_year || null,
-      idiomas: (doc.language || []).slice(0, 4),
-      capa: doc.cover_i ? "https://covers.openlibrary.org/b/id/" + doc.cover_i + "-L.jpg" : null,
-      resumo: null, assuntos: (doc.subject || []).slice(0, 6),
-    }));
-  },
-  async detalhes(id, base) {
-    const r = await buscarComPrazo("https://openlibrary.org/works/" + encodeURIComponent(id) + ".json");
-    if (!r.ok) throw new Error("acervo respondeu " + r.status);
-    const dados = await r.json();
-    let resumo = dados.description;
-    if (resumo && typeof resumo === "object") resumo = resumo.value;
-    return Object.assign({}, base, {
-      resumo: resumo || null,
-      assuntos: (dados.subjects || base.assuntos || []).slice(0, 8),
-      capa: dados.covers && dados.covers[0]
-        ? "https://covers.openlibrary.org/b/id/" + dados.covers[0] + "-L.jpg" : base.capa,
-    });
-  },
-};
-
-const PROVEDORES = { gutenberg: ProvedorGutenberg, openlibrary: ProvedorOpenLibrary };
-
-/* Prateleira de abertura embutida: classicos em portugues de hoje,
-   com capa e arquivos da propria biblioteca. A pagina abre com livro
-   na tela; a busca ao vivo entra por cima. */
-const livroPrateleira = (id, titulo, autor, ano, slug) => ({
-  id, provedor: "gutenberg", rotulo: "", titulo,
-  autores: [autor], ano, idiomas: ["pt"],
-  capa: "/edicoes/" + slug + "-capa.jpg",
-  resumo: null, assuntos: [],
-  downloads: { epub: null, pdf: null },
-});
-/* Edições modernizadas UnLibrary (pt-BR 2026), arquivos em /edicoes/ */
-const EDICOES_MODERNIZADAS = {
-  "55752":"dom-casmurro","54829":"memorias-postumas-de-bras-cubas","55682":"quincas-borba",
-  "40409":"os-maias","3333":"os-lusiadas","67740":"iracema","57001":"papeis-avulsos",
-  "18220":"a-cidade-e-as-serras","42942":"o-primo-basilio","33056":"historias-sem-data",
-  "31347":"contos-eca","69187":"o-cortico","67535":"triste-fim-de-policarpo-quaresma",
-  "68541":"o-ateneu","67724":"o-guarani","67725":"o-guarani","67162":"helena",
-  "16425":"amor-de-perdicao","31971":"o-crime-do-padre-amaro","44540":"cinco-minutos",
-  "17515":"a-reliquia","67780":"iaia-garcia","74475":"a-escrava-isaura",
-};
-const PRATELEIRA = [
-  livroPrateleira("55752", "Dom Casmurro", "Machado de Assis", 1899, "dom-casmurro"),
-  livroPrateleira("54829", "Memórias póstumas de Brás Cubas", "Machado de Assis", 1881, "memorias-postumas-de-bras-cubas"),
-  livroPrateleira("55682", "Quincas Borba", "Machado de Assis", 1891, "quincas-borba"),
-  livroPrateleira("40409", "Os Maias", "Eça de Queiroz", 1888, "os-maias"),
-  livroPrateleira("3333", "Os Lusíadas", "Luís de Camões", 1572, "os-lusiadas"),
-  livroPrateleira("67740", "Iracema", "José de Alencar", 1865, "iracema"),
-  livroPrateleira("57001", "Papéis avulsos", "Machado de Assis", 1882, "papeis-avulsos"),
-  livroPrateleira("18220", "A cidade e as serras", "Eça de Queiroz", 1901, "a-cidade-e-as-serras"),
-  livroPrateleira("42942", "O primo Basílio", "Eça de Queiroz", 1878, "o-primo-basilio"),
-  livroPrateleira("33056", "Histórias sem data", "Machado de Assis", 1884, "historias-sem-data"),
-  livroPrateleira("31347", "Contos", "Eça de Queiroz", null, "contos-eca"),
-  livroPrateleira("69187", "O Cortiço", "Aluísio Azevedo", 1890, "o-cortico"),
-  livroPrateleira("67535", "Triste Fim de Policarpo Quaresma", "Lima Barreto", 1915, "triste-fim-de-policarpo-quaresma"),
-  livroPrateleira("68541", "O Ateneu", "Raul Pompeia", 1888, "o-ateneu"),
-  livroPrateleira("67724", "O Guarani", "José de Alencar", 1857, "o-guarani"),
-  livroPrateleira("67162", "Helena", "Machado de Assis", 1876, "helena"),
-  livroPrateleira("16425", "Amor de Perdição", "Camilo Castelo Branco", 1862, "amor-de-perdicao"),
-  livroPrateleira("31971", "O Crime do Padre Amaro", "Eça de Queiroz", 1875, "o-crime-do-padre-amaro"),
-  livroPrateleira("44540", "Cinco Minutos", "José de Alencar", 1856, "cinco-minutos"),
-  livroPrateleira("17515", "A Relíquia", "Eça de Queiroz", 1887, "a-reliquia"),
-  livroPrateleira("67780", "Iaiá Garcia", "Machado de Assis", 1878, "iaia-garcia"),
-  livroPrateleira("74475", "A Escrava Isaura", "Bernardo Guimarães", 1875, "a-escrava-isaura"),
-];
-
-/* ---------- tema: automatico / escuro / claro ---------- */
+/* ---------- tema ---------- */
 const MODOS_TEMA = ["automatico", "escuro", "claro"];
 const ROTULOS_TEMA = { automatico: "Automático", escuro: "Escuro", claro: "Claro" };
 function modoTemaAtual() {
@@ -736,391 +934,454 @@ function aplicarTema(modo) {
     if (modo === "automatico") localStorage.removeItem("unlibrary-tema");
     else localStorage.setItem("unlibrary-tema", modo);
   } catch {}
-  document.querySelector("#rotulo-tema").textContent = ROTULOS_TEMA[modo];
+  $("#rotulo-tema").textContent = ROTULOS_TEMA[modo];
 }
-document.querySelector("#botao-tema").addEventListener("click", () => {
+$("#botao-tema").addEventListener("click", () => {
   const proximo = MODOS_TEMA[(MODOS_TEMA.indexOf(modoTemaAtual()) + 1) % MODOS_TEMA.length];
   aplicarTema(proximo);
 });
 aplicarTema(modoTemaAtual());
 
-/* ---------- estado ---------- */
-const $ = s => document.querySelector(s);
-let rotaAtual = "inicio";
-let ultimosLivros = [];
-let livrosEstante = [];
-let geracaoBusca = 0;
-
-const chaveEstante = "unlibrary-estante-v1";
-const lerEstante = () => {
-  try {
-    const lista = JSON.parse(localStorage.getItem(chaveEstante)) || [];
-    /* Livros antigos tambem passam pela limpeza de autor e titulo. */
-    return lista.map(l => Object.assign({}, l, {
-      titulo: limparTitulo(l.titulo), autores: limparAutores(l.autores),
-    }));
-  } catch { return []; }
-};
-const salvarEstante = lista => localStorage.setItem(chaveEstante, JSON.stringify(lista));
-const naEstante = livro => lerEstante().some(l => l.provedor === livro.provedor && l.id === livro.id);
-function atualizarContador() { $("#contador-estante").textContent = lerEstante().length; }
-
+/* ---------- utilidades ---------- */
 function escapar(texto) {
   return String(texto ?? "").replace(/[&<>"']/g, c =>
     ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 }
-
-/* UMA capa so: foto real quando existe; tipografica apenas como reserva
-   (sem foto, ou se a foto falhar ao carregar). Nunca as duas,
-   senao o titulo aparece repetido no card. */
-function capaHTML(livro) {
-  if (!livro.capa) return capaTipografica(livro);
-  return '<img src="' + escapar(livro.capa) + '" alt="Capa de ' + escapar(livro.titulo) +
-    '" loading="lazy" data-titulo="' + escapar(livro.titulo) +
-    '" data-autor="' + escapar((livro.autores || [])[0] || "") +
-    '" data-ano="' + escapar(livro.ano || "") + '" onerror="capaFalhou(this)">';
+const semAcento = s => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+const capaDe = l => l.capa_url || ("/edicoes/" + l.slug + "-capa.jpg");
+const epubDe = l => l.epub_url || ("/edicoes/" + l.slug + "-modernizado.epub");
+const pdfDe = l => l.pdf_url || ("/edicoes/" + l.slug + "-modernizado.pdf");
+function tempoLeitura(l) {
+  if (l.tempo_leitura_min) return l.tempo_leitura_min;
+  return null;
 }
-/* Foto quebrou: troca pela capa tipografica, no mesmo espaco. */
-function capaFalhou(img) {
-  const reserva = document.createElement("div");
-  reserva.innerHTML = capaTipografica({
-    titulo: img.dataset.titulo || "",
-    autores: img.dataset.autor ? [img.dataset.autor] : [],
-    ano: img.dataset.ano || "",
-  });
-  img.replaceWith(reserva.firstChild);
-}
-function capaTipografica(livro) {
-  const inicial = (String(livro.titulo || "").match(/[\p{L}\p{N}]/u) || ["U"])[0].toUpperCase();
-  return '<div class="capa-tipografica" aria-hidden="true">' +
-    '<span class="filete"></span>' +
-    '<span class="inicial">' + escapar(inicial) + "</span>" +
-    '<span class="ano">' + escapar(livro.ano || "") + "</span></div>";
+function tempoTexto(min) {
+  if (!min) return "";
+  if (min < 60) return "~" + min + " min de leitura";
+  const h = Math.floor(min / 60), m = min % 60;
+  return "~" + h + "h" + (m ? String(m).padStart(2, "0") : "") + " de leitura";
 }
 
-function livroHTML(livro, indice, origem) {
-  const autores = livro.autores && livro.autores.length
-    ? '<span class="autores">' + escapar(livro.autores.join(", ")) + "</span>" : "";
-  const guardado = naEstante(livro) ? '<span class="guardado">★ na estante</span>' : "";
-  return '<button class="livro" data-indice="' + indice + '" data-origem="' + origem +
-    '" aria-label="Abrir ' + escapar(livro.titulo) + '">' +
-    '<span class="capa">' + capaHTML(livro) + "</span>" +
-    '<span class="corpo">' +
-      "<h3>" + escapar(livro.titulo) + "</h3>" + autores +
-      '<span class="rodape"><span class="ano-tag">' + (livro.ano || "") + "</span>" + guardado + "</span>" +
-    "</span></button>";
+/* ---------- estante ---------- */
+const chaveEstante = "unlibrary-estante-v2";
+const lerEstante = () => {
+  try { return JSON.parse(localStorage.getItem(chaveEstante)) || []; } catch { return []; }
+};
+const salvarEstante = lista => localStorage.setItem(chaveEstante, JSON.stringify(lista));
+const naEstante = slug => lerEstante().includes(slug);
+function atualizarContador() { $("#contador-estante").textContent = lerEstante().length; }
+function alternarEstante(slug) {
+  const lista = lerEstante();
+  const i = lista.indexOf(slug);
+  if (i >= 0) lista.splice(i, 1); else lista.push(slug);
+  salvarEstante(lista); atualizarContador();
+  return i < 0;
 }
 
-function ligarGrade(container, livros) {
-  container.querySelectorAll(".livro").forEach(el =>
-    el.addEventListener("click", () => abrirDetalhe(livros[Number(el.dataset.indice)])));
+/* ---------- catálogo: banco com reserva embutida ---------- */
+async function carregarCatalogo() {
+  try {
+    const r = await fetch("/catalogo.json", { cache: "no-cache" });
+    if (r.ok) CATALOGO = await r.json();
+  } catch {}
+  desenharTudo();
+  try {
+    const controle = new AbortController();
+    const relogio = setTimeout(() => controle.abort(), 6000);
+    const r = await fetch(SUPA_URL + "/rest/v1/livros?select=*&order=ordem.asc,titulo.asc", {
+      headers: { apikey: SUPA_KEY, Authorization: "Bearer " + SUPA_KEY },
+      signal: controle.signal,
+    });
+    clearTimeout(relogio);
+    if (r.ok) {
+      const dados = await r.json();
+      if (Array.isArray(dados) && dados.length >= CATALOGO.length) {
+        CATALOGO = dados;
+        desenharTudo();
+      }
+    }
+  } catch {}
 }
 
+/* ---------- grade de livros ---------- */
+function livroHTML(l) {
+  const guardado = naEstante(l.slug) ? '<span class="guardado">★ na estante</span>' : "";
+  return '<a class="livro" href="#/livro/' + escapar(l.slug) + '" aria-label="Abrir ' + escapar(l.titulo) + '">' +
+    '<span class="capa"><img src="' + escapar(capaDe(l)) + '" alt="Capa de ' + escapar(l.titulo) + '" loading="lazy"></span>' +
+    '<span class="corpo"><h3>' + escapar(l.titulo) + "</h3>" +
+    '<span class="autores">' + escapar(l.autor) + "</span>" +
+    '<span class="rodape"><span class="ano-tag">' + (l.ano || "") + "</span>" + guardado + "</span>" +
+    "</span></a>";
+}
+function gradeHTML(livros) {
+  return '<div class="grade">' + livros.map(livroHTML).join("") + "</div>";
+}
 function mostrarLivros(livros, titulo, meta) {
-  ultimosLivros = livros;
   $("#titulo-secao").textContent = titulo;
   $("#meta-secao").textContent = meta;
   if (!livros.length) {
     $("#conteudo").innerHTML =
       '<div class="aviso"><p class="grande">Nada por aqui com esse nome.</p>' +
-      "<p>Tente o sobrenome do autor ou um título mais curto. Clássico costuma ter apelido.</p></div>";
+      "<p>A coleção cresce toda semana. Tente o sobrenome do autor ou um título mais curto.</p></div>";
     return;
   }
-  $("#conteudo").innerHTML = '<div class="grade">' +
-    livros.map((l, i) => livroHTML(l, i, "acervo")).join("") + "</div>";
-  ligarGrade($("#conteudo"), ultimosLivros);
+  $("#conteudo").innerHTML = gradeHTML(livros);
 }
-
-function mostrarCarregando(titulo) {
-  $("#titulo-secao").textContent = titulo;
-  $("#meta-secao").textContent = "procurando…";
-  $("#conteudo").innerHTML = '<div class="grade">' +
-    Array.from({ length: 8 }, () =>
-      '<div class="esqueleto"><div class="bloco"></div><div class="linhas">' +
-      '<div class="linha" style="width:45%"></div><div class="linha" style="width:85%"></div>' +
-      '<div class="linha" style="width:60%"></div></div></div>').join("") + "</div>";
-}
-
-function mostrarErro(mensagem, tentarDeNovo) {
-  $("#meta-secao").textContent = "algo tropeçou no caminho";
-  $("#conteudo").innerHTML =
-    '<div class="aviso"><p class="grande">A prateleira emperrou.</p><p>' + escapar(mensagem) +
-    '</p><button id="de-novo" type="button">Tentar de novo</button></div>';
-  $("#de-novo").addEventListener("click", tentarDeNovo);
-}
-
-/* Busca progressiva: mostra quem responder primeiro, completa depois.
-   Uma parte fora do ar nao derruba a outra nem zera a tela. */
-async function buscar(termo) {
-  const minha = ++geracaoBusca;
-  mostrarCarregando("“" + termo + "”");
-  const nomes = Object.keys(PROVEDORES);
-  const livros = [], falhas = [];
-  let pendentes = nomes.length;
-  await Promise.all(nomes.map(async nome => {
-    try {
-      livros.push(...await PROVEDORES[nome].buscar(termo));
-    } catch {
-      falhas.push(nome);
-    }
-    pendentes--;
-    if (minha !== geracaoBusca) return;
-    if (livros.length) {
-      const meta = livros.length + (livros.length === 1 ? " livro encontrado" : " livros encontrados") +
-        (pendentes ? " · ainda procurando…" : "");
-      mostrarLivros([...livros], "“" + termo + "”", meta);
-    }
-  }));
-  if (minha !== geracaoBusca || livros.length) return;
-  mostrarErro("A busca não respondeu agora. Espera um instante e tenta de novo.",
-    () => buscar(termo));
-}
-
-/* Prateleira de abertura curada e estavel: abre com livro na tela e nao
-   e trocada por lista bruta (titulo quilometrico, capa generica).
-   A busca ao vivo entra quando a pessoa pesquisa. */
 function prateleiraInicial() {
-  ++geracaoBusca;
-  mostrarLivros(PRATELEIRA, "Prateleira de abertura", "clássicos em português");
+  const destaques = CATALOGO.filter(l => l.destaque);
+  const lista = destaques.length ? destaques : CATALOGO.slice(0, 24);
+  mostrarLivros(lista, "Prateleira de abertura",
+    CATALOGO.length + " clássicos em português de hoje");
 }
-
+function buscar(termo) {
+  const t = semAcento(termo).trim();
+  if (!t) { prateleiraInicial(); return; }
+  const palavras = t.split(/\s+/);
+  const achados = CATALOGO.filter(l => {
+    const alvo = semAcento(l.titulo + " " + l.autor + " " + (l.genero || ""));
+    return palavras.every(p => alvo.includes(p));
+  });
+  mostrarLivros(achados, "“" + termo + "”",
+    achados.length + (achados.length === 1 ? " livro na coleção" : " livros na coleção"));
+}
 function mostrarEstante() {
-  livrosEstante = lerEstante();
-  $("#meta-estante").textContent = livrosEstante.length
-    ? livrosEstante.length + (livrosEstante.length === 1 ? " livro guardado" : " livros guardados")
+  const slugs = lerEstante();
+  const livros = slugs.map(s => CATALOGO.find(l => l.slug === s)).filter(Boolean);
+  $("#meta-estante").textContent = livros.length
+    ? livros.length + (livros.length === 1 ? " livro guardado" : " livros guardados")
     : "vazia por enquanto";
-  if (!livrosEstante.length) {
+  if (!livros.length) {
     $("#conteudo-estante").innerHTML =
       '<div class="aviso"><p class="grande">Estante vazia, cheiro de madeira nova.</p>' +
       "<p>Busque um clássico no acervo, abra o livro e toque em “Guardar na estante”.</p>" +
       '<a class="botao" href="#/acervo">Ir para o acervo</a></div>';
     return;
   }
-  $("#conteudo-estante").innerHTML = '<div class="grade">' +
-    livrosEstante.map((l, i) => livroHTML(l, i, "estante")).join("") + "</div>";
-  ligarGrade($("#conteudo-estante"), livrosEstante);
+  $("#conteudo-estante").innerHTML = gradeHTML(livros);
 }
 
-/* ---------- detalhe ---------- */
-const dialogo = $("#detalhe");
-let geracaoDetalhe = 0;
-
-/* O detalhe abre COMPLETO com o que o card ja sabe: capa, titulo, autor,
-   botoes. Nada de tela de espera. Complemento lento so entra depois, se
-   faltar alguma coisa, e nunca redesenha por cima de outro livro. */
-async function abrirDetalhe(livro) {
-  const minha = ++geracaoDetalhe;
-  desenharDetalhe(livro);
-  if (!dialogo.open) dialogo.showModal();
-  const faltaComplemento =
-    (livro.provedor === "openlibrary" && !livro.resumo) ||
-    (livro.provedor === "gutenberg" && !livro.downloads);
-  if (!faltaComplemento) return;
-  try {
-    const completo = await PROVEDORES[livro.provedor].detalhes(livro.id, livro);
-    if (minha !== geracaoDetalhe || !dialogo.open) return;
-    desenharDetalhe(Object.assign({}, livro, completo));
-  } catch { /* Sem complemento: o detalhe que ja esta na tela fica. */ }
+/* ---------- página própria do livro ---------- */
+function paragrafos(texto) {
+  return String(texto || "").split(/\n\s*\n/).filter(Boolean)
+    .map(p => "<p>" + escapar(p.trim()) + "</p>").join("");
 }
-
-/* Site em pt-BR: descricao so entra se for portugues de verdade.
-   Texto cru em ingles e omitido, nunca despejado. */
-function parecePortugues(texto) {
-  const palavras = String(texto || "").toLowerCase()
-    .normalize("NFC").match(/[\p{L}']+/gu) || [];
-  if (palavras.length < 6) return false;
-  const pt = new Set("de que e do da em para com não uma os no se na por mais as dos como mas foi ao ele das tem seu sua ou quando muito já está também só pelo pela até isso ela entre era depois sem mesmo aos seus quem nas esse eles estão você foram essa suas meu minha têm numa pelos elas seja qual será nós tenho lhe deles essas esses este fosse dele vocês lhes meus minhas nosso nossa dela esta estes estas aquele aquela isto aquilo sobre durante onde cada outro outra outros outras livro história vida mundo tempo".split(" "));
-  const en = new Set("the of and to in is you that it he was for on are as with his they at be this have from or one had by but what some we can out other were all there when up use your how said an each she which their will way many then them would write like so these her long make thing see him two more day could go come did number sound no most people my over know water than call first who may down side been now find any new work part take get place made live where after back little only round man year came show every good me give our under name very through just form sentence great think say help low line differ turn cause much mean before move right boy old too same tell does set three want air well also play small end put home read hand port large spell add even land here must big high such follow act why ask men change went light kind off need house picture try us again animal point mother world near build self earth father published written contains dictionary language words book novel story author edition portuguese english french german translated translation volume volumes chapter chapters".split(" "));
-  let pontosPt = 0, pontosEn = 0;
-  for (const p of palavras) {
-    if (pt.has(p)) pontosPt++;
-    /* Palavra-funcao inglesa pesa mais: nome proprio em portugues no meio
-       de frase inglesa nao pode virar o placar. */
-    if (en.has(p)) pontosEn += 2;
-    if (/[ãõçáéíóúâêôà]/.test(p)) pontosPt++;
+function relacionados(l) {
+  const mesmoAutor = CATALOGO.filter(x => x.slug !== l.slug && x.autor === l.autor);
+  const mesmoGenero = CATALOGO.filter(x => x.slug !== l.slug && x.autor !== l.autor &&
+    l.genero && x.genero === l.genero);
+  return [...mesmoAutor, ...mesmoGenero].slice(0, 6);
+}
+function desenharLivro(slug) {
+  const l = CATALOGO.find(x => x.slug === slug);
+  const caixa = $("#conteudo-livro");
+  if (!l) {
+    caixa.innerHTML = '<div class="aviso"><p class="grande">Esse livro ainda não entrou na coleção.</p>' +
+      '<p><a href="#/acervo">Voltar ao acervo</a></p></div>';
+    return;
   }
-  return pontosPt > pontosEn && pontosPt >= 3;
-}
-function resumoPt(livro) {
-  const r = String(livro.resumo || "").trim();
-  return r && parecePortugues(r) ? r : "";
-}
-
-/* Assuntos vem em ingles (LCSH). Traduz o que e comum e omite
-   o resto: tag em ingles cru nao entra na tela. */
-const ASSUNTOS_PT = {
-  "fiction": "Ficção", "novel": "Romance", "novels": "Romances",
-  "short stories": "Contos", "poetry": "Poesia", "poems": "Poemas",
-  "drama": "Teatro", "plays": "Peças de teatro", "history": "História",
-  "biography": "Biografia", "philosophy": "Filosofia", "religion": "Religião",
-  "bible": "Bíblia", "dictionaries": "Dicionários", "dictionary": "Dicionário",
-  "portuguese language": "Língua portuguesa", "brazil": "Brasil",
-  "brazilian literature": "Literatura brasileira",
-  "portuguese literature": "Literatura portuguesa",
-  "literature": "Literatura", "classic literature": "Literatura clássica",
-  "adventure stories": "Aventura", "adventure": "Aventura",
-  "mystery": "Mistério", "detective and mystery stories": "Mistério policial",
-  "horror tales": "Terror", "horror": "Terror", "fantasy": "Fantasia",
-  "science fiction": "Ficção científica", "romance": "Romance",
-  "love stories": "Histórias de amor", "children's stories": "Literatura infantil",
-  "juvenile fiction": "Literatura juvenil", "fairy tales": "Contos de fadas",
-  "mythology": "Mitologia", "folklore": "Folclore", "essays": "Ensaios",
-  "letters": "Cartas", "memoirs": "Memórias", "travel": "Viagem",
-  "politics": "Política", "economics": "Economia", "science": "Ciência",
-  "psychology": "Psicologia", "education": "Educação", "art": "Arte",
-  "music": "Música", "war": "Guerra", "slavery": "Escravidão",
-  "women": "Mulheres", "family": "Família", "marriage": "Casamento",
-  "death": "Morte", "love": "Amor", "humor": "Humor", "satire": "Sátira",
-};
-function assuntosPt(livro) {
-  const saida = [];
-  for (const bruto of livro.assuntos || []) {
-    const partes = String(bruto).split(/\s+--\s+/).map(p => p.trim().toLowerCase());
-    const traduzidas = partes.map(p => ASSUNTOS_PT[p]);
-    if (traduzidas.every(Boolean)) {
-      const tag = traduzidas.join(" · ");
-      if (!saida.includes(tag)) saida.push(tag);
-    }
-  }
-  return saida.slice(0, 5);
-}
-
-const IDIOMAS_PT = {
-  pt: "Português", por: "Português", en: "Inglês", eng: "Inglês",
-  es: "Espanhol", spa: "Espanhol", fr: "Francês", fre: "Francês", fra: "Francês",
-  de: "Alemão", ger: "Alemão", deu: "Alemão", it: "Italiano", ita: "Italiano",
-  la: "Latim", lat: "Latim",
-};
-function metaDetalhe(livro) {
-  const itens = [];
-  if (livro.ano) itens.push(["Ano", livro.ano]);
-  const idiomas = [...new Set((livro.idiomas || [])
-    .map(i => IDIOMAS_PT[String(i).toLowerCase()]).filter(Boolean))];
-  if (idiomas.length) itens.push(["Idioma", idiomas.join(", ")]);
-  if (!itens.length) return "";
-  return '<dl class="meta-lista">' + itens.map(([rotulo, valor]) =>
-    "<div><dt>" + escapar(rotulo) + "</dt><dd>" + escapar(valor) + "</dd></div>"
-  ).join("") + "</dl>";
-}
-
-/* Livro da prateleira: so a edicao modernizada. Fora dela, EPUB/PDF
-   quando existirem; sem arquivo, botao desligado explicando. */
-function botoesDownload(livro) {
-  const d = livro.downloads || {};
-  const slugMod = EDICOES_MODERNIZADAS[String(livro.id)];
-  const modernizada = slugMod
-    ? '<a class="baixar modernizada" href="/edicoes/' + slugMod + '-modernizado.epub" download>EPUB modernizado ↓</a>' +
-      '<a class="baixar modernizada" href="/edicoes/' + slugMod + '-modernizado.pdf" download>PDF modernizado ↓</a>'
-    : "";
-  const epub = d.epub
-    ? '<a class="baixar" href="' + escapar(d.epub) + '" download>Baixar EPUB ↓</a>'
-    : '<button class="baixar desligado" type="button" disabled title="EPUB indisponível para este livro">EPUB indisponível</button>';
-  let pdf;
-  if (d.pdf) {
-    pdf = '<a class="baixar" href="' + escapar(d.pdf) + '" download>Baixar PDF ↓</a>';
-  } else if (livro.provedor === "gutenberg" && /^\d+$/.test(livro.id)) {
-    const params = new URLSearchParams({
-      id: livro.id, titulo: livro.titulo,
-      autor: (livro.autores || []).join(", "),
-    });
-    pdf = '<a class="baixar" href="/api/pdf?' + params + '" download>Baixar PDF ↓</a>';
-  } else {
-    pdf = '<button class="baixar desligado" type="button" disabled title="PDF indisponível para este livro">PDF indisponível</button>';
-  }
-  if (modernizada) return modernizada;
-  return epub + pdf;
-}
-
-function desenharDetalhe(livro) {
-  const guardado = naEstante(livro);
-  const autores = livro.autores && livro.autores.length
-    ? '<div class="autores">' + escapar(livro.autores.join(", ")) + "</div>" : "";
-  const etiquetas = assuntosPt(livro)
-    .map(a => "<span>" + escapar(a) + "</span>").join("");
-  const resumo = resumoPt(livro);
-  const tituloLongo = String(livro.titulo || "").length > 56;
-  dialogo.innerHTML =
-    '<button class="fechar" id="fechar" type="button" aria-label="Fechar">✕</button>' +
-    '<div class="detalhe-grid">' +
-      '<div class="detalhe-capa">' + capaHTML(livro) + "</div>" +
-      '<div class="detalhe-corpo">' +
-        '<h2' + (tituloLongo ? ' class="longo"' : "") + ">" + escapar(livro.titulo) + "</h2>" + autores +
-        (resumo ? '<p class="resumo">' + escapar(resumo) + "</p>" : "") +
-        (etiquetas ? '<div class="etiquetas">' + etiquetas + "</div>" : "") +
-        metaDetalhe(livro) +
-        '<div class="acoes">' +
-          botoesDownload(livro) +
-          '<button class="guardar" id="guardar" type="button" aria-pressed="' + guardado + '">' +
-            (guardado ? "★ Na minha estante" : "☆ Guardar na estante") + "</button>" +
+  document.title = l.titulo + " · UnLibrary";
+  const meta = [l.genero, tempoTexto(tempoLeitura(l))].filter(Boolean).join(" · ");
+  const guardado = naEstante(l.slug);
+  const temas = (l.temas || []).map(t =>
+    '<article class="tema"><h3>' + escapar(t.titulo) + "</h3><p>" + escapar(t.texto) + "</p></article>").join("");
+  const personagens = (l.personagens || []).map(p =>
+    '<article class="personagem"><h3>' + escapar(p.nome) + "</h3>" +
+    (p.papel ? '<p class="papel">' + escapar(p.papel) + "</p>" : "") +
+    "<p>" + escapar(p.texto) + "</p></article>").join("");
+  const faq = (l.faq || []).map(f =>
+    '<details class="faq"><summary>' + escapar(f.pergunta) + "</summary><p>" +
+    escapar(f.resposta) + "</p></details>").join("");
+  const rel = relacionados(l);
+  const ficha = [
+    ["Tipo", l.genero], ["Autor", l.autor], ["Publicação original", l.ano],
+    ["Nível de leitura", l.nivel], ["Idade sugerida", l.idade],
+    ["Indicado para", l.indicado], ["Tempo de leitura", tempoTexto(tempoLeitura(l))],
+    ["Edição", "Português de hoje, ortografia atual"],
+  ].filter(([, v]) => v).map(([k, v]) =>
+    "<div><dt>" + escapar(k) + "</dt><dd>" + escapar(v) + "</dd></div>").join("");
+  caixa.innerHTML =
+    '<p class="migalha"><a href="#/acervo">Acervo</a> · ' + escapar(l.genero || "Livro") + "</p>" +
+    '<div class="livro-topo">' +
+      '<figure class="livro-capa"><img src="' + escapar(capaDe(l)) + '" alt="Capa de ' + escapar(l.titulo) + '"></figure>' +
+      '<div class="livro-cabeca">' +
+        '<p class="sobrelinha">' + escapar(l.autor) + (l.ano ? " · " + l.ano : "") + "</p>" +
+        "<h1>" + escapar(l.titulo) + "</h1>" +
+        (meta ? '<p class="livro-meta">' + escapar(meta) + "</p>" : "") +
+        (l.citacao ? '<blockquote class="citacao">' + escapar(l.citacao) + "</blockquote>" : "") +
+        '<div class="livro-acoes">' +
+          '<a class="botao-principal" href="' + escapar(epubDe(l)) + '" download>Baixar EPUB</a>' +
+          '<a class="botao-secundario" href="' + escapar(pdfDe(l)) + '" download>Baixar PDF</a>' +
+          '<button class="botao-secundario" id="guardar" type="button">' +
+            (guardado ? "★ Na sua estante" : "Guardar na estante") + "</button>" +
         "</div>" +
-      "</div></div>";
-  $("#fechar").addEventListener("click", () => dialogo.close());
-  $("#guardar").addEventListener("click", () => {
-    let lista = lerEstante();
-    if (naEstante(livro)) lista = lista.filter(l => !(l.provedor === livro.provedor && l.id === livro.id));
-    else lista.unshift(livro);
-    salvarEstante(lista); atualizarContador();
-    desenharDetalhe(livro);
-    if (ultimosLivros.length) {
-      const titulo = $("#titulo-secao").textContent, meta = $("#meta-secao").textContent;
-      mostrarLivros(ultimosLivros, titulo, meta);
-    }
-    if (rotaAtual === "estante") mostrarEstante();
+        '<p class="livro-nota">EPUB para Kindle e leitores digitais · PDF para ler ou imprimir · sem cadastro</p>' +
+        ((l.nivel || l.idade || l.indicado)
+          ? '<p class="livro-indicacao">' +
+            [l.nivel ? "Leitura <strong>" + escapar(l.nivel.toLowerCase()) + "</strong>" : "",
+             l.idade ? "<strong>" + escapar(l.idade) + "</strong>" : "",
+             l.indicado ? "indicado para <strong>" + escapar(l.indicado) + "</strong>" : ""]
+              .filter(Boolean).join(" · ") + "</p>"
+          : "") +
+      "</div>" +
+    "</div>" +
+    (l.sinopse ? '<section class="livro-secao"><h2>Sobre a obra</h2>' + paragrafos(l.sinopse) + "</section>" : "") +
+    (temas ? '<section class="livro-secao"><h2>O que está em jogo</h2><div class="temas">' + temas + "</div></section>" : "") +
+    (personagens ? '<section class="livro-secao"><h2>Personagens</h2><div class="personagens">' + personagens + "</div></section>" : "") +
+    (faq ? '<section class="livro-secao"><h2>Perguntas frequentes</h2>' + faq + "</section>" : "") +
+    (rel.length ? '<section class="livro-secao"><h2>Leia também</h2>' + gradeHTML(rel) + "</section>" : "") +
+    '<section class="livro-secao"><h2>Ficha</h2><dl class="ficha">' + ficha + "</dl></section>" +
+    (l.autor_bio ? '<section class="livro-secao"><h2>Sobre o autor</h2>' + paragrafos(l.autor_bio) + "</section>" : "");
+  $("#guardar").addEventListener("click", e => {
+    const agora = alternarEstante(l.slug);
+    e.target.textContent = agora ? "★ Na sua estante" : "Guardar na estante";
   });
+  window.scrollTo({ top: 0 });
 }
-dialogo.addEventListener("click", e => { if (e.target === dialogo) dialogo.close(); });
-dialogo.addEventListener("close", () => { geracaoDetalhe++; });
 
-/* ---------- rotas: landing, acervo e estante sao paginas separadas ---------- */
-function rotaDoHash() {
-  const h = location.hash.replace(/^#\/?/, "");
-  return ["acervo", "estante"].includes(h) ? h : "inicio";
-}
+/* ---------- rotas ---------- */
 function aplicarRota() {
-  rotaAtual = rotaDoHash();
+  const h = location.hash.replace(/^#\/?/, "");
+  const partes = h.split("/");
+  rotaAtual = partes[0] || "inicio";
+  if (!["inicio", "acervo", "estante", "livro", "conta"].includes(rotaAtual)) rotaAtual = "inicio";
   document.querySelectorAll(".pagina").forEach(p =>
     p.classList.toggle("ativa", p.id === "pagina-" + rotaAtual));
   document.querySelectorAll("[data-rota]").forEach(a =>
     a.setAttribute("aria-current", a.dataset.rota === rotaAtual ? "page" : "false"));
-  window.scrollTo({ top: 0 });
+  if (rotaAtual !== "livro") document.title = "UnLibrary — clássicos em português de hoje";
   if (rotaAtual === "estante") mostrarEstante();
+  if (rotaAtual === "livro") desenharLivro(decodeURIComponent(partes[1] || ""));
+  if (rotaAtual === "conta") desenharConta();
 }
 window.addEventListener("hashchange", aplicarRota);
 
 function irParaBusca(termo) {
+  location.hash = "#/acervo";
   $("#campo").value = termo;
-  if (rotaAtual !== "acervo") location.hash = "#/acervo";
   buscar(termo);
 }
-
-/* ---------- eventos ---------- */
 $("#form-busca").addEventListener("submit", e => {
-  e.preventDefault();
-  const termo = $("#campo").value.trim();
-  if (termo) buscar(termo);
+  e.preventDefault(); buscar($("#campo").value);
 });
+$("#campo").addEventListener("input", e => buscar(e.target.value));
 $("#form-busca-hero").addEventListener("submit", e => {
-  e.preventDefault();
-  const termo = $("#campo-hero").value.trim();
-  if (termo) irParaBusca(termo);
+  e.preventDefault(); irParaBusca($("#campo-hero").value);
 });
-document.querySelectorAll("[data-termo]").forEach(b => b.addEventListener("click", () => {
-  irParaBusca(b.dataset.termo);
-}));
+document.querySelectorAll("[data-termo]").forEach(b =>
+  b.addEventListener("click", () => irParaBusca(b.dataset.termo)));
 
-/* Faixa de autores da landing, duplicada para o deslize fechar o ciclo. */
-(function () {
-  const autores = ["Machado de Assis", "Jane Austen", "Luís de Camões", "Eça de Queiroz",
-    "Arthur Conan Doyle", "José de Alencar", "Emily Brontë", "Lima Barreto",
-    "Mary Shelley", "Aluísio Azevedo", "Charles Dickens", "Raul Pompeia",
-    "Camilo Castelo Branco", "Bernardo Guimarães"];
-  const sequencia = autores.map(a => "<span>" + a + "</span><b>·</b>").join("");
-  $("#trilho-autores").innerHTML = sequencia + sequencia;
-})();
+function desenharAutores() {
+  const autores = [...new Set(CATALOGO.map(l => l.autor))].slice(0, 18);
+  const trilho = $("#trilho-autores");
+  if (trilho && autores.length) {
+    const seq = autores.map(a => "<span>" + escapar(a) + "</span>").join('<span class="ponto">·</span>');
+    trilho.innerHTML = seq + '<span class="ponto">·</span>' + seq;
+  }
+  const contador = $("#contador-colecao");
+  if (contador) contador.textContent = CATALOGO.length;
+}
+function desenharTudo() {
+  desenharAutores();
+  atualizarContador();
+  if (rotaAtual === "acervo" && !$("#campo").value) prateleiraInicial();
+  if (rotaAtual === "estante") mostrarEstante();
+  if (rotaAtual === "livro") {
+    const slug = decodeURIComponent(location.hash.replace(/^#\/?livro\//, ""));
+    desenharLivro(slug);
+  }
+}
 
-atualizarContador();
+/* ---------- conta, perfil e Kindle ---------- */
+const EMAIL_REMETENTE = ""; /* definido quando o fluxo de envio fechar */
+let sessao = null;
+try { sessao = JSON.parse(localStorage.getItem("unlibrary-sessao")); } catch {}
+const guardarSessao = s => {
+  sessao = s;
+  try {
+    if (s) localStorage.setItem("unlibrary-sessao", JSON.stringify(s));
+    else localStorage.removeItem("unlibrary-sessao");
+  } catch {}
+  desenharContaNav();
+};
+async function authFetch(caminho, corpo, metodo) {
+  const r = await fetch(SUPA_URL + caminho, {
+    method: metodo || "POST",
+    headers: { apikey: SUPA_KEY, "Content-Type": "application/json",
+      ...(sessao ? { Authorization: "Bearer " + sessao.access_token } : {}) },
+    body: corpo ? JSON.stringify(corpo) : undefined,
+  });
+  const dados = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(dados.msg || dados.message || dados.error_description || "algo tropeçou, tenta de novo");
+  return dados;
+}
+async function sincronizarEstante() {
+  if (!sessao) return;
+  try {
+    const r = await fetch(SUPA_URL + "/rest/v1/estante_usuario?select=slug", {
+      headers: { apikey: SUPA_KEY, Authorization: "Bearer " + sessao.access_token } });
+    if (!r.ok) return;
+    const remota = (await r.json()).map(x => x.slug);
+    const local = lerEstante();
+    const uniao = [...new Set([...remota, ...local])];
+    salvarEstante(uniao); atualizarContador();
+    const faltam = uniao.filter(s => !remota.includes(s));
+    if (faltam.length) {
+      await fetch(SUPA_URL + "/rest/v1/estante_usuario", {
+        method: "POST",
+        headers: { apikey: SUPA_KEY, Authorization: "Bearer " + sessao.access_token,
+          "Content-Type": "application/json", Prefer: "resolution=ignore-duplicates" },
+        body: JSON.stringify(faltam.map(slug => ({ user_id: sessao.user.id, slug }))),
+      });
+    }
+  } catch {}
+}
+const alternarEstanteOriginal = alternarEstante;
+alternarEstante = function (slug) {
+  const agora = alternarEstanteOriginal(slug);
+  if (sessao) {
+    const url = SUPA_URL + "/rest/v1/estante_usuario" +
+      (agora ? "" : "?user_id=eq." + sessao.user.id + "&slug=eq." + encodeURIComponent(slug));
+    fetch(url, {
+      method: agora ? "POST" : "DELETE",
+      headers: { apikey: SUPA_KEY, Authorization: "Bearer " + sessao.access_token,
+        "Content-Type": "application/json", Prefer: "resolution=ignore-duplicates" },
+      body: agora ? JSON.stringify({ user_id: sessao.user.id, slug }) : undefined,
+    }).catch(() => {});
+  }
+  return agora;
+};
+function desenharContaNav() {
+  const link = $("#link-conta");
+  if (link) link.textContent = sessao ? "Minha conta" : "Entrar";
+}
+async function desenharConta() {
+  const caixa = $("#conteudo-conta");
+  if (!sessao) {
+    caixa.innerHTML =
+      '<div class="conta-grade">' +
+      '<section class="conta-cartao"><h2>Criar conta</h2>' +
+      '<form id="form-cadastro">' +
+      '<label>Nome<input required name="nome" autocomplete="name" placeholder="Seu nome"></label>' +
+      '<label>Email<input required type="email" name="email" autocomplete="email" placeholder="voce@email.com"></label>' +
+      '<label>Senha<input required type="password" name="senha" autocomplete="new-password" minlength="6" placeholder="Pelo menos 6 caracteres"></label>' +
+      '<button class="botao-principal" type="submit">Criar minha conta</button>' +
+      '<p class="conta-erro" id="erro-cadastro" role="alert"></p></form></section>' +
+      '<section class="conta-cartao"><h2>Já tenho conta</h2>' +
+      '<form id="form-login">' +
+      '<label>Email<input required type="email" name="email" autocomplete="email" placeholder="voce@email.com"></label>' +
+      '<label>Senha<input required type="password" name="senha" autocomplete="current-password" placeholder="Sua senha"></label>' +
+      '<button class="botao-principal" type="submit">Entrar</button>' +
+      '<button class="botao-link" id="esqueci" type="button">Esqueci minha senha</button>' +
+      '<p class="conta-erro" id="erro-login" role="alert"></p></form></section>' +
+      "</div>" +
+      '<p class="conta-nota">Com conta, sua estante acompanha você em qualquer aparelho e você pode ' +
+      "receber os livros direto no seu Kindle.</p>";
+    $("#form-cadastro").addEventListener("submit", async e => {
+      e.preventDefault();
+      const f = new FormData(e.target);
+      try {
+        const dados = await authFetch("/auth/v1/signup", {
+          email: f.get("email"), password: f.get("senha"),
+          data: { nome: f.get("nome") },
+        });
+        if (dados.access_token) {
+          guardarSessao(dados);
+          await salvarPerfil({ nome: f.get("nome") });
+          await sincronizarEstante();
+          desenharConta();
+        } else {
+          $("#erro-cadastro").textContent =
+            "Conta criada. Confirme pelo email que chegou e depois entre aqui.";
+        }
+      } catch (err) { $("#erro-cadastro").textContent = traduzErroAuth(err.message); }
+    });
+    $("#form-login").addEventListener("submit", async e => {
+      e.preventDefault();
+      const f = new FormData(e.target);
+      try {
+        const dados = await authFetch("/auth/v1/token?grant_type=password", {
+          email: f.get("email"), password: f.get("senha"),
+        });
+        guardarSessao(dados);
+        await sincronizarEstante();
+        desenharConta();
+      } catch (err) { $("#erro-login").textContent = traduzErroAuth(err.message); }
+    });
+    $("#esqueci").addEventListener("click", async () => {
+      const email = document.querySelector('#form-login [name="email"]').value;
+      if (!email) { $("#erro-login").textContent = "Escreve seu email aí em cima primeiro."; return; }
+      try {
+        await authFetch("/auth/v1/recover", { email });
+        $("#erro-login").textContent = "Se esse email tiver conta, o link de recuperação já saiu pra ele.";
+      } catch (err) { $("#erro-login").textContent = traduzErroAuth(err.message); }
+    });
+    return;
+  }
+  let perfil = {};
+  try {
+    const r = await fetch(SUPA_URL + "/rest/v1/perfis?select=*&id=eq." + sessao.user.id, {
+      headers: { apikey: SUPA_KEY, Authorization: "Bearer " + sessao.access_token } });
+    if (r.ok) perfil = (await r.json())[0] || {};
+  } catch {}
+  const nome = perfil.nome || (sessao.user.user_metadata || {}).nome || "";
+  caixa.innerHTML =
+    '<section class="conta-cartao conta-perfil">' +
+    "<h2>Olá" + (nome ? ", " + escapar(nome.split(" ")[0]) : "") + ".</h2>" +
+    '<p class="conta-nota">' + escapar(sessao.user.email) + " · " +
+      lerEstante().length + " livro(s) na estante</p>" +
+    '<form id="form-perfil">' +
+    '<label>Nome<input name="nome" value="' + escapar(nome) + '" autocomplete="name"></label>' +
+    '<label>Email do seu Kindle<input name="kindle" type="email" value="' +
+      escapar(perfil.kindle_email || "") + '" placeholder="seunome@kindle.com"></label>' +
+    '<p class="conta-nota">É pra esse endereço que os livros vão quando você tocar em ' +
+      "“Enviar pro Kindle” num livro.</p>" +
+    (EMAIL_REMETENTE
+      ? '<p class="conta-nota">Pra Amazon aceitar, adicione <strong>' + escapar(EMAIL_REMETENTE) +
+        "</strong> aos endereços confiados da sua conta Amazon.</p>"
+      : "") +
+    '<button class="botao-principal" type="submit">Salvar</button>' +
+    '<p class="conta-erro" id="erro-perfil" role="alert"></p></form>' +
+    '<div class="conta-acoes"><a class="botao-secundario" href="#/estante">Minha estante</a>' +
+    '<button class="botao-secundario" id="sair" type="button">Sair</button></div>' +
+    "</section>";
+  $("#form-perfil").addEventListener("submit", async e => {
+    e.preventDefault();
+    const f = new FormData(e.target);
+    try {
+      await salvarPerfil({ nome: f.get("nome"), kindle_email: f.get("kindle") || null });
+      $("#erro-perfil").textContent = "Salvo.";
+    } catch (err) { $("#erro-perfil").textContent = traduzErroAuth(err.message); }
+  });
+  $("#sair").addEventListener("click", async () => {
+    try { await authFetch("/auth/v1/logout", null); } catch {}
+    guardarSessao(null);
+    desenharConta();
+  });
+}
+async function salvarPerfil(campos) {
+  const r = await fetch(SUPA_URL + "/rest/v1/perfis", {
+    method: "POST",
+    headers: { apikey: SUPA_KEY, Authorization: "Bearer " + sessao.access_token,
+      "Content-Type": "application/json", Prefer: "resolution=merge-duplicates" },
+    body: JSON.stringify({ id: sessao.user.id, ...campos, atualizado_em: new Date().toISOString() }),
+  });
+  if (!r.ok) throw new Error("não consegui salvar agora");
+}
+function traduzErroAuth(msg) {
+  const m = String(msg || "").toLowerCase();
+  if (m.includes("invalid login")) return "Email ou senha não conferem.";
+  if (m.includes("already registered") || m.includes("already been registered"))
+    return "Esse email já tem conta. Entra ali do lado.";
+  if (m.includes("password")) return "Senha curta demais: pelo menos 6 caracteres.";
+  if (m.includes("email")) return "Confere o email e tenta de novo.";
+  return "Algo tropeçou aqui. Tenta de novo em instantes.";
+}
+
 aplicarRota();
-prateleiraInicial();
+carregarCatalogo();
+desenharContaNav();
+sincronizarEstante();
+
 </script>
 </body>
 </html>
