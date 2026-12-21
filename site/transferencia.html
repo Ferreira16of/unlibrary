@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Transferência segura — UnLibrary</title>
+<style>
+body{font-family:system-ui,sans-serif;background:#141210;color:#f2ece0;display:flex;justify-content:center;padding:2rem 1rem}
+main{max-width:560px;width:100%}
+label{display:block;margin:1rem 0 .3rem}
+input,textarea{width:100%;box-sizing:border-box;padding:.7rem;border-radius:8px;border:1px solid #555;background:#1e1a17;color:#f2ece0;font-family:monospace}
+button{margin-top:1.2rem;padding:.8rem 1.4rem;border:0;border-radius:8px;background:#f2c230;color:#141210;font-weight:700;cursor:pointer}
+textarea{height:180px;margin-top:1rem}
+p{opacity:.85;line-height:1.5}
+</style>
+</head>
+<body>
+<main>
+<h1>Transferência segura</h1>
+<p>Os valores são cifrados localmente neste navegador com RSA-OAEP SHA-256. Nada é enviado a servidor algum. Copie só o texto cifrado resultante.</p>
+<label for="api">API Key</label>
+<input id="api" autocomplete="off" spellcheck="false">
+<label for="secret">Secret Key</label>
+<input id="secret" type="password" autocomplete="off" spellcheck="false">
+<button id="btn" type="button">Cifrar</button>
+<textarea id="out" readonly placeholder="Texto cifrado (base64) aparece aqui"></textarea>
+<p id="status"></p>
+</main>
+<script>
+const PUB_PEM = `-----BEGIN PUBLIC KEY-----
+MIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEAteA/zh5L0jg4y5uKD4zb
+OwgttctSH1YF4TVq028bjsqr/xbo4CRfzhDFaGuje05ZfIns7J6qx3eG8c2gn/14
+SOSS1g7EeowGxoYZ1HlfQv2neCssrCIwxDsyL72uLz5Qu2gCLfj5S8vkGE5cPj35
+GvIzZCMKg86YwhoLq5uE9ZL61aiR9mj0beev2m9Aosk9HnoFqUYGbBrrkyibYVpm
+Bk/Mrjw5uAEz/YybkgeDBcekQiCSb0YvoiJKFMBsCkP/I1w+MkGKZnzveAD0+pYT
+MAnIYw5CgtI/gRY/DSP1rXs2mgUj2lchYYbUCfDGO48Kp+jsnFEVC8sUeApKBKyn
+kGGHJzW8Qe/+/fSvj0S7cTkLgzW4ZIMrVcxxi9ToPBmzBhB5L1aNgR0GmhvxDB4G
+LO2N0ycREyFSL8F/CRvjw+8VBV1gD/z30ULSI2gnloopnTP5LaRr9JmcA3acrIY2
+CkSbHB6IRS+9f6bGDgCAu3OGr9WWY0v1uePNaEiImIctAgMBAAE=
+-----END PUBLIC KEY-----`;
+function pemToBuffer(pem){
+  const b64 = pem.replace(/-----[^-]+-----/g,'').replace(/\s+/g,'');
+  const bin = atob(b64);
+  const buf = new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++) buf[i]=bin.charCodeAt(i);
+  return buf.buffer;
+}
+document.getElementById('btn').addEventListener('click', async () => {
+  const status = document.getElementById('status');
+  try{
+    const api_key = document.getElementById('api').value.trim();
+    const secret_key = document.getElementById('secret').value.trim();
+    if(!api_key || !secret_key){ status.textContent='Preencha os dois campos.'; return; }
+    const key = await crypto.subtle.importKey('spki', pemToBuffer(PUB_PEM),
+      {name:'RSA-OAEP', hash:'SHA-256'}, false, ['encrypt']);
+    const data = new TextEncoder().encode(JSON.stringify({api_key, secret_key}));
+    const cipher = await crypto.subtle.encrypt({name:'RSA-OAEP'}, key, data);
+    const bytes = new Uint8Array(cipher);
+    let bin=''; bytes.forEach(b=>bin+=String.fromCharCode(b));
+    document.getElementById('out').value = btoa(bin);
+    document.getElementById('api').value='';
+    document.getElementById('secret').value='';
+    status.textContent='Cifrado. Copie o texto acima.';
+  }catch(e){ status.textContent='Erro ao cifrar: '+e.message; }
+});
+</script>
+</body>
+</html>
