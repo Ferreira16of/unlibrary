@@ -1060,14 +1060,49 @@ function prateleiraInicial() {
   mostrarLivros(lista, "Prateleira de abertura",
     CATALOGO.length + " clássicos em português de hoje");
 }
+function distancia(a, b) {
+  if (Math.abs(a.length - b.length) > 2) return 99;
+  const m = Array.from({length: a.length + 1}, (_, i) => [i]);
+  for (let j = 1; j <= b.length; j++) m[0][j] = j;
+  for (let i = 1; i <= a.length; i++)
+    for (let j = 1; j <= b.length; j++)
+      m[i][j] = Math.min(m[i-1][j] + 1, m[i][j-1] + 1,
+        m[i-1][j-1] + (a[i-1] === b[j-1] ? 0 : 1));
+  return m[a.length][b.length];
+}
+function pontuarLivro(l, palavras) {
+  const campos = [
+    [semAcento(l.titulo), 10], [semAcento(l.autor), 9],
+    [semAcento((l.genero || "") + " " + (l.subgenero || "")), 6],
+    [semAcento((l.palavras_chave || []).join(" ")), 4],
+    [semAcento(l.sinopse || ""), 2],
+  ];
+  let total = 0;
+  for (const p of palavras) {
+    let melhor = 0;
+    for (const [texto, peso] of campos) {
+      if (texto.includes(p)) { melhor = Math.max(melhor, peso); continue; }
+      for (const token of texto.split(/[^a-z0-9]+/)) {
+        if (!token) continue;
+        if (token.startsWith(p) && p.length >= 3) melhor = Math.max(melhor, peso * 0.8);
+        else if (p.length >= 4 && distancia(p, token) <= (p.length > 6 ? 2 : 1))
+          melhor = Math.max(melhor, peso * 0.7);
+      }
+    }
+    if (!melhor) return 0;
+    total += melhor;
+  }
+  return total;
+}
 function buscar(termo) {
   const t = semAcento(termo).trim();
   if (!t) { prateleiraInicial(); return; }
-  const palavras = t.split(/\s+/);
-  const achados = CATALOGO.filter(l => {
-    const alvo = semAcento(l.titulo + " " + l.autor + " " + (l.genero || ""));
-    return palavras.every(p => alvo.includes(p));
-  });
+  const palavras = t.split(/\s+/).filter(Boolean);
+  const achados = CATALOGO
+    .map(l => [pontuarLivro(l, palavras), l])
+    .filter(([p]) => p > 0)
+    .sort((a, b) => b[0] - a[0])
+    .map(([, l]) => l);
   mostrarLivros(achados, "“" + termo + "”",
     achados.length + (achados.length === 1 ? " livro na coleção" : " livros na coleção"));
 }
@@ -1107,7 +1142,7 @@ function desenharLivro(slug) {
     return;
   }
   document.title = l.titulo + " · UnLibrary";
-  const meta = [l.genero, tempoTexto(tempoLeitura(l))].filter(Boolean).join(" · ");
+  const meta = [l.genero, l.subgenero, tempoTexto(tempoLeitura(l))].filter(Boolean).join(" · ");
   const guardado = naEstante(l.slug);
   const temas = (l.temas || []).map(t =>
     '<article class="tema"><h3>' + escapar(t.titulo) + "</h3><p>" + escapar(t.texto) + "</p></article>").join("");
