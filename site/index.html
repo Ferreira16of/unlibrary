@@ -278,6 +278,33 @@ button{font:inherit;cursor:pointer;color:inherit}
 .sugestoes button{background:none;border:none;padding:0;font-weight:600;color:var(--texto);text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--linha)}
 .sugestoes button:hover{text-decoration-color:var(--destaque)}
 
+
+/* ---------- separadores do acervo ---------- */
+.separadores{margin:28px 0 0;border:1px solid var(--linha);border-radius:24px;background:var(--superficie);padding:22px;box-shadow:var(--sombra)}
+.separadores-topo{display:flex;align-items:baseline;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+.separadores-topo h2{font-family:"Fraunces",serif;font-size:26px;margin:0;letter-spacing:-.02em}
+.separadores-topo h2 em{font-style:italic;color:var(--destaque)}
+.separadores-topo .dica{color:var(--texto-suave);font-size:14px;margin:0}
+.modos{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.modos .rotulo{align-self:center;font-family:"IBM Plex Mono",monospace;font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--texto-suave);margin-right:2px}
+.filtros-grade{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+@media(max-width:980px){.filtros-grade{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.filtros-grade{grid-template-columns:1fr}.separadores{padding:18px}}
+.filtro-campo{display:grid;gap:6px;min-width:0}
+.filtro-campo label{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--texto-suave)}
+.filtro-campo select,.filtro-campo input{width:100%;min-width:0;padding:12px 14px;border:1px solid var(--linha);border-radius:12px;background:var(--fundo);color:var(--texto);font:inherit;font-size:15px}
+.filtro-campo select:disabled{opacity:.45}
+.separadores-rodape{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:18px;padding-top:16px;border-top:1px solid var(--linha)}
+#resumo-filtros{font-family:"IBM Plex Mono",monospace;font-size:13px;color:var(--texto-suave)}
+#limpar-filtros{margin-left:auto;background:none;border:1px solid var(--linha);border-radius:999px;padding:9px 18px;font-weight:700}
+#limpar-filtros:hover{border-color:var(--destaque);color:var(--destaque)}
+.grupo-separador{margin:0 0 54px}
+.grupo-cabeca{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;border-bottom:2px solid var(--texto);padding-bottom:10px;margin:0 0 22px}
+.grupo-cabeca .letra{font-family:"Fraunces",serif;font-style:italic;font-weight:700;font-size:34px;color:var(--destaque);line-height:1}
+.grupo-cabeca h3{font-family:"Fraunces",serif;font-size:clamp(24px,3.4vw,34px);margin:0;letter-spacing:-.02em}
+.grupo-cabeca .conta{margin-left:auto;font-family:"IBM Plex Mono",monospace;font-size:12.5px;color:var(--texto-suave);white-space:nowrap}
+.livro .genero-tag{font-size:12.5px;color:var(--destaque);font-weight:600}
+
 .estado-linha{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap;margin:48px 0 24px}
 .estado-linha h2{font-family:"Fraunces",serif;font-weight:700;font-size:clamp(27px,4vw,38px);margin:0;letter-spacing:-.02em}
 .estado-linha .meta{font-family:"IBM Plex Mono",monospace;font-size:13px;color:var(--texto-suave)}
@@ -439,6 +466,50 @@ footer nav a:hover{color:var(--texto)}
 a.livro{text-decoration:none;color:inherit}
 @media (max-width:720px){.livro-topo{grid-template-columns:1fr;gap:1.4rem}.livro-capa{max-width:240px}}
 
+
+/* ---------- indicação do livro, sem corte ---------- */
+.livro-indicacao{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 0}
+.livro-indicacao .selo{border:1px solid var(--linha);border-radius:999px;padding:6px 14px;font-size:13.5px;color:var(--texto-suave)}
+.livro-indicacao .selo strong{color:var(--texto)}
+.pra-quem{margin:18px 0 0;padding:16px 18px;border-left:3px solid var(--destaque);background:var(--superficie);border-radius:0 12px 12px 0;max-width:62ch}
+.pra-quem .rotulo{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--destaque);display:block;margin-bottom:6px}
+.pra-quem p{margin:0;font-size:16px;line-height:1.6;overflow-wrap:break-word}
+.ficha dd{overflow-wrap:break-word;line-height:1.5}
+.livro-cabeca h1,.livro-meta{overflow-wrap:break-word}
+
+/* ---------- login / conta ---------- */
+.conta-palco{display:grid;grid-template-columns:1.05fr .95fr;gap:0;border:1px solid var(--linha);border-radius:28px;overflow:hidden;background:var(--superficie);box-shadow:var(--sombra);max-width:1020px}
+@media(max-width:860px){.conta-palco{grid-template-columns:1fr}}
+.conta-vitrine{position:relative;padding:44px 40px;background:var(--capa-fundo);border-right:1px solid var(--linha);display:flex;flex-direction:column;gap:26px;overflow:hidden}
+@media(max-width:860px){.conta-vitrine{border-right:0;border-bottom:1px solid var(--linha);padding:30px 24px}}
+.conta-vitrine .sobrelinha{font-family:"IBM Plex Mono",monospace;font-size:11.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--destaque);margin:0}
+.conta-vitrine h2{font-family:"Fraunces",serif;font-weight:900;font-size:clamp(30px,4vw,44px);line-height:1.04;letter-spacing:-.025em;margin:0;max-width:14ch}
+.conta-vitrine h2 em{font-style:italic;font-weight:700;color:var(--destaque)}
+.conta-vitrine ul{list-style:none;margin:0;padding:0;display:grid;gap:12px;color:var(--texto-suave);font-size:15.5px}
+.conta-vitrine li{display:flex;gap:10px;align-items:baseline}
+.conta-vitrine li::before{content:"—";color:var(--destaque);font-weight:700}
+.conta-capas{display:flex;gap:14px;margin-top:auto}
+.conta-capas img{width:31%;aspect-ratio:2/3;object-fit:cover;border-radius:6px;box-shadow:0 18px 34px -16px rgba(0,0,0,.6)}
+.conta-capas img:nth-child(2){transform:translateY(-12px) rotate(1.5deg)}
+.conta-capas img:nth-child(1){transform:rotate(-2deg)}
+.conta-capas img:nth-child(3){transform:rotate(2.5deg)}
+@media(max-width:860px){.conta-capas{display:none}}
+.conta-formulario{padding:44px 40px}
+@media(max-width:860px){.conta-formulario{padding:30px 24px 34px}}
+.conta-abas{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--superficie-2);border:1px solid var(--linha);border-radius:999px;padding:6px;margin-bottom:30px}
+.conta-abas button{border:0;background:none;border-radius:999px;padding:12px;font-weight:700;color:var(--texto-suave);transition:all .18s ease}
+.conta-abas button[aria-selected="true"]{background:var(--destaque-fundo);color:var(--destaque-texto)}
+.conta-painel{display:none}
+.conta-painel.ativo{display:block;animation:entra .35s cubic-bezier(.22,1,.36,1)}
+.conta-painel h2{font-family:"Fraunces",serif;font-size:30px;margin:0 0 6px;letter-spacing:-.02em}
+.conta-painel .sub{color:var(--texto-suave);margin:0 0 26px;font-size:15.5px}
+.conta-painel form{display:grid;gap:16px}
+.conta-painel label{display:grid;gap:7px;font-weight:600;font-size:14.5px}
+.conta-painel input{padding:15px 17px;border:1px solid var(--linha);border-radius:14px;background:var(--fundo);color:var(--texto);font:inherit;font-size:16px;transition:border-color .15s ease,box-shadow .15s ease}
+.conta-painel input:focus{outline:none;border-color:var(--destaque);box-shadow:0 0 0 3px color-mix(in srgb,var(--destaque) 25%,transparent)}
+.conta-painel .botao-principal{width:100%;text-align:center;padding:16px;margin-top:4px}
+.conta-rodape-form{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+
 /* ---------- conta ---------- */
 .conta-grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:1.4rem;max-width:900px}
 .conta-cartao{border:1px solid var(--linha);border-radius:14px;padding:1.6rem;background:var(--superficie)}
@@ -590,9 +661,34 @@ a.livro{text-decoration:none;color:inherit}
       <button type="button" data-termo="Os Lusíadas">Os Lusíadas</button>
     </div>
 
+    <section class="separadores" aria-label="Separadores do acervo">
+      <div class="separadores-topo">
+        <h2>Separadores de <em>prateleira</em></h2>
+        <p class="dica">Como numa biblioteca de verdade: divida por gênero, autor ou época.</p>
+      </div>
+      <div class="modos" role="group" aria-label="Agrupar por">
+        <span class="rotulo">Agrupar</span>
+        <button class="chip" type="button" data-agrupar="genero" aria-pressed="true">Gênero</button>
+        <button class="chip" type="button" data-agrupar="autor" aria-pressed="false">Autor</button>
+        <button class="chip" type="button" data-agrupar="epoca" aria-pressed="false">Época</button>
+        <button class="chip" type="button" data-agrupar="nenhum" aria-pressed="false">Sem separador</button>
+      </div>
+      <div class="filtros-grade">
+        <div class="filtro-campo"><label for="filtro-genero">Gênero</label><select id="filtro-genero"><option value="">Todos os gêneros</option></select></div>
+        <div class="filtro-campo"><label for="filtro-subgenero">Subgênero</label><select id="filtro-subgenero" disabled><option value="">Todos</option></select></div>
+        <div class="filtro-campo"><label for="filtro-autor">Autor</label><input id="filtro-autor" list="lista-autores" placeholder="Digite um autor…" autocomplete="off"><datalist id="lista-autores"></datalist></div>
+        <div class="filtro-campo"><label for="filtro-epoca">Ano / época</label><select id="filtro-epoca"><option value="">Todas as épocas</option></select></div>
+        <div class="filtro-campo"><label for="ordenar">Ordenar</label><select id="ordenar">
+          <option value="titulo">Título (A–Z)</option><option value="autor">Autor (A–Z)</option>
+          <option value="ano-asc">Ano (mais antigo)</option><option value="ano-desc">Ano (mais recente)</option>
+          <option value="leitura">Tempo de leitura</option></select></div>
+      </div>
+      <div class="separadores-rodape"><span id="resumo-filtros"></span>
+      <button id="limpar-filtros" type="button">Limpar separadores</button></div>
+    </section>
     <div class="estado-linha">
-      <h2 id="titulo-secao">Prateleira de abertura</h2>
-      <span class="meta" id="meta-secao">clássicos em português</span>
+      <h2 id="titulo-secao">A coleção inteira</h2>
+      <span class="meta" id="meta-secao"></span>
     </div>
     <div id="conteudo" aria-live="polite"></div>
   </main>
@@ -629,7 +725,7 @@ a.livro{text-decoration:none;color:inherit}
     <div class="cabeca-pagina">
       <p class="sobrelinha">Conta</p>
       <h1>Sua <em>conta</em>.</h1>
-      <p>Estante em qualquer aparelho e EPUB por email pra ler no Kindle ou onde quiser.</p>
+      <p>Estante em qualquer aparelho e EPUB direto no seu Kindle.</p>
     </div>
     <div id="conteudo-conta" aria-live="polite"></div>
   </main>
@@ -751,29 +847,109 @@ function livroHTML(l) {
     '<span class="capa"><img src="' + escapar(capaDe(l)) + '" alt="Capa de ' + escapar(l.titulo) + '" loading="lazy"></span>' +
     '<span class="corpo"><h3>' + escapar(l.titulo) + "</h3>" +
     '<span class="autores">' + escapar(l.autor) + "</span>" +
+    (l.genero ? '<span class="genero-tag">' + escapar(l.genero) + "</span>" : "") +
     '<span class="rodape"><span class="ano-tag">' + (l.ano || "") + "</span>" + guardado + "</span>" +
     "</span></a>";
 }
 function gradeHTML(livros) {
   return '<div class="grade">' + livros.map(livroHTML).join("") + "</div>";
 }
-function mostrarLivros(livros, titulo, meta) {
-  $("#titulo-secao").textContent = titulo;
-  $("#meta-secao").textContent = meta;
+const FILTROS = { agrupar: "genero", genero: "", subgenero: "", autor: "", epoca: "", ordenar: "titulo", termo: "" };
+const EPOCAS = [
+  ["antiguidade", "Antiguidade (antes de 500)", a => a < 500],
+  ["idade-media", "Idade Média (500–1499)", a => a >= 500 && a < 1500],
+  ["seculo-16", "Século XVI (1500–1599)", a => a >= 1500 && a < 1600],
+  ["seculo-17", "Século XVII (1600–1699)", a => a >= 1600 && a < 1700],
+  ["seculo-18", "Século XVIII (1700–1799)", a => a >= 1700 && a < 1800],
+  ["seculo-19a", "1800–1849", a => a >= 1800 && a < 1850],
+  ["seculo-19b", "1850–1899", a => a >= 1850 && a < 1900],
+  ["seculo-20", "Século XX (1900 em diante)", a => a >= 1900],
+];
+const epocaDe = l => (EPOCAS.find(([, , teste]) => typeof l.ano === "number" && teste(l.ano)) || [null, "Sem ano"])[1];
+const contarPor = (lista, chave) => {
+  const m = new Map();
+  for (const l of lista) { const k = chave(l); if (k) m.set(k, (m.get(k) || 0) + 1); }
+  return [...m.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "pt-BR"));
+};
+function opcoesSelect(el, pares, rotuloTodos, valorAtual) {
+  el.innerHTML = '<option value="">' + rotuloTodos + "</option>" + pares.map(([v, n]) =>
+    '<option value="' + escapar(v) + '"' + (v === valorAtual ? " selected" : "") + ">" +
+    escapar(v) + " (" + n + ")</option>").join("");
+}
+function montarSeparadores() {
+  if (!CATALOGO.length) return;
+  opcoesSelect($("#filtro-genero"), contarPor(CATALOGO, l => l.genero), "Todos os gêneros", FILTROS.genero);
+  const subs = contarPor(CATALOGO.filter(l => !FILTROS.genero || l.genero === FILTROS.genero), l => l.subgenero);
+  const selSub = $("#filtro-subgenero");
+  opcoesSelect(selSub, subs, "Todos os subgêneros", FILTROS.subgenero);
+  selSub.disabled = !subs.length;
+  $("#lista-autores").innerHTML = contarPor(CATALOGO, l => l.autor)
+    .map(([a, n]) => '<option value="' + escapar(a) + '" label="' + n + (n === 1 ? " livro" : " livros") + '">').join("");
+  const porEpoca = EPOCAS.map(([, rotulo]) => [rotulo, CATALOGO.filter(l => epocaDe(l) === rotulo).length])
+    .filter(([, n]) => n > 0);
+  opcoesSelect($("#filtro-epoca"), porEpoca, "Todas as épocas", FILTROS.epoca);
+}
+function ordenarLivros(lista) {
+  const cmp = {
+    "titulo": (a, b) => a.titulo.localeCompare(b.titulo, "pt-BR"),
+    "autor": (a, b) => a.autor.localeCompare(b.autor, "pt-BR") || a.titulo.localeCompare(b.titulo, "pt-BR"),
+    "ano-asc": (a, b) => (a.ano ?? 9999) - (b.ano ?? 9999),
+    "ano-desc": (a, b) => (b.ano ?? -9999) - (a.ano ?? -9999),
+    "leitura": (a, b) => (a.tempo_leitura_min ?? 99999) - (b.tempo_leitura_min ?? 99999),
+  }[FILTROS.ordenar] || (() => 0);
+  return [...lista].sort(cmp);
+}
+function livrosFiltrados() {
+  let lista = CATALOGO.filter(l =>
+    (!FILTROS.genero || l.genero === FILTROS.genero) &&
+    (!FILTROS.subgenero || l.subgenero === FILTROS.subgenero) &&
+    (!FILTROS.autor || semAcento(l.autor).includes(semAcento(FILTROS.autor))) &&
+    (!FILTROS.epoca || epocaDe(l) === FILTROS.epoca));
+  if (FILTROS.termo) {
+    const palavras = semAcento(FILTROS.termo).trim().split(/\s+/).filter(Boolean);
+    lista = lista.map(l => [pontuarLivro(l, palavras), l]).filter(([p]) => p > 0)
+      .sort((a, b) => b[0] - a[0]).map(([, l]) => l);
+    return lista;
+  }
+  return ordenarLivros(lista);
+}
+function grupoHTML(nome, livros) {
+  return '<section class="grupo-separador"><div class="grupo-cabeca">' +
+    '<span class="letra" aria-hidden="true">' + escapar((nome || "?").trim().charAt(0).toUpperCase()) + "</span>" +
+    "<h3>" + escapar(nome) + '</h3><span class="conta">' + livros.length +
+    (livros.length === 1 ? " livro" : " livros") + "</span></div>" + gradeHTML(livros) + "</section>";
+}
+function desenharAcervo() {
+  montarSeparadores();
+  const livros = livrosFiltrados();
+  const ativos = [FILTROS.genero, FILTROS.subgenero, FILTROS.autor, FILTROS.epoca, FILTROS.termo].filter(Boolean);
+  $("#titulo-secao").textContent = FILTROS.termo ? "“" + FILTROS.termo + "”"
+    : ativos.length ? "Na prateleira separada" : "A coleção inteira";
+  $("#meta-secao").textContent = livros.length + " de " + CATALOGO.length +
+    " clássicos em português de hoje";
+  $("#resumo-filtros").textContent = ativos.length
+    ? "Separando por: " + ativos.join(" · ") : CATALOGO.length + " livros · " +
+      new Set(CATALOGO.map(l => l.autor)).size + " autores · " +
+      new Set(CATALOGO.map(l => l.genero)).size + " gêneros";
   if (!livros.length) {
-    $("#conteudo").innerHTML =
-      '<div class="aviso"><p class="grande">Nada por aqui com esse nome.</p>' +
-      "<p>A coleção cresce toda semana. Tente o sobrenome do autor ou um título mais curto.</p></div>";
+    $("#conteudo").innerHTML = '<div class="aviso"><p class="grande">Nenhum livro nesse separador.</p>' +
+      "<p>Solte um filtro ou tente o sobrenome do autor.</p></div>";
     return;
   }
-  $("#conteudo").innerHTML = gradeHTML(livros);
+  if (FILTROS.agrupar === "nenhum" || FILTROS.termo) { $("#conteudo").innerHTML = gradeHTML(livros); return; }
+  const chave = { genero: l => l.genero || "Outros", autor: l => l.autor, epoca: epocaDe }[FILTROS.agrupar];
+  const grupos = new Map();
+  for (const l of livros) { const k = chave(l); if (!grupos.has(k)) grupos.set(k, []); grupos.get(k).push(l); }
+  let entradas = [...grupos.entries()];
+  if (FILTROS.agrupar === "epoca") {
+    const ordem = EPOCAS.map(([, r]) => r);
+    entradas.sort((a, b) => ordem.indexOf(a[0]) - ordem.indexOf(b[0]));
+  } else if (FILTROS.agrupar === "autor") entradas.sort((a, b) => a[0].localeCompare(b[0], "pt-BR"));
+  else entradas.sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0], "pt-BR"));
+  $("#conteudo").innerHTML = entradas.map(([nome, ls]) => grupoHTML(nome, ls)).join("");
 }
-function prateleiraInicial() {
-  const destaques = CATALOGO.filter(l => l.destaque);
-  const lista = destaques.length ? destaques : CATALOGO.slice(0, 24);
-  mostrarLivros(lista, "Prateleira de abertura",
-    CATALOGO.length + " clássicos em português de hoje");
-}
+function mostrarLivros(livros, titulo, meta) { desenharAcervo(); }
+function prateleiraInicial() { desenharAcervo(); }
 function distancia(a, b) {
   if (Math.abs(a.length - b.length) > 2) return 99;
   const m = Array.from({length: a.length + 1}, (_, i) => [i]);
@@ -808,18 +984,7 @@ function pontuarLivro(l, palavras) {
   }
   return total;
 }
-function buscar(termo) {
-  const t = semAcento(termo).trim();
-  if (!t) { prateleiraInicial(); return; }
-  const palavras = t.split(/\s+/).filter(Boolean);
-  const achados = CATALOGO
-    .map(l => [pontuarLivro(l, palavras), l])
-    .filter(([p]) => p > 0)
-    .sort((a, b) => b[0] - a[0])
-    .map(([, l]) => l);
-  mostrarLivros(achados, "“" + termo + "”",
-    achados.length + (achados.length === 1 ? " livro na coleção" : " livros na coleção"));
-}
+function buscar(termo) { FILTROS.termo = termo || ""; desenharAcervo(); }
 function mostrarEstante() {
   const slugs = lerEstante();
   const livros = slugs.map(s => CATALOGO.find(l => l.slug === s)).filter(Boolean);
@@ -889,15 +1054,17 @@ function desenharLivro(slug) {
           '<a class="botao-secundario" href="' + escapar(pdfDe(l)) + '" download>Baixar PDF</a>' +
           '<button class="botao-secundario" id="guardar" type="button">' +
             (guardado ? "★ Na sua estante" : "Guardar na estante") + "</button>" +
-          '<button class="botao-secundario" id="enviar-kindle" type="button">Receber EPUB por email</button>' +
+          '<button class="botao-secundario" id="enviar-kindle" type="button">Enviar pro meu Kindle</button>' +
         "</div>" +
         '<p class="livro-nota">EPUB para Kindle e leitores digitais · PDF para ler ou imprimir · sem cadastro</p>' +
-        ((l.nivel || l.idade || l.indicado)
+        ((l.nivel || l.idade)
           ? '<p class="livro-indicacao">' +
-            [l.nivel ? "Leitura <strong>" + escapar(l.nivel.toLowerCase()) + "</strong>" : "",
-             l.idade ? "<strong>" + escapar(l.idade) + "</strong>" : "",
-             l.indicado ? "indicado para <strong>" + escapar(l.indicado) + "</strong>" : ""]
-              .filter(Boolean).join(" · ") + "</p>"
+            [l.nivel ? '<span class="selo">Leitura <strong>' + escapar(l.nivel.toLowerCase()) + "</strong></span>" : "",
+             l.idade ? '<span class="selo"><strong>' + escapar(l.idade) + "</strong></span>" : ""]
+              .filter(Boolean).join("") + "</p>"
+          : "") +
+        (l.indicado
+          ? '<div class="pra-quem"><span class="rotulo">Pra quem é</span><p>' + escapar(l.indicado) + "</p></div>"
           : "") +
       "</div>" +
     "</div>" +
@@ -927,7 +1094,7 @@ function desenharLivro(slug) {
           emailPessoal: sessao.user.email }),
       });
       const dados = await envio.json().catch(() => ({}));
-      botao.textContent = envio.ok ? "Link enviado pro seu email ✓" : (dados.erro || "Não consegui enviar agora");
+      botao.textContent = envio.ok ? (dados.direto ? "Enviado pro seu Kindle ✓" : "Link enviado pro seu email ✓") : (dados.erro || "Não consegui enviar agora");
       botao.disabled = false;
     } catch {
       botao.disabled = false; botao.textContent = "Não consegui enviar agora";
@@ -965,6 +1132,23 @@ $("#campo").addEventListener("input", e => buscar(e.target.value));
 $("#form-busca-hero").addEventListener("submit", e => {
   e.preventDefault(); irParaBusca($("#campo-hero").value);
 });
+
+document.querySelectorAll("[data-agrupar]").forEach(b => b.addEventListener("click", () => {
+  FILTROS.agrupar = b.dataset.agrupar;
+  document.querySelectorAll("[data-agrupar]").forEach(x =>
+    x.setAttribute("aria-pressed", x === b ? "true" : "false"));
+  desenharAcervo();
+}));
+$("#filtro-genero").addEventListener("change", e => { FILTROS.genero = e.target.value; FILTROS.subgenero = ""; desenharAcervo(); });
+$("#filtro-subgenero").addEventListener("change", e => { FILTROS.subgenero = e.target.value; desenharAcervo(); });
+$("#filtro-autor").addEventListener("input", e => { FILTROS.autor = e.target.value.trim(); desenharAcervo(); });
+$("#filtro-epoca").addEventListener("change", e => { FILTROS.epoca = e.target.value; desenharAcervo(); });
+$("#ordenar").addEventListener("change", e => { FILTROS.ordenar = e.target.value; desenharAcervo(); });
+$("#limpar-filtros").addEventListener("click", () => {
+  Object.assign(FILTROS, { genero: "", subgenero: "", autor: "", epoca: "", termo: "", ordenar: "titulo" });
+  $("#campo").value = ""; $("#filtro-autor").value = ""; $("#ordenar").value = "titulo";
+  desenharAcervo();
+});
 document.querySelectorAll("[data-termo]").forEach(b =>
   b.addEventListener("click", () => irParaBusca(b.dataset.termo)));
 
@@ -981,7 +1165,7 @@ function desenharAutores() {
 function desenharTudo() {
   desenharAutores();
   atualizarContador();
-  if (rotaAtual === "acervo" && !$("#campo").value) prateleiraInicial();
+  if (rotaAtual === "acervo") desenharAcervo();
   if (rotaAtual === "estante") mostrarEstante();
   if (rotaAtual === "livro") {
     const slug = decodeURIComponent(location.hash.replace(/^#\/?livro\//, ""));
@@ -1056,24 +1240,43 @@ async function desenharConta() {
   const caixa = $("#conteudo-conta");
   if (!sessao) {
     caixa.innerHTML =
-      '<div class="conta-grade">' +
-      '<section class="conta-cartao"><h2>Criar conta</h2>' +
+      '<div class="conta-palco">' +
+      '<aside class="conta-vitrine"><p class="sobrelinha">Sua biblioteca</p>' +
+      '<h2>Os clássicos, <em>na sua estante</em>.</h2>' +
+      '<ul><li>Estante sincronizada em qualquer aparelho</li>' +
+      '<li>EPUB direto no seu Kindle, com um toque</li>' +
+      '<li>310 clássicos em português de hoje</li></ul>' +
+      '<div class="conta-capas" aria-hidden="true">' +
+      '<img src="/edicoes/memorias-postumas-de-bras-cubas-capa.jpg" alt="">' +
+      '<img src="/edicoes/dom-casmurro-capa.jpg" alt="">' +
+      '<img src="/edicoes/os-maias-capa.jpg" alt=""></div></aside>' +
+      '<div class="conta-formulario">' +
+      '<div class="conta-abas" role="tablist">' +
+      '<button type="button" role="tab" data-aba="entrar" aria-selected="true">Entrar</button>' +
+      '<button type="button" role="tab" data-aba="criar" aria-selected="false">Criar conta</button></div>' +
+      '<section class="conta-painel ativo" id="painel-entrar"><h2>Bem-vindo de volta</h2>' +
+      '<p class="sub">Entre pra continuar de onde parou.</p>' +
+      '<form id="form-login">' +
+      '<label>Email<input required type="email" name="email" autocomplete="email" placeholder="voce@email.com"></label>' +
+      '<label>Senha<input required type="password" name="senha" autocomplete="current-password" placeholder="Sua senha"></label>' +
+      '<button class="botao-principal" type="submit">Entrar</button>' +
+      '<div class="conta-rodape-form"><button class="botao-link" id="esqueci" type="button">Esqueci minha senha</button></div>' +
+      '<p class="conta-erro" id="erro-login" role="alert"></p></form></section>' +
+      '<section class="conta-painel" id="painel-criar"><h2>Criar sua conta</h2>' +
+      '<p class="sub">Um minuto e a estante é sua.</p>' +
       '<form id="form-cadastro">' +
       '<label>Nome<input required name="nome" autocomplete="name" placeholder="Seu nome"></label>' +
       '<label>Email<input required type="email" name="email" autocomplete="email" placeholder="voce@email.com"></label>' +
       '<label>Senha<input required type="password" name="senha" autocomplete="new-password" minlength="6" placeholder="Pelo menos 6 caracteres"></label>' +
       '<button class="botao-principal" type="submit">Criar minha conta</button>' +
       '<p class="conta-erro" id="erro-cadastro" role="alert"></p></form></section>' +
-      '<section class="conta-cartao"><h2>Já tenho conta</h2>' +
-      '<form id="form-login">' +
-      '<label>Email<input required type="email" name="email" autocomplete="email" placeholder="voce@email.com"></label>' +
-      '<label>Senha<input required type="password" name="senha" autocomplete="current-password" placeholder="Sua senha"></label>' +
-      '<button class="botao-principal" type="submit">Entrar</button>' +
-      '<button class="botao-link" id="esqueci" type="button">Esqueci minha senha</button>' +
-      '<p class="conta-erro" id="erro-login" role="alert"></p></form></section>' +
-      "</div>" +
-      '<p class="conta-nota">Com conta, sua estante acompanha você em qualquer aparelho e você pode ' +
-      "receber o EPUB por email e ler no Kindle ou onde quiser.</p>";
+      "</div></div>";
+    document.querySelectorAll("[data-aba]").forEach(b => b.addEventListener("click", () => {
+      document.querySelectorAll("[data-aba]").forEach(x =>
+        x.setAttribute("aria-selected", x === b ? "true" : "false"));
+      $("#painel-entrar").classList.toggle("ativo", b.dataset.aba === "entrar");
+      $("#painel-criar").classList.toggle("ativo", b.dataset.aba === "criar");
+    }));
     $("#form-cadastro").addEventListener("submit", async e => {
       e.preventDefault();
       const f = new FormData(e.target);
@@ -1131,8 +1334,8 @@ async function desenharConta() {
     '<label>Nome<input name="nome" value="' + escapar(nome) + '" autocomplete="name"></label>' +
     '<label>Email do seu Kindle<input name="kindle" type="email" value="' +
       escapar(perfil.kindle_email || "") + '" placeholder="seunome@kindle.com"></label>' +
-    '<p class="conta-nota">O link do EPUB chega sempre no email da sua conta. ' +
-      'O email do Kindle fica salvo aqui pra entrega direta quando ela estiver disponível.</p>' +
+    '<p class="conta-nota">Com o email do Kindle salvo e o nosso endereço aprovado na Amazon, ' +
+      'o EPUB chega direto na biblioteca do seu Kindle.</p>' +
     '<div class="tutorial-kindle"><h3>Como ligar seu Kindle</h3><ol>' +
     '<li>Abra <a href="https://www.amazon.com.br/hz/mycd/preferences/myx#/home/settings/payment" target="_blank" rel="noopener">as preferências da sua conta Amazon</a> e entre com a conta ligada ao seu Kindle.</li>' +
     "<li>Desça até <strong>“Lista de e-mails aprovados para o envio de documentos pessoais”</strong>, toque em <strong>“Adicionar um novo endereço de e-mail”</strong> e adicione o nosso endereço de envio" +
@@ -1142,7 +1345,7 @@ async function desenharConta() {
       : " (ele aparece aqui assim que o envio for ligado)") +
     ".</li>" +
     "<li>Na mesma página, suba até <strong>“Endereço de e-mail do Kindle”</strong>, copie o email do seu Kindle e cole no campo aqui de cima. Depois toque em Salvar.</li>" +
-    "<li>Pronto: em qualquer livro, toque em <strong>“Receber EPUB por email”</strong>. O link chega no email da sua conta; baixe o arquivo e abra no app Kindle ou use o “Enviar para o Kindle” a partir dele.</li>" +
+    "<li>Pronto: em qualquer livro, toque em <strong>“Enviar pro meu Kindle”</strong> e o livro aparece na biblioteca do aparelho.</li>" +
     "</ol></div>" +
     '<button class="botao-principal" type="submit">Salvar</button>' +
     '<p class="conta-erro" id="erro-perfil" role="alert"></p></form>' +

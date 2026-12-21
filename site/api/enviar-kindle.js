@@ -1,14 +1,61 @@
-// Envia o link do livro modernizado por email via EmailJS (serviço Outlook
-// envios.unlibrary@outlook.com, nome "UnLibrary • your Classic Book, on your Kindle").
-// O plano gratuito do EmailJS não aceita anexo e limita a requisição a 50 KB,
-// então o EPUB vai como link de download no corpo, não anexado. Por isso o
-// destino é sempre o email pessoal da conta: email sem anexo pro endereço
-// @kindle.com não vira livro na biblioteca. O email do Kindle continua salvo
-// no perfil para a entrega direta futura, quando houver provedor com anexo.
-// Credenciais só por variáveis de ambiente do Vercel:
-// EMAILJS_PUBLIC_KEY, EMAILJS_PRIVATE_KEY, EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID.
-async function enviarEmail({ para, assunto, mensagem }) {
-  const resposta = await fetch("https://api.emailjs.com/api/v1.0/email/send", {
+// Entrega direta ao Kindle: EPUB ANEXADO para o endereço @kindle.com do
+// usuário, enviado da caixa envios.unlibrary@outlook.com via Microsoft
+// Graph (Mail.Send, OAuth com refresh token da própria caixa). Sem anexo
+// não há livro na biblioteca do Kindle, por isso o caminho principal é
+// este. Enquanto as variáveis MS_CLIENT_ID/MS_REFRESH_TOKEN não estiverem
+// ligadas no Vercel, cai para o link por email via EmailJS e a resposta
+// declara direto:false, para a interface nunca prometer o que não fez.
+const REMETENTE_NOME = "UnLibrary • your Classic Book, on your Kindle";
+
+async function tokenGraph() {
+  const r = await fetch("https://login.microsoftonline.com/consumers/oauth2/v2.0/token", {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({
+      client_id: process.env.MS_CLIENT_ID,
+      grant_type: "refresh_token",
+      refresh_token: process.env.MS_REFRESH_TOKEN,
+      scope: "https://graph.microsoft.com/Mail.Send offline_access",
+    }),
+  });
+  if (!r.ok) throw new Error("token " + r.status);
+  return (await r.json()).access_token;
+}
+
+async function enviarDiretoKindle({ kindleEmail, titulo, slug, base }) {
+  const link = `${base}/edicoes/${encodeURIComponent(slug)}-modernizado.epub`;
+  const arquivo = await fetch(link);
+  if (!arquivo.ok) return { ok: false, status: 404, erro: "Esse livro ainda não está pronto pra envio." };
+  const bytes = Buffer.from(await arquivo.arrayBuffer());
+  if (bytes.length > 45 * 1024 * 1024) return { ok: false, status: 413, erro: "Esse EPUB é grande demais pro envio ao Kindle." };
+  const token = await tokenGraph();
+  const r = await fetch("https://graph.microsoft.com/v1.0/me/sendMail", {
+    method: "POST",
+    headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      message: {
+        subject: titulo,
+        body: { contentType: "Text", content: `${titulo} — edição em português de hoje da UnLibrary. Boa leitura!` },
+        toRecipients: [{ emailAddress: { address: kindleEmail } }],
+        attachments: [{
+          "@odata.type": "#microsoft.graph.fileAttachment",
+          name: `${slug}-modernizado.epub`,
+          contentType: "application/epub+zip",
+          contentBytes: bytes.toString("base64"),
+        }],
+      },
+      saveToSentItems: true,
+    }),
+  });
+  if (!r.ok) {
+    console.error("Graph recusou envio ao Kindle", r.status, (await r.text()).slice(0, 500));
+    return { ok: false, status: 502, erro: "O envio ao Kindle tropeçou agora. Tenta de novo em instantes." };
+  }
+  return { ok: true, direto: true };
+}
+
+async function enviarLinkEmail({ para, assunto, mensagem }) {
+  const r = await fetch("https://api.emailjs.com/api/v1.0/email/send", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
@@ -19,38 +66,37 @@ async function enviarEmail({ para, assunto, mensagem }) {
       template_params: { to_email: para, subject: assunto, message: mensagem },
     }),
   });
-  if (!resposta.ok) {
-    console.error("EmailJS recusou envio", resposta.status, (await resposta.text()).slice(0, 500));
-    return false;
-  }
-  return true;
+  return r.ok;
 }
 
 export default async function handler(req, res) {
+  const diretoLigado = Boolean(process.env.MS_CLIENT_ID && process.env.MS_REFRESH_TOKEN);
+  if (req.method === "GET") return res.status(200).json({ direto: diretoLigado, remetente: REMETENTE_NOME });
   if (req.method !== "POST") return res.status(405).json({ erro: "método não aceito" });
-  if (!process.env.EMAILJS_PUBLIC_KEY || !process.env.EMAILJS_PRIVATE_KEY) {
-    return res.status(503).json({
-      erro: "O envio por email está quase pronto: falta ligar o endereço de envio da biblioteca. Baixe o EPUB por enquanto.",
-    });
-  }
-  // kindleEmail é aceito por compatibilidade, mas não recebe o link:
-  // ele fica salvo no perfil para a entrega direta futura.
-  const { slug, titulo, emailPessoal } = req.body || {};
-  const destinoValido = emailPessoal && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(emailPessoal);
-  if (!slug || !destinoValido) {
-    return res.status(400).json({ erro: "Confere o email da sua conta." });
-  }
+  const { slug, titulo, kindleEmail, emailPessoal } = req.body || {};
+  if (!slug) return res.status(400).json({ erro: "Livro não informado." });
   const base = `https://${req.headers.host}`;
-  const link = `${base}/edicoes/${encodeURIComponent(slug)}-modernizado.epub`;
-  const arquivo = await fetch(link, { method: "HEAD" });
-  if (!arquivo.ok) return res.status(404).json({ erro: "Esse livro ainda não está pronto pra envio." });
   const nome = titulo || slug;
-  const mensagem =
-    `Seu livro da UnLibrary chegou: ${nome}.\n\n` +
-    `Baixe o EPUB modernizado aqui:\n${link}\n\n` +
-    `Depois é só abrir o arquivo no app Kindle ou usar o "Enviar para o Kindle" ` +
-    `a partir do arquivo baixado. Boa leitura!`;
-  const ok = await enviarEmail({ para: emailPessoal, assunto: nome, mensagem });
+  const kindleValido = kindleEmail && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(kindleEmail);
+  if (diretoLigado) {
+    if (!kindleValido) return res.status(400).json({ erro: "Cadastra o email do seu Kindle na sua conta primeiro." });
+    try {
+      const resultado = await enviarDiretoKindle({ kindleEmail, titulo: nome, slug, base });
+      if (!resultado.ok) return res.status(resultado.status).json({ erro: resultado.erro });
+      return res.status(200).json({ ok: true, direto: true });
+    } catch (e) {
+      console.error("Falha no envio direto ao Kindle", e.message);
+      return res.status(502).json({ erro: "O envio ao Kindle tropeçou agora. Tenta de novo em instantes." });
+    }
+  }
+  // Reserva honesta enquanto a entrega direta não é ligada.
+  const destinoValido = emailPessoal && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(emailPessoal);
+  if (!destinoValido || !process.env.EMAILJS_PUBLIC_KEY) {
+    return res.status(503).json({ erro: "A entrega direta ao Kindle está sendo ligada. Baixe o EPUB por enquanto." });
+  }
+  const link = `${base}/edicoes/${encodeURIComponent(slug)}-modernizado.epub`;
+  const mensagem = `Seu livro da UnLibrary: ${nome}.\n\nBaixe o EPUB aqui:\n${link}\n\nBoa leitura!`;
+  const ok = await enviarLinkEmail({ para: emailPessoal, assunto: nome, mensagem });
   if (!ok) return res.status(502).json({ erro: "O envio tropeçou agora. Tenta de novo em instantes." });
-  return res.status(200).json({ ok: true });
+  return res.status(200).json({ ok: true, direto: false });
 }
