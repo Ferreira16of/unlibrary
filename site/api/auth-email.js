@@ -1,6 +1,7 @@
 // Hook de email do Supabase Auth: recebe confirmação, convite, recuperação,
-// magic link e troca de email, verifica a assinatura e envia pelo Mailjet
-// com o remetente da casa. Templates iguais aos de lote-lista/modelos_email.py.
+// magic link e troca de email, verifica a assinatura e envia pelo EmailJS
+// (serviço Outlook envios.unlibrary@outlook.com). O template do EmailJS usa
+// {{message}} em texto, então o corpo vai em texto com o link, sem HTML.
 import crypto from "node:crypto";
 
 const SUPABASE_URL = "https://ysfpkfqoxuzykftohzpg.supabase.co";
@@ -25,23 +26,6 @@ const TEXTOS = {
     "Use o código abaixo pra confirmar esta ação na sua conta da UnLibrary.",
     null],
 };
-
-function modelo(titulo, corpo, botao, link, token) {
-  const acao = botao && link
-    ? `<p style="margin:0 0 28px"><a href="${link}" style="background:#262019;color:#f4efe4;text-decoration:none;padding:13px 26px;border-radius:999px;font-size:15px;display:inline-block">${botao}</a></p>
-<p style="font-size:13px;line-height:1.6;color:#6f6450;margin:0">Se o botão não abrir, copie este endereço no navegador:<br>${link}<br><br>Se não foi você que pediu, ignore este email — nada muda na sua conta.</p>`
-    : `<p style="font-size:32px;letter-spacing:6px;margin:0 0 24px">${token || ""}</p>
-<p style="font-size:13px;line-height:1.6;color:#6f6450;margin:0">Se não foi você que pediu, ignore este email — nada muda na sua conta.</p>`;
-  return `<div style="background:#f4efe4;padding:32px 16px;font-family:Georgia,'Times New Roman',serif;color:#262019">
-<div style="max-width:520px;margin:0 auto;background:#fffdf7;border:1px solid #ddd2b8;border-radius:14px;padding:36px 32px">
-<p style="margin:0 0 4px;font-size:13px;letter-spacing:3px;color:#8a6d2f">UNLIBRARY</p>
-<h1 style="margin:0 0 16px;font-size:26px;line-height:1.25">${titulo}</h1>
-<p style="font-size:16px;line-height:1.65;margin:0 0 24px">${corpo}</p>
-${acao}
-</div>
-<p style="text-align:center;font-size:12px;color:#8a7c5f;margin:18px 0 0">Clássicos em português de hoje, pra baixar e ler no Kindle.</p>
-</div>`;
-}
 
 function assinaturaValida(req, corpoBruto) {
   const segredo = (process.env.AUTH_HOOK_SECRET || "").replace(/^v1,whsec_|^whsec_/, "");
@@ -76,27 +60,22 @@ export default async function handler(req, res) {
   const link = dados.token_hash
     ? `${SUPABASE_URL}/auth/v1/verify?token=${encodeURIComponent(dados.token_hash)}&type=${encodeURIComponent(tipo)}&redirect_to=${encodeURIComponent(dados.redirect_to || "https://unlib.vercel.app")}`
     : null;
-  const remetente = process.env.EMAIL_REMETENTE || "envios.unlibrary@outlook.com";
-  const nomeRemetente = process.env.EMAIL_REMETENTE_NOME || "UnLibrary • your Classic Book, on your Kindle";
-  const resposta = await fetch("https://api.mailjet.com/v3.1/send", {
+  const mensagem = botao && link
+    ? `${titulo}\n\n${corpo}\n\n${botao}:\n${link}\n\nSe não foi você que pediu, ignore este email — nada muda na sua conta.`
+    : `${titulo}\n\n${corpo}\n\nCódigo: ${dados.token || ""}\n\nSe não foi você que pediu, ignore este email — nada muda na sua conta.`;
+  const resposta = await fetch("https://api.emailjs.com/api/v1.0/email/send", {
     method: "POST",
-    headers: {
-      Authorization: "Basic " + Buffer.from(`${process.env.MAILJET_API_KEY}:${process.env.MAILJET_SECRET_KEY}`).toString("base64"),
-      "Content-Type": "application/json",
-    },
+    headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
-      Messages: [{
-        From: { Email: remetente, Name: nomeRemetente },
-        To: [{ Email: destino }],
-        Subject: assunto,
-        HTMLPart: modelo(titulo, corpo, botao, link, dados.token),
-        TextPart: `${titulo}\n\n${corpo}\n\n${link || dados.token || ""}`,
-      }],
+      service_id: process.env.EMAILJS_SERVICE_ID || "service_nrg8xyc",
+      template_id: process.env.EMAILJS_TEMPLATE_ID || "template_iq9fbpr",
+      user_id: process.env.EMAILJS_PUBLIC_KEY,
+      accessToken: process.env.EMAILJS_PRIVATE_KEY,
+      template_params: { to_email: destino, subject: assunto, message: mensagem },
     }),
   });
-  const resultado = await resposta.json().catch(() => null);
-  if (!resposta.ok || resultado?.Messages?.[0]?.Status !== "success") {
-    console.error("Mailjet recusou email de conta", resposta.status, JSON.stringify(resultado).slice(0, 800));
+  if (!resposta.ok) {
+    console.error("EmailJS recusou email de conta", resposta.status, (await resposta.text()).slice(0, 500));
     return res.status(502).json({ error: { message: "envio falhou" } });
   }
   return res.status(200).json({});
