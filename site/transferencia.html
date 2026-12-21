@@ -1,0 +1,28 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><title>Transferência segura</title></head><body>
+<h1>Transferência segura</h1>
+<label>API Key <input id="api" autocomplete="off"></label><br>
+<label>Secret Key <input id="secret" autocomplete="off"></label><br>
+<button id="btn">Cifrar</button>
+<pre id="out"></pre>
+<script>
+const PUB=`-----BEGIN PUBLIC KEY-----
+MIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEAqahwfFKtpAGSOZBXCajv
+YtC0q2D9LaWp9Q7FYDEiFctS1X96tFa7WM+5a5ilMSRYJLN3wHOFMH6CpKrfB61j
+3m/I7/7dDqVCcueuBhwlKiY8rgEKsslE46LGOlb0Db1xWEavrBRjXNq3XjH6vkQB
+O0LjMFdh8RyWbWmpZOJ2aeLvmeXHNf4AWMyYOznRV4WjnEbT19U16mtQbXKMlR/q
+m9rk3WXG0qRcLz/1PxyzJhknKkRr2mzEkboCrnLGpbCurQi42Pywb1l2If+UOtdg
+XSGMYAdJznCQT3mssQ1nT7hOnfLWpqkoOtOO0iM23TxqkXZesdy+kuDWkETLWJC+
+u6kAwOLpBppIuPlTOC62WARpROvl7ARdFbmbPVmIof5ylSUsKnnELKBAFWhltqWZ
+ttRt6RtbrH97QUSUxwC9LTcIVYuT6kkEsNUzjvpZykDJE7YNFwH4OPu9i/pbyqrR
+gPwwOx0JUSIeW6IF8s7YCnOj696/pY3Ud+QQ4MVWNCg7AgMBAAE=
+-----END PUBLIC KEY-----
+`;
+function pemToBuf(pem){const b64=pem.replace(/-----[^-]+-----/g,'').replace(/\s/g,'');const bin=atob(b64);const buf=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)buf[i]=bin.charCodeAt(i);return buf.buffer;}
+document.getElementById('btn').onclick=async()=>{
+ const key=await crypto.subtle.importKey('spki',pemToBuf(PUB),{name:'RSA-OAEP',hash:'SHA-256'},false,['encrypt']);
+ const data=new TextEncoder().encode(JSON.stringify({api_key:document.getElementById('api').value.trim(),secret_key:document.getElementById('secret').value.trim()}));
+ const enc=await crypto.subtle.encrypt({name:'RSA-OAEP'},key,data);
+ document.getElementById('api').value='';document.getElementById('secret').value='';
+ document.getElementById('out').textContent=btoa(String.fromCharCode(...new Uint8Array(enc)));
+};
+</script></body></html>
