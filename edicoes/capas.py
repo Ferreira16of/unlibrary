@@ -839,7 +839,7 @@ def texto_espacado(d, xy, texto, fonte, fill, espacamento=10, anchor="l"):
         x += w + espacamento
     return total
 
-def gerar(slug, titulo, autor, ano, caminho):
+def gerar_v2(slug, titulo, autor, ano, caminho):
     c = LIVROS[slug]
     papel, tinta, ac = hexc(c["papel"]), hexc(c["tinta"]), hexc(c["ac"])
     img = Image.new("RGB", (W, H), papel)
@@ -891,6 +891,244 @@ def gerar(slug, titulo, autor, ano, caminho):
     img.save(caminho, quality=94)
     return caminho
 
+# ---------- v3: padrão de um motivo só (pesquisa 2026-12-21) ----------
+# Referências de linguagem (sem cópia): Penguin Clothbound Classics
+# (um ícone do livro repetido, máx. duas cores, tipografia clássica),
+# Todavia/Itaú Cultural Machado (tipografia dos originais, cor por gênero),
+# Antofágica/Ubu/Carambaia (clássico como objeto, fresta contemporânea).
+# Decisão: fundo saturado profundo, motivo específico repetido em tom
+# claro tipo dourado de encadernação, rótulo creme com título serifado.
+# Nada de cena literal desenhada (rejeitada: feia, estranha, cara de IA).
+
+SERIF_D = "/usr/share/fonts/truetype/noto/NotoSerifDisplay-Bold.ttf"
+SERIF_DR = "/usr/share/fonts/truetype/noto/NotoSerifDisplay-Regular.ttf"
+
+# slug: fundo, motivo(cor clara), motivo2, tipo de motivo
+V3 = {
+ "dom-casmurro": ("#0E3B33", "#D9C58A", "olho"),
+ "memorias-postumas-de-bras-cubas": ("#2B2118", "#C8A15C", "borboleta"),
+ "quincas-borba": ("#27401F", "#D9C58A", "pata"),
+ "papeis-avulsos": ("#4A1F28", "#E3C9A0", "folha"),
+ "historias-sem-data": ("#1E2A52", "#C9D2E8", "calendario"),
+ "os-maias": ("#173A5E", "#D9C58A", "azulejo"),
+ "o-primo-basilio": ("#5E1F2B", "#E8D9B0", "envelope"),
+ "a-cidade-e-as-serras": ("#23402E", "#D9C58A", "serra"),
+ "contos-eca": ("#3D2447", "#E3C9A0", "leque"),
+ "iracema": ("#0F4A3E", "#EBCB8B", "palma"),
+ "os-lusiadas": ("#102E4A", "#D9C58A", "cruz"),
+ "o-cortico": ("#6E2F18", "#EBCB8B", "telhado"),
+ "triste-fim-de-policarpo-quaresma": ("#2E4A22", "#E3D9A0", "sauva"),
+ "o-ateneu": ("#23294D", "#D9C58A", "coluna"),
+ "o-guarani": ("#1C4A2E", "#EBCB8B", "arco"),
+ "helena": ("#47223C", "#E3C9A0", "chave"),
+ "amor-de-perdicao": ("#33223E", "#D9C58A", "grades"),
+ "o-crime-do-padre-amaro": ("#37401F", "#E8D9B0", "arcojanela"),
+ "cinco-minutos": ("#1F3A52", "#EBCB8B", "relogio"),
+ "a-reliquia": ("#4A3418", "#E3C9A0", "coroa"),
+ "iaia-garcia": ("#52263E", "#E8D9B0", "pena"),
+ "a-escrava-isaura": ("#5E2A1E", "#EBCB8B", "nota"),
+}
+
+def _motivo(tipo, cor, cor2, tam=240):
+    """Um motivo desenhado em tile transparente, traço de encadernação."""
+    t = Image.new("RGBA", (tam, tam), (0, 0, 0, 0))
+    d = ImageDraw.Draw(t)
+    c = tam // 2; w = max(7, tam // 26)
+    if tipo == "olho":  # olhos de ressaca: amêndoa + íris de lado + onda
+        pts = [(c-95, c), (c-40, c-58), (c+40, c-58), (c+95, c), (c+40, c+52), (c-40, c+52)]
+        d.line(suave(pts, True), fill=cor, width=w, joint="curve")
+        d.ellipse([c+8, c-34, c+76, c+34], outline=cor, width=w)
+        d.ellipse([c+32, c-12, c+56, c+12], fill=cor)
+        onda = [(c-90+ i*18, c+88+14*math.sin(i/1.6)) for i in range(11)]
+        d.line(suave(onda), fill=cor2, width=w-2, joint="curve")
+    elif tipo == "borboleta":  # a borboleta preta do Brás Cubas
+        for s in (-1, 1):
+            d.ellipse([c+s*8- (88 if s<0 else 0), c-88, c+s*8+(0 if s<0 else 88), c+6], outline=cor, width=w)
+            d.ellipse([c+s*8-(70 if s<0 else 0), c+2, c+s*8+(0 if s<0 else 70), c+82], outline=cor, width=w)
+            d.line([(c, c-58), (c+s*62, c-108)], fill=cor, width=w-2)
+            d.ellipse([c+s*62-9, c-117, c+s*62+9, c-99], fill=cor)
+        d.line([(c, c-70), (c, c+92)], fill=cor, width=w+4)
+        d.ellipse([c-17, c-96, c+17, c-62], fill=cor)
+    elif tipo == "pata":  # o cão Quincas + batata do vencedor
+        d.ellipse([c-58, c+2, c+58, c+92], fill=cor)
+        for dx, dy, rx, ry in [(-84,-34,27,38),(-30,-62,29,42),(30,-62,29,42),(84,-34,27,38)]:
+            d.ellipse([c+dx-rx, c+dy-ry, c+dx+rx, c+dy+ry], fill=cor)
+    elif tipo == "folha":
+        d.rectangle([c-62, c-92, c+62, c+92], outline=cor, width=w)
+        for i in range(5):
+            y = c-52+i*30
+            d.line([(c-38, y), (c+38-(24 if i%2 else 0), y)], fill=cor2, width=w-3)
+    elif tipo == "calendario":  # folha sem número, um dia marcado
+        d.rectangle([c-82, c-78, c+82, c+92], outline=cor, width=w)
+        d.line([(c-82, c-34), (c+82, c-34)], fill=cor, width=w)
+        for dx in (-46, 46):
+            d.line([(c+dx, c-104), (c+dx, c-56)], fill=cor, width=w)
+        for gx in (-28, 28):
+            d.line([(c+gx, c-34), (c+gx, c+92)], fill=cor2, width=w-4)
+        for gy in (8, 50):
+            d.line([(c-82, c+gy), (c+82, c+gy)], fill=cor2, width=w-4)
+        d.line([(c+34, c+16), (c+74, c+56)], fill=cor, width=w)
+        d.line([(c+74, c+16), (c+34, c+56)], fill=cor, width=w)
+    elif tipo == "azulejo":
+        d.rectangle([c-88, c-88, c+88, c+88], outline=cor, width=w-2)
+        d.polygon([(c, c-88), (c+88, c), (c, c+88), (c-88, c)], outline=cor, width=w-2)
+        d.ellipse([c-30, c-30, c+30, c+30], outline=cor2, width=w-2)
+        for dx, dy in [(-88,-88),(88,-88),(-88,88),(88,88)]:
+            d.ellipse([c+dx-13, c+dy-13, c+dx+13, c+dy+13], fill=cor)
+    elif tipo == "envelope":
+        d.rectangle([c-98, c-64, c+98, c+72], outline=cor, width=w)
+        d.line([(c-98, c-64), (c, c+22), (c+98, c-64)], fill=cor, width=w, joint="curve")
+        d.ellipse([c-24, c-2, c+24, c+46], outline=cor2, width=w-2)
+    elif tipo == "serra":
+        d.line([(c-104, c+72), (c-40, c-58), (c+6, c+6), (c+52, c-84), (c+104, c+72)], fill=cor, width=w, joint="curve")
+        d.line([(c-104, c+96), (c+104, c+96)], fill=cor2, width=w-3)
+        d.ellipse([c+58, c-108, c+98, c-68], outline=cor2, width=w-3)
+    elif tipo == "leque":
+        for ang in range(-66, 70, 22):
+            x = c + 104*math.sin(math.radians(ang)); y = c+78 - 104*math.cos(math.radians(ang))
+            d.line([(c, c+78), (x, y)], fill=cor, width=w-2)
+        d.arc([c-104, c-26, c+104, c+182], 196, 344, fill=cor, width=w)
+        d.ellipse([c-14, c+62, c+14, c+94], fill=cor2)
+    elif tipo == "palma":
+        d.line([(c, c+104), (c, c-70)], fill=cor, width=w)
+        for s in (-1, 1):
+            for i in range(4):
+                y = c-58+i*38
+                d.line(suave([(c, y), (c+s*58, y-30), (c+s*102, y+6)]), fill=cor, width=w-2, joint="curve")
+    elif tipo == "cruz":  # cruz de Cristo das velas + onda
+        d.rectangle([c-17, c-96, c+17, c+58], fill=cor)
+        d.rectangle([c-64, c-58, c+64, c-24], fill=cor)
+        onda = [(c-96+i*19, c+88+13*math.sin(i/1.5)) for i in range(11)]
+        d.line(suave(onda), fill=cor2, width=w-2, joint="curve")
+    elif tipo == "telhado":
+        for dx in (-72, 0, 72):
+            d.line([(c+dx-52, c-6), (c+dx, c-62), (c+dx+52, c-6)], fill=cor, width=w, joint="curve")
+            d.rectangle([c+dx-38, c-6, c+dx+38, c+74], outline=cor, width=w-2)
+            d.rectangle([c+dx-13, c+22, c+dx+13, c+74], fill=cor2)
+    elif tipo == "sauva":
+        d.ellipse([c-88, c-16, c-18, c+34], fill=cor)
+        d.ellipse([c-26, c-26, c+34, c+28], fill=cor)
+        d.ellipse([c+30, c-34, c+88, c+20], fill=cor)
+        d.polygon([(c+52, c-30), (c+118, c-112), (c+128, c-18)], fill=cor2)
+        for dx in (-62, -2, 52):
+            d.line([(c+dx, c+26), (c+dx-26, c+78)], fill=cor, width=w-2)
+            d.line([(c+dx, c+26), (c+dx+30, c+78)], fill=cor, width=w-2)
+        d.line([(c+78, c-28), (c+112, c-70)], fill=cor, width=w-3)
+    elif tipo == "coluna":
+        d.rectangle([c-70, c-104, c+70, c-78], fill=cor)
+        d.rectangle([c-54, c-78, c+54, c-58], outline=cor, width=w-2)
+        for dx in (-36, -12, 12, 36):
+            d.line([(c+dx, c-50), (c+dx, c+72)], fill=cor, width=w-2)
+        d.rectangle([c-70, c+80, c+70, c+104], fill=cor)
+    elif tipo == "arco":
+        d.arc([c-30, c-112, c+150, c+112], 100, 260, fill=cor, width=w+2)
+        d.line([(c-14, c-108), (c-14, c+108)], fill=cor2, width=w-4)
+        d.line([(c-78, c), (c+72, c)], fill=cor, width=w)
+        d.polygon([(c+72, c), (c+28, c-22), (c+28, c+22)], fill=cor)
+        for dy in (-26, 0, 26):
+            d.line([(c-78, c), (c-112, c+dy)], fill=cor2, width=w-3)
+    elif tipo == "chave":
+        d.ellipse([c-92, c-52, c-8, c+32], outline=cor, width=w+2)
+        d.line([(c-12, c-10), (c+104, c-10)], fill=cor, width=w+2)
+        d.line([(c+62, c-10), (c+62, c+34)], fill=cor, width=w)
+        d.line([(c+100, c-10), (c+100, c+48)], fill=cor, width=w)
+    elif tipo == "grades":
+        for dx in (-72, -36, 0, 36, 72):
+            d.line([(c+dx, c-104), (c+dx, c+104)], fill=cor, width=w)
+        d.line([(c-96, c-58), (c+96, c-58)], fill=cor2, width=w-2)
+        d.line([(c-96, c+58), (c+96, c+58)], fill=cor2, width=w-2)
+        d.ellipse([c-20, c-20, c+20, c+20], outline=cor, width=w-2)
+    elif tipo == "arcojanela":
+        d.rounded_rectangle([c-62, c-104, c+62, c+104], 62, outline=cor, width=w)
+        d.line([(c, c-104), (c, c+104)], fill=cor2, width=w-3)
+        d.line([(c-62, c-6), (c+62, c-6)], fill=cor2, width=w-3)
+        d.ellipse([c-17, c-72, c+17, c-38], outline=cor, width=w-3)
+    elif tipo == "relogio":
+        d.ellipse([c-96, c-96, c+96, c+96], outline=cor, width=w)
+        for ang in range(0, 360, 30):
+            x1 = c+74*math.sin(math.radians(ang)); y1 = c-74*math.cos(math.radians(ang))
+            x2 = c+88*math.sin(math.radians(ang)); y2 = c-88*math.cos(math.radians(ang))
+            d.line([(x1, y1), (x2, y2)], fill=cor2, width=w-3)
+        d.line([(c, c), (c, c-58)], fill=cor, width=w)
+        d.line([(c, c), (c+52, c-30)], fill=cor, width=w)
+        d.ellipse([c-11, c-11, c+11, c+11], fill=cor)
+    elif tipo == "coroa":
+        d.ellipse([c-104, c-58, c+104, c+58], outline=cor, width=w+2)
+        d.ellipse([c-84, c-42, c+84, c+42], outline=cor2, width=w-3)
+        for ang in range(0, 360, 24):
+            x1 = c+104*math.cos(math.radians(ang)); y1 = c+58*math.sin(math.radians(ang))
+            x2 = c+134*math.cos(math.radians(ang)); y2 = c+84*math.sin(math.radians(ang))
+            d.line([(x1, y1), (x2, y2)], fill=cor, width=w-3)
+    elif tipo == "pena":
+        pts = [(c-70, c+104), (c-30, c-10), (c+66, c-104), (c+88, c-20), (c+6, c+72)]
+        d.line(suave(pts, True), fill=cor, width=w, joint="curve")
+        d.line([(c-70, c+104), (c+66, c-104)], fill=cor2, width=w-3)
+        for i in range(4):
+            y = c+52-i*42
+            d.line([(c-34+i*22, y), (c+34+i*10, y-30)], fill=cor, width=w-4)
+    elif tipo == "nota":
+        d.ellipse([c-72, c+34, c-6, c+84], fill=cor)
+        d.ellipse([c+30, c+14, c+96, c+64], fill=cor)
+        d.line([(c-12, c+52), (c-12, c-84)], fill=cor, width=w)
+        d.line([(c+90, c+32), (c+90, c-104)], fill=cor, width=w)
+        d.polygon([(c-18, c-84), (c+96, c-104), (c+96, c-58), (c-18, c-38)], fill=cor2)
+    return t
+
+def gerar_v3(slug, titulo, autor, ano, caminho):
+    fundo, claro, tipo = V3[slug]
+    fundo_c, claro_c = hexc(fundo), hexc(claro)
+    img = Image.new("RGB", (W, H), fundo_c)
+    # padrão do motivo, fileiras desencontradas, tom de encadernação
+    tile = _motivo(tipo, claro_c + (150,), claro_c + (105,), 250)
+    passo_x, passo_y = 300, 292
+    for fila, y in enumerate(range(-90, H, passo_y)):
+        desloc = -150 if fila % 2 else 0
+        for x in range(desloc - 60, W, passo_x):
+            img.paste(tile, (x, y), tile)
+    d = ImageDraw.Draw(img, "RGBA")
+    # moldura dupla fina
+    d.rectangle([56, 56, W-56, H-56], outline=claro_c + (200,), width=4)
+    d.rectangle([78, 78, W-78, H-78], outline=claro_c + (110,), width=2)
+    # rótulo creme central
+    creme = hexc("#F3EAD3"); tinta = hexc("#211A12")
+    lx0, lx1 = 230, W-230
+    # título: linhas do sistema anterior, caixa alta serifada
+    linhas = [l.title() if len(l) > 2 else ("Os" if l == "OS" else l) for l in LIVROS[slug]["titulo"]]
+    linhas = [l.replace("De ", "de ").replace("E As", "e as").replace("Do ", "do ").replace("Sem ", "sem ") for l in linhas]
+    tam = 168
+    while tam > 84 and max(d.textlength(l, font=F(SERIF_D, tam)) for l in linhas) > (lx1-lx0-170):
+        tam -= 8
+    alt_titulo = int(tam * 1.14 * len(linhas))
+    cit = LIVROS[slug]["cit"].split("\n")
+    alt_rotulo = 300 + alt_titulo + 96 + len(cit)*72 + 120
+    ly0 = (H - alt_rotulo)//2 - 60; ly1 = ly0 + alt_rotulo
+    d.rectangle([lx0+14, ly0+16, lx1+14, ly1+16], fill=(0, 0, 0, 90))
+    d.rectangle([lx0, ly0, lx1, ly1], fill=creme)
+    d.rectangle([lx0+22, ly0+22, lx1-22, ly1-22], outline=fundo_c, width=3)
+    cy = ly0 + 118
+    texto_espacado(d, (W//2, cy), autor.upper(), F(MONTS, 47), fundo_c, 7, anchor="c")
+    cy += 74
+    d.line([(W//2-120, cy), (W//2+120, cy)], fill=fundo_c, width=4)
+    d.ellipse([W//2-11, cy-11, W//2+11, cy+11], fill=creme, outline=fundo_c, width=4)
+    cy += 56
+    for l in linhas:
+        d.text((W//2, cy + tam//2), l, font=F(SERIF_D, tam), fill=tinta, anchor="mm")
+        cy += int(tam * 1.14)
+    cy += 34
+    for lt in cit:
+        d.text((W//2, cy), lt, font=F(SERIF_I, 57), fill=hexc("#4A3B28"), anchor="ma")
+        cy += 72
+    if ano:
+        texto_espacado(d, (W//2, ly1-78), str(ano), F(MONTS, 44), fundo_c, 8, anchor="c")
+    # coleção no rodapé, sobre o padrão
+    texto_espacado(d, (W//2, H-168), "UNLIBRARY  ·  PORTUGUÊS DE HOJE", F(MONTS, 43), claro_c, 7, anchor="c")
+    img = grao(img, 9, semente=hash(slug) % 999)
+    img.save(caminho, quality=94)
+    return caminho
+
+def gerar(slug, titulo, autor, ano, caminho):
+    return gerar_v3(slug, titulo, autor, ano, caminho)
+
 if __name__ == "__main__":
     import sys
     saida = sys.argv[1] if len(sys.argv) > 1 else "/tmp/capas-v2"
@@ -922,3 +1160,4 @@ if __name__ == "__main__":
     for slug, (t, a, ano) in dados.items():
         gerar(slug, t, a, ano, os.path.join(saida, slug + "-capa.jpg"))
         print(slug)
+
