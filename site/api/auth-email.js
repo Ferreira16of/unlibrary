@@ -94,9 +94,9 @@ export default async function handler(req, res) {
       }],
     }),
   });
-  if (!resposta.ok) return res.status(502).json({ error: { message: "envio falhou" } });
   const resultado = await resposta.json().catch(() => null);
-  if (resultado?.Messages?.[0]?.Status !== "success") {
+  if (!resposta.ok || resultado?.Messages?.[0]?.Status !== "success") {
+    console.error("Mailjet recusou email de conta", resposta.status, JSON.stringify(resultado).slice(0, 800));
     return res.status(502).json({ error: { message: "envio falhou" } });
   }
   return res.status(200).json({});
