@@ -5,6 +5,27 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>UnLibrary — clássicos a uma busca de distância</title>
 <meta name="description" content="Clássicos em português de hoje: busque, abra cada livro e monte sua estante.">
+<link rel="canonical" href="https://unlib.vercel.app/">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#123524">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="UnLibrary">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:title" content="UnLibrary — clássicos em português de hoje">
+<meta property="og:description" content="Machado, Eça, Grimm, Poe e muito mais: clássicos modernizados pra baixar em EPUB e PDF ou mandar pro Kindle.">
+<meta property="og:url" content="https://unlib.vercel.app/">
+<meta property="og:image" content="https://unlib.vercel.app/compartilhar.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="UnLibrary — clássicos em português de hoje">
+<meta name="twitter:description" content="Clássicos modernizados pra baixar em EPUB e PDF ou mandar pro Kindle.">
+<meta name="twitter:image" content="https://unlib.vercel.app/compartilhar.jpg">
+
 <script>
 "use strict";
 /* UnLibrary — coleção editada pela casa. A busca enxerga só os livros
@@ -954,7 +975,7 @@ function escapar(texto) {
     ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 }
 const semAcento = s => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
-const capaDe = l => l.capa_url || ("/edicoes/" + l.slug + "-capa.jpg");
+const capaDe = l => l.capa_url_url || ("/edicoes/" + l.slug + "-capa.jpg");
 const epubDe = l => l.epub_url || ("/edicoes/" + l.slug + "-modernizado.epub");
 const pdfDe = l => l.pdf_url || ("/edicoes/" + l.slug + "-modernizado.pdf");
 function tempoLeitura(l) {
@@ -1427,6 +1448,62 @@ aplicarRota();
 carregarCatalogo();
 desenharContaNav();
 sincronizarEstante();
+
+
+function paginaNovaSenha(tipo) {
+  const salvo = JSON.parse(sessionStorage.getItem("unlibrary-token-email") || "null");
+  const titulo = tipo === "recovery" ? "Criar uma senha nova" : "Conta confirmada";
+  const texto = tipo === "recovery"
+    ? "Escolha a senha nova da sua conta. Depois é só entrar."
+    : "Sua conta está confirmada. Se quiser, defina sua senha aqui e já entre pra montar sua estante.";
+  $("#app").innerHTML =
+    '<section class="conta"><h1>' + titulo + "</h1>" +
+    '<p class="conta-sub">' + texto + "</p>" +
+    (salvo
+      ? '<form id="form-nova-senha" class="conta-form">' +
+        '<label>Nova senha<input name="senha" type="password" required minlength="6" autocomplete="new-password"></label>' +
+        '<button class="botao-primario" type="submit">Salvar senha</button>' +
+        '<p class="conta-erro" id="conta-erro" role="alert"></p></form>'
+      : '<p class="conta-nota">Esse link já foi usado ou venceu. Peça um novo em ' +
+        '<a href="#/conta">Minha conta</a>.</p>') +
+    "</section>";
+  window.scrollTo(0, 0);
+  const form = $("#form-nova-senha");
+  if (!form) return;
+  form.addEventListener("submit", async e => {
+    e.preventDefault();
+    const senha = new FormData(form).get("senha");
+    const r = await fetch(SUPA_URL + "/auth/v1/user", {
+      method: "PUT",
+      headers: { apikey: SUPA_KEY, Authorization: "Bearer " + salvo.token,
+        "Content-Type": "application/json" },
+      body: JSON.stringify({ password: senha }),
+    });
+    if (r.ok) {
+      sessionStorage.removeItem("unlibrary-token-email");
+      location.hash = "#/conta";
+    } else {
+      $("#conta-erro").textContent = "Não consegui salvar. O link pode ter vencido; peça um novo.";
+    }
+  });
+}
+
+
+function definirMeta(titulo, descricao, imagem, tipo) {
+  document.title = titulo;
+  const por = (sel, attr, valor) => { const el = document.querySelector(sel); if (el) el.setAttribute(attr, valor); };
+  por('meta[name="description"]', "content", descricao);
+  por('meta[property="og:title"]', "content", titulo);
+  por('meta[property="og:description"]', "content", descricao);
+  por('meta[property="og:type"]', "content", tipo || "website");
+  por('meta[property="og:url"]', "content", location.href);
+  por('meta[name="twitter:title"]', "content", titulo);
+  por('meta[name="twitter:description"]', "content", descricao);
+  if (imagem) {
+    por('meta[property="og:image"]', "content", imagem);
+    por('meta[name="twitter:image"]', "content", imagem);
+  }
+}
 
 </script>
 </body>
