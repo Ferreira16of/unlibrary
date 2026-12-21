@@ -56,6 +56,39 @@ LIVROS = {
  "os-lusiadas": dict(papel="#EDE3CB", tinta="#10263E", ac="#123E63", ac2="#B23A2A",
    titulo=["OS", "LUSÍADAS"], tam=340,
    cit="“mares nunca de antes\nnavegados”", cena="caravela"),
+ "o-cortico": dict(papel="#F0DFC0", tinta="#2A1B10", ac="#A63D1E", ac2="#2E6E5E",
+   titulo=["O", "CORTIÇO"], tam=390,
+   cit="Estalagem São Romão:\ncem casinhas em volta do pátio", cena="cortico"),
+ "triste-fim-de-policarpo-quaresma": dict(papel="#EDE5C9", tinta="#1D2A18", ac="#2E6B34", ac2="#C08A1E",
+   titulo=["TRISTE FIM", "DE POLICARPO", "QUARESMA"], tam=238,
+   cit="o requerimento em tupi\ne as saúvas do Sossego", cena="policarpo"),
+ "o-ateneu": dict(papel="#E9E2D2", tinta="#1B1E33", ac="#35406E", ac2="#C24A24",
+   titulo=["O", "ATENEU"], tam=450,
+   cit="Sérgio, Aristarco\ne o incêndio final", cena="ateneu"),
+ "o-guarani": dict(papel="#F0E3BE", tinta="#17301F", ac="#1E6B45", ac2="#D9772A",
+   titulo=["O", "GUARANI"], tam=390,
+   cit="Peri, Cecília\ne o rio Paquequer", cena="guarani"),
+ "helena": dict(papel="#EFE4D3", tinta="#2E1B2E", ac="#6E2A4A", ac2="#C9A227",
+   titulo=["HELENA"], tam=500,
+   cit="o testamento do\nconselheiro Vale", cena="helena"),
+ "amor-de-perdicao": dict(papel="#EDE0C8", tinta="#241A24", ac="#7A2436", ac2="#31556E",
+   titulo=["AMOR", "DE PERDIÇÃO"], tam=310,
+   cit="Simão, Teresa e o navio\npara a Índia", cena="perdicao"),
+ "o-crime-do-padre-amaro": dict(papel="#EAE3CF", tinta="#20241C", ac="#4A5A2E", ac2="#8E1F2F",
+   titulo=["O CRIME", "DO PADRE", "AMARO"], tam=318,
+   cit="Leiria, a Sé e a casa\nda S. Joaneira", cena="padre_amaro"),
+ "cinco-minutos": dict(papel="#F0E6CF", tinta="#1E2A3A", ac="#31556E", ac2="#B23A2A",
+   titulo=["CINCO", "MINUTOS"], tam=370,
+   cit="cinco minutos de atraso,\num véu, uma carta", cena="cinco_minutos"),
+ "a-reliquia": dict(papel="#EFE1C2", tinta="#2A2012", ac="#8A5A18", ac2="#7A2230",
+   titulo=["A", "RELÍQUIA"], tam=390,
+   cit="a coroa de espinhos\nque não era", cena="reliquia"),
+ "iaia-garcia": dict(papel="#EFE6D4", tinta="#2A1E28", ac="#7A3A5E", ac2="#2E5E4E",
+   titulo=["IAIÁ", "GARCIA"], tam=450,
+   cit="a carta de Valéria,\n5 de outubro de 1866", cena="iaia"),
+ "a-escrava-isaura": dict(papel="#EFE3C8", tinta="#2A1B18", ac="#8E3B2A", ac2="#31556E",
+   titulo=["A ESCRAVA", "ISAURA"], tam=330,
+   cit="a canção à janela,\nna fazenda em Campos", cena="isaura"),
 }
 
 def suave(pts, fechado=False, amostras=8):
@@ -415,6 +448,382 @@ def cena_caravela(d, c):
         pts = [(x, 905+i*26+20*math.sin(x/110+i*1.7)) for x in range(140, 1470, 28)]
         linha(d, pts, (255,255,255,190), 13)
 
+def cabelo_perfil(d, cx, cy, cor):
+    # massa atrás + arco sobre o crânio + coque: sem aba de boné
+    poligono(d, [(cx-185,cy-120),(cx-70,cy-20),(cx-95,cy+430),(cx-265,cy+430),(cx-270,cy+40)], cor)
+    d.arc([cx-215,cy-245,cx+215,cy+245], 175, 360, fill=cor, width=105)
+    d.ellipse([cx-300,cy-215,cx-150,cy-65], fill=cor)
+
+def perfil_com_cabelo(d, pts, cor_cabelo, cor_pele):
+    cabelo=[(x-82,y-28) for x,y in pts]
+    poligono(d, cabelo, cor_cabelo)
+    xs=[x for x,y in pts]; ys=[y for x,y in pts]
+    poligono(d, pts, cor_pele)
+
+def cena_cortico(d, c):
+    ac, ac2, tinta, papel = c["ac"], c["ac2"], c["tinta"], c["papel"]
+    d.rectangle([140, 0, 1460, 980], fill=hexc("#E8B26A"))
+    d.ellipse([1120, 55, 1360, 295], fill=hexc("#F4D58A"))
+    # fileiras de casinhas apertadas em volta do pátio
+    for fila, (y, h, cor) in enumerate([(250, 330, "#8E3B2A"), (430, 380, "#A63D1E"), (620, 360, "#7A2E1C")]):
+        for i in range(6):
+            x = 150 + i*218 - fila*28
+            d.rectangle([x, y, x+196, y+h], fill=hexc(cor))
+            poligono(d, [(x-12,y),(x+98,y-72),(x+208,y)], hexc(tinta))
+            d.rectangle([x+28, y+70, x+82, y+150], fill=hexc(papel))
+            d.rectangle([x+118, y+70, x+168, y+210], fill=hexc(tinta))
+            d.line([(x+55,y+70),(x+55,y+150)], fill=hexc(tinta), width=6)
+    d.rectangle([140, 850, 1460, 980], fill=hexc("#5A3A20"))
+    # varais cruzando o pátio
+    for (y, cor) in [(190, papel), (330, "#F4E7CE"), (500, "#DCE8E4")]:
+        linha(d, [(170,y),(800,y+90),(1430,y-20)], hexc(tinta), 7)
+        for x in range(300, 1320, 190):
+            yy = y + 38 - abs(x-800)//18
+            d.rectangle([x, yy, x+92, yy+128], fill=hexc(cor) if isinstance(cor, str) else cor)
+            d.rectangle([x, yy, x+92, yy+18], fill=hexc(ac2))
+    # placa da estalagem e fila de latas na torneira
+    d.rectangle([470, 690, 1130, 800], fill=hexc(papel))
+    d.rectangle([470, 690, 1130, 800], outline=hexc(tinta), width=8)
+    d.text((800, 745), "ESTALAGEM SÃO ROMÃO", font=F(ANTON, 62), fill=hexc(tinta), anchor="mm")
+    d.line([(300,760),(300,900)], fill=hexc(tinta), width=18)
+    d.line([(300,760),(390,760)], fill=hexc(tinta), width=18)
+    for x in (350, 470, 590):
+        d.rectangle([x, 875, x+82, 965], fill=hexc(ac2))
+        d.arc([x+8, 835, x+74, 895], 180, 360, fill=hexc(tinta), width=8)
+
+def cena_policarpo(d, c):
+    ac, ac2, tinta, papel = c["ac"], c["ac2"], c["tinta"], c["papel"]
+    d.rectangle([140, 0, 1460, 980], fill=ac)
+    halftone(d, (180, 40, 1420, 330), (255,255,255,46), 38, 6)
+    d.rectangle([140, 820, 1460, 980], fill=hexc("#20351F"))
+    # requerimento gigante pedindo o tupi como língua oficial
+    folha = Image.new("RGBA", (720, 860), (0,0,0,0)); fd = ImageDraw.Draw(folha)
+    fd.rectangle([8,8,712,852], fill=hexc(papel)+(255,))
+    fd.rectangle([8,8,712,852], outline=hexc(tinta)+(255,), width=7)
+    fd.text((360,92), "REQUERIMENTO", font=F(ANTON, 74), fill=hexc(tinta), anchor="mm")
+    fd.line([(70,155),(650,155)], fill=hexc(ac2), width=10)
+    for i, txt in enumerate(["língua oficial:", "TUPI-GUARANI", "", "Policarpo Quaresma"]):
+        fd.text((360,245+i*92), txt, font=F(SERIF_I, 58) if i != 1 else F(ANTON, 76),
+                fill=hexc(ac) if i == 1 else hexc(tinta), anchor="mm")
+    fd.ellipse([520,650,660,790], outline=hexc(ac2), width=12)
+    fd.text((590,720), "P.Q.", font=F(ANTON, 54), fill=hexc(ac2), anchor="mm")
+    folha = folha.rotate(5, expand=True, resample=Image.BICUBIC)
+    d._image.paste(folha, (205, 55), folha)
+    # viola do major encostada no papel
+    d.ellipse([1010,520,1300,850], fill=hexc("#8A5A2A"))
+    d.ellipse([1080,430,1260,650], fill=hexc("#8A5A2A"))
+    d.ellipse([1120,560,1215,655], fill=hexc(tinta))
+    linha(d, [(1170,470),(1390,170)], hexc("#5A3A20"), 58)
+    d.rectangle([1355,105,1435,205], fill=hexc(tinta))
+    for dx in (-18,0,18):
+        linha(d, [(1167+dx,830),(1385+dx//2,190)], hexc(papel), 4)
+    # saúvas marchando com folhas: o Sossego devorado
+    for i in range(7):
+        x = 250 + i*165; y = 905 - (i % 2)*38
+        d.ellipse([x,y,x+58,y+42], fill=hexc(tinta))
+        d.ellipse([x+48,y+4,x+92,y+38], fill=hexc(tinta))
+        poligono(d, [(x+62,y-8),(x+130,y-92),(x+148,y-6)], hexc("#57A65A"))
+        for dx in (12,30,48):
+            linha(d, [(x+dx,y+38),(x+dx-18,y+72)], hexc(tinta), 7)
+            linha(d, [(x+dx,y+38),(x+dx+24,y+72)], hexc(tinta), 7)
+
+def cena_ateneu(d, c):
+    ac, ac2, tinta, papel = c["ac"], c["ac2"], c["tinta"], c["papel"]
+    d.rectangle([140, 0, 1460, 980], fill=ac)
+    halftone(d, (180, 40, 1420, 320), (255,255,255,44), 38, 6)
+    # fachada do internato
+    d.rectangle([330, 300, 1270, 980], fill=hexc(papel))
+    d.polygon([(285,310),(800,120),(1315,310)], fill=hexc(tinta))
+    d.rectangle([520, 330, 1080, 430], fill=hexc(tinta))
+    d.text((800, 380), "ATENEU", font=F(ANTON, 82), fill=hexc(papel), anchor="mm")
+    for fy in (500, 690):
+        for fx in (410, 590, 770, 950, 1130):
+            d.rectangle([fx, fy, fx+92, fy+132], fill=hexc(tinta))
+            d.line([(fx+46,fy),(fx+46,fy+132)], fill=hexc(papel), width=6)
+    d.rectangle([745, 815, 855, 980], fill=hexc(tinta))
+    # sombra enorme de Aristarco sobre a fachada
+    sombra = [(1010,980),(1030,620),(980,430),(1040,300),(1130,350),(1120,560),(1200,980)]
+    poligono(d, sombra, (27,30,51,150))
+    d.ellipse([1005,215,1135,360], fill=(27,30,51,150))
+    # chamas comendo a ala esquerda
+    for (x,y,s) in [(390,760,210),(500,700,280),(610,790,190),(455,590,170)]:
+        poligono(d, [(x,y),(x+s*0.35,y-s),(x+s*0.62,y-s*0.45),(x+s,y)], hexc(ac2))
+        poligono(d, [(x+s*0.22,y),(x+s*0.45,y-s*0.62),(x+s*0.72,y)], hexc("#E9A13B"))
+    # Sérgio pequeno, de mala, diante do portão
+    d.ellipse([205,650,275,725], fill=hexc("#F3DFC4"))
+    poligono(d, [(205,725),(275,725),(292,900),(188,900)], hexc(tinta))
+    d.rectangle([292,820,405,925], fill=hexc("#8A5A2A"))
+    d.rectangle([292,820,405,925], outline=hexc(tinta), width=7)
+    linha(d, [(275,770),(330,820)], hexc(tinta), 18)
+
+def cena_guarani(d, c):
+    ac, ac2, tinta, papel = c["ac"], c["ac2"], c["tinta"], c["papel"]
+    d.rectangle([140, 0, 1460, 980], fill=hexc("#F0C46B"))
+    d.ellipse([1040,60,1340,360], fill=hexc(ac2))
+    # mata fechada em camadas
+    poligono(d, [(140,980),(140,430),(430,300),(700,470),(980,330),(1460,520),(1460,980)], hexc("#2C6E45"))
+    poligono(d, [(140,980),(140,650),(520,520),(900,680),(1460,590),(1460,980)], hexc(ac))
+    # rio Paquequer cortando a cena
+    poligono(d, [(140,980),(620,760),(980,830),(1460,720),(1460,980)], hexc("#2E7E8E"))
+    for i in range(3):
+        pts=[(x,880+i*42+18*math.sin(x/120+i)) for x in range(200,1440,32)]
+        linha(d, pts, (255,255,255,165), 10)
+    # palmeira de Cecília
+    linha(d, [(1120,900),(1080,560),(1140,300)], hexc("#6E4A26"), 48)
+    for ang in range(-175, 10, 22):
+        x=1140+430*math.cos(math.radians(ang)); y=330+260*math.sin(math.radians(ang))
+        linha(d, [(1140,330),((1140+x)/2,y-90),(x,y+150)], hexc("#1E6B45"), 32)
+    # Peri de arco erguido, silhueta
+    d.ellipse([455,300,545,395], fill=hexc("#7A4A2A"))
+    poligono(d, [(462,390),(548,390),(570,640),(440,640)], hexc("#7A4A2A"))
+    linha(d, [(485,635),(455,900)], hexc("#7A4A2A"), 52)
+    linha(d, [(535,635),(590,900)], hexc("#7A4A2A"), 52)
+    d.rectangle([438,600,572,655], fill=hexc("#C24A24"))
+    linha(d, [(520,455),(760,360)], hexc("#7A4A2A"), 42)
+    linha(d, [(485,470),(690,505)], hexc("#7A4A2A"), 42)
+    d.arc([650,150,1010,760], 285, 75, fill=hexc(tinta), width=24)
+    linha(d, [(800,205),(800,705)], hexc(papel), 6)
+    linha(d, [(560,455),(980,455)], hexc(tinta), 12)
+    poligono(d, [(980,455),(905,425),(905,485)], hexc(tinta))
+    for dx in (-45,0,45):
+        linha(d, [(500+dx,320),(485+dx,180)], hexc("#C24A24"), 18)
+
+def cena_helena(d, c):
+    ac, ac2, tinta, papel = c["ac"], c["ac2"], c["tinta"], c["papel"]
+    d.rectangle([140, 0, 1460, 980], fill=ac)
+    halftone(d, (180, 40, 1420, 340), (255,255,255,44), 38, 6)
+    # casa do Andaraí ao fundo
+    d.rectangle([900,430,1400,980], fill=hexc("#3A2036"))
+    poligono(d, [(865,440),(1150,300),(1435,440)], hexc(tinta))
+    for fx in (965,1085,1205,1325):
+        for fy in (520,700):
+            d.rectangle([fx,fy,fx+64,fy+105], fill=hexc("#E9D9A8"))
+    # testamento aberto, o nome no centro
+    folha = Image.new("RGBA", (780, 820), (0,0,0,0)); fd = ImageDraw.Draw(folha)
+    fd.rectangle([8,8,772,812], fill=hexc(papel)+(255,))
+    fd.rectangle([8,8,772,812], outline=hexc(tinta)+(255,), width=7)
+    fd.text((390,105), "TESTAMENTO", font=F(ANTON, 76), fill=hexc(tinta), anchor="mm")
+    fd.line([(80,175),(700,175)], fill=hexc(ac2), width=9)
+    for i in range(4):
+        fd.line([(90,255+i*62),(90+(560 if i%2 else 430),255+i*62)], fill=hexc(tinta)+(165,), width=10)
+    fd.text((390,560), "HELENA", font=F(SERIF_BI, 104), fill=hexc(ac), anchor="mm")
+    fd.ellipse([565,635,705,775], fill=hexc(ac2))
+    fd.text((635,705), "V", font=F(SERIF_B, 74), fill=hexc(papel), anchor="mm")
+    folha = folha.rotate(-4, expand=True, resample=Image.BICUBIC)
+    d._image.paste(folha, (145, 55), folha)
+    # perfil de Helena sobre o documento
+    perfil=[(1080,120),(1220,190),(1270,340),(1240,470),(1290,555),(1245,600),(1265,665),(1205,705),(1220,800),(1120,870),(1080,980),(820,980),(860,740),(790,520),(820,300),(930,165)]
+    perfil_com_cabelo(d, perfil, hexc(tinta), hexc("#F3DFC4"))
+    linha(d, [(1115,455),(1185,428),(1240,452)], hexc(tinta), 12)
+    d.ellipse([1182,430,1215,462], fill=hexc(tinta))
+    linha(d, [(1220,668),(1258,676)], hexc(ac2), 12)
+
+def cena_perdicao(d, c):
+    ac, ac2, tinta, papel = c["ac"], c["ac2"], c["tinta"], c["papel"]
+    d.rectangle([140, 0, 1460, 980], fill=ac2)
+    d.ellipse([235,75,455,295], fill=hexc(papel))
+    # convento: janela gradeada com Teresa atrás das grades
+    d.rectangle([250,180,820,980], fill=hexc("#24384A"))
+    d.rounded_rectangle([390,300,690,760], 145, fill=hexc("#E9D9A8"))
+    perfil=[(535,365),(625,420),(650,540),(620,640),(660,700),(600,760),(470,760),(455,540),(475,420)]
+    poligono(d, perfil, hexc("#F3DFC4"))
+    cabelo=[(535,358),(630,418),(655,545),(610,500),(600,420),(520,400),(465,470),(455,540),(478,415)]
+    poligono(d, cabelo, hexc(tinta))
+    for x in range(425, 700, 55):
+        d.line([(x,300),(x,760)], fill=hexc(tinta), width=17)
+    d.line([(390,530),(690,530)], fill=hexc(tinta), width=17)
+    # cartas caindo entre os dois
+    for (x,y,ang) in [(790,300,-12),(900,500,9),(760,690,-7)]:
+        carta=Image.new("RGBA",(250,165),(0,0,0,0)); cd=ImageDraw.Draw(carta)
+        cd.rectangle([5,5,245,160], fill=hexc(papel)+(255,))
+        cd.polygon([(5,5),(125,95),(245,5)], fill=hexc("#E4D2AE")+(255,))
+        cd.rectangle([5,5,245,160], outline=hexc(tinta)+(255,), width=5)
+        carta=carta.rotate(ang,expand=True,resample=Image.BICUBIC)
+        d._image.paste(carta,(x,y),carta)
+    # navio do degredo para a Índia
+    poligono(d, [(1010,820),(1400,820),(1320,940),(1080,940)], hexc("#5A3A20"))
+    linha(d, [(1205,820),(1205,360)], hexc(tinta), 22)
+    poligono(d, [(1205,380),(1385,560),(1215,690)], hexc(papel))
+    poligono(d, [(1195,430),(1045,590),(1190,700)], hexc("#E4D2AE"))
+    d.polygon([(1205,360),(1315,395),(1205,435)], fill=hexc(ac))
+    for i in range(3):
+        pts=[(x,925+i*24+14*math.sin(x/105+i)) for x in range(900,1465,30)]
+        linha(d, pts, (255,255,255,175), 11)
+
+def cena_padre_amaro(d, c):
+    ac, ac2, tinta, papel = c["ac"], c["ac2"], c["tinta"], c["papel"]
+    d.rectangle([140, 0, 1460, 980], fill=hexc("#D8D2B8"))
+    d.ellipse([1080,60,1320,300], fill=hexc("#E9C46B"))
+    # Sé de Leiria dominando a praça
+    d.rectangle([300,430,760,980], fill=hexc(papel))
+    d.polygon([(260,440),(530,300),(800,440)], fill=hexc("#6E4A2A"))
+    d.rectangle([455,120,605,470], fill=hexc(papel))
+    poligono(d, [(430,130),(530,20),(630,130)], hexc(tinta))
+    d.rounded_rectangle([492,205,568,345], 36, fill=hexc(tinta))
+    d.ellipse([505,250,555,320], fill=hexc(ac2))  # sino
+    d.line([(530,55),(530,120)], fill=hexc(tinta), width=12)
+    d.line([(500,82),(560,82)], fill=hexc(tinta), width=12)
+    d.rounded_rectangle([470,690,590,980], 58, fill=hexc(tinta))
+    for fx in (355,650):
+        d.rounded_rectangle([fx,540,fx+78,700], 38, fill=hexc(ac))
+    # casa da S. Joaneira, janela acesa de Amélia
+    d.rectangle([900,500,1400,980], fill=hexc("#E4D2AE"))
+    d.polygon([(865,510),(1150,365),(1435,510)], fill=hexc("#8E3B2A"))
+    d.rectangle([1035,585,1235,800], fill=hexc("#F0C46B"))
+    d.line([(1135,585),(1135,800)], fill=hexc(tinta), width=10)
+    perfil=[(1110,625),(1175,660),(1190,735),(1135,800),(1060,800),(1055,690)]
+    poligono(d, perfil, hexc("#7A2436"))
+    d.rectangle([1095,835,1205,980], fill=hexc(tinta))
+    # padre de batina atravessando entre a Sé e a casa
+    d.ellipse([795,560,870,640], fill=hexc("#F3DFC4"))
+    poligono(d, [(790,640),(875,640),(905,980),(760,980)], hexc(tinta))
+    d.polygon([(805,645),(860,645),(832,760)], fill=hexc(papel))
+    linha(d, [(800,700),(705,820)], hexc(tinta), 34)
+    linha(d, [(865,700),(955,800)], hexc(tinta), 34)
+
+def cena_cinco_minutos(d, c):
+    ac, ac2, tinta, papel = c["ac"], c["ac2"], c["tinta"], c["papel"]
+    d.rectangle([140, 0, 1460, 980], fill=ac)
+    halftone(d, (180, 40, 1420, 330), (255,255,255,44), 38, 6)
+    # relógio marcando o atraso: ponteiro dos minutos no cinco
+    d.ellipse([230,90,760,620], fill=hexc(papel))
+    d.ellipse([230,90,760,620], outline=hexc(tinta), width=18)
+    for ang in range(0,360,30):
+        x1=495+215*math.sin(math.radians(ang)); y1=355-215*math.cos(math.radians(ang))
+        x2=495+245*math.sin(math.radians(ang)); y2=355-245*math.cos(math.radians(ang))
+        d.line([(x1,y1),(x2,y2)], fill=hexc(tinta), width=13)
+    linha(d, [(495,355),(495,190)], hexc(tinta), 24)          # hora
+    linha(d, [(495,355),(665,270)], hexc(ac2), 24)            # cinco minutos
+    d.ellipse([468,328,522,382], fill=hexc(ac2))
+    d.text((495,690), "5 MIN", font=F(ANTON, 92), fill=hexc(papel), anchor="mm")
+    # ônibus de tração animal com a moça de véu à janela
+    d.rectangle([760,430,1420,800], fill=hexc("#7A2436"))
+    d.rectangle([760,430,1420,505], fill=hexc(tinta))
+    for fx in (800,960,1120,1280):
+        d.rectangle([fx,545,fx+118,700], fill=hexc("#E9D9A8"))
+    # véu sobre o rosto na janela do meio
+    d.ellipse([985,565,1095,690], fill=hexc("#F3DFC4"))
+    poligono(d, [(970,545),(1110,545),(1135,720),(945,720)], (255,252,244,150))
+    for x in range(975,1110,27):
+        linha(d, [(x,550),(x-8,715)], (255,255,255,190), 5)
+    for cx in (900,1280):
+        d.ellipse([cx-105,760,cx+105,970], outline=hexc(tinta), width=26)
+        for ang in range(0,360,45):
+            d.line([(cx,865),(cx+92*math.cos(math.radians(ang)),865+92*math.sin(math.radians(ang)))], fill=hexc(tinta), width=13)
+        d.ellipse([cx-28,837,cx+28,893], fill=hexc(ac2))
+    d.rectangle([140,930,1460,980], fill=hexc(tinta))
+    # a carta que fica
+    carta=Image.new("RGBA",(300,200),(0,0,0,0)); cd=ImageDraw.Draw(carta)
+    cd.rectangle([5,5,295,195], fill=hexc(papel)+(255,))
+    cd.polygon([(5,5),(150,112),(295,5)], fill=hexc("#E4D2AE")+(255,))
+    cd.rectangle([5,5,295,195], outline=hexc(tinta)+(255,), width=6)
+    cd.ellipse([122,82,178,138], fill=hexc(ac2))
+    carta=carta.rotate(-10,expand=True,resample=Image.BICUBIC)
+    d._image.paste(carta,(300,735),carta)
+
+def cena_reliquia(d, c):
+    ac, ac2, tinta, papel = c["ac"], c["ac2"], c["tinta"], c["papel"]
+    d.rectangle([140, 0, 1460, 980], fill=hexc("#E8C98A"))
+    d.ellipse([220,60,500,340], fill=hexc("#F4D58A"))
+    # Jerusalém ao fundo: cúpulas e minarete
+    for (x,w,h) in [(180,300,300),(520,360,380),(940,320,330),(1240,260,280)]:
+        d.rectangle([x,980-h,x+w,980], fill=hexc("#C9A35E"))
+        d.pieslice([x+20,980-h-150,x+w-20,980-h+90],180,360,fill=hexc("#8A6A34"))
+    d.rectangle([815,300,875,980], fill=hexc("#C9A35E"))
+    poligono(d, [(795,310),(845,180),(895,310)], hexc("#8A6A34"))
+    # relicário aberto com a coroa de espinhos
+    d.rectangle([430,520,1170,930], fill=hexc("#5A3A20"))
+    d.rectangle([430,520,1170,930], outline=hexc(tinta), width=10)
+    d.polygon([(430,520),(1170,520),(1040,300),(560,300)], fill=hexc("#6E4A26"))
+    d.rectangle([485,575,1115,875], fill=hexc("#7A1F2B"))
+    # coroa: aro de galhos entrelaçados com espinhos
+    d.ellipse([585,600,1015,820], outline=hexc("#3E4A2A"), width=34)
+    d.ellipse([610,625,990,795], outline=hexc("#5A6B34"), width=18)
+    for ang in range(0,360,18):
+        cx=800+215*math.cos(math.radians(ang)); cy=710+110*math.sin(math.radians(ang))
+        x2=800+285*math.cos(math.radians(ang)); y2=710+165*math.sin(math.radians(ang))
+        linha(d, [(cx,cy),(x2,y2)], hexc("#3E4A2A"), 13)
+    d.rectangle([735,845,865,905], fill=hexc(ac2))
+    d.line([(800,858),(800,892)], fill=hexc(papel), width=9)
+    d.line([(783,875),(817,875)], fill=hexc(papel), width=9)
+    # camelo da caravana, pequeno, à direita
+    corpo=[(1210,760),(1330,720),(1420,760),(1400,850),(1240,850)]
+    poligono(d, corpo, hexc("#A97A3E"))
+    linha(d, [(1395,760),(1460,620)], hexc("#A97A3E"), 44)
+    d.ellipse([1425,575,1495,640], fill=hexc("#A97A3E"))
+    for x in (1255,1365):
+        linha(d, [(x,845),(x-12,960)], hexc("#A97A3E"), 30)
+
+def cena_iaia(d, c):
+    ac, ac2, tinta, papel = c["ac"], c["ac2"], c["tinta"], c["papel"]
+    d.rectangle([140, 0, 1460, 980], fill=ac)
+    halftone(d, (180, 40, 1420, 330), (255,255,255,44), 38, 6)
+    # morro de Santa Teresa: casarão e ladeira
+    poligono(d, [(140,980),(900,560),(1460,760),(1460,980)], hexc(ac2))
+    d.rectangle([980,300,1390,700], fill=hexc(papel))
+    poligono(d, [(945,310),(1185,180),(1425,310)], hexc(tinta))
+    for fx in (1025,1145,1265):
+        for fy in (380,530):
+            d.rectangle([fx,fy,fx+72,fy+105], fill=hexc(tinta))
+    d.rectangle([1140,600,1230,700], fill=hexc(tinta))
+    # a carta de Valéria, datada, em primeiro plano
+    folha=Image.new("RGBA",(700,800),(0,0,0,0)); fd=ImageDraw.Draw(folha)
+    fd.rectangle([8,8,692,792], fill=hexc(papel)+(255,))
+    fd.rectangle([8,8,692,792], outline=hexc(tinta)+(255,), width=7)
+    fd.text((70,80), "5 de outubro de 1866", font=F(SERIF_I, 54), fill=hexc(ac), anchor="lm")
+    fd.text((70,180), "Sr. Luiz Garcia —", font=F(SERIF_BI, 58), fill=hexc(tinta), anchor="lm")
+    for i in range(6):
+        fd.line([(70,285+i*66),(70+(520 if i%3 else 390),285+i*66)], fill=hexc(tinta)+(165,), width=10)
+    fd.text((620,720), "VALERIA", font=F(SERIF_BI, 56), fill=hexc(ac), anchor="rm")
+    folha=folha.rotate(-5,expand=True,resample=Image.BICUBIC)
+    d._image.paste(folha,(150,65),folha)
+    # Iaiá de perfil, onze anos, cabelo solto
+    perfil=[(1090,180),(1220,250),(1265,395),(1235,520),(1280,600),(1235,645),(1255,710),(1200,750),(1210,845),(1120,910),(1080,980),(870,980),(905,760),(845,545),(875,330),(970,215)]
+    perfil_com_cabelo(d, perfil, hexc(tinta), hexc("#F3DFC4"))
+    linha(d, [(1120,500),(1185,475),(1235,498)], hexc(tinta), 12)
+    d.ellipse([1182,478,1213,508], fill=hexc(tinta))
+    linha(d, [(1212,712),(1248,720)], hexc(ac2), 12)
+    d.ellipse([1030,640,1070,682], fill=hexc("#C9A227"))
+
+def cena_isaura(d, c):
+    ac, ac2, tinta, papel = c["ac"], c["ac2"], c["tinta"], c["papel"]
+    d.rectangle([140, 0, 1460, 980], fill=hexc("#EFD9A8"))
+    d.ellipse([1080,55,1340,315], fill=hexc("#F4C46B"))
+    # fazenda em Campos e o Paraíba ao fundo
+    poligono(d, [(140,980),(140,760),(1460,660),(1460,980)], hexc("#7A9A4E"))
+    poligono(d, [(140,980),(700,820),(1460,900),(1460,980)], hexc(ac2))
+    for i in range(2):
+        pts=[(x,915+i*36+14*math.sin(x/120+i)) for x in range(180,1440,32)]
+        linha(d, pts, (255,255,255,160), 9)
+    d.rectangle([1010,430,1400,760], fill=hexc(papel))
+    d.polygon([(975,440),(1205,320),(1435,440)], fill=hexc("#8E3B2A"))
+    for fx in (1055,1165,1275):
+        d.rectangle([fx,510,fx+64,625], fill=hexc(tinta))
+    d.rectangle([1170,640,1245,760], fill=hexc(tinta))
+    # janela grande com Isaura cantando
+    d.rectangle([250,150,820,850], fill=hexc("#5A3A20"))
+    d.rectangle([300,200,770,800], fill=hexc("#F7E8C8"))
+    d.line([(535,200),(535,800)], fill=hexc("#5A3A20"), width=16)
+    d.line([(300,500),(770,500)], fill=hexc("#5A3A20"), width=16)
+    perfil=[(560,300),(680,365),(715,500),(685,615),(730,680),(675,725),(690,800),(330,800),(360,600),(400,420),(470,330)]
+    perfil_com_cabelo(d, perfil, hexc("#3A2418"), hexc("#F3DFC4"))
+    linha(d, [(600,520),(660,498),(700,520)], hexc(tinta), 11)
+    d.ellipse([655,500,685,530], fill=hexc(tinta))
+    linha(d, [(672,688),(708,696)], hexc(ac), 12)
+    # notas da canção saindo pela janela
+    for (x,y,s) in [(860,300,1.0),(980,210,0.8),(900,470,0.7)]:
+        d.ellipse([x,y,x+58*s,y+42*s], fill=hexc(tinta))
+        linha(d, [(x+52*s,y+8),(x+52*s,y-95*s)], hexc(tinta), int(11*s))
+        poligono(d, [(x+52*s,y-95*s),(x+105*s,y-70*s),(x+52*s,y-35*s)], hexc(ac))
+    # piano embaixo da janela
+    d.rectangle([300,800,900,905], fill=hexc(tinta))
+    for i in range(14):
+        x=320+i*40
+        d.rectangle([x,815,x+34,895], fill=hexc(papel))
+    for i in range(10):
+        x=348+i*56
+        d.rectangle([x,815,x+24,862], fill=hexc(tinta))
+
 CENAS = {k: v for k, v in list(globals().items()) if k.startswith("cena_")}
 
 def texto_espacado(d, xy, texto, fonte, fill, espacamento=10, anchor="l"):
@@ -498,6 +907,17 @@ if __name__ == "__main__":
       "contos-eca": ("Contos", "Eça de Queiroz", None),
       "iracema": ("Iracema", "José de Alencar", 1865),
       "os-lusiadas": ("Os Lusíadas", "Luís de Camões", 1572),
+      "o-cortico": ("O Cortiço", "Aluísio Azevedo", 1890),
+      "triste-fim-de-policarpo-quaresma": ("Triste Fim de Policarpo Quaresma", "Lima Barreto", 1915),
+      "o-ateneu": ("O Ateneu", "Raul Pompeia", 1888),
+      "o-guarani": ("O Guarani", "José de Alencar", 1857),
+      "helena": ("Helena", "Machado de Assis", 1876),
+      "amor-de-perdicao": ("Amor de Perdição", "Camilo Castelo Branco", 1862),
+      "o-crime-do-padre-amaro": ("O Crime do Padre Amaro", "Eça de Queiroz", 1875),
+      "cinco-minutos": ("Cinco Minutos", "José de Alencar", 1856),
+      "a-reliquia": ("A Relíquia", "Eça de Queiroz", 1887),
+      "iaia-garcia": ("Iaiá Garcia", "Machado de Assis", 1878),
+      "a-escrava-isaura": ("A Escrava Isaura", "Bernardo Guimarães", 1875),
     }
     for slug, (t, a, ano) in dados.items():
         gerar(slug, t, a, ano, os.path.join(saida, slug + "-capa.jpg"))

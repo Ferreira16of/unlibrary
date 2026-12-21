@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>UnLibrary — clássicos a uma busca de distância</title>
-<meta name="description" content="Busque clássicos da literatura, abra cada livro e monte sua estante. Open Library e Project Gutenberg num acervo só.">
+<meta name="description" content="Clássicos em português de hoje: busque, abra cada livro e monte sua estante.">
 <script>
 /* Tema antes da pintura: automatico segue o sistema; escolha manual fica salva. */
 (function () {
@@ -48,7 +48,7 @@
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{
-  margin:0;background:var(--fundo);color:var(--texto);
+  margin:0;background:var(--fundo);color:var(--texto);overflow-x:clip;
   font-family:"Archivo",system-ui,sans-serif;line-height:1.55;
   transition:background .3s ease,color .3s ease;
 }
@@ -89,9 +89,12 @@ button{font:inherit;cursor:pointer;color:inherit}
 .botao-tema:hover{color:var(--texto);border-color:var(--texto-suave)}
 .botao-tema svg{width:16px;height:16px;flex:none}
 @media(max-width:640px){
-  .topo nav a{padding:8px 9px;font-size:14px}
+  .topo-inner{gap:8px}
+  .marca .nome{font-size:23px}
+  .topo nav a{padding:8px 7px;font-size:13.5px}
+  .contador{margin-left:4px;padding:1px 6px}
   .botao-tema .rotulo-tema{display:none}
-  .botao-tema{padding:8px 10px}
+  .botao-tema{padding:8px 10px;margin-left:2px}
 }
 
 /* ---------- paginas ---------- */
@@ -105,7 +108,9 @@ button{font:inherit;cursor:pointer;color:inherit}
   min-height:calc(100svh - 68px);display:grid;align-items:center;
   grid-template-columns:1.15fr .85fr;gap:48px;padding:56px 0 72px;
 }
-@media(max-width:900px){.hero{grid-template-columns:1fr;min-height:0;padding:44px 0 56px;gap:40px}}
+.hero>*{min-width:0}
+@media(max-width:900px){.hero{grid-template-columns:minmax(0,1fr);min-height:0;padding:44px 0 56px;gap:40px}}
+@media(max-width:560px){.hero h1{font-size:41px}.leque{min-height:340px}.leque figure{width:54%;padding:14px}}
 .hero .sobrelinha{
   font-family:"IBM Plex Mono",monospace;font-size:12px;letter-spacing:.22em;
   text-transform:uppercase;color:var(--destaque);margin:0 0 20px;
@@ -202,12 +207,12 @@ button{font:inherit;cursor:pointer;color:inherit}
 }
 .passo h3{font-family:"Fraunces",serif;font-size:23px;margin:0 0 10px;letter-spacing:-.01em}
 .passo p{color:var(--texto-suave);margin:0;font-size:15.5px}
-.fontes-grade{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:52px}
-@media(max-width:820px){.fontes-grade{grid-template-columns:1fr}}
-.fonte-cartao{border:1px solid var(--linha);border-radius:var(--raio);padding:32px 30px;background:var(--superficie)}
-.fonte-cartao h3{font-family:"Fraunces",serif;font-size:27px;margin:0 0 10px}
-.fonte-cartao p{color:var(--texto-suave);margin:0;font-size:15.5px}
-.fonte-cartao code{font-family:"IBM Plex Mono",monospace;font-size:13px;background:var(--superficie-2);padding:2px 7px;border-radius:5px}
+.colecao-grade{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:52px}
+@media(max-width:820px){.colecao-grade{grid-template-columns:1fr}}
+.colecao-cartao{border:1px solid var(--linha);border-radius:var(--raio);padding:32px 30px;background:var(--superficie)}
+.colecao-cartao h3{font-family:"Fraunces",serif;font-size:27px;margin:0 0 10px}
+.colecao-cartao p{color:var(--texto-suave);margin:0;font-size:15.5px}
+.colecao-cartao code{font-family:"IBM Plex Mono",monospace;font-size:13px;background:var(--superficie-2);padding:2px 7px;border-radius:5px}
 .chamada-final{
   text-align:center;padding:104px 0;border-top:1px solid var(--linha);
 }
@@ -314,7 +319,7 @@ main .respiro{padding-bottom:96px}
   display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;
 }
 .livro .rodape{margin-top:auto;padding-top:14px;display:flex;justify-content:space-between;align-items:center;gap:8px}
-.fonte-tag{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.06em;color:var(--texto-suave)}
+.ano-tag{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.06em;color:var(--texto-suave)}
 .guardado{font-size:12.5px;font-weight:700;color:var(--destaque);white-space:nowrap}
 
 .aviso{
@@ -380,8 +385,6 @@ dialog#detalhe::backdrop{background:rgba(8,9,7,.62);backdrop-filter:blur(4px)}
 .acoes .baixar.desligado:hover{border-color:var(--linha);color:var(--texto)}
 .acoes .guardar{background:none;border:1px solid var(--linha);color:var(--texto)}
 .acoes .guardar[aria-pressed="true"]{background:var(--superficie-2);border-color:var(--destaque);color:var(--destaque)}
-.acoes .fonte{border:none;background:none;color:var(--texto-suave);padding-left:8px;padding-right:8px;font-weight:600}
-.acoes .fonte:hover{color:var(--texto)}
 .fechar{
   position:absolute;top:16px;right:16px;width:40px;height:40px;border-radius:50%;
   border:1px solid var(--linha);background:var(--superficie);font-size:16px;line-height:1;z-index:2;
@@ -464,12 +467,12 @@ footer nav a:hover{color:var(--texto)}
         <article class="passo">
           <span class="num">1</span>
           <h3>Busque pelo nome</h3>
-          <p>Título, autor ou sobrenome. A busca consulta as fontes ao mesmo tempo e mostra o que chegar primeiro, sem travar esperando a mais lenta.</p>
+          <p>Título, autor ou sobrenome. A busca mostra o que chegar primeiro, sem travar esperando a parte mais lenta do acervo.</p>
         </article>
         <article class="passo">
           <span class="num">2</span>
           <h3>Abra o livro</h3>
-          <p>Capa inteira, sinopse, assuntos e ano da primeira edição. Quando a fonte traz o texto do livro, o botão de leitura aparece ali mesmo.</p>
+          <p>Capa inteira, sinopse, assuntos e ano da primeira edição. Os clássicos da prateleira vêm em português de hoje, prontos para ler.</p>
         </article>
         <article class="passo">
           <span class="num">3</span>
@@ -480,19 +483,18 @@ footer nav a:hover{color:var(--texto)}
     </section>
 
     <section class="secao" style="padding-top:0">
-      <p class="sobrelinha">As fontes</p>
-      <h2>Dois acervos abertos, <em>uma prateleira só</em>.</h2>
-      <div class="fontes-grade">
-        <article class="fonte-cartao">
-          <h3>Project Gutenberg</h3>
-          <p>A biblioteca digital mais antiga da internet, digitalizando clássicos desde 1971. É dela que vêm os textos completos para ler na hora, em vários formatos.</p>
+      <p class="sobrelinha">A coleção</p>
+      <h2>Clássicos em <em>português de hoje</em>.</h2>
+      <div class="colecao-grade">
+        <article class="colecao-cartao">
+          <h3>Vinte e dois clássicos</h3>
+          <p>Machado, Eça, Alencar, Lima Barreto, Camilo e companhia: capa nova e texto atualizado para a ortografia de agora, sem apagar a voz de cada autor.</p>
         </article>
-        <article class="fonte-cartao">
-          <h3>Open Library</h3>
-          <p>O catálogo aberto do Internet Archive, com milhões de registros, capas e edições. É ela que ajuda a encontrar o livro certo, mesmo quando o título tem apelido.</p>
+        <article class="colecao-cartao">
+          <h3>Para ler no seu ritmo</h3>
+          <p>Leia em EPUB ou PDF, guarde na sua estante e volte quando quiser. Sem cadastro, sem fila, sem formulário.</p>
         </article>
       </div>
-      <p class="intro" style="margin-top:36px">Por trás da tela, cada fonte é um provedor independente atrás da mesma interface, e um servidor MCP próprio expõe as ferramentas <code style="font-family:'IBM Plex Mono',monospace;font-size:14px">buscar_livros</code> e <code style="font-family:'IBM Plex Mono',monospace;font-size:14px">detalhes_livro</code> para quem quiser pesquisar o acervo por programa.</p>
     </section>
   </div>
 
@@ -510,7 +512,7 @@ footer nav a:hover{color:var(--texto)}
     <div class="cabeca-pagina">
       <p class="sobrelinha">Acervo</p>
       <h1>Procure um <em>livro</em>.</h1>
-      <p>Busca ao vivo no Project Gutenberg e na Open Library. A prateleira abaixo já vem com clássicos em português para você começar.</p>
+      <p>A prateleira abaixo já vem com clássicos em português de hoje. Ou procure outro livro pelo nome.</p>
     </div>
 
     <div class="barra-busca">
@@ -519,12 +521,6 @@ footer nav a:hover{color:var(--texto)}
         <input type="search" id="campo" placeholder="Dom Casmurro, Machado de Assis, Jane Austen…" autocomplete="off">
         <button class="ir" type="submit">Buscar</button>
       </form>
-    </div>
-    <div class="filtros" role="group" aria-label="Fonte da busca">
-      <span class="rotulo">Fonte</span>
-      <button class="chip" data-fonte="todas" aria-pressed="true" type="button">Todas</button>
-      <button class="chip" data-fonte="gutenberg" aria-pressed="false" type="button">Project Gutenberg</button>
-      <button class="chip" data-fonte="openlibrary" aria-pressed="false" type="button">Open Library</button>
     </div>
     <div class="sugestoes">
       <span>Comece por:</span>
@@ -562,7 +558,7 @@ footer nav a:hover{color:var(--texto)}
 <footer>
   <div class="envoltura linha-rodape">
     <span class="marca-rodape"><em>Un</em>Library</span>
-    <span>Acervo via Project Gutenberg e Open Library · sua estante fica só no seu navegador</span>
+    <span>Clássicos em português de hoje · sua estante fica só no seu navegador</span>
     <nav aria-label="Rodapé">
       <a href="#/">Início</a>
       <a href="#/acervo">Acervo</a>
@@ -581,7 +577,7 @@ footer nav a:hover{color:var(--texto)}
    buscar() e detalhes() e devolve o MESMO formato de livro.
    ============================================================ */
 
-/* Nenhuma fonte pode segurar a tela: passado o prazo, ela perde a vez. */
+/* Nenhuma parte do acervo pode segurar a tela: passado o prazo, ela perde a vez. */
 async function buscarComPrazo(url, prazoMs = 9000) {
   const controle = new AbortController();
   const relogio = setTimeout(() => controle.abort(), prazoMs);
@@ -613,7 +609,7 @@ function limparTitulo(titulo) {
 }
 
 const ProvedorGutenberg = {
-  nome: "gutenberg", rotulo: "Project Gutenberg",
+  nome: "gutenberg", rotulo: "",
   converter(item) {
     const f = item.formats || {};
     return {
@@ -624,12 +620,10 @@ const ProvedorGutenberg = {
       capa: f["image/jpeg"] || null,
       resumo: (item.summaries || [null])[0],
       assuntos: (item.subjects || []).slice(0, 6),
-      linkLeitura: f["text/html"] || null,
       downloads: {
         epub: f["application/epub+zip"] || null,
         pdf: f["application/pdf"] || null,
       },
-      linkFonte: "https://www.gutenberg.org/ebooks/" + item.id,
     };
   },
   async buscar(termo, limite = 16) {
@@ -646,30 +640,27 @@ const ProvedorGutenberg = {
 };
 
 const ProvedorOpenLibrary = {
-  nome: "openlibrary", rotulo: "Open Library",
+  nome: "openlibrary", rotulo: "",
   async buscar(termo, limite = 16) {
     const params = new URLSearchParams({
       q: termo, limit: limite,
-      fields: "key,title,author_name,first_publish_year,cover_i,language,subject,number_of_pages_median",
+      fields: "key,title,author_name,first_publish_year,cover_i,language,subject",
     });
     const r = await buscarComPrazo("https://openlibrary.org/search.json?" + params);
-    if (!r.ok) throw new Error("Open Library respondeu " + r.status);
+    if (!r.ok) throw new Error("acervo respondeu " + r.status);
     const dados = await r.json();
     return (dados.docs || []).map(doc => ({
       id: doc.key.replace("/works/", ""), provedor: this.nome, rotulo: this.rotulo,
       titulo: limparTitulo(doc.title), autores: limparAutores(doc.author_name),
       ano: doc.first_publish_year || null,
-      paginas: doc.number_of_pages_median || null,
       idiomas: (doc.language || []).slice(0, 4),
       capa: doc.cover_i ? "https://covers.openlibrary.org/b/id/" + doc.cover_i + "-L.jpg" : null,
       resumo: null, assuntos: (doc.subject || []).slice(0, 6),
-      linkLeitura: null,
-      linkFonte: "https://openlibrary.org" + doc.key,
     }));
   },
   async detalhes(id, base) {
     const r = await buscarComPrazo("https://openlibrary.org/works/" + encodeURIComponent(id) + ".json");
-    if (!r.ok) throw new Error("Open Library respondeu " + r.status);
+    if (!r.ok) throw new Error("acervo respondeu " + r.status);
     const dados = await r.json();
     let resumo = dados.description;
     if (resumo && typeof resumo === "object") resumo = resumo.value;
@@ -684,35 +675,49 @@ const ProvedorOpenLibrary = {
 
 const PROVEDORES = { gutenberg: ProvedorGutenberg, openlibrary: ProvedorOpenLibrary };
 
-/* Prateleira de abertura embutida: classicos do Project Gutenberg com
-   links de EPUB conferidos um a um em 20/12/2026. A pagina abre com
-   livro na tela; a busca ao vivo entra por cima. */
-const livroGut = (id, titulo, autor, ano, capa, epub, pdf, html) => ({
-  id, provedor: "gutenberg", rotulo: "Project Gutenberg", titulo,
-  autores: [autor], ano, idiomas: ["pt"], capa,
-  resumo: null, assuntos: [], linkLeitura: html,
-  downloads: { epub, pdf },
-  linkFonte: "https://www.gutenberg.org/ebooks/" + id,
+/* Prateleira de abertura embutida: classicos em portugues de hoje,
+   com capa e arquivos da propria biblioteca. A pagina abre com livro
+   na tela; a busca ao vivo entra por cima. */
+const livroPrateleira = (id, titulo, autor, ano, slug) => ({
+  id, provedor: "gutenberg", rotulo: "", titulo,
+  autores: [autor], ano, idiomas: ["pt"],
+  capa: "/edicoes/" + slug + "-capa.jpg",
+  resumo: null, assuntos: [],
+  downloads: { epub: null, pdf: null },
 });
 /* Edições modernizadas UnLibrary (pt-BR 2026), arquivos em /edicoes/ */
 const EDICOES_MODERNIZADAS = {
   "55752":"dom-casmurro","54829":"memorias-postumas-de-bras-cubas","55682":"quincas-borba",
   "40409":"os-maias","3333":"os-lusiadas","67740":"iracema","57001":"papeis-avulsos",
   "18220":"a-cidade-e-as-serras","42942":"o-primo-basilio","33056":"historias-sem-data",
-  "31347":"contos-eca",
+  "31347":"contos-eca","69187":"o-cortico","67535":"triste-fim-de-policarpo-quaresma",
+  "68541":"o-ateneu","67724":"o-guarani","67725":"o-guarani","67162":"helena",
+  "16425":"amor-de-perdicao","31971":"o-crime-do-padre-amaro","44540":"cinco-minutos",
+  "17515":"a-reliquia","67780":"iaia-garcia","74475":"a-escrava-isaura",
 };
 const PRATELEIRA = [
-  livroGut("55752", "Dom Casmurro", "Machado de Assis", 1899, "/edicoes/dom-casmurro-capa.jpg", "https://www.gutenberg.org/ebooks/55752.epub3.images", null, "https://www.gutenberg.org/ebooks/55752.html.images"),
-  livroGut("54829", "Memórias póstumas de Brás Cubas", "Machado de Assis", 1881, "/edicoes/memorias-postumas-de-bras-cubas-capa.jpg", "https://www.gutenberg.org/ebooks/54829.epub3.images", null, "https://www.gutenberg.org/ebooks/54829.html.images"),
-  livroGut("55682", "Quincas Borba", "Machado de Assis", 1891, "/edicoes/quincas-borba-capa.jpg", "https://www.gutenberg.org/ebooks/55682.epub3.images", null, "https://www.gutenberg.org/ebooks/55682.html.images"),
-  livroGut("40409", "Os Maias", "Eça de Queiroz", 1888, "/edicoes/os-maias-capa.jpg", "https://www.gutenberg.org/ebooks/40409.epub3.images", null, "https://www.gutenberg.org/ebooks/40409.html.images"),
-  livroGut("3333", "Os Lusíadas", "Luís de Camões", 1572, "/edicoes/os-lusiadas-capa.jpg", "https://www.gutenberg.org/ebooks/3333.epub3.images", null, "https://www.gutenberg.org/ebooks/3333.html.images"),
-  livroGut("67740", "Iracema", "José de Alencar", 1865, "/edicoes/iracema-capa.jpg", "https://www.gutenberg.org/ebooks/67740.epub3.images", null, "https://www.gutenberg.org/ebooks/67740.html.images"),
-  livroGut("57001", "Papéis avulsos", "Machado de Assis", 1882, "/edicoes/papeis-avulsos-capa.jpg", "https://www.gutenberg.org/ebooks/57001.epub3.images", null, "https://www.gutenberg.org/ebooks/57001.html.images"),
-  livroGut("18220", "A cidade e as serras", "Eça de Queiroz", 1901, "/edicoes/a-cidade-e-as-serras-capa.jpg", "https://www.gutenberg.org/ebooks/18220.epub3.images", null, "https://www.gutenberg.org/ebooks/18220.html.images"),
-  livroGut("42942", "O primo Basílio", "Eça de Queiroz", 1878, "/edicoes/o-primo-basilio-capa.jpg", "https://www.gutenberg.org/ebooks/42942.epub3.images", null, "https://www.gutenberg.org/ebooks/42942.html.images"),
-  livroGut("33056", "Histórias sem data", "Machado de Assis", 1884, "/edicoes/historias-sem-data-capa.jpg", "https://www.gutenberg.org/ebooks/33056.epub3.images", null, "https://www.gutenberg.org/ebooks/33056.html.images"),
-  livroGut("31347", "Contos", "Eça de Queiroz", null, "/edicoes/contos-eca-capa.jpg", "https://www.gutenberg.org/ebooks/31347.epub3.images", null, "https://www.gutenberg.org/ebooks/31347.html.images"),
+  livroPrateleira("55752", "Dom Casmurro", "Machado de Assis", 1899, "dom-casmurro"),
+  livroPrateleira("54829", "Memórias póstumas de Brás Cubas", "Machado de Assis", 1881, "memorias-postumas-de-bras-cubas"),
+  livroPrateleira("55682", "Quincas Borba", "Machado de Assis", 1891, "quincas-borba"),
+  livroPrateleira("40409", "Os Maias", "Eça de Queiroz", 1888, "os-maias"),
+  livroPrateleira("3333", "Os Lusíadas", "Luís de Camões", 1572, "os-lusiadas"),
+  livroPrateleira("67740", "Iracema", "José de Alencar", 1865, "iracema"),
+  livroPrateleira("57001", "Papéis avulsos", "Machado de Assis", 1882, "papeis-avulsos"),
+  livroPrateleira("18220", "A cidade e as serras", "Eça de Queiroz", 1901, "a-cidade-e-as-serras"),
+  livroPrateleira("42942", "O primo Basílio", "Eça de Queiroz", 1878, "o-primo-basilio"),
+  livroPrateleira("33056", "Histórias sem data", "Machado de Assis", 1884, "historias-sem-data"),
+  livroPrateleira("31347", "Contos", "Eça de Queiroz", null, "contos-eca"),
+  livroPrateleira("69187", "O Cortiço", "Aluísio Azevedo", 1890, "o-cortico"),
+  livroPrateleira("67535", "Triste Fim de Policarpo Quaresma", "Lima Barreto", 1915, "triste-fim-de-policarpo-quaresma"),
+  livroPrateleira("68541", "O Ateneu", "Raul Pompeia", 1888, "o-ateneu"),
+  livroPrateleira("67724", "O Guarani", "José de Alencar", 1857, "o-guarani"),
+  livroPrateleira("67162", "Helena", "Machado de Assis", 1876, "helena"),
+  livroPrateleira("16425", "Amor de Perdição", "Camilo Castelo Branco", 1862, "amor-de-perdicao"),
+  livroPrateleira("31971", "O Crime do Padre Amaro", "Eça de Queiroz", 1875, "o-crime-do-padre-amaro"),
+  livroPrateleira("44540", "Cinco Minutos", "José de Alencar", 1856, "cinco-minutos"),
+  livroPrateleira("17515", "A Relíquia", "Eça de Queiroz", 1887, "a-reliquia"),
+  livroPrateleira("67780", "Iaiá Garcia", "Machado de Assis", 1878, "iaia-garcia"),
+  livroPrateleira("74475", "A Escrava Isaura", "Bernardo Guimarães", 1875, "a-escrava-isaura"),
 ];
 
 /* ---------- tema: automatico / escuro / claro ---------- */
@@ -741,7 +746,6 @@ aplicarTema(modoTemaAtual());
 
 /* ---------- estado ---------- */
 const $ = s => document.querySelector(s);
-let fonteAtual = "todas";
 let rotaAtual = "inicio";
 let ultimosLivros = [];
 let livrosEstante = [];
@@ -767,7 +771,7 @@ function escapar(texto) {
 }
 
 /* UMA capa so: foto real quando existe; tipografica apenas como reserva
-   (sem foto na fonte, ou se a foto falhar ao carregar). Nunca as duas,
+   (sem foto, ou se a foto falhar ao carregar). Nunca as duas,
    senao o titulo aparece repetido no card. */
 function capaHTML(livro) {
   if (!livro.capa) return capaTipografica(livro);
@@ -803,8 +807,7 @@ function livroHTML(livro, indice, origem) {
     '<span class="capa">' + capaHTML(livro) + "</span>" +
     '<span class="corpo">' +
       "<h3>" + escapar(livro.titulo) + "</h3>" + autores +
-      '<span class="rodape"><span class="fonte-tag">' + escapar(livro.rotulo) +
-      (livro.ano ? " · " + livro.ano : "") + "</span>" + guardado + "</span>" +
+      '<span class="rodape"><span class="ano-tag">' + (livro.ano || "") + "</span>" + guardado + "</span>" +
     "</span></button>";
 }
 
@@ -830,7 +833,7 @@ function mostrarLivros(livros, titulo, meta) {
 
 function mostrarCarregando(titulo) {
   $("#titulo-secao").textContent = titulo;
-  $("#meta-secao").textContent = "consultando as fontes…";
+  $("#meta-secao").textContent = "procurando…";
   $("#conteudo").innerHTML = '<div class="grade">' +
     Array.from({ length: 8 }, () =>
       '<div class="esqueleto"><div class="bloco"></div><div class="linhas">' +
@@ -847,35 +850,34 @@ function mostrarErro(mensagem, tentarDeNovo) {
 }
 
 /* Busca progressiva: mostra quem responder primeiro, completa depois.
-   Uma fonte fora do ar nao derruba a outra nem zera a tela. */
+   Uma parte fora do ar nao derruba a outra nem zera a tela. */
 async function buscar(termo) {
   const minha = ++geracaoBusca;
   mostrarCarregando("“" + termo + "”");
-  const nomes = fonteAtual === "todas" ? Object.keys(PROVEDORES) : [fonteAtual];
+  const nomes = Object.keys(PROVEDORES);
   const livros = [], falhas = [];
   let pendentes = nomes.length;
   await Promise.all(nomes.map(async nome => {
     try {
       livros.push(...await PROVEDORES[nome].buscar(termo));
     } catch {
-      falhas.push(PROVEDORES[nome].rotulo);
+      falhas.push(nome);
     }
     pendentes--;
     if (minha !== geracaoBusca) return;
     if (livros.length) {
       const meta = livros.length + (livros.length === 1 ? " livro encontrado" : " livros encontrados") +
-        (pendentes ? " · ainda consultando a outra fonte…"
-          : falhas.length ? " · " + falhas.join(", ") + " não respondeu desta vez" : "");
+        (pendentes ? " · ainda procurando…" : "");
       mostrarLivros([...livros], "“" + termo + "”", meta);
     }
   }));
   if (minha !== geracaoBusca || livros.length) return;
-  mostrarErro("Nenhuma fonte respondeu agora (" + falhas.join(", ") + "). Espera um instante e tenta de novo.",
+  mostrarErro("A busca não respondeu agora. Espera um instante e tenta de novo.",
     () => buscar(termo));
 }
 
 /* Prateleira de abertura curada e estavel: abre com livro na tela e nao
-   e trocada pela lista bruta da fonte (titulo quilometrico, capa generica).
+   e trocada por lista bruta (titulo quilometrico, capa generica).
    A busca ao vivo entra quando a pessoa pesquisa. */
 function prateleiraInicial() {
   ++geracaoBusca;
@@ -922,7 +924,7 @@ async function abrirDetalhe(livro) {
 }
 
 /* Site em pt-BR: descricao so entra se for portugues de verdade.
-   Texto cru em ingles da fonte e omitido, nunca despejado. */
+   Texto cru em ingles e omitido, nunca despejado. */
 function parecePortugues(texto) {
   const palavras = String(texto || "").toLowerCase()
     .normalize("NFC").match(/[\p{L}']+/gu) || [];
@@ -944,7 +946,7 @@ function resumoPt(livro) {
   return r && parecePortugues(r) ? r : "";
 }
 
-/* Assuntos da fonte vem em ingles (LCSH). Traduz o que e comum e omite
+/* Assuntos vem em ingles (LCSH). Traduz o que e comum e omite
    o resto: tag em ingles cru nao entra na tela. */
 const ASSUNTOS_PT = {
   "fiction": "Ficção", "novel": "Romance", "novels": "Romances",
@@ -995,16 +997,14 @@ function metaDetalhe(livro) {
   const idiomas = [...new Set((livro.idiomas || [])
     .map(i => IDIOMAS_PT[String(i).toLowerCase()]).filter(Boolean))];
   if (idiomas.length) itens.push(["Idioma", idiomas.join(", ")]);
-  if (livro.rotulo) itens.push(["Fonte", livro.rotulo]);
   if (!itens.length) return "";
   return '<dl class="meta-lista">' + itens.map(([rotulo, valor]) =>
     "<div><dt>" + escapar(rotulo) + "</dt><dd>" + escapar(valor) + "</dd></div>"
   ).join("") + "</dl>";
 }
 
-/* EPUB vem pronto da fonte. PDF: direto quando a fonte entrega;
-   no Gutenberg, gerado formatado pela UnLibrary a partir do texto.
-   Sem arquivo na fonte, o botao aparece desligado explicando. */
+/* Livro da prateleira: so a edicao modernizada. Fora dela, EPUB/PDF
+   quando existirem; sem arquivo, botao desligado explicando. */
 function botoesDownload(livro) {
   const d = livro.downloads || {};
   const slugMod = EDICOES_MODERNIZADAS[String(livro.id)];
@@ -1014,7 +1014,7 @@ function botoesDownload(livro) {
     : "";
   const epub = d.epub
     ? '<a class="baixar" href="' + escapar(d.epub) + '" download>Baixar EPUB ↓</a>'
-    : '<button class="baixar desligado" type="button" disabled title="Esta fonte não entrega EPUB deste livro">EPUB indisponível</button>';
+    : '<button class="baixar desligado" type="button" disabled title="EPUB indisponível para este livro">EPUB indisponível</button>';
   let pdf;
   if (d.pdf) {
     pdf = '<a class="baixar" href="' + escapar(d.pdf) + '" download>Baixar PDF ↓</a>';
@@ -1025,7 +1025,7 @@ function botoesDownload(livro) {
     });
     pdf = '<a class="baixar" href="/api/pdf?' + params + '" download>Baixar PDF ↓</a>';
   } else {
-    pdf = '<button class="baixar desligado" type="button" disabled title="Esta fonte não entrega PDF deste livro">PDF indisponível</button>';
+    pdf = '<button class="baixar desligado" type="button" disabled title="PDF indisponível para este livro">PDF indisponível</button>';
   }
   if (modernizada) return modernizada;
   return epub + pdf;
@@ -1049,14 +1049,9 @@ function desenharDetalhe(livro) {
         (etiquetas ? '<div class="etiquetas">' + etiquetas + "</div>" : "") +
         metaDetalhe(livro) +
         '<div class="acoes">' +
-          (livro.linkLeitura && !EDICOES_MODERNIZADAS[String(livro.id)]
-            ? '<a class="ler" href="' + escapar(livro.linkLeitura) + '" target="_blank" rel="noopener">Ler agora ↗</a>'
-            : "") +
           botoesDownload(livro) +
           '<button class="guardar" id="guardar" type="button" aria-pressed="' + guardado + '">' +
             (guardado ? "★ Na minha estante" : "☆ Guardar na estante") + "</button>" +
-          (EDICOES_MODERNIZADAS[String(livro.id)] ? "" :
-            '<a class="fonte" href="' + escapar(livro.linkFonte) + '" target="_blank" rel="noopener">Ver na fonte ↗</a>') +
         "</div>" +
       "</div></div>";
   $("#fechar").addEventListener("click", () => dialogo.close());
@@ -1109,12 +1104,6 @@ $("#form-busca-hero").addEventListener("submit", e => {
   const termo = $("#campo-hero").value.trim();
   if (termo) irParaBusca(termo);
 });
-document.querySelectorAll(".chip").forEach(chip => chip.addEventListener("click", () => {
-  fonteAtual = chip.dataset.fonte;
-  document.querySelectorAll(".chip").forEach(c => c.setAttribute("aria-pressed", c === chip));
-  const termo = $("#campo").value.trim();
-  if (termo) buscar(termo);
-}));
 document.querySelectorAll("[data-termo]").forEach(b => b.addEventListener("click", () => {
   irParaBusca(b.dataset.termo);
 }));
@@ -1123,7 +1112,8 @@ document.querySelectorAll("[data-termo]").forEach(b => b.addEventListener("click
 (function () {
   const autores = ["Machado de Assis", "Jane Austen", "Luís de Camões", "Eça de Queiroz",
     "Arthur Conan Doyle", "José de Alencar", "Emily Brontë", "Lima Barreto",
-    "Mary Shelley", "Aluísio Azevedo", "Charles Dickens", "Raul Pompéia"];
+    "Mary Shelley", "Aluísio Azevedo", "Charles Dickens", "Raul Pompeia",
+    "Camilo Castelo Branco", "Bernardo Guimarães"];
   const sequencia = autores.map(a => "<span>" + a + "</span><b>·</b>").join("");
   $("#trilho-autores").innerHTML = sequencia + sequencia;
 })();

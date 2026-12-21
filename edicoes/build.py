@@ -24,6 +24,17 @@ LIVROS = [
     ("42942","o-primo-basilio","O primo Basílio","Eça de Queiroz",1878,False,(46,24,30),(220,130,130),"arcos"),
     ("33056","historias-sem-data","Histórias sem data","Machado de Assis",1884,False,(26,30,48),(130,160,220),"circulos"),
     ("31347","contos-eca","Contos","Eça de Queiroz",None,False,(40,28,40),(200,150,200),"ondas"),
+    ("69187","o-cortico","O Cortiço","Aluísio Azevedo",1890,False,(42,27,16),(166,61,30),"cortico"),
+    ("67535","triste-fim-de-policarpo-quaresma","Triste Fim de Policarpo Quaresma","Lima Barreto",1915,False,(29,42,24),(46,107,52),"policarpo"),
+    ("68541","o-ateneu","O Ateneu","Raul Pompeia",1888,False,(27,30,51),(53,64,110),"ateneu"),
+    ("67724","o-guarani","O Guarani","José de Alencar",1857,False,(23,48,31),(30,107,69),"guarani"),
+    ("67162","helena","Helena","Machado de Assis",1876,False,(46,27,46),(110,42,74),"helena"),
+    ("16425","amor-de-perdicao","Amor de Perdição","Camilo Castelo Branco",1862,False,(36,26,36),(122,36,54),"perdicao"),
+    ("31971","o-crime-do-padre-amaro","O Crime do Padre Amaro","Eça de Queiroz",1875,False,(32,36,28),(74,90,46),"padre"),
+    ("44540","cinco-minutos","Cinco Minutos","José de Alencar",1856,False,(30,42,58),(49,85,110),"cinco"),
+    ("17515","a-reliquia","A Relíquia","Eça de Queiroz",1887,False,(42,32,18),(138,90,24),"reliquia"),
+    ("67780","iaia-garcia","Iaiá Garcia","Machado de Assis",1878,False,(42,30,40),(122,58,94),"iaia"),
+    ("74475","a-escrava-isaura","A Escrava Isaura","Bernardo Guimarães",1875,False,(42,27,24),(142,59,42),"isaura"),
 ]
 
 # ---------- modernização ----------
@@ -254,6 +265,157 @@ PALAVRAS.update({"lobrego":"lôbrego","lageado":"lajeado","lageada":"lajeada","m
 })
 PALAVRAS = {k:v for k,v in PALAVRAS.items() if k.lower()!=v.lower()}
 
+PALAVRAS.update({
+ "polycarpo":"Policarpo","atheneu":"Ateneu","guarany":"Guarani","pery":"Peri","cecy":"Ceci",
+ "cecilia":"Cecília","yayá":"Iaiá","camillo":"Camilo","castello":"Castelo","manoel":"Manuel",
+ "marianna":"Mariana","aluizio":"Aluísio","chrispim":"Crispim","patrocinio":"Patrocínio",
+ "jerusalem":"Jerusalém","egypto":"Egito","palestina":"Palestina","syria":"Síria",
+ "pae":"pai","paes":"pais","mãi":"mãe","mae":"mãe","meo":"meu","teo":"teu","seo":"seu",
+ "creado":"criado","creada":"criada","creados":"criados","creadas":"criadas",
+ "emfim":"enfim","afim":"a fim","sahir":"sair","cahir":"cair","trahir":"trair",
+ "sahida":"saída","sahidas":"saídas","cahida":"caída","cahidas":"caídas",
+ "vião":"viam","davão":"davam","querião":"queriam","sabião":"sabiam","pod ião":"podiam",
+ "fallavão":"falavam","ligavão":"ligavam","exprimião":"exprimiam","ameaçavão":"ameaçavam",
+ "aconselhavão":"aconselhavam","toleravão":"toleravam","captivão":"cativam","adorão":"adoram",
+ "anniversario":"aniversário","cemiterio":"cemitério","dedicatoria":"dedicatória",
+ "viuva":"viúva","illusoes":"ilusões","funccionario":"funcionário","funccionarios":"funcionários",
+ "omnibus":"ônibus","andarahy":"Andaraí","rocio":"Rocio","relogio":"relógio","pendula":"pêndula",
+ "historia":"história","anecdota":"anedota","monotonas":"monótonas","insípida":"insípida",
+ "circumstancia":"circunstância","attracção":"atração","illusão":"ilusão","obscuridão":"escuridão",
+ "mãozinha":"mãozinha","mãosinha":"mãozinha","espadua":"espádua","avelludada":"aveludada",
+ "impossivel":"impossível","facil":"fácil","difficil":"difícil","util":"útil",
+ "scene":"cena","scenario":"cenário","scenas":"cenas","catastrophe":"catástrofe",
+ "aymorés":"aimorés","aymore":"aimoré","indio":"índio","indios":"índios","india":"Índia",
+ "parahyba":"Paraíba","paquequer":"Paquequer","orgãos":"Órgãos","mananciaes":"mananciais",
+ "leguas":"léguas","varzea":"várzea","magestosamente":"majestosamente","vassallo":"vassalo",
+ "tributario":"tributário","belleza":"beleza","selvatica":"selvática","hymno":"hino",
+ "deos":"Deus","christão":"cristão","epilogo":"epílogo","tregoa":"trégua","desobediencia":"desobediência",
+ "sacrificio":"sacrifício","revelação":"revelação","genio":"gênio","vilania":"vilania",
+ "precipicio":"precipício","chacara":"chácara","carmelita":"carmelita",
+ "polycarpo":"Policarpo","quaresma":"Quaresma","sossego":"Sossego","saúvas":"saúvas",
+ "tupy":"tupi","guarany":"Guarani","lingua":"língua","official":"oficial",
+ "atheneu":"Ateneu","chronica":"crônica","saudades":"saudades","aristarco":"Aristarco",
+ "sergio":"Sérgio","refeitorio":"refeitório","exercicios":"exercícios",
+ "amaro":"Amaro","leiria":"Leiria","joaneira":"Joaneira","amelia":"Amélia",
+ "bazilio":"Basílio","reliquia":"Relíquia","mandarim":"Mandarim","correspondencia":"correspondência",
+ "fradique":"Fradique","attenção":"atenção","critica":"crítica","imitação":"imitação",
+ "idéa":"ideia","personagens":"personagens","suggerira":"sugerira","razões":"razões",
+ "correcto":"correto","correcta":"correta","subalterna":"subalterna","insufficiente":"insuficiente",
+ "cerebro":"cérebro","fórmas":"formas","abbade":"abade","veneravel":"venerável",
+ "elyseos":"Elíseos","sombras":"sombras","fluctuando":"flutuando","nevoa":"névoa",
+ "marcellus":"Marcelo","supernatural":"sobrenatural","exactidão":"exatidão",
+ "episodio":"episódio","allegorico":"alegórico","iniciação":"iniciação",
+ "mystica":"mística","solidão":"solidão","valle":"vale","abraza do":"abrasado",
+ "paraiso":"paraíso","consciencia":"consciência","sacerdocio":"sacerdócio",
+ "existencia":"existência","aldeia":"aldeia","mysterioso":"misterioso",
+ "sciencia":"ciência","mutua":"mútua","vergonha":"vergonha","subita":"súbita",
+ "folhagens":"folhagens","theocratica":"teocrática","archanjo":"arcanjo",
+ "extincção":"extinção","virilidade":"virilidade","asceta":"asceta",
+ "d'humano":"de humano","côr":"cor","asperge":"asperge","responsa":"responsa",
+ "esquife":"esquife","asphyxiou":"asfixiou",
+ "isaura":"Isaura","guimarães":"Guimarães","campos":"Campos","goitacases":"Goitacases",
+ "paraiba":"Paraíba","fazenda":"fazenda","escrava":"escrava","senhora":"senhora",
+ "malvina":"Malvina","leoncio":"Leôncio","alvaro":"Álvaro","henrique":"Henrique",
+ "cortiço":"cortiço","estalagem":"estalagem","romão":"Romão","bertoleza":"Bertoleza",
+ "rita":"Rita","baiana":"Baiana","jeronymo":"Jerônimo","pombinha":"Pombinha",
+ "helena":"Helena","estacio":"Estácio","ursula":"Úrsula","camargo":"Camargo",
+ "melchior":"Melchior","andarahy":"Andaraí","apoplexia":"apoplexia","cochilar":"cochilar",
+ "voltarete":"voltarete","desembargador":"desembargador","enterro":"enterro",
+ "concorridos":"concorridos","moradores":"moradores","acompanharam":"acompanharam",
+ "representadas":"representadas","primeiras":"primeiras","classes":"classes",
+ "sociedade":"sociedade","conselheiro":"conselheiro","figurasse":"figurasse",
+ "nenhum":"nenhum","grande":"grande","cargo":"cargo","estado":"estado",
+ "occupava":"ocupava","elevado":"elevado","logar":"lugar","relações":"relações",
+ "adquiridas":"adquiridas","cabedaes":"cabedais","educação":"educação",
+ "qualidades":"qualidades","pessoaes":"pessoais",
+ "valeria":"Valéria","garcia":"Garcia","luiz":"Luís","lina":"Lina",
+ "collegio":"colégio","meninas":"meninas","chamassem":"chamassem",
+ "houvesse":"houvesse","egual":"igual","accrescentavam":"acrescentavam",
+ "appellido":"apelido","familia":"família","delgada":"delgada","travessa":"travessa",
+ "possui a":"possuía","movimentos":"movimentos","subitos":"súbitos","incoherentes":"incoerentes",
+ "andorinha":"andorinha",
+ "simão":"Simão","tereza":"Teresa","botelho":"Botelho","domingos":"Domingos",
+ "correia":"Correia","mesquita":"Mesquita","menezes":"Menezes","fidalgo":"fidalgo",
+ "prefacio":"Prefácio","cartorio":"cartório","cadeas":"cadeias","relação":"Relação",
+ "porto":"Porto","entradas":"entradas","presos":"presos","folhas":"folhas",
+ "seguinte":"seguinte","antonio":"Antônio","chamar-se":"chamar-se","solteiro":"solteiro",
+ "estudante":"estudante","universidade":"universidade","coimbra":"Coimbra",
+ "natural":"natural","cidade":"cidade","lisboa":"Lisboa","assistente":"assistente",
+ "occasião":"ocasião","prisão":"prisão","vizeu":"Viseu","idade":"idade",
+ "dezoito":"dezoito","annos":"anos","filho":"filho","rita":"Rita",
+ "preciosa":"Preciosa","caldeirão":"Caldeirão","castello-branco":"Castelo-Branco",
+ "estatura":"estatura","ordinaria":"ordinária","cara":"cara","redonda":"redonda",
+ "olhos":"olhos","castanhos":"castanhos","cabello":"cabelo","barba":"barba",
+ "preta":"preta","vestido":"vestido","jaqueta":"jaqueta","baetão":"baetão",
+ "azul":"azul","collete":"colete","fustão":"fustão","pintado":"pintado",
+ "calça":"calça","panno":"pano","pedrez":"pedrês","assento":"assento",
+ "assignei":"assinei","filippe":"Filipe","moreira":"Moreira","dias":"Dias",
+ "margem":"margem","esquerda":"esquerda","escripto":"escrito",
+ "india":"Índia","março":"março","fiar":"fiar","demasiadamente":"demasiadamente",
+ "sensibilidade":"sensibilidade","leitor":"leitor","degredo":"degredo",
+ "moço":"moço","fazer":"fazer","dó":"dó","arrebol":"arrebol",
+ "dourado":"dourado","escarlate":"escarlate","manhã":"manhã","vida":"vida",
+ "louçanias":"louçanias","coração":"coração","sonha":"sonha","fructos":"frutos",
+ "embalsama":"embalsama","perfume":"perfume","flôres":"flores","passagem":"passagem",
+ "seio":"seio","braços":"braços","mãe":"mãe","beijos":"beijos","irmãs":"irmãs",
+ "caricias":"carícias","dôces":"doces","virgem":"virgem","abre":"abre",
+ "lado":"lado","flôr":"flor","mesma":"mesma","sazão":"sazão","aromas":"aromas",
+ "hora":"hora","degradado":"degradado","patria":"pátria","amor":"amor",
+ "nunca":"nunca","ceo":"céu","portugal":"Portugal","liberdade":"liberdade",
+ "irmãos":"irmãos","rehabilitação":"reabilitação","dignidade":"dignidade",
+ "amigo":"amigo","triste":"triste","leitora":"leitora","dissessem":"dissessem",
+ "linha":"linha","historia":"história","choraria":"choraria","olhos":"olhos",
+ "enchutos":"enxutos","ouvil-a":"ouvi-la","mulher":"mulher","creatura":"criatura",
+ "formada":"formada","branduras":"branduras","piedade":"piedade","carinhosa":"carinhosa",
+ "amiga":"amiga","infelizes":"infelizes","choraria":"choraria","soubesse":"soubesse",
+ "dizer":"dizer","doloroso":"doloroso","sobresalto":"sobressalto","causaram":"causaram",
+ "proposito":"propósito","procuradas":"procuradas","lidas":"lidas","amargura":"amargura",
+ "respeito":"respeito","odio":"ódio","tempo":"tempo","verão":"verão",
+ "perdoavel":"perdoável","acarear":"acarear","enojos":"enojos","frios":"frios",
+ "julgadores":"julgadores","sentenças":"sentenças","lavrar":"lavrar",
+ "falsa":"falsa","virtude":"virtude","homens":"homens","feitos":"feitos",
+ "barbaros":"bárbaros","honra":"honra",
+})
+PALAVRAS = {k:v for k,v in PALAVRAS.items() if k.lower()!=v.lower()}
+
+PALAVRAS.update({
+ "sahindo":"saindo","typographica":"tipográfica","municipio":"município","goitacases":"Goitacazes",
+ "sentio":"sentiu","vio":"viu","ouvio":"ouviu","cahio":"caiu","abrio":"abriu","sahio":"saiu",
+ "sorrio":"sorriu","dirigio":"dirigiu","conseguio":"conseguiu","pedio":"pediu","partio":"partiu",
+ "acudio":"acudiu","seguio":"seguiu","descobrio":"descobriu","surgio":"surgiu","fugio":"fugiu",
+ "servio":"serviu","cingio":"cingiu","repetio":"repetiu","vestio":"vestiu","mentio":"mentiu",
+ "dormio":"dormiu","subio":"subiu","despio":"despiu","ferio":"feriu","engolio":"engoliu",
+ "fôra":"fora","vêr":"ver","pôz":"pôs","côro":"coro","canôa":"canoa","incendio":"incêndio",
+ "dôres":"dores","sabio":"sábio","seminario":"seminário","delirio":"delírio","remedio":"remédio",
+ "oficio":"ofício","negocio":"negócio","auxilio":"auxílio","breviario":"breviário","prêso":"preso",
+ "sitio":"sítio","imperio":"império","sinhô":"senhor","sêco":"seco","sêca":"seca",
+ "embriaguês":"embriaguez","rosario":"rosário","suplicio":"suplício","comercio":"comércio",
+ "vigario":"vigário","prestigio":"prestígio","côres":"cores","algôz":"algoz","sepulchro":"sepulcro",
+ "dormitorio":"dormitório","santuario":"santuário","hospicio":"hospício","discipulos":"discípulos",
+ "discipulo":"discípulo","condiscipulo":"condiscípulo","cadêa":"cadeia","cadêas":"cadeias",
+ "galilêa":"Galileia","judêa":"Judeia","oratorio":"oratório","havião":"haviam","fazião":"faziam",
+ "podião":"podiam","parecião":"pareciam","devião":"deviam","ião":"iam","conhecião":"conheciam",
+ "ignorão":"ignoram","fallão":"falam","natario":"Natário","procopio":"Procópio","ayres":"Aires",
+ "dionysia":"Dionísia","ruy":"Rui","raymundo":"Raimundo","silverio":"Silvério","osorio":"Osório",
+ "gouvêa":"Gouveia","paraguay":"Paraguai","anastacio":"Anastácio","sylvino":"Silvino",
+ "venancio":"Venâncio","manlio":"Mânlio","liborio":"Libório","florencio":"Florêncio",
+ "inocencio":"Inocêncio","roberio":"Robério","economisou":"economizou","ganhára":"ganhara",
+ "duzia":"dúzia","socio":"sócio","benemerito":"benemérito","regimen":"regime","domestico":"doméstico",
+ "fóra":"fora","artificio":"artifício","sóes":"sóis","radicaes":"radicais","consequencias":"consequências",
+ "visionario":"visionário","socego":"sossego","adulterio":"adultério","cincoenta":"cinquenta",
+ "deixal-a":"deixá-la","snr":"Sr.","compôr":"compor","lucida":"lúcida","vesperas":"vésperas",
+ "incomparavel":"incomparável","bemaventurança":"bem-aventurança","invalidos":"Inválidos",
+ "contigua":"contígua","adeos":"adeus","ciumes":"ciúmes","envial-a":"enviá-la","visital-as":"visitá-las",
+ "agradal-o":"agradá-lo","entêrro":"enterro","cêrca":"cerca","melancholicamente":"melancolicamente",
+ "lugubre":"lúgubre","cerimonia":"cerimônia","tipografica":"tipográfica","benevolencia":"benevolência",
+ "divida":"dívida","tedio":"tédio","hervada":"ervada","hervarem":"ervarem","diluvio":"dilúvio",
+ "povoára":"povoara","chronistas":"cronistas","chronica":"crônica","christão":"cristão",
+ "mão":"mão","máo":"mau","scritum":"scriptum","post":"pós","inumeras":"inúmeras",
+ "fôra":"fora","aspectos":"aspectos","fisionomia":"fisionomia","clima":"clima",
+ "genelicio":"genelício","bibelot":"bibelô","golias":"Golias","trovador":"trovador",
+ "patriotas":"patriotas","boqueirão":"boqueirão","afilhada":"afilhada",
+})
+PALAVRAS = {k:v for k,v in PALAVRAS.items() if k.lower()!=v.lower()}
 
 EXCECOES_SC = {"nascer","nasceu","nasce","nascem","nasci","nascido","nascida","crescer","cresceu","cresce","descer","desceu","desce","conhecer","conheceu","conhece","parecer","pareceu","parece","acontecer","aconteceu","acontece","amanhecer","anoitecer","envelhecer","esquecer","esqueceu","oferecer","ofereceu","merecer","mereceu","obedecer","obedeceu","permanecer","permaneceu","pertencer","pertenceu","reconhecer","reconheceu","aparecer","apareceu","desaparecer","desapareceu","florescer","padecer","aborrecer","aborreceu","estremecer","estremeceu","empalidecer","empalideceu","enlouquecer","enlouqueceu","entristecer","adormecer","adormeceu","amanheceu","anoiteceu"}
 
@@ -266,7 +428,7 @@ def modernizar_palavra(w):
     else:
         r = low
         # padrões seguros
-        r = r.replace("ph","f").replace("th","t")
+        r = r.replace("ph","f").replace("th","t").replace("chr","cr").replace("chl","cl")
         if "y" in r and not re.search(r"^[A-Z]", w):
             r = r.replace("y","i")
         r = re.sub(r"([bcdfglmnpt])\1", r"\1", r)  # consoante dobrada (não rr/ss)
@@ -283,6 +445,10 @@ def modernizar_palavra(w):
         r = r.replace("ôo","oo").replace("êe","ee")
         r = re.sub(r"éi(?=[aeiou])", "ei", r)
         r = re.sub(r"ez$", "ês", r) if low.endswith(("guez","cez","nez","quez")) else r
+        if low.endswith("ião") and low not in ("sião","tabelião","cristão"):
+            r = r[:-3] + "iam"
+        if low.endswith(("avão","evão","ivão")):
+            r = r[:-3] + "vam"
         r = re.sub(r"aes$", "ães", r)
         r = r.replace("ão","ão")
     # restaura caixa
@@ -317,7 +483,7 @@ def modernizar(texto):
     texto = re.sub(r"_([^_]{1,80})_", r"\1", texto)
     texto = re.sub(r"\bn'agoa\b", "na água", texto, flags=re.I)
     texto = re.sub(r"\bd'([aeiouáéíóú])", r"de \1", texto, flags=re.I)
-    texto = re.sub(r"\bn'([aeiouáéíóú])", r"n\1", texto, flags=re.I)
+    texto = re.sub(r"\b([Nn])'([aeiouáéíóú])", lambda m: m.group(1) + m.group(2), texto)
     def troca(m):
         return modernizar_palavra(m.group(0))
     return re.sub(r"[A-Za-zÀ-ÖØ-öø-ÿ]+(?:['’][A-Za-zÀ-ÖØ-öø-ÿ]+)?", troca, texto)
@@ -330,6 +496,90 @@ def limpar_bruto(bruto):
     f = re.search(r"\*\*\* END OF (THE|THIS) PROJECT GUTENBERG EBOOK", t, re.I)
     if f: t = t[:f.start()]
     return t.strip()
+
+def _desde(texto, padrao):
+    m = re.search(padrao, texto, re.M | re.I)
+    return texto[m.start():] if m else texto
+
+def _ate(texto, padrao):
+    m = re.search(padrao, texto, re.M | re.I)
+    return texto[:m.start()] if m else texto
+
+def preparar_texto(livro_id, texto):
+    """Corta folha de rosto, índice, créditos de transcrição e erratas.
+    O livro começa onde a obra começa; prefácio/nota do autor ficam."""
+    if livro_id == "69187":      # O Cortiço: índice -> capítulo I
+        texto = _desde(texto, r"^INDICE\s*$")
+        texto = re.sub(r"^INDICE\s*(?:\s*CAPITULO\s+[IVX]+\s*)+", "I\n\n", texto, flags=re.M)
+    elif livro_id == "67535":    # Policarpo: dedicatória/epígrafe fora, obra dentro
+        texto = _desde(texto, r"^(?-i:PRIMEIRA PARTE)\s*$")
+    elif livro_id == "68541":    # O Ateneu: índice -> capítulo I
+        texto = _desde(texto, r"^INDICE\s*$")
+        texto = re.sub(r"^INDICE\s*(?:\s*CAPITULO\s+[IVX]+\s*)+", "CAPITULO I\n\n", texto, flags=re.M)
+    elif livro_id == "67162":    # Helena
+        texto = _desde(texto, r"^INDICE\s*$")
+        texto = re.sub(r"^INDICE\s*(?:\s*CAPITULO\s+[IVX]+\s*)+", "CAPITULO I\n\n", texto, flags=re.M)
+    elif livro_id == "16425":    # Amor de Perdição: prefácio do autor fica
+        texto = _desde(texto, r"^PREFACIO\.\s*$")
+        texto = _ate(texto, r"^Encadernação\b")
+        texto = re.sub(r"^FIM\.\s*$", "NOTA", texto, flags=re.M)
+    elif livro_id == "31971":    # Padre Amaro: nota do autor fica, errata sai
+        texto = _desde(texto, r"^NOTA\s*$")
+        texto = _ate(texto, r"^Lista de erros corrigidos\s*$")
+    elif livro_id == "44540":    # Cinco Minutos
+        texto = _desde(texto, r"^A D\*\*\*\s*$")
+        texto = _ate(texto, r"^Lista de erros corrigidos\s*$")
+    elif livro_id == "17515":    # A Relíquia: prólogo é a abertura
+        texto = _desde(texto, r"^Decidi compôr\b")
+        texto = "PRÓLOGO\n\n" + texto
+        texto = _ate(texto, r"^Porto: 1887--")
+    elif livro_id == "67780":    # Iaiá Garcia
+        texto = _desde(texto, r"^INDICE\s*$")
+        texto = re.sub(r"^INDICE\s*(?:\s*CAPITULO\s+[IVX]+\s*)+", "I\n\n", texto, flags=re.M)
+    elif livro_id == "40409":    # Os Maias
+        texto = _desde(texto, r"^I\s*\n\s*A casa que os Maias\b")
+        texto = re.sub(r"FIM DO PRIMEIRO VOLUME.*?^I\s*\n\s*Na manhã seguinte", "I\n\nNa manhã seguinte", texto, flags=re.M | re.S)
+        texto = re.sub(r"^FIM DO SEGUNDO VOLUME\s*$", "", texto, flags=re.M)
+    elif livro_id == "42942":    # O primo Basílio
+        texto = _desde(texto, r"^I\s*\n\s*Tinham dado onze horas\b")
+    elif livro_id == "74475":    # A Escrava Isaura
+        texto = _desde(texto, r"^\s*INDICE\s*$")
+        texto = re.sub(r"^\s*INDICE\s*(?:\s*Capitulo\s+[IVX]+\.\s*)+", "CAPITULO I\n\n", texto, flags=re.M)
+        texto = _ate(texto, r"^\s*=NOTAS DE TRANSCRIÇÃO=\s*$")
+    texto = re.sub(r"^\s*\[Figura[^\]]*\]\s*$", "", texto, flags=re.M)
+    texto = re.sub(r"^Produced by.*?pgdp\.net\s*", "", texto, flags=re.M | re.S)
+    texto = _ate(texto, r"^Lista de erros corrigidos\s*$")
+    texto = re.sub(r"\^\{([^}]{1,3})\}", r"\1", texto)
+    # fechos tipográficos que não são obra
+    texto = re.sub(r"\n\s*(FIM|FIN)\.?\s*$", "\n", texto.strip())
+    texto = re.sub(r"^End of Project Gutenberg.*$", "", texto, flags=re.M)
+    return texto.strip()
+
+def texto_guarani():
+    """O Guarani em dois tomos vira um livro só: prefácio, as quatro
+    partes em sequência e as notas do autor no fim, sem referência
+    a página de edição antiga."""
+    def tomo(livro_id):
+        bruto = open(os.path.join(FONTES, livro_id + ".txt"), encoding="utf-8", errors="replace").read()
+        return limpar_bruto(bruto)
+    t1, t2 = tomo("67724"), tomo("67725")
+    prefacio = _desde(t1, r"^AO LEITOR\s*$")
+    prefacio = _ate(prefacio, r"^INDICE\s*$").strip()
+    narrativa1 = _desde(t1, r"^PRIMEIRA PARTE\s*\n\s*OS AVENTUREIROS\s*$")
+    narrativa1 = _ate(narrativa1, r"^NOTAS\s*$").strip()
+    narrativa2 = _desde(t2, r"^TERCEIRA PARTE\s*\n\s*OS AYMORÉS\s*$")
+    narrativa2 = _ate(narrativa2, r"^NOTAS\s*$").strip()
+    notas = []
+    for t in (t1, t2):
+        n = _desde(t, r"^NOTAS\s*$")
+        n = re.sub(r"^NOTAS\s*\n\s*DO TOMO (PRIMEIRO|SEGUNDO)\s*", "", n, flags=re.M)
+        n = _ate(n, r"^FIM DAS NOTAS\b")
+        n = re.sub(r"PAG\.\s*\d+\.--", "", n)
+        n = re.sub(r"=([^=]{2,60})=\.", r"\1.", n)
+        notas.append(n.strip())
+    return (prefacio + "\n\n" + narrativa1 + "\n\n" + narrativa2 +
+            "\n\nNOTAS DO AUTOR\n\n" + "\n\n".join(notas))
+
 
 ROMANO = re.compile(r"^(M{0,3})(CM|CD|D?C{0,3})(XC|XL|L?X{0,3})(IX|IV|V?I{0,3})$")
 def eh_cabecalho(linhas, junto):
@@ -359,6 +609,8 @@ def blocos(texto, verso=False):
 def capitulos(bl):
     caps, atual = [], {"titulo":"Início","blocos":[]}
     for tipo, conteudo in bl:
+        if tipo == "titulo" and conteudo == atual["titulo"] and not atual["blocos"]:
+            continue
         if tipo == "titulo" and (atual["blocos"] or caps):
             caps.append(atual); atual = {"titulo":conteudo,"blocos":[]}
         elif tipo == "titulo" and not atual["blocos"]:
@@ -469,7 +721,7 @@ p.sem{text-indent:0}.verso p{text-indent:0;margin:0 0 .15em;text-align:left}
     arquivos["capa.xhtml"] = f'''<?xml version="1.0" encoding="utf-8"?>
 <html xmlns="http://www.w3.org/1999/xhtml"><head><title>{html.escape(titulo)}</title><link rel="stylesheet" href="style.css"/></head>
 <body><div class="capa"><img src="capa.jpg" alt="Capa de {html.escape(titulo)}"/></div>
-<p class="nota">Edição modernizada para o português brasileiro de 2026: ortografia atual e vocabulário arcaico atualizado, sem reescrever a obra. Texto de origem: Project Gutenberg.</p></body></html>'''
+<p class="nota">Edição modernizada para o português brasileiro de 2026: ortografia atual e vocabulário arcaico atualizado, sem reescrever a obra. </p></body></html>'''
     itens.append('<item id="capa" href="capa.xhtml" media-type="application/xhtml+xml"/>')
     itens.append('<item id="capa-img" href="capa.jpg" media-type="image/jpeg" properties="cover-image"/>')
     itens.append('<item id="css" href="style.css" media-type="text/css"/>')
@@ -478,7 +730,7 @@ p.sem{text-indent:0}.verso p{text-indent:0;margin:0 0 .15em;text-align:left}
         nome = f"cap{i:03d}.xhtml"
         corpo = [f"<h1>{html.escape(c['titulo'])}</h1>"]
         for tipo,conteudo in c["blocos"]:
-            if tipo=="titulo": corpo.append(f"<h2>{html.escape(conteudo)}</h2>")
+            if tipo=="titulo" and conteudo != c["titulo"]: corpo.append(f"<h2>{html.escape(conteudo)}</h2>")
             elif tipo=="verso":
                 corpo.append('<div class="estrofe">'+"".join(f"<p>{html.escape(l)}</p>" for l in conteudo)+"</div>")
             else:
@@ -537,7 +789,7 @@ def gerar_pdf(livro, caps, capa_jpg, destino):
             pagina.append(("F1",19,M,y,linha)); y-=26
         y-=14
         for tipo,conteudo in c["blocos"]:
-            if tipo=="titulo":
+            if tipo=="titulo" and conteudo != c["titulo"]:
                 if y<150: fecha()
                 y-=10
                 for linha in textwrap.wrap(conteudo,40):
@@ -643,14 +895,17 @@ def carregar_dicionario(caminho):
     return d
 
 def processar(livro, extra_palavras=None):
-    if livro[0] in ("40409","18220","42942","31347","67740"):
+    if livro[0] in ("40409","18220","42942","31347","67740","67724","44540","31971","17515"):
         PALAVRAS.update(carregar_dicionario(os.path.join(BASE,"..","modernizacao-eca-alencar.txt")))
-    if livro[0] in ("55752","54829","55682","57001","33056"):
+    if livro[0] in ("55752","54829","55682","57001","33056","67162","67780"):
         PALAVRAS.update(carregar_dicionario(os.path.join(BASE,"..","modernizacao-machado.txt")))
     if extra_palavras:
         PALAVRAS.update({k.lower():v for k,v in extra_palavras.items() if k.lower()!=v.lower()})
-    bruto=open(os.path.join(FONTES,livro[0]+".txt"),encoding="utf-8",errors="replace").read()
-    texto=limpar_bruto(bruto)
+    if livro[0] == "67724":
+        texto = texto_guarani()
+    else:
+        bruto=open(os.path.join(FONTES,livro[0]+".txt"),encoding="utf-8",errors="replace").read()
+        texto=preparar_texto(livro[0], limpar_bruto(bruto))
     texto=modernizar_verso(texto) if livro[5] else modernizar(texto)
     bl=blocos(texto, verso=livro[5])
     caps=capitulos(bl)
