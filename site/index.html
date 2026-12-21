@@ -716,6 +716,12 @@ a.livro{text-decoration:none;color:inherit}
 .botao-link{background:none;border:0;color:var(--texto-suave);cursor:pointer;font:inherit;text-decoration:underline;padding:0;text-align:left}
 .conta-perfil{max-width:640px}
 .conta-acoes{display:flex;gap:.7rem;margin-top:1.4rem;flex-wrap:wrap}
+
+.tutorial-kindle{border:1px dashed var(--linha);border-radius:12px;padding:1rem 1.2rem}
+.tutorial-kindle h3{margin:0 0 .6rem}
+.tutorial-kindle ol{margin:0;padding-left:1.3rem;line-height:1.7}
+.conta-check{display:flex!important;grid-template-columns:none;align-items:center;gap:.6rem;font-weight:500}
+.conta-check input{width:auto}
 </style>
 </head>
 <body>
@@ -1113,6 +1119,7 @@ function desenharLivro(slug) {
           '<a class="botao-secundario" href="' + escapar(pdfDe(l)) + '" download>Baixar PDF</a>' +
           '<button class="botao-secundario" id="guardar" type="button">' +
             (guardado ? "★ Na sua estante" : "Guardar na estante") + "</button>" +
+          '<button class="botao-secundario" id="enviar-kindle" type="button">Enviar pro meu Kindle</button>' +
         "</div>" +
         '<p class="livro-nota">EPUB para Kindle e leitores digitais · PDF para ler ou imprimir · sem cadastro</p>' +
         ((l.nivel || l.idade || l.indicado)
@@ -1134,6 +1141,32 @@ function desenharLivro(slug) {
   $("#guardar").addEventListener("click", e => {
     const agora = alternarEstante(l.slug);
     e.target.textContent = agora ? "★ Na sua estante" : "Guardar na estante";
+  });
+  $("#enviar-kindle").addEventListener("click", async e => {
+    const botao = e.target;
+    if (!sessao) { location.hash = "#/conta"; return; }
+    botao.disabled = true; botao.textContent = "Enviando…";
+    try {
+      const r = await fetch(SUPA_URL + "/rest/v1/perfis?select=*&id=eq." + sessao.user.id, {
+        headers: { apikey: SUPA_KEY, Authorization: "Bearer " + sessao.access_token } });
+      const perfil = r.ok ? (await r.json())[0] : null;
+      if (!perfil || !perfil.kindle_email) {
+        botao.disabled = false; botao.textContent = "Enviar pro meu Kindle";
+        location.hash = "#/conta";
+        return;
+      }
+      const envio = await fetch("/api/enviar-kindle", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ slug: l.slug, titulo: l.titulo,
+          kindleEmail: perfil.kindle_email, copiaEmail: !!perfil.copia_email,
+          emailPessoal: sessao.user.email }),
+      });
+      const dados = await envio.json().catch(() => ({}));
+      botao.textContent = envio.ok ? "Enviado pro seu Kindle ✓" : (dados.erro || "Não consegui enviar agora");
+      botao.disabled = false;
+    } catch {
+      botao.disabled = false; botao.textContent = "Não consegui enviar agora";
+    }
   });
   window.scrollTo({ top: 0 });
 }
@@ -1333,12 +1366,20 @@ async function desenharConta() {
     '<label>Nome<input name="nome" value="' + escapar(nome) + '" autocomplete="name"></label>' +
     '<label>Email do seu Kindle<input name="kindle" type="email" value="' +
       escapar(perfil.kindle_email || "") + '" placeholder="seunome@kindle.com"></label>' +
-    '<p class="conta-nota">É pra esse endereço que os livros vão quando você tocar em ' +
-      "“Enviar pro Kindle” num livro.</p>" +
+    '<label class="conta-check"><input type="checkbox" name="copia" ' +
+      (perfil.copia_email ? "checked" : "") +
+      "> Enviar cópia pro meu email pessoal</label>" +
+    '<div class="tutorial-kindle"><h3>Como ligar seu Kindle</h3><ol>' +
+    '<li>Abra <a href="https://www.amazon.com.br/hz/mycd/preferences/myx#/home/settings/payment" target="_blank" rel="noopener">as preferências da sua conta Amazon</a> e entre com a conta ligada ao seu Kindle.</li>' +
+    "<li>Desça até <strong>“Lista de e-mails aprovados para o envio de documentos pessoais”</strong>, toque em <strong>“Adicionar um novo endereço de e-mail”</strong> e adicione o nosso endereço de envio" +
     (EMAIL_REMETENTE
-      ? '<p class="conta-nota">Pra Amazon aceitar, adicione <strong>' + escapar(EMAIL_REMETENTE) +
-        "</strong> aos endereços confiados da sua conta Amazon.</p>"
-      : "") +
+      ? ': <strong id="remetente">' + escapar(EMAIL_REMETENTE) + '</strong> ' +
+        '<button class="botao-link" id="copiar-remetente" type="button">copiar</button>'
+      : " (ele aparece aqui assim que o envio for ligado)") +
+    ".</li>" +
+    "<li>Na mesma página, suba até <strong>“Endereço de e-mail do Kindle”</strong>, copie o email do seu Kindle e cole no campo aqui de cima. Depois toque em Salvar.</li>" +
+    "<li>Pronto: em qualquer livro, toque em <strong>“Enviar pro meu Kindle”</strong> e ele chega na sua biblioteca do Kindle.</li>" +
+    "</ol></div>" +
     '<button class="botao-principal" type="submit">Salvar</button>' +
     '<p class="conta-erro" id="erro-perfil" role="alert"></p></form>' +
     '<div class="conta-acoes"><a class="botao-secundario" href="#/estante">Minha estante</a>' +
@@ -1348,9 +1389,14 @@ async function desenharConta() {
     e.preventDefault();
     const f = new FormData(e.target);
     try {
-      await salvarPerfil({ nome: f.get("nome"), kindle_email: f.get("kindle") || null });
+      await salvarPerfil({ nome: f.get("nome"), kindle_email: f.get("kindle") || null, copia_email: !!f.get("copia") });
       $("#erro-perfil").textContent = "Salvo.";
     } catch (err) { $("#erro-perfil").textContent = traduzErroAuth(err.message); }
+  });
+  const copiar = $("#copiar-remetente");
+  if (copiar) copiar.addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(EMAIL_REMETENTE); copiar.textContent = "copiado ✓"; }
+    catch { copiar.textContent = "copia na mão aí"; }
   });
   $("#sair").addEventListener("click", async () => {
     try { await authFetch("/auth/v1/logout", null); } catch {}
