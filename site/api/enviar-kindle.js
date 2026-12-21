@@ -27,9 +27,9 @@ async function tokenGraph() {
 async function enviarDiretoKindle({ kindleEmail, titulo, slug, base }) {
   const link = `${base}/edicoes/${encodeURIComponent(slug)}-modernizado.epub`;
   const arquivo = await fetch(link);
-  if (!arquivo.ok) return { ok: false, status: 404, erro: "Esse livro ainda não está pronto pra envio." };
+  if (!arquivo.ok) return { ok: false, status: 404, erro: "Esse livro ainda não está pronto pra envio, mas já já fica." };
   const bytes = Buffer.from(await arquivo.arrayBuffer());
-  if (bytes.length > 45 * 1024 * 1024) return { ok: false, status: 413, erro: "Esse EPUB é grande demais pro envio ao Kindle." };
+  if (bytes.length > 45 * 1024 * 1024) return { ok: false, status: 413, erro: "Esse EPUB é grande demais pro envio direto ao Kindle. Baixa ele aqui na página do livro." };
   const token = await tokenGraph();
   const r = await fetch("https://graph.microsoft.com/v1.0/me/sendMail", {
     method: "POST",
@@ -51,7 +51,7 @@ async function enviarDiretoKindle({ kindleEmail, titulo, slug, base }) {
   });
   if (!r.ok) {
     console.error("Graph recusou envio ao Kindle", r.status, (await r.text()).slice(0, 500));
-    return { ok: false, status: 502, erro: "O envio ao Kindle tropeçou agora. Tenta de novo em instantes." };
+    return { ok: false, status: 502, erro: "O envio ao Kindle não saiu desta vez. Tenta de novo em instantes." };
   }
   return { ok: true, direto: true };
 }
@@ -74,27 +74,27 @@ async function enviarLinkEmail({ para, assunto, mensagem, mensagemHtml }) {
 export default async function handler(req, res) {
   const diretoLigado = Boolean(process.env.MS_CLIENT_ID && process.env.MS_REFRESH_TOKEN);
   if (req.method === "GET") return res.status(200).json({ direto: diretoLigado, remetente: REMETENTE_NOME });
-  if (req.method !== "POST") return res.status(405).json({ erro: "método não aceito" });
+  if (req.method !== "POST") return res.status(405).json({ erro: "Esse caminho não aceita esse tipo de pedido." });
   const { slug, titulo, kindleEmail, emailPessoal } = req.body || {};
-  if (!slug) return res.status(400).json({ erro: "Livro não informado." });
+  if (!slug) return res.status(400).json({ erro: "Não recebi qual livro enviar. Abre o livro e tenta de novo." });
   const base = `https://${req.headers.host}`;
   const nome = titulo || slug;
   const kindleValido = kindleEmail && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(kindleEmail);
   if (diretoLigado) {
-    if (!kindleValido) return res.status(400).json({ erro: "Cadastra o email do seu Kindle na sua conta primeiro." });
+    if (!kindleValido) return res.status(400).json({ erro: "Falta o email do seu Kindle na conta. Cadastra ele lá que a gente manda direto." });
     try {
       const resultado = await enviarDiretoKindle({ kindleEmail, titulo: nome, slug, base });
       if (!resultado.ok) return res.status(resultado.status).json({ erro: resultado.erro });
       return res.status(200).json({ ok: true, direto: true });
     } catch (e) {
       console.error("Falha no envio direto ao Kindle", e.message);
-      return res.status(502).json({ erro: "O envio ao Kindle tropeçou agora. Tenta de novo em instantes." });
+      return res.status(502).json({ erro: "O envio ao Kindle não saiu desta vez. Tenta de novo em instantes." });
     }
   }
   // Reserva honesta enquanto a entrega direta não é ligada.
   const destinoValido = emailPessoal && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(emailPessoal);
   if (!destinoValido || !process.env.EMAILJS_PUBLIC_KEY) {
-    return res.status(503).json({ erro: "A entrega direta ao Kindle está sendo ligada. Baixe o EPUB por enquanto." });
+    return res.status(503).json({ erro: "A entrega direta ao Kindle ainda está sendo ligada. Por enquanto, baixa o EPUB aqui na página do livro." });
   }
   const link = `${base}/edicoes/${encodeURIComponent(slug)}-modernizado.epub`;
   const mensagem = `Seu livro da UnLibrary: ${nome}.\n\nBaixe o EPUB aqui:\n${link}\n\nBoa leitura!`;
@@ -105,6 +105,6 @@ export default async function handler(req, res) {
     nota: "Você pediu este livro na UnLibrary. Se não foi você, ignora este email.",
   });
   const ok = await enviarLinkEmail({ para: emailPessoal, assunto: nome, mensagem, mensagemHtml });
-  if (!ok) return res.status(502).json({ erro: "O envio tropeçou agora. Tenta de novo em instantes." });
+  if (!ok) return res.status(502).json({ erro: "O envio não saiu desta vez. Tenta de novo em instantes." });
   return res.status(200).json({ ok: true, direto: false });
 }

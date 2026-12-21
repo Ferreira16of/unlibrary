@@ -964,8 +964,8 @@ function desenharAcervo() {
       new Set(CATALOGO.map(l => l.autor)).size + " autores · " +
       new Set(CATALOGO.map(l => l.genero)).size + " gêneros";
   if (!livros.length) {
-    $("#conteudo").innerHTML = '<div class="aviso"><p class="grande">Nenhum livro nesse separador.</p>' +
-      "<p>Solte um filtro ou tente o sobrenome do autor.</p></div>";
+    $("#conteudo").innerHTML = '<div class="aviso"><p class="grande">Nada por aqui com esses filtros.</p>' +
+      "<p>Tira um filtro ou busca pelo sobrenome do autor, que a gente acha.</p></div>";
     return;
   }
   if (FILTROS.agrupar === "nenhum" || FILTROS.termo) { $("#conteudo").innerHTML = gradeHTML(livros); return; }
@@ -1048,8 +1048,8 @@ function desenharLivro(slug) {
   const l = CATALOGO.find(x => x.slug === slug);
   const caixa = $("#conteudo-livro");
   if (!l) {
-    caixa.innerHTML = '<div class="aviso"><p class="grande">Esse livro ainda não entrou na coleção.</p>' +
-      '<p><a href="#/acervo">Voltar ao acervo</a></p></div>';
+    caixa.innerHTML = '<div class="aviso"><p class="grande">Esse livro ainda não chegou à coleção.</p>' +
+      '<p>Enquanto isso, <a href="#/acervo">volta pro acervo</a> e escolhe outro clássico.</p></div>';
     return;
   }
   document.title = l.titulo + " · UnLibrary";
@@ -1126,10 +1126,10 @@ function desenharLivro(slug) {
           emailPessoal: sessao.user.email }),
       });
       const dados = await envio.json().catch(() => ({}));
-      botao.textContent = envio.ok ? (dados.direto ? "Enviado pro seu Kindle ✓" : "Link enviado pro seu email ✓") : (dados.erro || "Não consegui enviar agora");
+      botao.textContent = envio.ok ? (dados.direto ? "Enviado pro seu Kindle ✓" : "Link enviado pro seu email ✓") : (dados.erro || "Não consegui enviar desta vez. Tenta de novo daqui a pouquinho.");
       botao.disabled = false;
     } catch {
-      botao.disabled = false; botao.textContent = "Não consegui enviar agora";
+      botao.disabled = false; botao.textContent = "Não consegui enviar desta vez";
     }
   });
   window.scrollTo({ top: 0 });
@@ -1289,7 +1289,7 @@ async function desenharConta() {
       '<h2>Os clássicos, <em>na sua estante</em>.</h2>' +
       '<ul><li>Estante sincronizada em qualquer aparelho</li>' +
       '<li>EPUB direto no seu Kindle, com um toque</li>' +
-      '<li>310 clássicos em português de hoje</li></ul>' +
+      '<li>' + CATALOGO.length + ' clássicos em português de hoje</li></ul>' +
       '<div class="conta-capas" aria-hidden="true">' +
       '<img src="/edicoes/memorias-postumas-de-bras-cubas-capa.jpg" alt="">' +
       '<img src="/edicoes/dom-casmurro-capa.jpg" alt="">' +
@@ -1354,14 +1354,14 @@ async function desenharConta() {
         const aviso = $("#erro-cadastro");
         const naConfirmacao = !!aviso.closest(".confirmacao");
         const classeBase = naConfirmacao ? "confirmacao-status" : "conta-erro";
-        if (!email) { aviso.className = classeBase; aviso.textContent = "Escreve seu email aí em cima primeiro."; return; }
+        if (!email) { aviso.className = classeBase; aviso.textContent = "Falta só seu email: escreve ele no campo acima que a gente reenvia a confirmação."; return; }
         const rotulo = botao.textContent;
         botao.disabled = true;
         botao.textContent = "Reenviando…";
         try {
           await authFetch("/auth/v1/resend", { type: "signup", email });
           aviso.className = classeBase + " sucesso";
-          aviso.textContent = "Pronto, confirmação reenviada pra " + email + ". Olha também a caixa de spam.";
+          aviso.textContent = "Pronto, reenviamos a confirmação pra " + email + ". Dá uma olhada também na caixa de spam.";
         } catch (err) {
           aviso.className = classeBase;
           aviso.textContent = traduzErroAuth(err, "reenvio");
@@ -1389,7 +1389,7 @@ async function desenharConta() {
           await sincronizarEstante();
           desenharConta();
         } else if (Array.isArray(dados.identities) && dados.identities.length === 0) {
-          aviso.textContent = "Esse email já tem conta aqui. Vai em Entrar; se esqueceu a senha, usa “Esqueci minha senha”.";
+          aviso.textContent = "Esse email já tem conta aqui, que bom te ver de novo. É só entrar pela aba Entrar; se a senha escapou da memória, toca em “Esqueci minha senha”.";
           botao.disabled = false;
           botao.textContent = "Criar minha conta";
         } else {
@@ -1415,10 +1415,10 @@ async function desenharConta() {
     });
     $("#esqueci").addEventListener("click", async () => {
       const email = document.querySelector('#form-login [name="email"]').value;
-      if (!email) { $("#erro-login").textContent = "Escreve seu email aí em cima primeiro."; return; }
+      if (!email) { $("#erro-login").textContent = "Pra mandar o link de recuperação, escreve seu email no campo acima."; return; }
       try {
         await authFetch("/auth/v1/recover", { email });
-        $("#erro-login").textContent = "Se esse email tiver conta, o link de recuperação já saiu pra ele.";
+        $("#erro-login").textContent = "Pronto: se esse email tiver conta aqui, o link de recuperação já está a caminho. Dá uma olhada na caixa de entrada e no spam.";
       } catch (err) { $("#erro-login").textContent = traduzErroAuth(err, "recuperacao"); }
     });
     return;
@@ -1462,13 +1462,13 @@ async function desenharConta() {
     const f = new FormData(e.target);
     try {
       await salvarPerfil({ nome: f.get("nome"), kindle_email: f.get("kindle") || null });
-      $("#erro-perfil").textContent = "Salvo.";
+      $("#erro-perfil").textContent = "Tudo salvo por aqui. ✓";
     } catch (err) { $("#erro-perfil").textContent = traduzErroAuth(err, "perfil"); }
   });
   const copiar = $("#copiar-remetente");
   if (copiar) copiar.addEventListener("click", async () => {
     try { await navigator.clipboard.writeText(EMAIL_REMETENTE); copiar.textContent = "copiado ✓"; }
-    catch { copiar.textContent = "copia na mão aí"; }
+    catch { copiar.textContent = "não deu pra copiar, seleciona o endereço e copia"; }
   });
   $("#sair").addEventListener("click", async () => {
     try { await authFetch("/auth/v1/logout", null); } catch {}
@@ -1496,25 +1496,25 @@ function traduzErroAuth(err, contexto) {
     if (contexto === "cadastro")
       return "O email de confirmação já tinha acabado de sair, então o servidor barrou um segundo envio." + espera +
         " Sua conta pode já estar criada: procura o email de confirmação (inclusive no spam) e confirma por ele, sem criar de novo.";
-    return "Você pediu email há pouco e o servidor barrou outro envio tão cedo." + espera +
+    return "Você pediu um email agorinha, então o servidor pediu uma pausa antes do próximo." + espera +
       " Procura o email que já saiu, inclusive na caixa de spam.";
   }
   if (codigo === "email_not_confirmed" || m.includes("email not confirmed"))
-    return "Sua conta existe, mas o email ainda não foi confirmado. Abre o email de confirmação que mandamos (olha o spam) ou reenvia em Criar conta.";
-  if (m.includes("invalid login")) return "Email ou senha não conferem.";
+    return "Sua conta existe, só falta confirmar o email. Abre a confirmação que mandamos (olha o spam também) ou reenvia pela aba Criar conta.";
+  if (m.includes("invalid login")) return "Hmm, esse email e essa senha não combinam. Confere os dois com calma e tenta de novo.";
   if (codigo === "user_already_exists" || m.includes("already registered") || m.includes("already been registered"))
-    return "Esse email já tem conta. Entra ali do lado; se esqueceu a senha, usa “Esqueci minha senha”.";
+    return "Esse email já tem conta aqui. Entra pela aba Entrar; se a senha escapou da memória, toca em “Esqueci minha senha”.";
   if (codigo === "weak_password" || m.includes("password should") || m.includes("password is too") || m.includes("weak password"))
-    return "Essa senha foi recusada por ser fraca ou curta. Usa pelo menos 6 caracteres, misturando letras e números.";
+    return "Essa senha ficou fraquinha. Usa pelo menos 6 caracteres, misturando letras e números, que ela passa.";
   if (codigo === "email_address_invalid" || m.includes("invalid email") || m.includes("unable to validate email"))
-    return "Esse email não foi aceito. Confere se digitou certinho, sem espaço no começo ou no fim.";
+    return "Esse email não foi aceito. Confere se está digitado certinho, sem espaço no começo ou no fim.";
   if (m.includes("error sending") || m.includes("confirmation email") || codigo === "unexpected_failure")
     return "O servidor tropeçou ao mandar o email de confirmação. Sua conta pode ter sido criada mesmo assim: espera um minuto e usa “reenviar confirmação” aqui embaixo, sem criar outra conta.";
   if (codigo === "signup_disabled" || m.includes("signups not allowed"))
-    return "A criação de contas está pausada neste momento. Tenta de novo mais tarde.";
-  return "O servidor de contas recusou sem explicar o motivo (código " +
+    return "A criação de contas está pausada neste momento. Volta daqui a pouco que a estante te espera.";
+  return "Algo não saiu como esperado por aqui (código " +
     ((err && (err.codigo || err.status)) || "desconhecido") +
-    "). Espera um minuto e tenta de novo; se repetir, me avisa com esse código.";
+    "). Espera um minuto e tenta de novo; se repetir, esse código ajuda a gente a investigar.";
 }
 
 aplicarRota();
@@ -1537,7 +1537,7 @@ function paginaNovaSenha(tipo) {
         '<label>Nova senha<input name="senha" type="password" required minlength="6" autocomplete="new-password"></label>' +
         '<button class="botao-primario" type="submit">Salvar senha</button>' +
         '<p class="conta-erro" id="conta-erro" role="alert"></p></form>'
-      : '<p class="conta-nota">Esse link já foi usado ou venceu. Peça um novo em ' +
+      : '<p class="conta-nota">Esse link já foi usado ou venceu, acontece. Pede um novo em ' +
         '<a href="#/conta">Minha conta</a>.</p>') +
     "</section>";
   window.scrollTo(0, 0);
@@ -1556,7 +1556,7 @@ function paginaNovaSenha(tipo) {
       sessionStorage.removeItem("unlibrary-token-email");
       location.hash = "#/conta";
     } else {
-      $("#conta-erro").textContent = "Não consegui salvar. O link pode ter vencido; peça um novo.";
+      $("#conta-erro").textContent = "Não consegui salvar a senha. Esse link pode ter vencido: pede um novo em “Esqueci minha senha” e tenta de novo.";
     }
   });
 }
