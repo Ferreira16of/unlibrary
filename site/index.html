@@ -536,7 +536,19 @@ button:disabled{opacity:.58;cursor:wait;transform:none!important;box-shadow:none
   margin:0 0 32px;padding:4px 0 4px 22px;border-left:3px solid var(--ouro);
   font-family:"Fraunces",serif;font-style:italic;font-size:clamp(21px,2.5vw,28px);line-height:1.35;color:var(--texto);
 }
-.livro-acoes{display:flex;flex-wrap:wrap;gap:11px;margin-bottom:16px}
+.livro-acoes{display:flex;flex-wrap:wrap;align-items:stretch;gap:11px;margin-bottom:14px}
+.botao-kindle{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:58px;padding:15px 32px;border-radius:999px;border:1.5px solid transparent;background:var(--destaque-fundo);color:var(--destaque-texto);font-weight:800;font-size:16.5px;line-height:1;white-space:nowrap;box-shadow:0 16px 30px -18px rgba(12,45,27,.85);transition:background .18s ease,transform .18s ease,box-shadow .18s ease}
+.botao-kindle svg{width:20px;height:20px;flex:none}
+.botao-kindle:hover{background:var(--verde-2);transform:translateY(-1px);box-shadow:0 20px 34px -18px rgba(12,45,27,.9)}
+.botao-kindle:active{transform:translateY(0) scale(.985)}
+.livro-baixar{display:flex;gap:11px}
+.guardar-estante{display:inline-flex;align-items:center;gap:9px;margin:0 0 18px;padding:9px 4px;background:none;border:0;color:var(--texto-suave);font-weight:700;font-size:14.5px;line-height:1;transition:color .18s ease}
+.guardar-estante svg{width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;transition:fill .18s ease,stroke .18s ease,transform .18s ease}
+.guardar-estante span{border-bottom:1.5px solid color-mix(in srgb,currentColor 35%,transparent);padding-bottom:2px}
+.guardar-estante:hover{color:var(--verde)}
+.guardar-estante:hover svg{transform:translateY(-1px)}
+.guardar-estante.guardado{color:var(--verde)}
+.guardar-estante.guardado svg{fill:var(--verde);stroke:var(--verde)}
 .livro-nota{font-size:13.5px;color:var(--texto-suave);margin:0 0 26px}
 .envio-status{display:flex;gap:14px;align-items:flex-start;margin:-2px 0 18px;padding:16px 18px;border-radius:16px;border:1px solid var(--linha);background:var(--superficie-2);color:var(--texto);animation:entra .35s cubic-bezier(.22,1,.36,1) both}
 .envio-status[hidden]{display:none}
@@ -943,8 +955,10 @@ footer nav a:hover{color:#fff;text-decoration:underline;text-underline-offset:5p
   .livro-capa{position:relative;top:auto;width:min(320px,82vw);margin-inline:auto}
   .livro-cabeca{padding-top:0}
   .livro-cabeca h1{font-size:clamp(40px,11vw,54px)}
-  .livro-acoes{display:grid;grid-template-columns:1fr 1fr}
-  .livro-acoes a,.livro-acoes button{padding-inline:13px;white-space:normal;text-align:center;line-height:1.2}
+  .livro-acoes{display:grid;grid-template-columns:1fr}
+  .botao-kindle{width:100%;min-height:56px}
+  .livro-baixar{display:grid;grid-template-columns:1fr 1fr}
+  .livro-baixar a{padding-inline:13px;white-space:normal;text-align:center;line-height:1.2}
   .livro-secao{padding-block:42px}
   .faq summary{font-size:17.5px;padding-right:44px}
   .faq p{padding-right:0}
@@ -975,7 +989,6 @@ footer nav a:hover{color:#fff;text-decoration:underline;text-underline-offset:5p
   .filtros-grade{grid-template-columns:1fr}
   .filtro-campo[data-campo="autor"]{grid-column:auto}
   .modos{grid-template-columns:repeat(2,1fr)}
-  .livro-acoes{grid-template-columns:1fr}
   .ficha{gap:24px 18px;padding:24px 20px;border-radius:16px}
   .ficha dd{font-size:15px}
   .conta-abas button{font-size:14.5px}
@@ -1726,12 +1739,17 @@ function desenharLivro(slug) {
         (meta ? '<p class="livro-meta">' + escapar(meta) + "</p>" : "") +
         (l.citacao ? '<blockquote class="citacao">' + escapar(l.citacao) + "</blockquote>" : "") +
         '<div class="livro-acoes">' +
-          '<a class="botao-principal" href="' + escapar(epubDe(l)) + '" download>Baixar EPUB</a>' +
-          '<a class="botao-secundario" href="' + escapar(pdfDe(l)) + '" download>Baixar PDF</a>' +
-          '<button class="botao-secundario" id="guardar" type="button">' +
-            (guardado ? "★ Na sua estante" : "Guardar na estante") + "</button>" +
-          '<button class="botao-secundario" id="enviar-kindle" type="button">Enviar pro meu Kindle</button>' +
+          '<button class="botao-kindle" id="enviar-kindle" type="button">' +
+            '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v11"/><path d="m7 10 5 5 5-5"/><path d="M4 19h16"/></svg>' +
+            "<span>Enviar pro meu Kindle</span></button>" +
+          '<div class="livro-baixar">' +
+            '<a class="botao-secundario" href="' + escapar(epubDe(l)) + '" download>Baixar EPUB</a>' +
+            '<a class="botao-secundario" href="' + escapar(pdfDe(l)) + '" download>Baixar PDF</a>' +
+          "</div>" +
         "</div>" +
+        '<button class="guardar-estante' + (guardado ? " guardado" : "") + '" id="guardar" type="button" aria-pressed="' + (guardado ? "true" : "false") + '">' +
+          '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h12V21l-6-4.2L6 21z"/></svg>' +
+          "<span>" + (guardado ? "Na sua estante" : "Guardar na estante") + "</span></button>" +
         '<div class="envio-status" id="envio-status" role="status" aria-live="polite" hidden></div>' +
         '<p class="livro-nota">EPUB para Kindle e leitores digitais · PDF para ler ou imprimir</p>' +
         ((l.nivel || l.idade)
@@ -1755,7 +1773,10 @@ function desenharLivro(slug) {
     (l.autor_bio ? '<section class="livro-secao"><h2>Sobre o autor</h2>' + paragrafos(l.autor_bio) + "</section>" : "");
   $("#guardar").addEventListener("click", e => {
     const agora = alternarEstante(l.slug);
-    e.target.textContent = agora ? "★ Na sua estante" : "Guardar na estante";
+    const botaoGuardar = e.currentTarget;
+    botaoGuardar.classList.toggle("guardado", agora);
+    botaoGuardar.setAttribute("aria-pressed", agora ? "true" : "false");
+    botaoGuardar.querySelector("span").textContent = agora ? "Na sua estante" : "Guardar na estante";
   });
   $("#enviar-kindle").addEventListener("click", async e => {
     const botao = e.target;
@@ -1773,7 +1794,7 @@ function desenharLivro(slug) {
       status.hidden = false;
     };
     if (!sessao) { location.hash = "#/conta"; return; }
-    botao.disabled = true; botao.textContent = "Enviando…";
+    botao.disabled = true; botao.querySelector("span").textContent = "Enviando…";
     try {
       const r = await fetch(SUPA_URL + "/rest/v1/perfis?select=*&id=eq." + sessao.user.id, {
         headers: { apikey: SUPA_KEY, Authorization: "Bearer " + sessao.access_token } });
@@ -1798,7 +1819,7 @@ function desenharLivro(slug) {
     } catch {
       mostrar("Não consegui falar com o servidor", "Confere sua conexão e tenta de novo. Se preferir, baixa o arquivo aqui na página.", "erro");
     } finally {
-      botao.disabled = false; botao.textContent = "Enviar pro meu Kindle";
+      botao.disabled = false; botao.querySelector("span").textContent = "Enviar pro meu Kindle";
     }
   });
   window.scrollTo({ top: 0 });
