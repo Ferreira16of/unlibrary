@@ -91,20 +91,7 @@ export default async function handler(req, res) {
       return res.status(502).json({ erro: "O envio ao Kindle não saiu desta vez. Tenta de novo em instantes." });
     }
   }
-  // Reserva honesta enquanto a entrega direta não é ligada.
-  const destinoValido = emailPessoal && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(emailPessoal);
-  if (!destinoValido || !process.env.EMAILJS_PUBLIC_KEY) {
-    return res.status(503).json({ erro: "A entrega direta ao Kindle ainda está sendo ligada. Por enquanto, baixa o EPUB aqui na página do livro." });
-  }
-  const link = `${base}/edicoes/${encodeURIComponent(slug)}-modernizado.epub`;
-  const mensagem = `Seu livro da UnLibrary: ${nome}.\n\nBaixe o EPUB aqui:\n${link}\n\nBoa leitura!`;
-  const mensagemHtml = modeloEmail({
-    sobrelinha: "Seu livro chegou", titulo: nome, tituloDestaque: "",
-    corpo: "Edição em português de hoje, com capa nova. Baixa o EPUB e abre no app Kindle ou manda pro seu aparelho. <strong style=\"color:#ece5d3\">Boa leitura!</strong>",
-    botao: "Baixar o EPUB", link,
-    nota: "Você pediu este livro na UnLibrary. Se não foi você, ignora este email.",
-  });
-  const ok = await enviarLinkEmail({ para: emailPessoal, assunto: nome, mensagem, mensagemHtml });
-  if (!ok) return res.status(502).json({ erro: "O envio não saiu desta vez. Tenta de novo em instantes." });
-  return res.status(200).json({ ok: true, direto: false });
+  // Sem rota de anexo liberada, nada de link disfarçado: declara o bloqueio.
+  return res.status(503).json({ erro: "A entrega direta ao Kindle ainda está sendo ligada. Por enquanto, baixa o EPUB aqui na página do livro." });
+});
 }
