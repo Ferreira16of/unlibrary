@@ -1361,6 +1361,82 @@ footer nav a:hover{color:#fff;text-decoration:underline;text-underline-offset:5p
 .hero-capas figure{display:grid;place-items:end center}
 .hero-capas img{width:auto;height:auto;max-width:100%;max-height:100%}
 .sugestao img,.conta-capas img{height:auto;aspect-ratio:auto}
+
+/* ---------- descoberta: coleções, livro do dia, autor, países, sobre ---------- */
+.autor-link{color:inherit;text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--verde) 45%,transparent);text-underline-offset:3px}
+.autor-link:hover{color:var(--verde)}
+.dia{display:grid;grid-template-columns:230px minmax(0,1fr);gap:clamp(28px,5vw,56px);align-items:center;
+  padding:clamp(28px,4vw,44px);border-radius:24px;background:var(--verde-profundo);color:#fffdf7}
+.dia-capa img{width:100%;height:auto;display:block;border-radius:6px;border:1px solid rgba(255,253,247,.25);
+  box-shadow:0 30px 50px -24px rgba(0,0,0,.7);transition:transform .3s cubic-bezier(.22,1,.36,1)}
+.dia-capa a:hover img{transform:translateY(-6px) rotate(-1deg)}
+.dia .sobrelinha{color:#a8dcb8}
+.dia h2{font-size:clamp(34px,4.4vw,54px);line-height:1.02;margin:0 0 10px;max-width:none}
+.dia-autor{margin:0 0 16px;color:rgba(255,253,247,.78);font-weight:650}
+.dia-autor .autor-link:hover{color:#a8dcb8}
+.dia-citacao{margin:0 0 16px;padding-left:18px;border-left:3px solid #a8dcb8;
+  font-family:"Fraunces",Georgia,serif;font-style:italic;font-size:clamp(19px,2.2vw,24px);line-height:1.4}
+.dia-porque{margin:0 0 24px;line-height:1.65;color:rgba(255,253,247,.88);max-width:58ch}
+.dia .botao-principal{background:#fffdf7;color:#0c2d1b}
+.dia .botao-principal:hover{background:#a8dcb8;color:#0c2d1b}
+.dia-nota{margin:14px 0 0;font-size:13.5px;color:rgba(255,253,247,.62)}
+.colecoes-grade{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:36px}
+.colecao-item{display:flex;gap:20px;align-items:center;padding:20px;border:1px solid var(--linha);
+  border-radius:20px;background:var(--superficie);text-decoration:none;color:var(--texto);
+  transition:border-color .2s ease,transform .2s ease}
+.colecao-item:hover{border-color:color-mix(in srgb,var(--verde) 50%,transparent);transform:translateY(-2px)}
+.colecao-capas{display:flex;flex:none;padding-left:14px}
+.colecao-capas img{width:62px;height:auto;aspect-ratio:2/3;object-fit:contain;display:block;border-radius:4px;
+  border:1px solid var(--linha);box-shadow:var(--sombra-capa);margin-left:-14px;background:var(--capa-fundo)}
+.colecao-capas img:nth-child(2){transform:rotate(2deg) translateY(3px)}
+.colecao-capas img:nth-child(3){transform:rotate(-2deg)}
+.colecao-item-texto{display:grid;gap:6px;min-width:0;font-size:14.5px;line-height:1.55;color:var(--texto-suave)}
+.colecao-item-topo{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.colecao-item-topo strong{font-family:"Fraunces",Georgia,serif;font-size:23px;color:var(--texto);letter-spacing:-.02em}
+.colecao-conta{padding:3px 10px;border-radius:999px;background:var(--verde-suave);color:var(--verde);
+  font-family:"IBM Plex Mono",monospace;font-size:11.5px;font-weight:600;white-space:nowrap}
+.descoberta-lede{color:var(--texto-suave);font-size:17px;line-height:1.65;max-width:64ch;margin:0}
+#conteudo-descoberta>h1{font-size:clamp(40px,5vw,62px);font-weight:900;line-height:1.02;margin:0 0 16px}
+.colecao-criterio{margin:22px 0 36px;padding:14px 18px;border-left:3px solid var(--verde);
+  background:var(--verde-suave);border-radius:0 12px 12px 0;font-size:14.5px;line-height:1.6}
+.descoberta-rodape{margin-top:44px;color:var(--texto-suave);line-height:1.65;max-width:68ch}
+.descoberta-rodape a{color:var(--verde);font-weight:700}
+.autor-bio{max-width:72ch;margin:30px 0 44px;padding:26px 30px;border:1px solid var(--linha);
+  border-radius:20px;background:var(--superficie)}
+.autor-bio p{margin:0 0 14px;line-height:1.75;font-size:16.5px}
+.autor-bio p:last-child{margin-bottom:0}
+.paises-lista{margin-top:36px;border-top:1px solid var(--linha)}
+.pais{border-bottom:1px solid var(--linha)}
+.pais summary{display:flex;align-items:center;gap:18px;padding:16px 4px;cursor:pointer;list-style:none}
+.pais summary::-webkit-details-marker{display:none}
+.pais-nome{font-family:"Fraunces",Georgia,serif;font-weight:800;font-size:22px;min-width:150px}
+.pais-barra{flex:1;height:10px;border-radius:99px;background:var(--verde-suave);overflow:hidden}
+.pais-barra i{display:block;height:100%;border-radius:99px;background:var(--verde-2)}
+.pais-conta{font-family:"IBM Plex Mono",monospace;font-size:12.5px;color:var(--texto-suave);white-space:nowrap}
+.pais-autores{margin:2px 4px 12px;line-height:1.7;color:var(--texto-suave);font-size:14.5px}
+.pais-livros{columns:2;column-gap:44px;margin:0 4px 22px;padding:0;list-style:none}
+.pais-livros li{break-inside:avoid;padding:5px 0;line-height:1.45}
+.pais-livros a{color:var(--texto);font-weight:650;text-decoration:none}
+.pais-livros a:hover{color:var(--verde);text-decoration:underline;text-underline-offset:3px}
+.pais-livros span{color:var(--texto-suave);font-size:13.5px}
+.pais-sem{margin-top:40px;padding:24px 28px;border:1px dashed var(--linha-forte);border-radius:20px}
+.pais-sem h2{font-size:26px;margin:0 0 10px}
+.pais-sem p{margin:0;line-height:1.7;color:var(--texto-suave);max-width:68ch}
+.sobre-texto{max-width:72ch;margin-top:36px}
+.sobre-texto h2{font-size:clamp(26px,3vw,34px);margin:38px 0 12px}
+.sobre-texto p{font-size:17px;line-height:1.78;margin:0}
+.sobre-texto a{color:var(--verde);font-weight:700}
+.relacionados-nota{color:var(--texto-suave);margin:-12px 0 26px;line-height:1.6;max-width:64ch}
+@media(max-width:760px){
+  .dia{grid-template-columns:1fr;gap:24px}
+  .dia-capa{width:min(210px,58vw);margin-inline:auto}
+  .colecoes-grade{grid-template-columns:1fr}
+  .colecao-item{padding:16px;gap:14px}
+  .colecao-capas img{width:50px}
+  .pais-nome{min-width:104px;font-size:19px}
+  .pais-livros{columns:1}
+  .autor-bio{padding:20px}
+}
 </style>
 </head>
 <body>
@@ -1377,7 +1453,8 @@ footer nav a:hover{color:#fff;text-decoration:underline;text-underline-offset:5p
     <nav aria-label="Navegação principal" id="menu-principal">
       <a href="#/" data-rota="inicio" data-num="01">Início</a>
       <a href="#/acervo" data-rota="acervo" data-num="02">Acervo</a>
-      <a href="#/estante" data-rota="estante" data-num="03">Estante<span class="contador" id="contador-estante">0</span></a>
+      <a href="#/colecoes" data-rota="colecoes" data-num="03">Coleções</a>
+      <a href="#/estante" data-rota="estante" data-num="04">Estante<span class="contador" id="contador-estante">0</span></a>
       <a href="#/entrar" data-rota="conta" class="botao-conta" id="link-conta">Entrar</a>
       <a href="#/criar-conta" data-rota="conta" class="botao-conta botao-criar" id="link-criar">Criar conta</a>
       <div class="controle-tema" role="group" aria-label="Tema do site">
@@ -1432,6 +1509,14 @@ footer nav a:hover{color:#fff;text-decoration:underline;text-underline-offset:5p
       <p class="sobrelinha">Primeira prateleira</p>
       <h2>Seis clássicos para a <em>primeira leitura</em>.</h2>
       <div class="prateleira-inicial" id="prateleira-inicial" aria-busy="true"><div class="esqueleto-grade" aria-hidden="true"><div class="esqueleto"><div class="capa-vazia"></div><div class="linha-vazia"></div><div class="linha-vazia curta"></div></div><div class="esqueleto"><div class="capa-vazia"></div><div class="linha-vazia"></div><div class="linha-vazia curta"></div></div><div class="esqueleto"><div class="capa-vazia"></div><div class="linha-vazia"></div><div class="linha-vazia curta"></div></div><div class="esqueleto"><div class="capa-vazia"></div><div class="linha-vazia"></div><div class="linha-vazia curta"></div></div><div class="esqueleto"><div class="capa-vazia"></div><div class="linha-vazia"></div><div class="linha-vazia curta"></div></div><div class="esqueleto"><div class="capa-vazia"></div><div class="linha-vazia"></div><div class="linha-vazia curta"></div></div></div></div>
+    </section>
+
+    <section class="secao" aria-label="Livro do dia e coleções da casa">
+      <div class="dia" id="livro-do-dia" aria-live="polite"></div>
+      <p class="sobrelinha" style="margin-top:56px">Coleções da casa</p>
+      <h2>Prateleiras <em>montadas à mão</em>.</h2>
+      <p class="intro">Recortes do acervo pra entrar sem encarar os 400 de uma vez: o Machado inteiro, o terror clássico, os contos de fadas sem açúcar.</p>
+      <div class="colecoes-grade" id="colecoes-landing"></div>
     </section>
 
     <section class="secao">
@@ -1565,12 +1650,22 @@ footer nav a:hover{color:#fff;text-decoration:underline;text-underline-offset:5p
   </main>
 </div>
 
+<!-- ===================== DESCOBERTA ===================== -->
+<div class="pagina" id="pagina-descoberta">
+  <main class="envoltura respiro">
+    <div id="conteudo-descoberta" aria-live="polite"></div>
+  </main>
+</div>
+
 <footer>
   <div class="envoltura linha-rodape">
     <span class="marca-rodape"><em>Un</em>Library</span>
     <nav aria-label="Rodapé">
       <a href="#/">Início</a>
       <a href="#/acervo">Acervo</a>
+      <a href="#/colecoes">Coleções</a>
+      <a href="#/paises">Países</a>
+      <a href="#/sobre">Sobre</a>
       <a href="#/estante">Estante</a>
       <a href="#/entrar">Entrar</a>
       <a href="#/criar-conta">Criar conta</a>
@@ -2431,11 +2526,27 @@ function paragrafos(texto) {
   return String(texto || "").split(/\n\s*\n/).filter(Boolean)
     .map(p => "<p>" + escapar(p.trim()) + "</p>").join("");
 }
+/* Relacionados pelo catálogo: mesmo autor primeiro, depois mesmo
+   subgênero/gênero e temas parecidos (palavras-chave da casa). Não há
+   dado de co-estante de leitores pra afirmar "quem guardou também
+   guardou" — então o bloco declara o critério em vez de fingir. */
 function relacionados(l) {
-  const mesmoAutor = CATALOGO.filter(x => x.slug !== l.slug && x.autor === l.autor);
-  const mesmoGenero = CATALOGO.filter(x => x.slug !== l.slug && x.autor !== l.autor &&
-    l.genero && x.genero === l.genero);
-  return [...mesmoAutor, ...mesmoGenero].slice(0, 6);
+  const temasDe = x => new Set((x.palavras_chave || []).map(semAcento)
+    .filter(t => t.length > 3 && !semAcento(x.titulo + " " + x.autor + " " + (x.genero || "")).includes(t)));
+  const meusTemas = temasDe(l);
+  return CATALOGO.filter(x => x.slug !== l.slug).map(x => {
+    let pontos = 0;
+    if (x.autor === l.autor) pontos += 100;
+    if (l.subgenero && x.subgenero === l.subgenero) pontos += 30;
+    else if (l.genero && x.genero === l.genero) pontos += 20;
+    let comuns = 0;
+    for (const t of temasDe(x)) if (meusTemas.has(t)) comuns++;
+    pontos += Math.min(comuns, 4) * 8;
+    if (x.destaque) pontos += 2;
+    return [pontos, x];
+  }).filter(([p]) => p > 0)
+    .sort((a, b) => b[0] - a[0] || (a[1].ordem ?? 9999) - (b[1].ordem ?? 9999))
+    .slice(0, 6).map(([, x]) => x);
 }
 function motivoLeitura(texto) {
   let t = String(texto || "").trim();
@@ -2509,7 +2620,7 @@ function desenharLivro(slug) {
       '<figure class="livro-capa">' + capaImg(l) +
       "</figure>" +
       '<div class="livro-cabeca">' +
-        '<p class="sobrelinha">' + escapar(l.autor) + (l.ano ? " · " + l.ano : "") + "</p>" +
+        '<p class="sobrelinha">' + linkAutor(l.autor) + (l.ano ? " · " + l.ano : "") + "</p>" +
         "<h1>" + escapar(l.titulo) + "</h1>" +
         (meta ? '<p class="livro-meta">' + escapar(meta) + "</p>" : "") +
         (popDe(l.slug).avaliacoes_qtd
@@ -2551,7 +2662,9 @@ function desenharLivro(slug) {
     (personagens ? '<section class="livro-secao"><h2>Personagens</h2><div class="personagens">' + personagens + "</div></section>" : "") +
     (faq ? '<section class="livro-secao"><h2>Perguntas frequentes</h2>' + faq + "</section>" : "") +
     '<section class="livro-secao" id="avaliacoes-comentarios"><h2>Avaliações e comentários</h2><div id="caixa-comentarios"><div class="esqueleto" aria-hidden="true"><div class="linha-vazia" style="width:42%"></div><div class="linha-vazia"></div><div class="linha-vazia curta"></div></div></div></section>' +
-    (rel.length ? '<section class="livro-secao"><h2>Leia também</h2>' + gradeHTML(rel) + "</section>" : "") +
+    (rel.length ? '<section class="livro-secao"><h2>Leia também</h2>' +
+      '<p class="relacionados-nota">Do mesmo autor, do mesmo gênero e de temas parecidos, escolhidos pelo catálogo da casa.</p>' +
+      gradeHTML(rel) + "</section>" : "") +
     '<section class="livro-secao"><h2>Ficha</h2><dl class="ficha">' + ficha + "</dl></section>" +
     (l.autor_bio ? '<section class="livro-secao"><h2>Sobre o autor</h2>' + paragrafos(l.autor_bio) + "</section>" : "");
   try {
@@ -2780,6 +2893,197 @@ async function montarAvaliacoes(l) {
     }));
 }
 
+/* ---------- descoberta: coleções, livro do dia, autor, países, sobre ----------
+   Dados editoriais em /descobertas.json (coleções contadas do catálogo e
+   país por autor com método declarado lá). Nada aqui inventa número:
+   contagem sempre sai do CATALOGO carregado. */
+const ROTAS_DESCOBERTA = ["colecoes", "colecao", "autor", "paises", "sobre"];
+const slugAutor = nome => semAcento(nome).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const linkAutor = nome => '<a class="autor-link" href="#/autor/' + slugAutor(nome) + '">' + escapar(nome) + "</a>";
+let DESCOBERTAS = null, promessaDescobertas = null;
+function carregarDescobertas() {
+  if (!promessaDescobertas)
+    promessaDescobertas = fetch("/descobertas.json")
+      .then(r => r.ok ? r.json() : null)
+      .then(d => { DESCOBERTAS = d; return d; })
+      .catch(() => null);
+  return promessaDescobertas;
+}
+const livroPorSlug = slug => CATALOGO.find(l => l.slug === slug);
+function capasColecao(colecao, quantas) {
+  return '<span class="colecao-capas" aria-hidden="true">' +
+    colecao.livros.slice(0, quantas || 3).map(slug => {
+      const l = livroPorSlug(slug);
+      return l ? capaImg(l, ' loading="lazy"') : "";
+    }).join("") + "</span>";
+}
+function cartaoColecao(c) {
+  const livros = c.livros.map(livroPorSlug).filter(Boolean);
+  return '<a class="colecao-item" href="#/colecao/' + c.id + '">' + capasColecao(c) +
+    '<span class="colecao-item-texto"><span class="colecao-item-topo"><strong>' + escapar(c.titulo) +
+    '</strong><span class="colecao-conta">' + livros.length + " livros</span></span>" +
+    "<span>" + escapar(c.descricao) + "</span></span></a>";
+}
+/* Livro do dia: determinístico pela data de São Paulo — o mesmo livro
+   o dia todo, pra todo mundo; amanhã muda. Sai dos destaques da casa. */
+function livroDoDia() {
+  const destaques = CATALOGO.filter(l => l.destaque)
+    .sort((a, b) => (a.ordem ?? 9999) - (b.ordem ?? 9999));
+  if (!destaques.length) return null;
+  const partes = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo",
+    year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(new Date());
+  const pega = t => Number(partes.find(p => p.type === t).value);
+  const dias = Math.floor(Date.UTC(pega("year"), pega("month") - 1, pega("day")) / 86400000);
+  return { livro: destaques[dias % destaques.length],
+    data: new Date(Date.UTC(pega("year"), pega("month") - 1, pega("day")))
+      .toLocaleDateString("pt-BR", { day: "numeric", month: "long", timeZone: "UTC" }) };
+}
+function desenharLivroDoDia() {
+  const caixa = $("#livro-do-dia");
+  if (!caixa || !CATALOGO.length) return;
+  const dia = livroDoDia();
+  if (!dia) return;
+  const l = dia.livro;
+  caixa.innerHTML =
+    '<div class="dia-capa"><a href="#/livro/' + escapar(l.slug) + '" aria-label="Abrir ' + escapar(l.titulo) + '">' +
+      capaImg(l, ' loading="lazy"') + "</a></div>" +
+    '<div class="dia-texto"><p class="sobrelinha">Livro do dia · ' + dia.data + "</p>" +
+    "<h2>" + escapar(l.titulo) + "</h2>" +
+    '<p class="dia-autor">' + linkAutor(l.autor) + (l.ano ? " · " + l.ano : "") +
+      (l.genero ? " · " + escapar(l.genero) : "") + "</p>" +
+    (l.citacao ? '<blockquote class="dia-citacao">' + escapar(l.citacao) + "</blockquote>" : "") +
+    (l.indicado ? '<p class="dia-porque"><strong>Por que ler:</strong> ' + escapar(motivoLeitura(l.indicado)) + "</p>" : "") +
+    '<a class="botao-principal" href="#/livro/' + escapar(l.slug) + '">Abrir o livro de hoje</a>' +
+    '<p class="dia-nota">Um destaque da casa por dia, o mesmo pra todo mundo. Amanhã tem outro.</p></div>';
+}
+async function desenharColecoesLanding() {
+  const caixa = $("#colecoes-landing");
+  if (!caixa || !CATALOGO.length) return;
+  const d = await carregarDescobertas();
+  if (!d || !document.body.contains(caixa)) return;
+  caixa.innerHTML = d.colecoes.map(cartaoColecao).join("");
+}
+function cabecaDescoberta(sobrelinha, titulo, lede) {
+  return '<p class="sobrelinha">' + sobrelinha + "</p><h1>" + titulo + "</h1>" +
+    (lede ? '<p class="descoberta-lede">' + lede + "</p>" : "");
+}
+async function desenharDescoberta(partes) {
+  const caixa = $("#conteudo-descoberta");
+  if (!caixa) return;
+  if (!CATALOGO.length) { caixa.innerHTML = ESQUELETO_GRADE; return; }
+  const rota = partes[0], arg = decodeURIComponent(partes[1] || "");
+  window.scrollTo({ top: 0 });
+  if (rota === "sobre") return desenharSobre(caixa);
+  const d = await carregarDescobertas();
+  if (!ROTAS_DESCOBERTA.includes(rotaAtual)) return;
+  if (!d) {
+    caixa.innerHTML = '<div class="aviso"><p class="grande">Não consegui carregar essa parte agora.</p>' +
+      '<p>Confere a conexão e tenta de novo, ou <a href="#/acervo">volta pro acervo</a>.</p></div>';
+    return;
+  }
+  if (rota === "colecoes") {
+    document.title = "Coleções da casa · UnLibrary";
+    caixa.innerHTML = cabecaDescoberta("Coleções da casa", "Prateleiras <em>montadas à mão</em>.",
+      "Seis recortes do acervo pra você não precisar encarar os " + CATALOGO.length +
+      " livros de uma vez. Cada coleção diz o critério dela, sem número inventado.") +
+      '<div class="colecoes-grade">' + d.colecoes.map(cartaoColecao).join("") + "</div>" +
+      '<p class="descoberta-rodape">Quer outro recorte? <a href="#/paises">Vê os livros por país</a> ou ' +
+      '<a href="#/acervo">filtra o acervo do seu jeito</a>.</p>';
+  } else if (rota === "colecao") {
+    const c = d.colecoes.find(x => x.id === arg);
+    if (!c) { caixa.innerHTML = '<div class="aviso"><p class="grande">Essa coleção não existe.</p>' +
+      '<p><a href="#/colecoes">Vê as coleções da casa</a>.</p></div>'; return; }
+    const livros = c.livros.map(livroPorSlug).filter(Boolean);
+    document.title = c.titulo + " · Coleções · UnLibrary";
+    caixa.innerHTML = '<p class="migalha"><a href="#/colecoes">Coleções</a> · ' + escapar(c.titulo) + "</p>" +
+      cabecaDescoberta("Coleção da casa · " + livros.length + " livros", escapar(c.titulo) + ".", escapar(c.descricao)) +
+      '<p class="colecao-criterio"><strong>Como entrou:</strong> ' + escapar(c.criterio) + "</p>" +
+      gradeHTML(livros);
+  } else if (rota === "autor") {
+    const livros = CATALOGO.filter(l => slugAutor(l.autor) === arg)
+      .sort((a, b) => (a.ano ?? 9999) - (b.ano ?? 9999) || a.titulo.localeCompare(b.titulo, "pt-BR"));
+    if (!livros.length) { caixa.innerHTML = '<div class="aviso"><p class="grande">Autor não encontrado no acervo.</p>' +
+      '<p><a href="#/acervo">Volta pro acervo</a> e procura pelo sobrenome.</p></div>'; return; }
+    const nome = livros[0].autor;
+    const anos = livros.map(l => l.ano).filter(a => typeof a === "number");
+    const pais = (d.pais_por_autor || {})[nome];
+    const generos = contarPor(livros, l => l.genero).map(([g, n]) => g + " (" + n + ")").join(" · ");
+    document.title = nome + " · UnLibrary";
+    caixa.innerHTML = '<p class="migalha"><a href="#/acervo">Acervo</a> · Autor</p>' +
+      cabecaDescoberta("Autor" + (pais ? " · " + escapar(pais) : ""), escapar(nome) + ".",
+        livros.length + (livros.length === 1 ? " livro" : " livros") + " no acervo" +
+        (anos.length ? ", de " + Math.min(...anos) + " a " + Math.max(...anos) : "") +
+        (generos ? ". " + escapar(generos) + "." : ".")) +
+      '<div id="autor-bio"></div>' + gradeHTML(livros);
+    const primeiro = [...livros].sort((a, b) => (a.ordem ?? 9999) - (b.ordem ?? 9999))[0];
+    fetch("/livro-dados/" + encodeURIComponent(primeiro.slug) + ".json")
+      .then(r => r.ok ? r.json() : null)
+      .then(det => {
+        const bio = $("#autor-bio");
+        if (bio && det && det.autor_bio && rotaAtual === "autor")
+          bio.innerHTML = '<section class="autor-bio">' + paragrafos(det.autor_bio) + "</section>";
+      }).catch(() => {});
+  } else if (rota === "paises") {
+    document.title = "Livros por país · UnLibrary";
+    const porPais = new Map(), semPais = [];
+    for (const l of CATALOGO) {
+      const pais = (d.pais_por_autor || {})[l.autor];
+      if (!pais) { semPais.push(l); continue; }
+      if (!porPais.has(pais)) porPais.set(pais, []);
+      porPais.get(pais).push(l);
+    }
+    const ordenados = [...porPais.entries()].sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0], "pt-BR"));
+    const comPais = CATALOGO.length - semPais.length;
+    const maior = ordenados.length ? ordenados[0][1].length : 1;
+    const blocoPais = ([pais, livros]) => {
+      const autores = [...new Set(livros.map(l => l.autor))].sort((a, b) => a.localeCompare(b, "pt-BR"));
+      return '<details class="pais"><summary><span class="pais-nome">' + escapar(pais) + "</span>" +
+        '<span class="pais-barra" aria-hidden="true"><i style="width:' + Math.round(livros.length / maior * 100) + '%"></i></span>' +
+        '<span class="pais-conta">' + livros.length + (livros.length === 1 ? " livro" : " livros") + " · " +
+        autores.length + (autores.length === 1 ? " autor" : " autores") + "</span></summary>" +
+        '<p class="pais-autores">' + autores.map(linkAutor).join(" · ") + "</p>" +
+        '<ul class="pais-livros">' + [...livros].sort((a, b) => a.titulo.localeCompare(b.titulo, "pt-BR"))
+          .map(l => '<li><a href="#/livro/' + escapar(l.slug) + '">' + escapar(l.titulo) + "</a> <span>" +
+            escapar(l.autor) + (l.ano ? ", " + l.ano : "") + "</span></li>").join("") + "</ul></details>";
+    };
+    caixa.innerHTML = cabecaDescoberta("Mapa dos livros", "De onde vem <em>cada clássico</em>.",
+      comPais + " dos " + CATALOGO.length + " livros têm país confirmado, em " + ordenados.length +
+      " países. Toca num país pra ver os autores e os livros dele.") +
+      '<div class="paises-lista">' + ordenados.map(blocoPais).join("") + "</div>" +
+      (semPais.length
+        ? '<section class="pais-sem"><h2>Sem país confirmado (' + semPais.length + ")</h2>" +
+          "<p>Origem dividida entre países, autor anônimo ou sem confirmação nas referências: " +
+          [...new Set(semPais.map(l => l.autor))].map(linkAutor).join(" · ") +
+          ". Preferimos declarar a dúvida a chutar um país.</p></section>"
+        : "") +
+      '<p class="descoberta-rodape">' + escapar(d.metodo_paises || "") + "</p>";
+  }
+}
+function desenharSobre(caixa) {
+  document.title = "Sobre · UnLibrary";
+  const autores = new Set(CATALOGO.map(l => l.autor)).size;
+  caixa.innerHTML = cabecaDescoberta("Sobre", "Clássicos com a grafia <em>de hoje</em>.",
+    "A UnLibrary junta " + CATALOGO.length + " livros de " + autores +
+    " autores — Machado, Eça, Poe, Grimm, Lobato e companhia — com a ortografia atualizada, " +
+    "pra você ler a história sem tropeçar na grafia de outro século.") +
+    '<div class="sobre-texto">' +
+    "<h2>O que tem aqui</h2><p>Cada livro tem página própria com sinopse, temas, personagens, " +
+    "tempo estimado de leitura e apresentação do autor, antes de você baixar qualquer coisa. " +
+    "O arquivo sai em EPUB, pra Kindle e leitores digitais, ou em PDF, pra ler na tela ou imprimir. " +
+    "Com conta, dá pra enviar o EPUB direto pro seu Kindle e guardar os próximos na estante.</p>" +
+    "<h2>Como a ortografia é atualizada</h2><p>Sem rodeio: a modernização é sistemática e automatizada, " +
+    "com revisão por amostragem do resultado. Não é uma releitura humana palavra por palavra de cada livro, " +
+    "e a gente não finge que é. O que muda é a grafia — acento, letra dobrada, pontuação de época. " +
+    "A história, as frases e o vocabulário do autor ficam como ele escreveu.</p>" +
+    "<h2>Por onde começar</h2><p>Se a lista inteira assusta, começa pelas " +
+    '<a href="#/colecoes">coleções da casa</a>: os destaques pra primeira leitura, o Machado completo, ' +
+    'o terror clássico. Ou abre o <a href="#/acervo">acervo</a> e filtra por gênero, autor ou época — ' +
+    "a busca também acha livro por trecho conhecido, tipo “olhos de ressaca”.</p>" +
+    "<h2>De onde os livros vêm</h2><p>São obras clássicas, de autores que já não estão entre nós há " +
+    "muito tempo, reunidas numa edição só da casa: mesma cara, mesma grafia atual, mesmo cuidado de " +
+    "apresentação em todos os " + CATALOGO.length + ".</p></div>";
+}
+
 /* ---------- rotas ---------- */
 function aplicarRota() {
   const h = location.hash.replace(/^#\/?/, "");
@@ -2791,9 +3095,9 @@ function aplicarRota() {
   else if (rotaAtual === "conta") abaContaInicial = null;
   if (["entrar", "criar-conta"].includes(rotaAtual)) rotaAtual = "conta";
   if (rotaAtual === "confirmar") rotaAtual = "conta";
-  if (!["inicio", "acervo", "estante", "livro", "conta"].includes(rotaAtual)) rotaAtual = "inicio";
+  if (!["inicio", "acervo", "estante", "livro", "conta", ...ROTAS_DESCOBERTA].includes(rotaAtual)) rotaAtual = "inicio";
   document.querySelectorAll(".pagina").forEach(p =>
-    p.classList.toggle("ativa", p.id === "pagina-" + rotaAtual));
+    p.classList.toggle("ativa", p.id === "pagina-" + (ROTAS_DESCOBERTA.includes(rotaAtual) ? "descoberta" : rotaAtual)));
   document.querySelectorAll("[data-rota]").forEach(a =>
     a.setAttribute("aria-current", a.dataset.rota === rotaAtual ? "page" : "false"));
   if (rotaAtual === "conta") document.title = (sessao ? "Minha conta" : abaContaInicial === "criar" ? "Criar conta" : "Entrar") + " · UnLibrary";
@@ -2804,6 +3108,7 @@ function aplicarRota() {
   if (rotaAtual === "estante") mostrarEstante();
   if (rotaAtual === "livro") desenharLivro(decodeURIComponent(partes[1] || ""));
   if (rotaAtual === "conta") desenharConta();
+  if (ROTAS_DESCOBERTA.includes(rotaAtual)) desenharDescoberta(partes);
   if (rotaOriginal === "confirmar") confirmarEmail();
 }
 window.addEventListener("hashchange", aplicarRota);
@@ -2931,6 +3236,10 @@ function desenharAutores() {
 }
 function desenharTudo() {
   desenharAutores();
+  desenharLivroDoDia();
+  desenharColecoesLanding();
+  if (ROTAS_DESCOBERTA.includes(rotaAtual))
+    desenharDescoberta(location.hash.replace(/^#\/?/, "").split("/"));
   atualizarContador();
   if (rotaAtual === "acervo") desenharAcervo();
   if (rotaAtual === "estante") mostrarEstante();
