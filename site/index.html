@@ -1007,17 +1007,17 @@ main .respiro{padding-bottom:88px}
 /* sugestões do autor, também próprias */
 .autor-caixa{position:relative;flex:none;max-width:62%}
 .autor-caixa input{width:100%;max-width:none}
-.sugestoes{position:absolute;right:0;top:calc(100% + 10px);z-index:70;
+.autor-caixa .sugestoes{position:absolute;right:0;top:calc(100% + 10px);z-index:70;
   width:min(330px,88vw);max-height:min(300px,55vh);overflow-y:auto;
   margin:0;padding:6px;list-style:none;background:var(--superficie);
   border:1px solid var(--linha);border-radius:16px;
   box-shadow:0 24px 48px -18px rgba(12,21,16,.45);
   scrollbar-width:thin;scrollbar-color:#14532d transparent}
-.sugestoes[hidden]{display:none}
+.autor-caixa .sugestoes[hidden]{display:none}
 @media(max-width:900px){
   .seletor-botao{font-size:16px}
   .seletor,.autor-caixa{max-width:64%}
-  .seletor-lista,.sugestoes{width:min(320px,86vw)}
+  .seletor-lista,.autor-caixa .sugestoes{width:min(320px,86vw)}
 }
 
 @media(max-width:900px){
@@ -1560,6 +1560,42 @@ html{scroll-padding-top:84px}
   #pagina-acervo .barra-busca .ir{padding:0 20px}
   #pagina-acervo .estado-linha h2{font-size:28px}
   #pagina-acervo .grade{gap:28px 14px}
+}
+
+/* acervo: seletores com cara de controle + comece-por preso a busca */
+.filtro-campo{align-items:center;padding:9px 0}
+.filtro-campo .pontos{display:none}
+.seletor{flex:1;min-width:0;max-width:none;margin-left:14px}
+.seletor-botao{width:100%;justify-content:space-between;gap:10px;
+  background:var(--superficie-2);border:1.5px solid var(--linha);
+  border-radius:10px;padding:9px 8px 9px 14px;font-size:15.5px;
+  transition:border-color .15s ease,background .15s ease,color .15s ease}
+.seletor-botao .valor{flex:1;text-align:left}
+.seletor-botao .seta{width:22px;height:22px;padding:6px;border-radius:50%;
+  background:var(--carimbo);color:#fff}
+.seletor-botao:hover{border-color:var(--carimbo);color:var(--texto)}
+.seletor.aberto .seletor-botao{border-color:var(--carimbo);color:var(--texto);
+  background:var(--superficie)}
+.seletor-botao:focus-visible{outline:2px solid var(--carimbo);outline-offset:2px}
+.seletor-botao:disabled{background:transparent}
+.filtro-campo.ativo .seletor-botao{border-color:var(--carimbo)}
+.autor-caixa{flex:1;min-width:0;max-width:none;margin-left:14px}
+.autor-caixa input{width:100%;max-width:none;background:var(--superficie-2);
+  border:1.5px solid var(--linha);border-radius:10px;padding:9px 14px;
+  font-family:"Fraunces",serif;font-size:15.5px;font-weight:700;text-align:left}
+.autor-caixa input:focus{outline:none;border-color:var(--carimbo);background:var(--superficie)}
+.seletor-lista,.autor-caixa .sugestoes{left:0;right:auto;width:100%;min-width:min(280px,86vw)}
+#pagina-acervo .atalhos-acervo{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:14px 2px 0}
+#pagina-acervo .atalhos-acervo span{font-family:"IBM Plex Mono",monospace;font-size:10.5px;font-weight:500;
+  letter-spacing:.2em;text-transform:uppercase;color:var(--texto-suave);margin-right:2px}
+#pagina-acervo .atalhos-acervo button{background:var(--superficie);border:1.5px solid var(--linha);
+  border-radius:999px;padding:7px 15px;font-size:14px;font-weight:600;color:var(--texto);
+  text-decoration:none;transition:border-color .15s ease,color .15s ease,background .15s ease}
+#pagina-acervo .atalhos-acervo button:hover{border-color:var(--carimbo);color:var(--carimbo)}
+#pagina-acervo .atalhos-acervo button:focus-visible{outline:2px solid var(--carimbo);outline-offset:2px}
+@media(max-width:900px){
+  .acervo-principal #pagina-acervo .atalhos-acervo{order:2;margin-top:0}
+  .seletor,.autor-caixa{max-width:none}
 }
 </style>
 </head>
