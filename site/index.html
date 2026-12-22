@@ -1109,6 +1109,49 @@ html{scroll-padding-top:84px}
   .hero-busca input{padding:12px 14px}
   .hero .hero-busca form>button{padding:12px 20px}
 }
+
+/* ============================================================
+   Hero alinhado 2026-12-22: um eixo só.
+   Antes: coluna de texto e vitrine flutuando em alturas
+   diferentes (hero com min-height de tela cheia), capa do
+   meio maior que as outras, busca/chips/botões cada um com
+   uma largura. Agora: as duas colunas dividem topo e base,
+   as três capas têm o mesmo tamanho e a mesma base, e
+   busca, chips e botões ocupam a largura inteira da coluna.
+   ============================================================ */
+.hero{min-height:0}
+.hero h1{max-width:none}
+.hero-busca{max-width:none;width:100%}
+.hero .atalhos{width:100%}
+.hero-acoes{width:100%}
+.hero-acoes .botao-principal,.hero-acoes .link-quieto{
+  flex:1 1 0%;min-width:0;text-align:center;padding:14px 12px}
+.hero-acoes .botao-principal{border:1px solid transparent}
+.leque{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+  align-content:center;gap:18px;padding:54px 24px 22px}
+.leque::before{left:24px}
+.leque::after{display:none}
+.leque figure,.leque figure.c2{flex:none;width:100%;margin:0}
+.leque figcaption{position:static;grid-column:1/-1;margin-top:2px;
+  padding-top:16px;border-top:1px solid var(--linha);text-align:center}
+@media(min-width:901px){
+  .hero{grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);
+    gap:48px;align-items:stretch;padding:48px 0 56px}
+  .hero>div:first-child{display:flex;flex-direction:column;
+    justify-content:center}
+  .hero h1{font-size:clamp(46px,3.75vw,54px)}
+  .hero .lede{max-width:none;margin-bottom:24px}
+  .hero-acoes{margin-top:22px}
+  .hero-meta{margin-top:16px}
+}
+@media(max-width:900px){
+  .hero{padding:36px 0 44px}
+  .leque{margin-top:32px;gap:12px;padding:50px 16px 18px}
+  .leque::before{left:16px}
+  .hero .atalhos>span{flex-basis:100%}
+  .hero .hero-busca .atalhos button{flex:1 1 0%;min-width:0;text-align:center;
+    padding:7px 2px;font-size:12.5px;white-space:nowrap}
+}
 </style>
 </head>
 <body>
