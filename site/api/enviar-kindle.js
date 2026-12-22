@@ -1,13 +1,104 @@
 // Entrega direta ao Kindle: EPUB ANEXADO para o endereço @kindle.com do
-// usuário, enviado da caixa envios.unlibrary@outlook.com via Microsoft
-// Graph (Mail.Send, OAuth com refresh token da própria caixa). Sem anexo
-// não há livro na biblioteca do Kindle, por isso o caminho principal é
-// este. Enquanto as variáveis MS_CLIENT_ID/MS_REFRESH_TOKEN não estiverem
-// ligadas no Vercel, cai para o link por email via EmailJS e a resposta
-// declara direto:false, para a interface nunca prometer o que não fez.
-import { modeloEmail, escaparHtml } from "./_modelo-email.js";
+// usuário. Sem anexo não há livro na biblioteca do Kindle, por isso só
+// responde sucesso quando um provedor aceita a mensagem com o arquivo.
+//
+// Rotas, nesta ordem, ligadas por variável de ambiente no Vercel:
+// 1. Resend    RESEND_API_KEY + KINDLE_FROM_EMAIL (domínio verificado)
+// 2. Maileroo  MAILEROO_API_KEY + KINDLE_FROM_EMAIL (domínio verificado)
+// 3. turboSMTP TURBOSMTP_CONSUMER_KEY/SECRET + KINDLE_FROM_EMAIL
+// 4. SMTP genérico SMTP_HOST/PORT/USER/PASS + KINDLE_FROM_EMAIL (ex.: mail.de)
+// 5. Microsoft Graph MS_CLIENT_ID + MS_REFRESH_TOKEN (caixa Outlook)
+// Sem nenhuma ligada, responde 503 honesto, sem link disfarçado de envio.
 
 const REMETENTE_NOME = "UnLibrary • your Classic Book, on your Kindle";
+const LIMITE_BYTES = 24 * 1024 * 1024;
+
+function rotaAtiva() {
+  const from = process.env.KINDLE_FROM_EMAIL;
+  if (process.env.RESEND_API_KEY && from) return "resend";
+  if (process.env.MAILEROO_API_KEY && from) return "maileroo";
+  if (process.env.TURBOSMTP_CONSUMER_KEY && process.env.TURBOSMTP_CONSUMER_SECRET && from) return "turbosmtp";
+  if (process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS && from) return "smtp";
+  if (process.env.MS_CLIENT_ID && process.env.MS_REFRESH_TOKEN) return "graph";
+  return null;
+}
+
+function remetenteEmail(rota) {
+  if (rota === "graph") return "envios.unlibrary@outlook.com";
+  return process.env.KINDLE_FROM_EMAIL || "envios.unlibrary@outlook.com";
+}
+
+async function baixarEpub(slug, base) {
+  const link = `${base}/edicoes/${encodeURIComponent(slug)}-modernizado.epub`;
+  const arquivo = await fetch(link);
+  if (!arquivo.ok) return { erro: { status: 404, erro: "Esse livro ainda não está pronto pra envio, mas já já fica." } };
+  const bytes = Buffer.from(await arquivo.arrayBuffer());
+  if (bytes.length > LIMITE_BYTES) {
+    return { erro: { status: 413, erro: "Esse EPUB é grande demais pro envio direto ao Kindle. Baixa ele aqui na página do livro." } };
+  }
+  return { bytes, nomeArquivo: `${slug}-modernizado.epub` };
+}
+
+function corpoTexto(titulo) {
+  return `${titulo} — edição da UnLibrary, com a ortografia atualizada. Boa leitura!`;
+}
+
+async function viaResend({ kindleEmail, titulo, bytes, nomeArquivo }) {
+  const r = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: {
+      Authorization: "Bearer " + process.env.RESEND_API_KEY,
+      "Content-Type": "application/json",
+      "User-Agent": "UnLibrary/1.0",
+    },
+    body: JSON.stringify({
+      from: `${REMETENTE_NOME} <${process.env.KINDLE_FROM_EMAIL}>`,
+      to: [kindleEmail],
+      subject: titulo,
+      text: corpoTexto(titulo),
+      attachments: [{ filename: nomeArquivo, content: bytes.toString("base64"), content_type: "application/epub+zip" }],
+    }),
+  });
+  if (!r.ok) throw new Error("resend " + r.status + " " + (await r.text()).slice(0, 300));
+  return (await r.json()).id || null;
+}
+
+async function viaMaileroo({ kindleEmail, titulo, bytes, nomeArquivo }) {
+  const r = await fetch("https://smtp.maileroo.com/api/v2/emails", {
+    method: "POST",
+    headers: { "X-Api-Key": process.env.MAILEROO_API_KEY, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      from: { address: process.env.KINDLE_FROM_EMAIL, display_name: REMETENTE_NOME },
+      to: [{ address: kindleEmail }],
+      subject: titulo,
+      plain: corpoTexto(titulo),
+      attachments: [{ file_name: nomeArquivo, content_type: "application/epub+zip", content: bytes.toString("base64") }],
+    }),
+  });
+  if (!r.ok) throw new Error("maileroo " + r.status + " " + (await r.text()).slice(0, 300));
+  const dados = await r.json().catch(() => ({}));
+  return dados?.data?.reference_id || null;
+}
+
+async function viaTurboSmtp({ kindleEmail, titulo, bytes, nomeArquivo }) {
+  const r = await fetch("https://api.turbo-smtp.com/api/v2/mail/send", {
+    method: "POST",
+    headers: {
+      consumerKey: process.env.TURBOSMTP_CONSUMER_KEY,
+      consumerSecret: process.env.TURBOSMTP_CONSUMER_SECRET,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      from: `${REMETENTE_NOME} <${process.env.KINDLE_FROM_EMAIL}>`,
+      to: kindleEmail,
+      subject: titulo,
+      content: corpoTexto(titulo),
+      attachments: [{ name: nomeArquivo, type: "application/epub+zip", content: bytes.toString("base64") }],
+    }),
+  });
+  if (!r.ok) throw new Error("turbosmtp " + r.status + " " + (await r.text()).slice(0, 300));
+  return null;
+}
 
 async function tokenGraph() {
   const r = await fetch("https://login.microsoftonline.com/consumers/oauth2/v2.0/token", {
@@ -24,12 +115,7 @@ async function tokenGraph() {
   return (await r.json()).access_token;
 }
 
-async function enviarDiretoKindle({ kindleEmail, titulo, slug, base }) {
-  const link = `${base}/edicoes/${encodeURIComponent(slug)}-modernizado.epub`;
-  const arquivo = await fetch(link);
-  if (!arquivo.ok) return { ok: false, status: 404, erro: "Esse livro ainda não está pronto pra envio, mas já já fica." };
-  const bytes = Buffer.from(await arquivo.arrayBuffer());
-  if (bytes.length > 45 * 1024 * 1024) return { ok: false, status: 413, erro: "Esse EPUB é grande demais pro envio direto ao Kindle. Baixa ele aqui na página do livro." };
+async function viaGraph({ kindleEmail, titulo, bytes, nomeArquivo }) {
   const token = await tokenGraph();
   const r = await fetch("https://graph.microsoft.com/v1.0/me/sendMail", {
     method: "POST",
@@ -37,11 +123,11 @@ async function enviarDiretoKindle({ kindleEmail, titulo, slug, base }) {
     body: JSON.stringify({
       message: {
         subject: titulo,
-        body: { contentType: "Text", content: `${titulo} — edição da UnLibrary, com a ortografia atualizada. Boa leitura!` },
+        body: { contentType: "Text", content: corpoTexto(titulo) },
         toRecipients: [{ emailAddress: { address: kindleEmail } }],
         attachments: [{
           "@odata.type": "#microsoft.graph.fileAttachment",
-          name: `${slug}-modernizado.epub`,
+          name: nomeArquivo,
           contentType: "application/epub+zip",
           contentBytes: bytes.toString("base64"),
         }],
@@ -49,48 +135,121 @@ async function enviarDiretoKindle({ kindleEmail, titulo, slug, base }) {
       saveToSentItems: true,
     }),
   });
-  if (!r.ok) {
-    console.error("Graph recusou envio ao Kindle", r.status, (await r.text()).slice(0, 500));
-    return { ok: false, status: 502, erro: "O envio ao Kindle não saiu desta vez. Tenta de novo em instantes." };
-  }
-  return { ok: true, direto: true };
+  if (!r.ok) throw new Error("graph " + r.status + " " + (await r.text()).slice(0, 300));
+  return null;
 }
 
-async function enviarLinkEmail({ para, assunto, mensagem, mensagemHtml }) {
-  const r = await fetch("https://api.emailjs.com/api/v1.0/email/send", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      service_id: process.env.EMAILJS_SERVICE_ID || "service_nrg8xyc",
-      template_id: process.env.EMAILJS_TEMPLATE_ID || "template_iq9fbpr",
-      user_id: process.env.EMAILJS_PUBLIC_KEY,
-      accessToken: process.env.EMAILJS_PRIVATE_KEY,
-      template_params: { to_email: para, subject: assunto, message: mensagem, message_html: mensagemHtml || "" },
-    }),
+
+// SMTP mínimo com STARTTLS e AUTH LOGIN, sem dependência externa, para
+// caixas gratuitas com SMTP liberado (ex.: mail.de, smtp.mail.de:587).
+import net from "node:net";
+import tls from "node:tls";
+
+function sessaoSmtp(socket) {
+  let buffer = "";
+  const esperas = [];
+  socket.on("data", (d) => {
+    buffer += d.toString("utf8");
+    let i;
+    while ((i = buffer.indexOf("\r\n")) >= 0) {
+      const linha = buffer.slice(0, i);
+      buffer = buffer.slice(i + 2);
+      if (/^\d{3} /.test(linha) && esperas.length) esperas.shift()(linha);
+    }
   });
-  return r.ok;
+  return {
+    ler: () => new Promise((ok, falha) => {
+      const t = setTimeout(() => falha(new Error("smtp timeout")), 30000);
+      esperas.push((linha) => { clearTimeout(t); ok(linha); });
+    }),
+    enviar: (linha) => socket.write(linha + "\r\n"),
+  };
 }
+
+async function comando(sessao, linha, esperado) {
+  sessao.enviar(linha);
+  const resposta = await sessao.ler();
+  if (!resposta.startsWith(esperado)) throw new Error("smtp " + resposta.slice(0, 160));
+  return resposta;
+}
+
+async function viaSmtp({ kindleEmail, titulo, bytes, nomeArquivo }) {
+  const host = process.env.SMTP_HOST;
+  const porta = Number(process.env.SMTP_PORT || 587);
+  const de = process.env.KINDLE_FROM_EMAIL;
+  let socket = net.connect(porta, host);
+  await new Promise((ok, falha) => { socket.once("connect", ok); socket.once("error", falha); });
+  let sessao = sessaoSmtp(socket);
+  const saudacao = await sessao.ler();
+  if (!saudacao.startsWith("220")) throw new Error("smtp " + saudacao.slice(0, 160));
+  await comando(sessao, "EHLO unlib.vercel.app", "250");
+  await comando(sessao, "STARTTLS", "220");
+  socket = tls.connect({ socket, servername: host });
+  await new Promise((ok, falha) => { socket.once("secureConnect", ok); socket.once("error", falha); });
+  sessao = sessaoSmtp(socket);
+  await comando(sessao, "EHLO unlib.vercel.app", "250");
+  await comando(sessao, "AUTH LOGIN", "334");
+  await comando(sessao, Buffer.from(process.env.SMTP_USER).toString("base64"), "334");
+  await comando(sessao, Buffer.from(process.env.SMTP_PASS).toString("base64"), "235");
+  await comando(sessao, `MAIL FROM:<${de}>`, "250");
+  await comando(sessao, `RCPT TO:<${kindleEmail}>`, "250");
+  await comando(sessao, "DATA", "354");
+  const fronteira = "unlibrary-" + Date.now().toString(36);
+  const assunto = "=?UTF-8?B?" + Buffer.from(titulo).toString("base64") + "?=";
+  const nomeRemetente = "=?UTF-8?B?" + Buffer.from(REMETENTE_NOME).toString("base64") + "?=";
+  const anexo = bytes.toString("base64").replace(/(.{76})/g, "$1\r\n");
+  const mensagem = [
+    `From: ${nomeRemetente} <${de}>`,
+    `To: <${kindleEmail}>`,
+    `Subject: ${assunto}`,
+    "MIME-Version: 1.0",
+    `Content-Type: multipart/mixed; boundary="${fronteira}"`,
+    "",
+    `--${fronteira}`,
+    'Content-Type: text/plain; charset="UTF-8"',
+    "Content-Transfer-Encoding: 8bit",
+    "",
+    corpoTexto(titulo),
+    "",
+    `--${fronteira}`,
+    `Content-Type: application/epub+zip; name="${nomeArquivo}"`,
+    "Content-Transfer-Encoding: base64",
+    `Content-Disposition: attachment; filename="${nomeArquivo}"`,
+    "",
+    anexo,
+    `--${fronteira}--`,
+    ".",
+  ].join("\r\n");
+  const fim = await comando(sessao, mensagem, "250");
+  sessao.enviar("QUIT");
+  socket.end();
+  return fim.slice(0, 120);
+}
+
+const ROTAS = { resend: viaResend, maileroo: viaMaileroo, turbosmtp: viaTurboSmtp, smtp: viaSmtp, graph: viaGraph };
 
 export default async function handler(req, res) {
-  const diretoLigado = Boolean(process.env.MS_CLIENT_ID && process.env.MS_REFRESH_TOKEN);
-  if (req.method === "GET") return res.status(200).json({ direto: diretoLigado, remetente: REMETENTE_NOME });
+  const rota = rotaAtiva();
+  if (req.method === "GET") {
+    return res.status(200).json({ direto: Boolean(rota), rota, remetente: REMETENTE_NOME, remetenteEmail: remetenteEmail(rota) });
+  }
   if (req.method !== "POST") return res.status(405).json({ erro: "Esse caminho não aceita esse tipo de pedido." });
-  const { slug, titulo, kindleEmail, emailPessoal } = req.body || {};
+  const { slug, titulo, kindleEmail } = req.body || {};
   if (!slug) return res.status(400).json({ erro: "Não recebi qual livro enviar. Abre o livro e tenta de novo." });
+  if (!rota) {
+    return res.status(503).json({ erro: "A entrega direta ao Kindle ainda está sendo ligada. Por enquanto, baixa o EPUB aqui na página do livro." });
+  }
+  const kindleValido = kindleEmail && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(kindleEmail);
+  if (!kindleValido) return res.status(400).json({ erro: "Falta o email do seu Kindle na conta. Cadastra ele lá que a gente manda direto." });
   const base = `https://${req.headers.host}`;
   const nome = titulo || slug;
-  const kindleValido = kindleEmail && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(kindleEmail);
-  if (diretoLigado) {
-    if (!kindleValido) return res.status(400).json({ erro: "Falta o email do seu Kindle na conta. Cadastra ele lá que a gente manda direto." });
-    try {
-      const resultado = await enviarDiretoKindle({ kindleEmail, titulo: nome, slug, base });
-      if (!resultado.ok) return res.status(resultado.status).json({ erro: resultado.erro });
-      return res.status(200).json({ ok: true, direto: true });
-    } catch (e) {
-      console.error("Falha no envio direto ao Kindle", e.message);
-      return res.status(502).json({ erro: "O envio ao Kindle não saiu desta vez. Tenta de novo em instantes." });
-    }
+  try {
+    const epub = await baixarEpub(slug, base);
+    if (epub.erro) return res.status(epub.erro.status).json({ erro: epub.erro.erro });
+    const id = await ROTAS[rota]({ kindleEmail, titulo: nome, bytes: epub.bytes, nomeArquivo: epub.nomeArquivo });
+    return res.status(200).json({ ok: true, direto: true, rota, id });
+  } catch (e) {
+    console.error("Falha no envio direto ao Kindle", rota, e.message);
+    return res.status(502).json({ erro: "O envio ao Kindle não saiu desta vez. Tenta de novo em instantes." });
   }
-  // Sem rota de anexo liberada, nada de link disfarçado: declara o bloqueio.
-  return res.status(503).json({ erro: "A entrega direta ao Kindle ainda está sendo ligada. Por enquanto, baixa o EPUB aqui na página do livro." });
 }
