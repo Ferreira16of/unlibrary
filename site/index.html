@@ -1955,6 +1955,87 @@ footer nav a:hover{color:#fff;text-decoration:underline;text-underline-offset:5p
   .leitor-rodape-fixo .onde{padding:0 3px;font-size:11.5px}
 }
 
+
+/* ---------- moderação e números (só Anthony) ---------- */
+.comentario-denunciar{margin-left:auto;border:0;background:none;color:var(--texto-suave);font-weight:700;font-size:13.5px;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:6px 2px}
+.comentario-denunciar:hover{color:var(--erro)}
+.denuncia-form{margin:4px 0 18px;padding:18px;border:1.5px solid var(--linha-forte);border-radius:18px;background:var(--superficie)}
+.denuncia-form h3{margin:0 0 4px;font-size:20px}
+.denuncia-form p{margin:0 0 14px;color:var(--texto-suave);font-size:14.5px}
+.denuncia-motivos{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.denuncia-motivos button{border:1.5px solid var(--linha-forte);background:none;border-radius:999px;padding:9px 15px;font-weight:700;font-size:14px;cursor:pointer}
+.denuncia-motivos button[aria-pressed="true"]{background:var(--verde);border-color:var(--verde);color:#fffdf7}
+.denuncia-form textarea{width:100%;min-height:74px;resize:vertical;border:1.5px solid var(--linha-forte);border-radius:14px;background:var(--fundo);color:var(--texto);font:inherit;padding:12px 14px}
+.denuncia-form-linha{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:12px}
+.denuncia-form .botao-principal{min-height:46px;padding:11px 22px;font-size:15px}
+.denuncia-cancelar{border:0;background:none;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer;color:var(--texto-suave)}
+.painel-cabeca{max-width:760px;margin-bottom:30px}
+.painel-cabeca h1{font-size:clamp(40px,5vw,62px);font-weight:900;line-height:1;margin:0 0 14px}
+.painel-cabeca .lede{margin:0}
+.painel-recusa{max-width:640px;padding:36px 32px;border:1.5px dashed var(--linha-forte);border-radius:20px;background:var(--superficie)}
+.painel-recusa h2{margin:0 0 10px;font-size:clamp(26px,3.4vw,34px)}
+.painel-recusa p{color:var(--texto-suave);margin:0 0 20px;line-height:1.65}
+.painel-recusa .acoes{display:flex;gap:12px;flex-wrap:wrap}
+.painel-abas{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 22px}
+.painel-abas button{border:1.5px solid var(--linha-forte);background:none;border-radius:999px;padding:10px 18px;font-weight:750;font-size:14.5px;cursor:pointer;color:var(--texto)}
+.painel-abas button[aria-pressed="true"]{background:var(--verde);border-color:var(--verde);color:#fffdf7}
+.painel-aviso{font-weight:750;color:var(--verde);margin:0 0 18px;min-height:1.4em}
+.painel-aviso.erro{color:var(--erro)}
+.denuncias-fila{display:grid;gap:16px;max-width:860px}
+.denuncia-cartao{border:1.5px solid var(--linha);border-radius:20px;background:var(--superficie);padding:22px}
+.denuncia-topo{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.denuncia-tipo{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--verde);font-weight:600}
+.denuncia-data{font-size:13px;color:var(--texto-suave)}
+.denuncia-carimbo{margin-left:auto;font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.12em;text-transform:uppercase;border:1.5px solid var(--verde);color:var(--verde);border-radius:6px;padding:4px 9px;transform:rotate(-2deg)}
+.denuncia-carimbo.fechada{border-color:var(--linha-forte);color:var(--texto-suave)}
+.denuncia-motivo{margin:0 0 14px;font-size:16.5px}
+.denuncia-motivo strong{font-weight:850}
+.denuncia-contexto{border-left:4px solid var(--verde-suave);background:var(--fundo);border-radius:0 14px 14px 0;padding:14px 18px;margin:0 0 16px}
+.denuncia-contexto .quem{font-weight:800;font-size:14px;margin:0 0 4px}
+.denuncia-contexto .quem span{color:var(--texto-suave);font-weight:600}
+.denuncia-contexto p{margin:0;line-height:1.65;overflow-wrap:anywhere;white-space:pre-wrap}
+.denuncia-contexto .sumiu{color:var(--texto-suave);font-style:italic}
+.denuncia-acoes{display:flex;gap:10px;flex-wrap:wrap}
+.denuncia-acoes button{min-height:46px;border-radius:999px;padding:11px 20px;font-weight:750;font-size:14.5px;cursor:pointer;border:1.5px solid var(--linha-forte);background:none;color:var(--texto)}
+.denuncia-acoes button:hover{border-color:var(--verde);color:var(--verde)}
+.denuncia-acoes .apagar{color:var(--erro);border-color:color-mix(in srgb,var(--erro) 45%,transparent)}
+.denuncia-acoes .apagar:hover,.denuncia-acoes .apagar.confirmando{background:var(--erro);border-color:var(--erro);color:#fffdf7}
+.denuncia-acoes button:disabled{opacity:.55;cursor:wait}
+.fila-vazia{max-width:640px;padding:36px 32px;border:1.5px dashed var(--linha-forte);border-radius:20px;text-align:center;color:var(--texto-suave)}
+.fila-vazia .grande{font-family:"Fraunces",Georgia,serif;font-size:26px;font-weight:800;color:var(--texto);margin:0 0 8px}
+.numeros-fichas{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px;margin:0 0 40px}
+.numero-ficha{border:1.5px solid var(--linha);border-radius:18px;background:var(--superficie);padding:20px}
+.numero-ficha .rotulo{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--verde);margin:0 0 8px}
+.numero-ficha .valor{font-family:"Fraunces",Georgia,serif;font-size:44px;font-weight:900;line-height:1;margin:0}
+.numero-ficha .nota{color:var(--texto-suave);font-size:13.5px;margin:8px 0 0;line-height:1.5}
+.numeros-secao{margin:0 0 44px}
+.numeros-secao h2{font-size:clamp(26px,3.4vw,36px);margin:0 0 6px}
+.numeros-secao .explica{color:var(--texto-suave);margin:0 0 18px;max-width:62ch;line-height:1.65}
+.tabela-rolagem{overflow-x:auto;border:1.5px solid var(--linha);border-radius:18px;background:var(--superficie)}
+.tabela-numeros{border-collapse:collapse;width:100%;min-width:820px;font-size:14.5px}
+.tabela-numeros th,.tabela-numeros td{padding:12px 14px;text-align:right;border-top:1px solid var(--linha);white-space:nowrap}
+.tabela-numeros thead th{border-top:0;font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--texto-suave);font-weight:600}
+.tabela-numeros th:first-child,.tabela-numeros td:first-child{text-align:left;white-space:normal;min-width:200px}
+.tabela-numeros td:first-child a{font-weight:750;text-decoration:none}
+.tabela-numeros td:first-child a:hover{color:var(--verde);text-decoration:underline;text-underline-offset:3px}
+.buscas-lista{list-style:none;margin:0;padding:0;max-width:720px}
+.buscas-lista li{display:flex;align-items:baseline;gap:14px;padding:13px 2px;border-top:1px solid var(--linha)}
+.buscas-lista li:first-child{border-top:0}
+.buscas-lista .termo{font-weight:800;overflow-wrap:anywhere}
+.buscas-lista .vezes{margin-left:auto;font-family:"IBM Plex Mono",monospace;font-size:13px;color:var(--verde);white-space:nowrap}
+.buscas-lista .quando{font-size:13px;color:var(--texto-suave);white-space:nowrap}
+.numeros-rodape{color:var(--texto-suave);font-size:14px;line-height:1.7;max-width:68ch;border-top:1px solid var(--linha);padding-top:20px}
+@media(max-width:640px){
+  .numeros-fichas{grid-template-columns:1fr 1fr}
+  .numero-ficha{padding:16px}
+  .numero-ficha .valor{font-size:34px}
+  .denuncia-cartao{padding:18px}
+  .denuncia-acoes button{flex:1 1 auto}
+  .painel-recusa,.fila-vazia{padding:28px 22px}
+  .buscas-lista .quando{display:none}
+}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
 </style>
 </head>
 <body>
@@ -2230,6 +2311,21 @@ footer nav a:hover{color:#fff;text-decoration:underline;text-underline-offset:5p
   </main>
 </div>
 
+
+<!-- ===================== MODERAÇÃO (só Anthony) ===================== -->
+<div class="pagina" id="pagina-moderacao">
+  <main class="envoltura respiro">
+    <div id="conteudo-moderacao" aria-live="polite"></div>
+  </main>
+</div>
+
+<!-- ===================== NÚMEROS (só Anthony) ===================== -->
+<div class="pagina" id="pagina-numeros">
+  <main class="envoltura respiro">
+    <div id="conteudo-numeros" aria-live="polite"></div>
+  </main>
+</div>
+
 <footer>
   <div class="envoltura linha-rodape">
     <span class="marca-rodape"><em>Un</em>Library</span>
@@ -2245,6 +2341,8 @@ footer nav a:hover{color:#fff;text-decoration:underline;text-underline-offset:5p
       <a href="#/entrar">Entrar</a>
       <a href="#/criar-conta">Criar conta</a>
       <a href="#/conta">Minha conta</a>
+      <a href="#/moderacao" data-so-anthony hidden>Moderação</a>
+      <a href="#/numeros" data-so-anthony hidden>Números</a>
     </nav>
   </div>
   <div class="envoltura rodape-credito">
@@ -3193,6 +3291,7 @@ function desenharAcervo() {
     return;
   }
   if (!livros.length) {
+    if (FILTROS.termo) registrarBuscaSemResultado(FILTROS.termo);
     $("#conteudo").innerHTML = '<div class="aviso"><p class="grande">Nada por aqui com esses filtros.</p>' +
       "<p>Tira um filtro ou busca pelo sobrenome do autor, que a gente acha.</p></div>";
     return;
@@ -3834,7 +3933,9 @@ async function montarAvaliacoes(l) {
           '<span class="comentario-nome">' + escapar(c.nome) + '</span>' +
           '<span class="comentario-data">' + dataTexto(c.created_at) + "</span>" +
           (sessao && c.user_id === sessao.user.id
-            ? '<button type="button" class="comentario-excluir" data-excluir="' + c.id + '">Excluir</button>' : "") +
+            ? '<button type="button" class="comentario-excluir" data-excluir="' + c.id + '">Excluir</button>'
+            : '<button type="button" class="comentario-denunciar" data-denunciar="' + c.id +
+              '" data-denunciar-tipo="comentario" data-denunciar-slug="' + escapar(l.slug) + '">Denunciar</button>') +
           "</div><p>" + escapar(c.texto) + "</p></article>").join("") + "</div>"
       : '<div class="comentarios-vazio">Ainda não tem comentário aqui. O primeiro pode ser o seu.</div>');
   caixa.querySelectorAll(".estrela-botao").forEach(botao =>
@@ -4710,7 +4811,7 @@ function aplicarRota() {
   else if (rotaAtual === "conta") abaContaInicial = null;
   if (["entrar", "criar-conta"].includes(rotaAtual)) rotaAtual = "conta";
   if (rotaAtual === "confirmar") rotaAtual = "conta";
-  if (!["inicio", "acervo", "estante", "livro", "ler", "conta", ...ROTAS_DESCOBERTA].includes(rotaAtual)) rotaAtual = "inicio";
+  if (!["inicio", "acervo", "estante", "livro", "ler", "conta", "moderacao", "numeros", ...ROTAS_DESCOBERTA].includes(rotaAtual)) rotaAtual = "inicio";
   document.querySelectorAll(".pagina").forEach(p =>
     p.classList.toggle("ativa", p.id === "pagina-" + (ROTAS_DESCOBERTA.includes(rotaAtual) ? "descoberta" : rotaAtual)));
   document.querySelectorAll("[data-rota]").forEach(a =>
@@ -4725,6 +4826,8 @@ function aplicarRota() {
   if (rotaAtual === "ler") desenharLeitor(decodeURIComponent(partes[1] || ""));
   if (rotaAtual === "conta") desenharConta();
   if (ROTAS_DESCOBERTA.includes(rotaAtual)) desenharDescoberta(partes);
+  if (rotaAtual === "moderacao") desenharModeracao();
+  if (rotaAtual === "numeros") desenharNumeros();
   if (rotaOriginal === "confirmar") confirmarEmail();
 }
 window.addEventListener("hashchange", aplicarRota);
@@ -6882,6 +6985,408 @@ function definirMeta(titulo, descricao, imagem, tipo) {
   }
 }
 
+
+
+/* ---------- moderação e números: só a conta do Anthony ----------
+   A trava de verdade mora no banco: as policies de `denuncias` e
+   `buscas_sem_resultado`, a policy de apagar comentário alheio e a
+   função `numeros_unlibrary` conferem o email do JWT
+   (thony.ferreira.az@gmail.com) e recusam qualquer outra conta ou
+   visitante, sem devolver dado nenhum. O que está aqui embaixo é só
+   a tela: quem não é ele vê a recusa, sem nem chamar o banco. */
+function ehAnthony() {
+  return !!(sessao && sessao.user &&
+    String(sessao.user.email || "").toLowerCase() === "thony.ferreira.az@gmail.com");
+}
+function atualizarLinksAnthony() {
+  document.querySelectorAll("[data-so-anthony]").forEach(a => { a.hidden = !ehAnthony(); });
+}
+window.addEventListener("hashchange", atualizarLinksAnthony);
+atualizarLinksAnthony();
+
+function recusaPainelHTML(oQue) {
+  return '<div class="painel-cabeca"><p class="sobrelinha">Bastidores da UnLibrary</p>' +
+    "<h1>Essa parte é <em>só do Anthony</em>.</h1></div>" +
+    '<div class="painel-recusa"><h2>' + oQue + " fica fechado pra todo mundo, menos ele.</h2>" +
+    "<p>Não é botão escondido: o banco confere o email da conta logada e recusa " +
+    "qualquer outra pessoa, sem mostrar dado nenhum. Se você é o Anthony, entra " +
+    "com a sua conta que a porta abre.</p>" +
+    '<div class="acoes">' +
+    (sessao
+      ? '<a class="botao-secundario" href="#/acervo">Voltar pro acervo</a>'
+      : '<a class="botao-principal" href="#/entrar">Entrar</a>' +
+        '<a class="botao-secundario" href="#/acervo">Voltar pro acervo</a>') +
+    "</div></div>";
+}
+function dataHoraTexto(iso) {
+  if (!iso) return "";
+  return new Date(iso).toLocaleString("pt-BR",
+    { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
+}
+function dataCurtaTexto(iso) {
+  if (!iso) return "ainda não começou";
+  return new Date(iso).toLocaleDateString("pt-BR",
+    { day: "numeric", month: "long", year: "numeric" });
+}
+function tituloDoSlug(slug) {
+  const livro = CATALOGO.find(l => l.slug === slug);
+  return livro ? livro.titulo : slug;
+}
+
+/* ----- denunciar (comentário; resenha/clube entram pelo mesmo caminho) ----- */
+var MOTIVOS_DENUNCIA = ["Ofensa ou xingamento", "Spam ou propaganda",
+  "Entrega o final do livro", "Outro motivo"];
+document.addEventListener("click", e => {
+  const botao = e.target.closest("[data-denunciar]");
+  if (!botao) return;
+  if (!sessao) { location.hash = "#/entrar"; return; }
+  const artigo = botao.closest("article") || botao.parentElement;
+  const aberta = artigo.parentElement.querySelector(".denuncia-form");
+  if (aberta) { aberta.remove(); return; }
+  const form = document.createElement("form");
+  form.className = "denuncia-form";
+  form.innerHTML = "<h3>Denunciar este comentário</h3>" +
+    "<p>Conta o que pegou. Só o Anthony lê a denúncia, e o autor do comentário não fica sabendo quem denunciou.</p>" +
+    '<div class="denuncia-motivos" role="group" aria-label="Motivo da denúncia">' +
+    MOTIVOS_DENUNCIA.map((m, i) =>
+      '<button type="button" data-motivo="' + escapar(m) + '" aria-pressed="' + (i === 0) + '">' +
+      escapar(m) + "</button>").join("") + "</div>" +
+    '<label class="sr-only" for="denuncia-detalhe">Detalhe (opcional)</label>' +
+    '<textarea id="denuncia-detalhe" maxlength="400" placeholder="Quer detalhar? (opcional)"></textarea>' +
+    '<div class="denuncia-form-linha"><button class="botao-principal" type="submit">Enviar denúncia</button>' +
+    '<button class="denuncia-cancelar" type="button">Cancelar</button>' +
+    '<span class="aviso-form" role="status" aria-live="polite"></span></div>';
+  artigo.after(form);
+  let motivo = MOTIVOS_DENUNCIA[0];
+  form.querySelectorAll("[data-motivo]").forEach(b => b.addEventListener("click", () => {
+    motivo = b.dataset.motivo;
+    form.querySelectorAll("[data-motivo]").forEach(x =>
+      x.setAttribute("aria-pressed", String(x === b)));
+  }));
+  form.querySelector(".denuncia-cancelar").addEventListener("click", () => form.remove());
+  form.addEventListener("submit", async ev => {
+    ev.preventDefault();
+    const detalhe = form.querySelector("textarea").value.trim();
+    const aviso = form.querySelector(".aviso-form");
+    const enviar = form.querySelector('[type="submit"]');
+    enviar.disabled = true; enviar.textContent = "Enviando…";
+    try {
+      const r = await fetchAutenticado(SUPA_URL + "/rest/v1/denuncias", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Prefer: "return=minimal" },
+        body: JSON.stringify({
+          user_id: sessao.user.id,
+          tipo: botao.dataset.denunciarTipo || "comentario",
+          alvo_id: String(botao.dataset.denunciar),
+          slug: botao.dataset.denunciarSlug || null,
+          motivo: detalhe ? motivo + " — " + detalhe : motivo,
+        }),
+      });
+      if (!r.ok) throw new Error("falha " + r.status);
+      form.innerHTML = "<h3>Denúncia enviada. Obrigado.</h3>" +
+        "<p>O Anthony vai olhar com calma. Se o comentário passar do ponto, ele sai do ar.</p>";
+    } catch {
+      aviso.className = "aviso-form erro";
+      aviso.textContent = "Não consegui enviar agora. Confere a conexão e tenta de novo.";
+      enviar.disabled = false; enviar.textContent = "Enviar denúncia";
+    }
+  });
+  form.querySelector("textarea").focus();
+});
+
+/* ----- painel de moderação ----- */
+var abaModeracao = "abertas";
+var ROTULOS_STATUS_DENUNCIA = {
+  aberta: "Aberta", mantida: "Mantido no ar",
+  conteudo_apagado: "Conteúdo apagado", resolvida: "Resolvida",
+};
+var ROTULOS_TIPO_DENUNCIA = {
+  comentario: "Comentário", resenha: "Resenha", clube: "Mensagem do clube",
+};
+async function desenharModeracao() {
+  const caixa = $("#conteudo-moderacao");
+  if (!caixa) return;
+  document.title = "Moderação · UnLibrary";
+  atualizarLinksAnthony();
+  if (!ehAnthony()) { caixa.innerHTML = recusaPainelHTML("A fila de denúncias"); return; }
+  caixa.innerHTML = '<div class="painel-cabeca"><p class="sobrelinha">Bastidores · só você</p>' +
+    "<h1>Fila de <em>denúncias</em>.</h1>" +
+    '<p class="lede">O que os leitores apontaram, com o conteúdo do lado pra você decidir sem caçar pela página do livro.</p></div>' +
+    '<p class="painel-aviso" id="aviso-moderacao" role="status" aria-live="polite">Carregando a fila…</p>' +
+    '<div id="fila-denuncias"></div>';
+  let denuncias = [];
+  try {
+    const r = await fetchAutenticado(SUPA_URL +
+      "/rest/v1/denuncias?select=id,user_id,tipo,alvo_id,slug,motivo,status,criado_em,resolvido_em" +
+      "&order=criado_em.desc&limit=200");
+    if (!r.ok) throw new Error("falha " + r.status);
+    denuncias = await r.json();
+  } catch {
+    const aviso = $("#aviso-moderacao");
+    if (aviso) { aviso.className = "painel-aviso erro"; aviso.textContent = "Não consegui carregar as denúncias agora. Recarrega a página daqui a pouco."; }
+    return;
+  }
+  /* contexto: o comentário denunciado, do jeito que está no ar */
+  const idsComentarios = [...new Set(denuncias
+    .filter(d => d.tipo === "comentario").map(d => d.alvo_id))];
+  const comentariosPorId = new Map();
+  if (idsComentarios.length) {
+    try {
+      const r = await fetch(SUPA_URL + "/rest/v1/comentarios?select=id,nome,texto,created_at,slug&id=in.(" +
+        idsComentarios.map(encodeURIComponent).join(",") + ")",
+        { headers: { apikey: SUPA_KEY, Authorization: "Bearer " + SUPA_KEY } });
+      if (r.ok) for (const c of await r.json()) comentariosPorId.set(String(c.id), c);
+    } catch {}
+  }
+  const desenharFila = () => {
+    const aviso = $("#aviso-moderacao");
+    const abertas = denuncias.filter(d => d.status === "aberta").length;
+    if (aviso && !aviso.dataset.recado) {
+      aviso.textContent = abertas
+        ? abertas + (abertas === 1 ? " denúncia aberta esperando você." : " denúncias abertas esperando você.")
+        : "Nenhuma denúncia aberta. A casa está em ordem.";
+    }
+    const visiveis = denuncias.filter(d =>
+      abaModeracao === "todas" ? true :
+      abaModeracao === "abertas" ? d.status === "aberta" : d.status !== "aberta");
+    const abas = '<div class="painel-abas" role="group" aria-label="Filtrar denúncias">' +
+      [["abertas", "Abertas"], ["fechadas", "Já decididas"], ["todas", "Todas"]].map(([valor, rotulo]) =>
+        '<button type="button" data-aba-moderacao="' + valor + '" aria-pressed="' +
+        (abaModeracao === valor) + '">' + rotulo + "</button>").join("") + "</div>";
+    const cartoes = visiveis.length ? '<div class="denuncias-fila">' + visiveis.map(d => {
+      const c = d.tipo === "comentario" ? comentariosPorId.get(String(d.alvo_id)) : null;
+      const contexto = d.tipo === "comentario"
+        ? (c
+          ? '<div class="denuncia-contexto"><p class="quem">' + escapar(c.nome) +
+            " <span>· " + dataHoraTexto(c.created_at) + "</span></p><p>" + escapar(c.texto) + "</p></div>"
+          : '<div class="denuncia-contexto"><p class="sumiu">O comentário já não está no ar (apagado pelo autor ou por você).</p></div>')
+        : '<div class="denuncia-contexto"><p class="sumiu">Conteúdo do tipo ' +
+          escapar(ROTULOS_TIPO_DENUNCIA[d.tipo] || d.tipo) + ", registro " + escapar(d.alvo_id) + ".</p></div>";
+      const livro = d.slug
+        ? ' em <a href="#/livro/' + escapar(d.slug) + '">' + escapar(tituloDoSlug(d.slug)) + "</a>" : "";
+      return '<article class="denuncia-cartao" data-denuncia="' + d.id + '">' +
+        '<div class="denuncia-topo"><span class="denuncia-tipo">' +
+        escapar(ROTULOS_TIPO_DENUNCIA[d.tipo] || d.tipo) + "</span>" +
+        '<span class="denuncia-data">' + dataHoraTexto(d.criado_em) + "</span>" +
+        '<span class="denuncia-carimbo' + (d.status === "aberta" ? "" : " fechada") + '">' +
+        escapar(ROTULOS_STATUS_DENUNCIA[d.status] || d.status) + "</span></div>" +
+        '<p class="denuncia-motivo"><strong>Motivo:</strong> ' + escapar(d.motivo) + livro + "</p>" +
+        contexto +
+        (d.status === "aberta"
+          ? '<div class="denuncia-acoes">' +
+            '<button type="button" data-acao-denuncia="manter">Manter no ar</button>' +
+            (d.tipo === "comentario" && c
+              ? '<button type="button" class="apagar" data-acao-denuncia="apagar">Apagar o comentário</button>' : "") +
+            '<button type="button" data-acao-denuncia="resolver">Marcar resolvida</button></div>'
+          : '<p class="denuncia-data">Decidida em ' + dataHoraTexto(d.resolvido_em) + ".</p>") +
+        "</article>";
+    }).join("") + "</div>"
+      : '<div class="fila-vazia"><p class="grande">' +
+        (abaModeracao === "abertas" ? "Nada esperando por aqui." : "Nada nesta lista ainda.") +
+        "</p><p>" + (abaModeracao === "abertas"
+          ? "Quando um leitor denunciar um comentário, ele aparece nesta fila."
+          : "As denúncias que você decidir ficam guardadas aqui.") + "</p></div>";
+    $("#fila-denuncias").innerHTML = abas + cartoes;
+    $("#fila-denuncias").querySelectorAll("[data-aba-moderacao]").forEach(b =>
+      b.addEventListener("click", () => { abaModeracao = b.dataset.abaModeracao; desenharFila(); }));
+    $("#fila-denuncias").querySelectorAll("[data-acao-denuncia]").forEach(botao =>
+      botao.addEventListener("click", () => agirDenuncia(botao)));
+  };
+  const agirDenuncia = async botao => {
+    const cartao = botao.closest("[data-denuncia]");
+    const denuncia = denuncias.find(d => String(d.id) === cartao.dataset.denuncia);
+    if (!denuncia) return;
+    const acao = botao.dataset.acaoDenuncia;
+    if (acao === "apagar" && !botao.classList.contains("confirmando")) {
+      botao.classList.add("confirmando");
+      botao.textContent = "Apagar mesmo? Clica de novo";
+      setTimeout(() => {
+        botao.classList.remove("confirmando");
+        botao.textContent = "Apagar o comentário";
+      }, 4000);
+      return;
+    }
+    cartao.querySelectorAll("button").forEach(b => { b.disabled = true; });
+    const aviso = $("#aviso-moderacao");
+    try {
+      if (acao === "apagar") {
+        const r = await fetchAutenticado(SUPA_URL + "/rest/v1/comentarios?id=eq." +
+          encodeURIComponent(denuncia.alvo_id), { method: "DELETE" });
+        if (!r.ok) throw new Error("falha ao apagar");
+        comentariosPorId.delete(String(denuncia.alvo_id));
+        carregarPopularidade();
+      }
+      const novoStatus = acao === "manter" ? "mantida"
+        : acao === "apagar" ? "conteudo_apagado" : "resolvida";
+      const r2 = await fetchAutenticado(SUPA_URL + "/rest/v1/denuncias?id=eq." + denuncia.id, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json", Prefer: "return=minimal" },
+        body: JSON.stringify({ status: novoStatus, resolvido_em: new Date().toISOString() }),
+      });
+      if (!r2.ok) throw new Error("falha ao gravar");
+      denuncia.status = novoStatus;
+      denuncia.resolvido_em = new Date().toISOString();
+      if (aviso) {
+        aviso.dataset.recado = "1";
+        aviso.className = "painel-aviso";
+        aviso.textContent = acao === "apagar" ? "Comentário apagado e denúncia fechada."
+          : acao === "manter" ? "Mantido no ar. Denúncia fechada."
+          : "Denúncia marcada como resolvida.";
+        setTimeout(() => { delete aviso.dataset.recado; desenharFila(); }, 3500);
+      }
+      desenharFila();
+    } catch {
+      if (aviso) {
+        aviso.dataset.recado = "1";
+        aviso.className = "painel-aviso erro";
+        aviso.textContent = "Não consegui gravar essa decisão agora. Tenta de novo daqui a pouco.";
+      }
+      cartao.querySelectorAll("button").forEach(b => { b.disabled = false; });
+    }
+  };
+  desenharFila();
+}
+
+/* ----- busca sem resultado: registra de verdade, sem spam de digitação ----- */
+var buscasRegistradas = new Set();
+var relogioBuscaVazia = null;
+function registrarBuscaSemResultado(termo) {
+  const limpo = String(termo || "").trim().replace(/\s+/g, " ");
+  clearTimeout(relogioBuscaVazia);
+  if (limpo.length < 2 || limpo.length > 80) return;
+  if (FILTROS.genero || FILTROS.subgenero || FILTROS.autor || FILTROS.epoca) return;
+  const chave = semAcento(limpo);
+  if (buscasRegistradas.has(chave)) return;
+  relogioBuscaVazia = setTimeout(() => {
+    if (semAcento(String(FILTROS.termo || "").trim()) !== chave) return;
+    if (!CATALOGO.length || livrosFiltrados().length) return;
+    buscasRegistradas.add(chave);
+    try {
+      fetch(SUPA_URL + "/rest/v1/buscas_sem_resultado", {
+        method: "POST", keepalive: true,
+        headers: { apikey: SUPA_KEY, Authorization: "Bearer " + SUPA_KEY,
+          "Content-Type": "application/json", Prefer: "return=minimal" },
+        body: JSON.stringify({ termo: limpo }),
+      }).catch(() => {});
+    } catch {}
+  }, 1200);
+}
+
+/* ----- painel de números ----- */
+var periodoNumeros = "30d";
+var PERIODOS_NUMEROS = [["hoje", "Hoje"], ["7d", "7 dias"], ["30d", "30 dias"], ["tudo", "Desde o começo"]];
+function janelaPeriodoNumeros() {
+  const agora = new Date();
+  if (periodoNumeros === "tudo") return { desde: null, ate: null };
+  if (periodoNumeros === "hoje") {
+    const inicio = new Date(agora.getFullYear(), agora.getMonth(), agora.getDate());
+    return { desde: inicio.toISOString(), ate: null };
+  }
+  const dias = periodoNumeros === "7d" ? 7 : 30;
+  return { desde: new Date(agora.getTime() - dias * 86400000).toISOString(), ate: null };
+}
+async function desenharNumeros() {
+  const caixa = $("#conteudo-numeros");
+  if (!caixa) return;
+  document.title = "Números · UnLibrary";
+  atualizarLinksAnthony();
+  if (!ehAnthony()) { caixa.innerHTML = recusaPainelHTML("O painel de números"); return; }
+  caixa.innerHTML = '<div class="painel-cabeca"><p class="sobrelinha">Bastidores · só você</p>' +
+    "<h1>Os <em>números</em> da casa.</h1>" +
+    '<p class="lede">Contagem do que os leitores fizeram de verdade, direto das tabelas do banco. Nada estimado, nada arredondado pra parecer bonito.</p></div>' +
+    '<div class="painel-abas" role="group" aria-label="Período">' +
+    PERIODOS_NUMEROS.map(([valor, rotulo]) =>
+      '<button type="button" data-periodo-numeros="' + valor + '" aria-pressed="' +
+      (periodoNumeros === valor) + '">' + rotulo + "</button>").join("") + "</div>" +
+    '<p class="painel-aviso" id="aviso-numeros" role="status" aria-live="polite">Contando…</p>' +
+    '<div id="corpo-numeros"></div>';
+  caixa.querySelectorAll("[data-periodo-numeros]").forEach(b =>
+    b.addEventListener("click", () => { periodoNumeros = b.dataset.periodoNumeros; desenharNumeros(); }));
+  let dados = null;
+  try {
+    const janela = janelaPeriodoNumeros();
+    const r = await fetchAutenticado(SUPA_URL + "/rest/v1/rpc/numeros_unlibrary", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ desde: janela.desde, ate: janela.ate }),
+    });
+    if (!r.ok) throw new Error("falha " + r.status);
+    dados = await r.json();
+  } catch {
+    const aviso = $("#aviso-numeros");
+    if (aviso) { aviso.className = "painel-aviso erro"; aviso.textContent = "Não consegui contar agora. Recarrega a página daqui a pouco."; }
+    return;
+  }
+  const t = dados.totais || {};
+  const num = v => Number(v || 0).toLocaleString("pt-BR");
+  const ficha = (rotulo, valor, nota) =>
+    '<div class="numero-ficha"><p class="rotulo">' + rotulo + '</p><p class="valor">' +
+    valor + "</p>" + (nota ? '<p class="nota">' + nota + "</p>" : "") + "</div>";
+  const fichas = '<div class="numeros-fichas">' +
+    ficha("Aberturas de livro", num(t.aberturas)) +
+    ficha("Downloads EPUB", num(t.downloads_epub)) +
+    ficha("Downloads PDF", num(t.downloads_pdf)) +
+    ficha("Envios ao Kindle", num(t.envios_kindle),
+      Number(t.envios_falhou) ? num(t.envios_falhou) + " tentativa(s) não saiu(íram)." : "Nenhuma tentativa falhou no período.") +
+    ficha("Guardados na estante", num(t.guardados_no_periodo),
+      num(t.guardados_atuais) + " guardado(s) no total, contando quem já tinha guardado antes.") +
+    ficha("Avaliações", num(t.avaliacoes),
+      t.avaliacao_media != null ? "Média de " + notaTexto(t.avaliacao_media) + " de 5." : "Nenhuma nota no período.") +
+    ficha("Comentários", num(t.comentarios)) +
+    ficha("Buscas sem resultado", num(t.buscas_sem_resultado),
+      "O que o leitor procurou e a casa não tinha. Lista logo abaixo.") +
+    ficha("Denúncias abertas", num(t.denuncias_abertas),
+      Number(t.denuncias_abertas) ? 'Esperando em <a href="#/moderacao">Moderação</a>.' : "Fila limpa.") +
+    ficha("Contas criadas", num(t.contas), "Total de contas, sem recorte de período.") +
+    ficha("Livros no acervo", num(t.livros_no_acervo)) +
+    "</div>";
+  const porLivro = Array.isArray(dados.por_livro) ? dados.por_livro : [];
+  const tabela = '<section class="numeros-secao"><h2>Livro a livro</h2>' +
+    '<p class="explica">Só entra livro que teve algum movimento no período, do mais mexido pro menos. Guardados atuais é a foto de agora, sem recorte.</p>' +
+    (porLivro.length
+      ? '<div class="tabela-rolagem"><table class="tabela-numeros"><thead><tr>' +
+        "<th>Livro</th><th>Aberturas</th><th>EPUB</th><th>PDF</th><th>Kindle</th>" +
+        "<th>Guardados</th><th>Notas</th><th>Média</th><th>Comentários</th></tr></thead><tbody>" +
+        porLivro.map(l =>
+          '<tr><td><a href="#/livro/' + escapar(l.slug) + '">' + escapar(l.titulo) + "</a></td>" +
+          "<td>" + num(l.aberturas) + "</td><td>" + num(l.downloads_epub) + "</td><td>" +
+          num(l.downloads_pdf) + "</td><td>" + num(l.envios_kindle) + "</td><td>" +
+          num(l.guardados_atuais) + "</td><td>" + num(l.avaliacoes) + "</td><td>" +
+          (l.avaliacao_media != null ? notaTexto(l.avaliacao_media) : "—") + "</td><td>" +
+          num(l.comentarios) + "</td></tr>").join("") +
+        "</tbody></table></div>"
+      : '<div class="fila-vazia"><p class="grande">Nenhum livro se mexeu no período.</p>' +
+        "<p>Troca o período ali em cima ou espera o próximo leitor.</p></div>") +
+    "</section>";
+  const buscas = Array.isArray(dados.buscas) ? dados.buscas : [];
+  const listaBuscas = '<section class="numeros-secao"><h2>Procuraram e não acharam</h2>' +
+    '<p class="explica">Cada termo aqui é uma busca que voltou vazia. É a fila mais honesta de pedidos que existe: gente querendo ler e a casa sem o livro.</p>' +
+    (buscas.length
+      ? '<ul class="buscas-lista">' + buscas.map(b =>
+          '<li><span class="termo">“' + escapar(b.termo) + '”</span>' +
+          '<span class="quando">última vez em ' + dataCurtaTexto(b.ultima) + "</span>" +
+          '<span class="vezes">' + num(b.vezes) + (Number(b.vezes) === 1 ? " vez" : " vezes") +
+          "</span></li>").join("") + "</ul>"
+      : '<div class="fila-vazia"><p class="grande">Nenhuma busca vazia no período.</p>' +
+        "<p>Ou o acervo deu conta, ou ninguém procurou fora dele.</p></div>") +
+    "</section>";
+  const desde = dados.dados_desde || {};
+  const rodape = '<p class="numeros-rodape">De onde vem cada número: aberturas, downloads e guardados saem dos eventos registrados desde ' +
+    dataCurtaTexto(desde.eventos) + "; envios ao Kindle, dos registros de envio" +
+    (desde.envios_kindle ? " desde " + dataCurtaTexto(desde.envios_kindle) : " (nenhum envio registrado ainda)") +
+    "; notas e comentários, das tabelas deles" +
+    (desde.avaliacoes || desde.comentarios
+      ? " (primeira nota em " + dataCurtaTexto(desde.avaliacoes) +
+        ", primeiro comentário em " + dataCurtaTexto(desde.comentarios) + ")"
+      : " (nenhuma nota nem comentário ainda)") +
+    ". Busca sem resultado só começou a ser registrada com esta página, em 22 de dezembro de 2026" +
+    (desde.buscas_sem_resultado ? "; a primeira caiu em " + dataCurtaTexto(desde.buscas_sem_resultado) : "") +
+    " — antes disso, busca vazia não deixava rastro. Contagem feita em " +
+    dataHoraTexto(dados.gerado_em) + ".</p>";
+  const aviso = $("#aviso-numeros");
+  if (aviso) aviso.textContent = "";
+  $("#corpo-numeros").innerHTML = fichas + tabela + listaBuscas + rodape;
+}
 
 /* menu mobile: abre/fecha, fecha ao navegar, Escape e clique fora */
 (function(){
