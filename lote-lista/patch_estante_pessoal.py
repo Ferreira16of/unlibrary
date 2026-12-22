@@ -224,11 +224,13 @@ function controleLeituraHTML(l) {
 }
 function ligarControlesLeitura(raiz, aoMudar) {
   raiz.querySelectorAll("[data-estado]").forEach(botao =>
-    botao.addEventListener("click", () => {
+    botao.addEventListener("click", evento => {
+      evento.stopPropagation();
       definirEstado(botao.dataset.slug, botao.dataset.estado);
       aoMudar(botao.dataset.slug, botao.dataset.estado);
     }));
   raiz.querySelectorAll("[data-progresso]").forEach(slider => {
+    slider.addEventListener("click", evento => evento.stopPropagation());
     slider.addEventListener("input", () => {
       slider.style.setProperty("--pct", slider.value + "%");
       const rotulo = slider.closest(".progresso-leitura").querySelector("[data-pct-rotulo]");
@@ -240,8 +242,21 @@ function ligarControlesLeitura(raiz, aoMudar) {
     });
   });
 }
+const selecaoLoteAtiva = () => {
+  try { return !!(selecaoEstante && selecaoEstante.ativa); } catch { return false; }
+};
 function livroNaPrateleiraHTML(l) {
-  return '<article class="na-prateleira">' +
+  const selecionando = selecaoLoteAtiva();
+  const marcado = selecionando && selecaoEstante.slugs.has(l.slug);
+  return '<article class="na-prateleira' + (selecionando ? " selecionavel" : "") +
+    (marcado ? " selecionado" : "") + '" data-cartao="' + escapar(l.slug) + '">' +
+    (selecionando
+      ? '<label class="selecao-caixa"><input type="checkbox" data-selecionar="' + escapar(l.slug) + '"' +
+        (marcado ? " checked" : "") + ' aria-label="Selecionar ' + escapar(l.titulo) + ' pra enviar ao Kindle">' +
+        '<span class="selecao-marca" aria-hidden="true">' +
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5 9.5 17.5 19.5 6.5"/></svg>' +
+        "</span></label>"
+      : "") +
     '<a class="capa-link" href="#/livro/' + escapar(l.slug) + '" aria-label="Abrir ' + escapar(l.titulo) + '">' +
     '<span class="capa-caixa">' + capaImg(l, ' loading="lazy"') + "</span></a>" +
     '<span class="tabua" aria-hidden="true"></span>' +
@@ -387,6 +402,21 @@ function mostrarEstante() {
         TEXTOS_ABA_VAZIA[abaEstante][1] + "</p>" +
         '<button type="button" class="botao-acervo" data-aba-todos>Ver a estante inteira</button></section>';
   }
+  const ferramentas = livros.length >= 2 && typeof ligarSelecaoEstante === "function"
+    ? (selecaoLoteAtiva()
+      ? '<div class="barra-selecao" role="region" aria-label="Enviar selecionados pro Kindle">' +
+        '<p class="barra-conta" id="barra-conta" role="status"></p>' +
+        '<button type="button" class="botao-barra enviar" id="enviar-selecionados">Enviar pro Kindle</button>' +
+        '<button type="button" class="botao-barra" id="selecionar-todos">Selecionar todos</button>' +
+        '<button type="button" class="botao-barra" id="cancelar-selecao">Cancelar</button>' +
+        '<p class="barra-aviso" id="barra-aviso" hidden></p></div>'
+      : '<div class="estante-ferramentas">' +
+        '<p class="ferramentas-texto"><strong>Vai encher o Kindle?</strong> ' +
+        "Seleciona vários livros da estante e manda tudo de uma vez, um arquivo por livro.</p>" +
+        '<button type="button" class="botao-selecionar" id="modo-selecionar">' +
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v11"/><path d="m7 10 5 5 5-5"/><path d="M4 19h16"/></svg>' +
+        "Selecionar pra enviar</button></div>")
+    : "";
   $("#conteudo-estante").innerHTML =
     estatisticasEstanteHTML(livros, contagens) +
     '<nav class="abas-estante" aria-label="Filtrar a estante por estado">' +
@@ -396,7 +426,10 @@ function mostrarEstante() {
       (aba.valor === abaEstante ? "true" : "false") + '">' + aba.rotulo +
       '<span class="conta">' + aba.conta + "</span></button>").join("") + "</nav>" +
     (mensagemEstante ? '<p class="estante-aviso" role="status">' + escapar(mensagemEstante) + "</p>" : "") +
+    ferramentas +
+    '<div id="resultado-envios" aria-live="polite"></div>' +
     corpo;
+  $("#conteudo-estante").classList.toggle("selecionando", selecaoLoteAtiva());
   document.querySelectorAll("[data-aba-estante]").forEach(b =>
     b.addEventListener("click", () => { abaEstante = b.dataset.abaEstante; mensagemEstante = ""; mostrarEstante(); }));
   document.querySelectorAll("[data-aba-todos]").forEach(b =>
@@ -411,6 +444,8 @@ function mostrarEstante() {
       : titulo + " voltou pra fila do “quero ler”.";
     mostrarEstante();
   });
+  if (typeof ligarSelecaoEstante === "function") ligarSelecaoEstante(livros);
+  if (typeof desenharResultadoEnvios === "function") desenharResultadoEnvios();
 }
 function painelLeituraLivroHTML(l) {
   return '<section class="painel-leitura" aria-label="Sua leitura deste livro">' +
