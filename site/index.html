@@ -1597,6 +1597,83 @@ html{scroll-padding-top:84px}
   .acervo-principal #pagina-acervo .atalhos-acervo{order:2;margin-top:0}
   .seletor,.autor-caixa{max-width:none}
 }
+
+/* ============================================================
+   Hero refeita do zero 2026-12-22 (Anthony odiou a anterior).
+   Conceito: faixa verde profunda de ponta a ponta, tipografia
+   creme grande à esquerda, capas encostadas umas nas outras
+   sobre a prateleira à direita. Sem ficha pautada, sem
+   "Comece por", sem legenda flutuando.
+   ============================================================ */
+.hero{
+  display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);
+  align-items:center;gap:56px;min-height:0;
+  margin-inline:calc(50% - 50vw);
+  padding:64px max(24px,calc((100vw - 1200px)/2 + 24px)) 68px;
+  background:
+    radial-gradient(90% 130% at 85% 0%,#1d6a3c 0%,transparent 55%),
+    linear-gradient(160deg,#14532d 0%,#0e3d21 58%,#0a2e18 100%);
+  color:#f7f5ec;
+}
+.hero-texto{min-width:0}
+.hero-selo{display:inline-flex;align-self:flex-start;align-items:center;gap:9px;margin:0 0 28px;
+  padding:8px 16px;border:1px solid rgba(247,245,236,.35);border-radius:999px;
+  font-family:"IBM Plex Mono",monospace;font-size:12px;letter-spacing:.14em;
+  text-transform:uppercase;color:#cfe6d4}
+.hero-selo strong{color:#fff;font-weight:500}
+.hero h1{font-family:"Fraunces",serif;font-weight:900;letter-spacing:-.025em;
+  font-size:clamp(46px,4.6vw,68px);line-height:1.02;margin:0 0 24px;color:#f7f5ec}
+.hero h1 em{font-style:italic;font-weight:700;color:#9fd3ae}
+.hero .lede{font-size:19px;line-height:1.62;color:rgba(247,245,236,.85);
+  max-width:44ch;margin:0 0 36px}
+.hero-busca{max-width:560px;width:100%}
+.hero-busca form{display:flex;align-items:center;gap:6px;padding:6px;
+  background:#fbf7ec;border:0;border-radius:999px;box-shadow:0 18px 36px -18px rgba(0,0,0,.55)}
+.hero-busca form:focus-within{box-shadow:0 0 0 3px rgba(159,211,174,.65),0 18px 36px -18px rgba(0,0,0,.55)}
+.hero-busca input{flex:1;min-width:0;border:0;background:none;outline:none;
+  padding:12px 18px;font:inherit;font-size:16.5px;color:#14231a}
+.hero-busca input::placeholder{color:#5c6a5e}
+.hero .hero-busca form>button{flex:none;border:0;cursor:pointer;
+  background:#14532d;color:#fff;border-radius:999px;padding:13px 30px;
+  font:inherit;font-size:15.5px;font-weight:700}
+.hero .hero-busca form>button:hover{background:#1d6a3c}
+.hero-acoes{display:flex;flex-wrap:wrap;align-items:center;gap:14px 26px;margin-top:30px;width:auto}
+.hero-acoes .botao-principal{flex:none;background:#f7f5ec;color:#0e3d21;border:0;
+  border-radius:999px;padding:16px 34px;font-size:16.5px;font-weight:700;text-decoration:none}
+.hero-acoes .botao-principal:hover{background:#fff}
+:root[data-tema="escuro"] .hero .hero-acoes .botao-principal{background:#f7f5ec;color:#0e3d21}
+@media (prefers-color-scheme:dark){:root:not([data-tema="claro"]) .hero .hero-acoes .botao-principal{background:#f7f5ec;color:#0e3d21}}
+.hero-acoes .link-quieto{flex:none;border:0;padding:6px 0;color:#f7f5ec;font-weight:600;
+  text-decoration:underline;text-underline-offset:5px;text-decoration-color:rgba(247,245,236,.5)}
+.hero-acoes .link-quieto:hover{color:#9fd3ae;text-decoration-color:#9fd3ae}
+/* capas encostadas sobre a prateleira */
+.hero-capas{position:relative;display:flex;align-items:flex-end;justify-content:center;
+  padding:10px 6px 26px;min-width:0}
+.hero-capas::after{content:"";position:absolute;left:0;right:0;bottom:14px;height:10px;
+  border-radius:3px;background:linear-gradient(180deg,#2e8a52,#175c33);
+  box-shadow:0 22px 30px -14px rgba(0,0,0,.65)}
+.hero-capas figure{margin:0;flex:none;width:38%;max-width:240px}
+.hero-capas img{display:block;width:100%;height:auto;aspect-ratio:2/3;object-fit:cover;
+  border-radius:5px;box-shadow:0 26px 44px -18px rgba(0,0,0,.7)}
+.hero-capas .c1{transform:rotate(-5deg) translateY(6px);margin-right:-7%;z-index:1}
+.hero-capas .c2{width:44%;max-width:275px;z-index:2}
+.hero-capas .c3{transform:rotate(5deg) translateY(6px);margin-left:-7%;z-index:1}
+@media(max-width:900px){
+  .hero{grid-template-columns:minmax(0,1fr);gap:48px;
+    padding:52px max(20px,calc((100vw - 1200px)/2 + 20px)) 60px}
+  .hero-capas{max-width:520px;margin:0 auto;width:100%}
+}
+@media(max-width:560px){
+  .hero{padding-top:44px;padding-bottom:52px;gap:42px}
+  .hero h1{font-size:42px}
+  .hero .lede{font-size:17px;margin-bottom:30px}
+  .hero-selo{margin-bottom:22px;font-size:11px}
+  .hero-busca input{padding:11px 8px 11px 16px;font-size:16px}
+  .hero .hero-busca form>button{padding:12px 22px}
+  .hero-acoes{gap:12px 22px}
+  .hero-acoes .botao-principal{flex:1;text-align:center;padding:15px 12px}
+  .hero-acoes .link-quieto{margin:0}
+}
 </style>
 </head>
 <body>
@@ -1635,10 +1712,10 @@ html{scroll-padding-top:84px}
 <div class="pagina" id="pagina-inicio">
   <div class="envoltura">
     <section class="hero">
-      <div>
-        <p class="hero-ficha">Ficha do acervo <b>·</b> EPUB e PDF</p>
+      <div class="hero-texto">
+        <p class="hero-selo"><strong id="contador-hero">—</strong> clássicos em EPUB e PDF</p>
         <h1>Livros que atravessaram <em>séculos</em>, a uma busca de distância.</h1>
-        <p class="lede">Machado de Assis, Eça de Queiroz, Camões e Lima Barreto num acervo só, com a ortografia atualizada. Cada livro tem página própria, história e lugar na sua estante.</p>
+        <p class="lede">Machado de Assis, Eça de Queiroz, Camões e Lima Barreto com a ortografia de hoje. Baixe em EPUB ou PDF e monte sua estante.</p>
         <div class="hero-busca">
           <form id="form-busca-hero" role="search">
             <label for="campo-hero" style="position:absolute;left:-9999px">Buscar por título ou autor</label>
@@ -1650,13 +1727,11 @@ html{scroll-padding-top:84px}
           <a class="botao-principal" href="#/acervo">Entrar no acervo</a>
           <a class="link-quieto" href="#/criar-conta">Criar conta grátis</a>
         </div>
-        <p class="hero-meta"><strong id="contador-hero">—</strong> livros no acervo · EPUB e PDF</p>
       </div>
-      <div class="leque" aria-hidden="true">
+      <div class="hero-capas" aria-hidden="true">
         <figure class="c1"><img src="/edicoes/memorias-postumas-de-bras-cubas-capa.jpg" alt="" loading="eager"></figure>
         <figure class="c2"><img src="/edicoes/dom-casmurro-capa.jpg" alt="" loading="eager"></figure>
         <figure class="c3"><img src="/edicoes/os-maias-capa.jpg" alt="" loading="eager"></figure>
-        <figcaption>Machado de Assis · Eça de Queiroz</figcaption>
       </div>
     </section>
   </div>
