@@ -7345,6 +7345,27 @@ document.addEventListener("input", evento => {
 });
 
 /* ---------- rotas ---------- */
+/* Metas do Search Console e do AdSense ficam em todas as páginas,
+   menos no painel admin: saem do DOM nas rotas de moderação e
+   números e voltam exatamente como estavam ao sair delas. */
+let metasGoogleGuardadas = null;
+function ajustarMetasGoogle(rota) {
+  const admin = rota === "moderacao" || rota === "numeros";
+  if (admin) {
+    if (!metasGoogleGuardadas) {
+      metasGoogleGuardadas = [...document.querySelectorAll(
+        'meta[name="google-site-verification"], meta[name="google-adsense-account"]'
+      )].map(no => ({ no, seguinte: no.nextSibling }));
+    }
+    metasGoogleGuardadas.forEach(({ no }) => no.remove());
+  } else if (metasGoogleGuardadas) {
+    metasGoogleGuardadas.forEach(({ no, seguinte }) => {
+      if (seguinte && seguinte.parentNode === document.head) document.head.insertBefore(no, seguinte);
+      else document.head.appendChild(no);
+    });
+    metasGoogleGuardadas = null;
+  }
+}
 function aplicarRota() {
   const h = location.hash.replace(/^#\/?/, "");
   const partes = h.split("/");
@@ -7356,6 +7377,7 @@ function aplicarRota() {
   if (["entrar", "criar-conta"].includes(rotaAtual)) rotaAtual = "conta";
   if (rotaAtual === "confirmar") rotaAtual = "conta";
   if (!["inicio", "acervo", "estante", "livro", "ler", "conta", "moderacao", "numeros", ...ROTAS_DESCOBERTA].includes(rotaAtual)) rotaAtual = "inicio";
+  ajustarMetasGoogle(rotaAtual);
   document.querySelectorAll(".pagina").forEach(p =>
     p.classList.toggle("ativa", p.id === "pagina-" + (ROTAS_DESCOBERTA.includes(rotaAtual) ? "descoberta" : rotaAtual)));
   document.querySelectorAll("[data-rota]").forEach(a =>
