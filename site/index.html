@@ -1498,6 +1498,69 @@ html{scroll-padding-top:84px}
 .sugestao .autor{font-size:13px;color:var(--texto-suave);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sugestao .guardar{margin-top:8px;align-self:flex-start;background:none;border:1px solid var(--destaque);color:var(--destaque);border-radius:999px;padding:6px 16px;font-size:13px;font-weight:700;transition:background .15s ease,color .15s ease}
 .sugestao .guardar:hover{background:#14532d;color:#fff}
+
+/* ============================================================
+   Acervo recomposto 2026-12-22: uma ficha só, duas colunas.
+   Trilho esquerdo (título + separadores) separado por uma
+   régua vertical; busca, atalhos, estado e grade alinhados
+   na coluna direita, todos na mesma margem.
+   ============================================================ */
+#pagina-acervo .acervo-layout{
+  display:grid;grid-template-columns:308px minmax(0,1fr);
+  grid-template-areas:"trilho principal";
+  column-gap:0;row-gap:0;align-items:start;margin:0;padding-top:46px}
+#pagina-acervo .acervo-trilho{grid-area:trilho;position:sticky;top:88px;
+  padding-right:36px;border-right:1px solid var(--linha)}
+#pagina-acervo .acervo-cabeca{padding:2px 0 30px}
+#pagina-acervo .acervo-cabeca .sobrelinha{margin:0 0 14px}
+#pagina-acervo .acervo-cabeca h1{font-size:47px;line-height:1.02;margin:0 0 16px}
+#pagina-acervo .acervo-cabeca p{font-size:15.5px;line-height:1.62;max-width:30ch}
+#pagina-acervo .acervo-lateral{padding:0 0 8px}
+#pagina-acervo .separadores{border-top:1px solid var(--linha)}
+#pagina-acervo .separadores-topo{padding:24px 0 0}
+#pagina-acervo .acervo-principal{grid-area:principal;min-width:0;padding-left:42px}
+#pagina-acervo .barra-busca{margin:0;border-radius:16px;padding:6px;
+  border:1.5px solid var(--texto);background:var(--superficie)}
+#pagina-acervo .barra-busca input{padding:13px 18px;font-size:17.5px}
+#pagina-acervo .barra-busca .ir{border-radius:11px;padding:0 32px}
+#pagina-acervo .atalhos-acervo{display:flex;flex-wrap:wrap;align-items:baseline;
+  gap:8px 20px;margin:16px 2px 0;font-size:14.5px}
+#pagina-acervo .atalhos-acervo span{font-family:"IBM Plex Mono",monospace;
+  font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--texto-suave)}
+#pagina-acervo .atalhos-acervo button{background:none;border:none;padding:0;
+  font-weight:600;color:var(--texto);text-decoration:underline;
+  text-underline-offset:4px;text-decoration-color:var(--linha)}
+#pagina-acervo .atalhos-acervo button:hover{text-decoration-color:var(--carimbo);color:var(--carimbo)}
+#pagina-acervo .estado-linha{margin:44px 0 28px;padding-bottom:14px;
+  border-bottom:1px solid var(--linha);align-items:baseline}
+#pagina-acervo .estado-linha h2{font-size:33px}
+#pagina-acervo .estado-linha .meta{margin-left:auto;text-align:right}
+#pagina-acervo .grupo-separador{margin-bottom:52px}
+#pagina-acervo .grupo-cabeca{margin-bottom:24px;padding-bottom:10px}
+#pagina-acervo .grade{gap:36px 24px}
+@media(max-width:900px){
+  #pagina-acervo .acervo-layout{display:flex;flex-direction:column;
+    gap:0;padding-top:30px}
+  #pagina-acervo .acervo-trilho{display:contents}
+  #pagina-acervo .acervo-cabeca{order:1;width:100%;padding:0 0 24px}
+  #pagina-acervo .acervo-cabeca h1{font-size:42px;margin-bottom:12px}
+  #pagina-acervo .acervo-cabeca p{max-width:52ch}
+  #pagina-acervo .acervo-principal{display:contents}
+  #pagina-acervo .acervo-principal .barra-busca{order:2;width:100%}
+  #pagina-acervo .acervo-principal .atalhos-acervo{order:3;width:100%}
+  #pagina-acervo .acervo-lateral{order:4;width:100%;padding:0;margin-top:30px}
+  #pagina-acervo .separadores-topo{padding-top:20px}
+  #pagina-acervo .acervo-principal .estado-linha{order:5;width:100%;margin:38px 0 24px}
+  #pagina-acervo .acervo-principal #conteudo{order:6;width:100%}
+}
+@media(max-width:560px){
+  #pagina-acervo .acervo-layout{padding-top:24px}
+  #pagina-acervo .acervo-cabeca h1{font-size:38px}
+  #pagina-acervo .barra-busca input{padding:11px 12px;font-size:16px}
+  #pagina-acervo .barra-busca .ir{padding:0 20px}
+  #pagina-acervo .estado-linha h2{font-size:28px}
+  #pagina-acervo .grade{gap:28px 14px}
+}
 </style>
 </head>
 <body>
@@ -1626,35 +1689,12 @@ html{scroll-padding-top:84px}
 <!-- ===================== ACERVO ===================== -->
 <div class="pagina" id="pagina-acervo">
   <main class="envoltura respiro">
-    <div class="cabeca-pagina">
+    <div class="acervo-layout">
+    <div class="acervo-trilho">
+    <div class="cabeca-pagina acervo-cabeca">
       <p class="sobrelinha">Acervo</p>
       <h1>Procure um <em>livro</em>.</h1>
       <p>Todos os livros da coleção, com a ortografia atualizada. Procure por título ou autor.</p>
-    </div>
-
-    <div class="acervo-layout">
-    <div class="acervo-principal">
-    <div class="barra-busca">
-      <form id="form-busca" role="search">
-        <label for="campo" style="position:absolute;left:-9999px">Buscar por título ou autor</label>
-        <input type="search" id="campo" placeholder="Dom Casmurro, Machado de Assis, Os Maias…" autocomplete="off">
-        <button class="ir" type="submit">Buscar</button>
-      </form>
-    </div>
-    <div class="sugestoes">
-      <span>Comece por:</span>
-      <button type="button" data-termo="Machado de Assis">Machado de Assis</button>
-      <button type="button" data-termo="Dom Casmurro">Dom Casmurro</button>
-      <button type="button" data-termo="Eça de Queiroz">Eça de Queiroz</button>
-      <button type="button" data-termo="Lima Barreto">Lima Barreto</button>
-      <button type="button" data-termo="Os Lusíadas">Os Lusíadas</button>
-    </div>
-
-    <div class="estado-linha">
-      <h2 id="titulo-secao">A coleção inteira</h2>
-      <span class="meta" id="meta-secao"></span>
-    </div>
-    <div id="conteudo" aria-live="polite"></div>
     </div>
     <aside class="acervo-lateral">
     <section class="separadores" aria-label="Organizar a prateleira">
@@ -1679,6 +1719,30 @@ html{scroll-padding-top:84px}
       <button id="limpar-filtros" type="button">desfazer tudo</button></div>
     </section>
     </aside>
+    </div>
+    <div class="acervo-principal">
+    <div class="barra-busca">
+      <form id="form-busca" role="search">
+        <label for="campo" style="position:absolute;left:-9999px">Buscar por título ou autor</label>
+        <input type="search" id="campo" placeholder="Dom Casmurro, Machado de Assis, Os Maias…" autocomplete="off">
+        <button class="ir" type="submit">Buscar</button>
+      </form>
+    </div>
+    <div class="atalhos-acervo">
+      <span>Comece por</span>
+      <button type="button" data-termo="Machado de Assis">Machado de Assis</button>
+      <button type="button" data-termo="Dom Casmurro">Dom Casmurro</button>
+      <button type="button" data-termo="Eça de Queiroz">Eça de Queiroz</button>
+      <button type="button" data-termo="Lima Barreto">Lima Barreto</button>
+      <button type="button" data-termo="Os Lusíadas">Os Lusíadas</button>
+    </div>
+
+    <div class="estado-linha">
+      <h2 id="titulo-secao">A coleção inteira</h2>
+      <span class="meta" id="meta-secao"></span>
+    </div>
+    <div id="conteudo" aria-live="polite"></div>
+    </div>
     </div>
   </main>
 </div>
