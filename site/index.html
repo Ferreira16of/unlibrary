@@ -1501,10 +1501,12 @@ function aplicarRota() {
   const h = location.hash.replace(/^#\/?/, "");
   const partes = h.split("/");
   rotaAtual = partes[0] || "inicio";
+  const rotaOriginal = rotaAtual;
   if (rotaAtual === "entrar") abaContaInicial = "entrar";
   else if (rotaAtual === "criar-conta") abaContaInicial = "criar";
   else if (rotaAtual === "conta") abaContaInicial = null;
   if (["entrar", "criar-conta"].includes(rotaAtual)) rotaAtual = "conta";
+  if (rotaAtual === "confirmar") rotaAtual = "conta";
   if (!["inicio", "acervo", "estante", "livro", "conta"].includes(rotaAtual)) rotaAtual = "inicio";
   document.querySelectorAll(".pagina").forEach(p =>
     p.classList.toggle("ativa", p.id === "pagina-" + rotaAtual));
@@ -1515,6 +1517,7 @@ function aplicarRota() {
   if (rotaAtual === "estante") mostrarEstante();
   if (rotaAtual === "livro") desenharLivro(decodeURIComponent(partes[1] || ""));
   if (rotaAtual === "conta") desenharConta();
+  if (rotaOriginal === "confirmar") confirmarEmail();
 }
 window.addEventListener("hashchange", aplicarRota);
 
@@ -1746,7 +1749,8 @@ async function desenharConta() {
         '<ol class="confirmacao-passos">' +
         "<li><span class=\"num\">1</span><span>Abre esse email, o remetente é a <strong>UnLibrary</strong>.</span></li>" +
         "<li><span class=\"num\">2</span><span>Toca em <strong>confirmar</strong>, sem pressa, o link fica te esperando.</span></li>" +
-        "<li><span class=\"num\">3</span><span>Volta aqui e entra. Se não aparecer em alguns minutos, olha a <strong>caixa de spam</strong>.</span></li></ol>" +
+        "<li><span class=\"num\">3</span><span>Volta aqui e entra.</span></li></ol>" +
+        '<p class="confirmacao-nota"><strong>Caiu no spam?</strong> Acontece com endereço novo. Abre a caixa de spam, marca o email como <strong>“não é spam”</strong> e adiciona <strong>' + EMAIL_REMETENTE + '</strong> aos seus contatos: os próximos chegam direto na caixa de entrada.</p>' +
         '<p class="confirmacao-nota"><strong>Não precisa criar de novo.</strong> Sua conta já existe, só falta esse toque pra ela abrir.</p>' +
         '<div class="confirmacao-acoes">' +
         '<button class="botao-principal" id="ir-entrar" type="button">Já confirmei, quero entrar</button>' +
@@ -1774,7 +1778,7 @@ async function desenharConta() {
         try {
           await authFetch("/auth/v1/resend", { type: "signup", email });
           aviso.className = classeBase + " sucesso";
-          aviso.textContent = "Pronto, reenviamos a confirmação pra " + email + ". Dá uma olhada também na caixa de spam.";
+          aviso.textContent = "Pronto, reenviamos a confirmação pra " + email + ". Se cair no spam, marca como “não é spam” e adiciona " + EMAIL_REMETENTE + " aos contatos.";
         } catch (err) {
           aviso.className = classeBase;
           aviso.textContent = traduzErroAuth(err, "reenvio");
@@ -1833,7 +1837,7 @@ async function desenharConta() {
       if (!email) { $("#erro-login").textContent = "Pra mandar o link de recuperação, escreve seu email no campo acima."; return; }
       try {
         await authFetch("/auth/v1/recover", { email });
-        $("#erro-login").textContent = "Pronto: se esse email tiver conta aqui, o link de recuperação já está a caminho. Dá uma olhada na caixa de entrada e no spam.";
+        $("#erro-login").textContent = "Pronto: se esse email tiver conta aqui, o link de recuperação já está a caminho. Se cair no spam, marca como “não é spam” e adiciona " + EMAIL_REMETENTE + " aos contatos.";
       } catch (err) { $("#erro-login").textContent = traduzErroAuth(err, "recuperacao"); }
     });
     return;
@@ -1969,19 +1973,47 @@ desenharContaNav();
 sincronizarEstante();
 
 
+async function confirmarEmail() {
+  const caixa = $("#conteudo-conta");
+  const cabeca = $("#cabeca-conta");
+  if (cabeca) cabeca.innerHTML = "";
+  const params = new URLSearchParams(location.hash.split("?")[1] || "");
+  const tokenHash = params.get("token_hash");
+  const tipo = params.get("type") || "signup";
+  caixa.innerHTML = '<section class="conta-cartao conta-perfil"><h2>Confirmando…</h2>' +
+    '<p class="conta-nota">Um instante, estamos abrindo sua conta.</p></section>';
+  try {
+    const dados = await authFetch("/auth/v1/verify", { token_hash: tokenHash, type: tipo });
+    if (dados.access_token) guardarSessao(dados);
+    history.replaceState(null, "", location.pathname + "#/conta");
+    if (tipo === "recovery") { paginaNovaSenha("recovery"); return; }
+    caixa.innerHTML = '<section class="conta-cartao conta-perfil">' +
+      '<p class="sobrelinha-conta">Conta confirmada</p><h2>Pronto, a estante é sua.</h2>' +
+      '<p class="conta-nota">Seu email está confirmado e você já está dentro. ' +
+      'Pra os próximos emails não caírem no spam, adiciona <strong>' + EMAIL_REMETENTE + '</strong> aos seus contatos.</p>' +
+      '<div class="conta-acoes"><a class="botao-principal" href="#/acervo">Explorar o acervo</a>' +
+      '<a class="botao-secundario" href="#/conta">Minha conta</a></div></section>';
+  } catch (err) {
+    caixa.innerHTML = '<section class="conta-cartao conta-perfil"><h2>Esse link não abriu.</h2>' +
+      '<p class="conta-nota">Ele pode ter vencido ou já ter sido usado, acontece. ' +
+      'Volta pra entrar e pede um email novo; se cair no spam, marca como “não é spam”.</p>' +
+      '<div class="conta-acoes"><a class="botao-principal" href="#/entrar">Ir pra entrar</a></div></section>';
+  }
+}
+
 function paginaNovaSenha(tipo) {
-  const salvo = JSON.parse(sessionStorage.getItem("unlibrary-token-email") || "null");
+  const salvo = sessao ? { token: sessao.access_token } : null;
   const titulo = tipo === "recovery" ? "Criar uma senha nova" : "Conta confirmada";
   const texto = tipo === "recovery"
     ? "Escolha a senha nova da sua conta. Depois é só entrar."
     : "Sua conta está confirmada. Se quiser, defina sua senha aqui e já entre pra montar sua estante.";
-  $("#app").innerHTML =
-    '<section class="conta"><h1>' + titulo + "</h1>" +
-    '<p class="conta-sub">' + texto + "</p>" +
+  $("#conteudo-conta").innerHTML =
+    '<section class="conta-cartao conta-perfil"><h2>' + titulo + "</h2>" +
+    '<p class="conta-nota">' + texto + "</p>" +
     (salvo
       ? '<form id="form-nova-senha" class="conta-form">' +
         '<label>Nova senha<input name="senha" type="password" required minlength="6" autocomplete="new-password"></label>' +
-        '<button class="botao-primario" type="submit">Salvar senha</button>' +
+        '<button class="botao-principal botao-salvar" type="submit">Salvar senha</button>' +
         '<p class="conta-erro" id="conta-erro" role="alert"></p></form>'
       : '<p class="conta-nota">Esse link já foi usado ou venceu, acontece. Pede um novo em ' +
         '<a href="#/conta">Minha conta</a>.</p>') +
