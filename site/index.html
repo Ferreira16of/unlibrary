@@ -15,14 +15,14 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="UnLibrary">
 <meta property="og:locale" content="pt_BR">
-<meta property="og:title" content="UnLibrary — Machado, Lobato e Poe com a ortografia de hoje">
+<meta property="og:title" content="UnLibrary">
 <meta property="og:description" content="Machado, Eça, Grimm, Poe e muito mais: clássicos modernizados pra baixar em EPUB e PDF ou ler no Kindle.">
 <meta property="og:url" content="https://unlib.vercel.app/">
 <meta property="og:image" content="https://unlib.vercel.app/compartilhar.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="UnLibrary — Machado, Lobato e Poe com a ortografia de hoje">
+<meta name="twitter:title" content="UnLibrary">
 <meta name="twitter:description" content="Clássicos modernizados pra baixar em EPUB e PDF ou ler no Kindle.">
 <meta name="twitter:image" content="https://unlib.vercel.app/compartilhar.jpg">
 
@@ -1658,7 +1658,7 @@ html{scroll-padding-top:84px}
 <footer>
   <div class="envoltura linha-rodape">
     <span class="marca-rodape"><em>Un</em>Library</span>
-    <span>Machado, Lobato e Poe com a ortografia de hoje, em EPUB e PDF · com conta, sua estante fica salva</span>
+    <span></span>
     <nav aria-label="Rodapé">
       <a href="#/">Início</a>
       <a href="#/acervo">Acervo</a>
@@ -2156,7 +2156,7 @@ function aplicarRota() {
   document.querySelectorAll("[data-rota]").forEach(a =>
     a.setAttribute("aria-current", a.dataset.rota === rotaAtual ? "page" : "false"));
   if (rotaAtual === "conta") document.title = (sessao ? "Minha conta" : abaContaInicial === "criar" ? "Criar conta" : "Entrar") + " · UnLibrary";
-  else if (rotaAtual !== "livro") document.title = "UnLibrary — Machado, Lobato e Poe com a ortografia de hoje";
+  else if (rotaAtual !== "livro") document.title = "UnLibrary";
   if (rotaAtual === "estante") mostrarEstante();
   if (rotaAtual === "livro") desenharLivro(decodeURIComponent(partes[1] || ""));
   if (rotaAtual === "conta") desenharConta();
