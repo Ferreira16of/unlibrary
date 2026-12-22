@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="google-site-verification" content="D_zBtfDTcrhJIURleDHkSQRISozygxSeMiE0jfKStW8" />
-<meta name="unlibrary-versao" content="2026-12-22.7">
+<meta name="unlibrary-versao" content="2026-12-22.8">
 <meta name="google-adsense-account" content="ca-pub-8923037253221093">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>UnLibrary | 400 clássicos em EPUB e PDF, com ortografia atual</title>
@@ -302,12 +302,13 @@ button:disabled{opacity:.58;cursor:wait;transform:none!important;box-shadow:none
 }
 .hero-texto{min-width:0}
 .hero-selo{
-  display:inline-flex;align-items:center;gap:9px;margin:0 0 24px;padding:8px 14px;
+  display:inline-flex;align-items:center;gap:8px;margin:0 0 24px;padding:9px 15px 9px 13px;
   border:1px solid var(--linha);border-radius:999px;background:var(--superficie);
-  font-size:13.5px;font-weight:600;color:var(--texto-suave);
+  font-size:13.5px;font-weight:600;line-height:1;color:var(--texto-suave);
 }
-.hero-selo::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--verde-2)}
-.hero-selo strong{color:var(--verde);font-family:"IBM Plex Mono",monospace;font-weight:600}
+.hero-selo::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:var(--verde-2)}
+.hero-selo-texto{line-height:1}
+.hero-selo strong{color:var(--verde);font-family:"IBM Plex Mono",monospace;font-weight:600;line-height:1}
 .hero h1{font-size:clamp(48px,5.6vw,78px);font-weight:900;line-height:.98;margin:0 0 24px;max-width:11.5ch}
 .hero .lede{font-size:clamp(17px,1.6vw,19.5px);line-height:1.65;color:var(--texto-suave);max-width:54ch;margin:0 0 32px}
 .hero-busca{max-width:600px}
@@ -445,7 +446,7 @@ button:disabled{opacity:.58;cursor:wait;transform:none!important;box-shadow:none
 .livro .autores{font-size:13.5px;color:var(--texto-suave);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .livro .genero-tag{
   align-self:flex-start;margin-top:7px;padding:3px 9px;border-radius:999px;
-  background:var(--verde-suave);color:var(--verde);font-size:11px;font-weight:700;letter-spacing:.02em;
+  background:var(--verde-suave);color:var(--verde);font-size:11px;font-weight:700;letter-spacing:.02em;line-height:1;
 }
 .livro .rodape{display:flex;align-items:center;gap:10px;margin-top:auto;padding-top:10px;font-size:12.5px;color:var(--texto-suave)}
 .livro .ano-tag{font-family:"IBM Plex Mono",monospace}
@@ -581,7 +582,7 @@ button:disabled{opacity:.58;cursor:wait;transform:none!important;box-shadow:none
 .estante-cabeca .lede{max-width:52ch}
 .estante-conta{
   display:inline-flex;align-items:center;gap:7px;padding:9px 15px;border:1px solid var(--linha);
-  border-radius:999px;background:var(--superficie);font-size:13px;color:var(--texto-suave);white-space:nowrap;
+  border-radius:999px;background:var(--superficie);font-size:13px;line-height:1;color:var(--texto-suave);white-space:nowrap;
 }
 .estante-conta b{color:var(--verde)}
 .estante-regua{border:0;border-top:1px solid var(--linha);margin:34px 0 0}
@@ -764,7 +765,7 @@ button:disabled{opacity:.58;cursor:wait;transform:none!important;box-shadow:none
 .historico-corpo span{display:block;color:var(--texto-suave);font-size:13.5px;margin-top:2px}
 .historico-status{
   flex:none;padding:6px 12px;border-radius:999px;
-  font-family:"IBM Plex Mono",monospace;font-size:11.5px;letter-spacing:.04em;
+  font-family:"IBM Plex Mono",monospace;font-size:11.5px;letter-spacing:.04em;line-height:1;
 }
 .historico-status.ok{background:var(--verde-suave);color:var(--verde)}
 .historico-status.falhou{background:var(--erro-fundo);color:var(--erro)}
@@ -867,11 +868,11 @@ button:disabled{opacity:.58;cursor:wait;transform:none!important;box-shadow:none
 .progresso-cap{display:block;font-size:11.5px;color:var(--texto-suave);margin-top:1px;line-height:1.5}
 .selo-kindle{
   display:inline-flex;align-items:center;gap:6px;align-self:flex-start;margin-top:10px;
-  padding:5px 11px;border-radius:999px;font-size:11.5px;font-weight:750;
+  padding:6px 11px;border-radius:999px;font-size:11.5px;font-weight:750;line-height:1;
   color:var(--verde);background:var(--verde-suave);
   border:1px solid color-mix(in srgb,var(--verde) 30%,transparent);
 }
-.selo-kindle svg{width:13px;height:13px}
+.selo-kindle svg{width:13px;height:13px;flex:none;display:block}
 .leitura-espera,.leitura-fechada{margin:12px 0 0;font-size:13px;line-height:1.6;color:var(--texto-suave)}
 .leitura-espera strong{color:var(--verde)}
 .leitura-fechada{display:flex;align-items:center;gap:8px;color:var(--verde);font-weight:650}
@@ -1024,8 +1025,8 @@ button:disabled{opacity:.58;cursor:wait;transform:none!important;box-shadow:none
 @media(max-width:560px){.envio-status{padding:14px 15px;gap:12px}.envio-status .envio-icone{width:34px;height:34px}.envio-status .envio-titulo{font-size:17.5px}}
 .livro-indicacao{display:flex;flex-wrap:wrap;gap:9px;margin:0 0 26px}
 .livro-indicacao .selo{
-  padding:8px 13px;border-radius:999px;background:var(--superficie-2);
-  border:1px solid var(--linha);font-size:13px;color:var(--texto-suave);
+  display:inline-flex;align-items:center;padding:8px 13px;border-radius:999px;background:var(--superficie-2);
+  border:1px solid var(--linha);font-size:13px;line-height:1;color:var(--texto-suave);
 }
 .livro-indicacao .selo strong{color:var(--texto)}
 .pra-quem{
@@ -1244,9 +1245,9 @@ button:disabled{opacity:.58;cursor:wait;transform:none!important;box-shadow:none
 .kindle-estado{
   display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:7px 14px;border-radius:999px;
   border:1px solid var(--linha);background:var(--superficie-2);color:var(--texto-suave);
-  font-family:"IBM Plex Mono",monospace;font-size:12px;font-weight:500;letter-spacing:.04em;
+  font-family:"IBM Plex Mono",monospace;font-size:12px;font-weight:500;letter-spacing:.04em;line-height:1;
 }
-.kindle-estado::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--texto-suave)}
+.kindle-estado::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:var(--texto-suave)}
 .kindle-estado.conectado{border-color:color-mix(in srgb,var(--verde) 38%,transparent);background:var(--verde-suave);color:var(--verde)}
 .kindle-estado.conectado::before{background:var(--verde-2);box-shadow:0 0 0 4px color-mix(in srgb,var(--verde-2) 18%,transparent)}
 .kindle-conectado{
@@ -1532,7 +1533,7 @@ footer{background:var(--verde-profundo);color:#fffdf7;margin-top:0}
 .grupo-separador{margin-bottom:46px}
 .grupo-cabeca{margin-bottom:18px}
 .grupo-cabeca .letra{background:var(--verde-suave)}
-.grupo-cabeca .conta{padding:4px 11px;border-radius:999px;background:var(--verde-suave);color:var(--verde);font-weight:600}
+.grupo-cabeca .conta{line-height:1;padding:5px 11px;border-radius:999px;background:var(--verde-suave);color:var(--verde);font-weight:600}
 .livro .trecho{display:block;margin-top:9px;padding:10px 12px;border-left:3px solid var(--verde);border-radius:0 10px 10px 0;background:var(--verde-suave);font-size:13px;line-height:1.55;color:var(--texto)}
 .livro .trecho-rotulo{display:block;font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--verde);margin-bottom:3px}
 .livro .trecho mark{background:color-mix(in srgb,var(--ouro) 38%,transparent);color:inherit;padding:0 2px;border-radius:3px;font-weight:750}
@@ -1611,7 +1612,7 @@ footer{background:var(--verde-profundo);color:#fffdf7;margin-top:0}
 .colecao-item-topo{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
 .colecao-item-topo strong{font-family:"Fraunces",Georgia,serif;font-size:23px;color:var(--texto);letter-spacing:-.02em}
 .colecao-conta{padding:3px 10px;border-radius:999px;background:var(--verde-suave);color:var(--verde);
-  font-family:"IBM Plex Mono",monospace;font-size:11.5px;font-weight:600;white-space:nowrap}
+  font-family:"IBM Plex Mono",monospace;font-size:11.5px;font-weight:600;line-height:1;white-space:nowrap}
 .descoberta-lede{color:var(--texto-suave);font-size:17px;line-height:1.65;max-width:64ch;margin:0}
 #conteudo-descoberta>h1{font-size:clamp(40px,5vw,62px);font-weight:900;line-height:1.02;margin:0 0 16px}
 .colecao-criterio{margin:22px 0 36px;padding:14px 18px;border-left:3px solid var(--verde);
@@ -1694,7 +1695,7 @@ footer{background:var(--verde-profundo);color:#fffdf7;margin-top:0}
 .banner-novos{border-bottom:1px solid var(--linha);background:var(--verde-suave)}
 .banner-novos[hidden]{display:none}
 .banner-novos-inner{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding-block:12px}
-.banner-novos .selo-novos{font-family:"IBM Plex Mono",monospace;font-size:11px;font-weight:500;letter-spacing:.16em;text-transform:uppercase;color:var(--verde);border:1.5px solid var(--verde);border-radius:999px;padding:4px 10px;flex:none}
+.banner-novos .selo-novos{font-family:"IBM Plex Mono",monospace;font-size:11px;font-weight:500;letter-spacing:.16em;text-transform:uppercase;color:var(--verde);border:1.5px solid var(--verde);border-radius:999px;padding:5px 10px;flex:none;line-height:1}
 .banner-novos p{margin:0;flex:1;min-width:200px;font-size:15px;line-height:1.45}
 .banner-novos .ver-novos{border:0;background:var(--destaque-fundo);color:var(--destaque-texto);font-weight:750;font-size:14.5px;border-radius:999px;padding:10px 18px;min-height:44px;cursor:pointer;transition:background .18s ease,transform .18s ease}
 .banner-novos .ver-novos:hover{background:var(--verde-2);transform:translateY(-1px)}
@@ -1749,7 +1750,7 @@ footer{background:var(--verde-profundo);color:#fffdf7;margin-top:0}
 .cartao-lista h3 a:hover{color:var(--verde)}
 .cartao-lista .descricao{margin:0;color:var(--texto-suave);line-height:1.6;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .cartao-lista .meta{margin-top:auto;padding-top:12px;border-top:1px solid var(--linha);display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:13.5px;color:var(--texto-suave)}
-.selo-visibilidade{font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;border:1.5px solid var(--linha-forte);border-radius:999px;padding:3px 9px;color:var(--texto-suave)}
+.selo-visibilidade{font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;border:1.5px solid var(--linha-forte);border-radius:999px;padding:4px 9px;line-height:1;color:var(--texto-suave)}
 .selo-visibilidade.publica{border-color:var(--verde);color:var(--verde)}
 
 .lista-cabeca{max-width:760px}
@@ -3037,7 +3038,7 @@ footer{background:var(--verde-profundo);color:#fffdf7;margin-top:0}
   <div class="envoltura">
     <section class="hero">
       <div class="hero-texto">
-        <p class="hero-selo"><strong id="contador-hero">—</strong> livros prontos para baixar</p>
+        <p class="hero-selo"><span class="hero-selo-texto"><strong id="contador-hero">—</strong> livros prontos para baixar</span></p>
         <h1>Machado e Eça com a ortografia de <em>hoje</em>.</h1>
         <p class="lede">Dom Casmurro, Os Maias, Os Lusíadas e centenas de outros clássicos, com a grafia atualizada e a história intacta. Baixe em EPUB ou PDF, ou envie o arquivo direto ao seu Kindle.</p>
         <div class="hero-busca">
