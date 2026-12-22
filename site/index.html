@@ -283,6 +283,8 @@ button:disabled{opacity:.58;cursor:wait;transform:none!important;box-shadow:none
 @media(max-width:760px){.esqueleto-grade{grid-template-columns:repeat(2,minmax(0,1fr));gap:32px 16px}.esqueleto-livro{grid-template-columns:1fr;gap:28px}.esqueleto-livro .capa-vazia{max-width:240px}}
 
 /* ---------- grade de livros ---------- */
+#sentinela-acervo{height:1px}
+.livro{animation:capaEntra .3s ease-out}
 .grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:38px 24px}
 .livro{display:flex;flex-direction:column;min-width:0;text-decoration:none;border-radius:12px;content-visibility:auto;contain-intrinsic-size:auto 430px}
 .livro .capa{
@@ -1057,7 +1059,7 @@ footer nav a:hover{color:#fff;text-decoration:underline;text-underline-offset:5p
       </div>
       <div class="hero-capas" aria-hidden="true">
         <figure class="c1"><img src="https://covers.openlibrary.org/b/id/123152-L.jpg" alt="" loading="eager" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/edicoes/memorias-postumas-de-bras-cubas-capa.jpg'"></figure>
-        <figure class="c2"><img src="/edicoes/dom-casmurro-capa.jpg" alt="" loading="eager"></figure>
+        <figure class="c2"><img src="/edicoes/dom-casmurro-capa.jpg" alt="" loading="eager" fetchpriority="high" decoding="async"></figure>
         <figure class="c3"><img src="https://covers.openlibrary.org/b/id/104218-L.jpg" alt="" loading="eager" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/edicoes/os-maias-capa.jpg'"></figure>
       </div>
     </section>
@@ -1540,6 +1542,52 @@ function grupoHTML(nome, livros) {
     "<h3>" + escapar(nome) + '</h3><span class="conta">' + livros.length +
     (livros.length === 1 ? " livro" : " livros") + "</span></div>" + gradeHTML(livros) + "</section>";
 }
+/* Acervo progressivo: desenha os primeiros cards na hora e despeja o
+   resto conforme a pessoa rola. Nada de montar 400 cards de uma vez
+   travando a pagina, principalmente no celular. */
+let filaCards = [], observadorAcervo = null;
+function despejarCards(quantos) {
+  const lote = filaCards.splice(0, quantos);
+  const porGrade = new Map();
+  for (const [i, l] of lote) {
+    if (!porGrade.has(i)) porGrade.set(i, []);
+    porGrade.get(i).push(livroHTML(l));
+  }
+  for (const [i, htmls] of porGrade) {
+    const grade = document.querySelector('[data-grade-acervo="' + i + '"]');
+    if (grade) grade.insertAdjacentHTML("beforeend", htmls.join(""));
+  }
+  if (!filaCards.length) {
+    if (observadorAcervo) observadorAcervo.disconnect();
+    const sentinela = $("#sentinela-acervo");
+    if (sentinela) sentinela.remove();
+  }
+}
+function enfileirarAcervo(secoes) {
+  if (observadorAcervo) observadorAcervo.disconnect();
+  $("#conteudo").innerHTML = secoes.map((secao, i) =>
+    (secao.nome
+      ? '<section class="grupo-separador"><div class="grupo-cabeca">' +
+        '<span class="letra" aria-hidden="true">' + escapar(secao.nome.trim().charAt(0).toUpperCase()) + "</span>" +
+        "<h3>" + escapar(secao.nome) + '</h3><span class="conta">' + secao.livros.length +
+        (secao.livros.length === 1 ? " livro" : " livros") + "</span></div>"
+      : "") +
+    '<div class="grade" data-grade-acervo="' + i + '"></div>' +
+    (secao.nome ? "</section>" : "")
+  ).join("") + '<div id="sentinela-acervo" aria-hidden="true"></div>';
+  filaCards = [];
+  secoes.forEach((secao, i) => secao.livros.forEach(l => filaCards.push([i, l])));
+  despejarCards(60);
+  if (filaCards.length && "IntersectionObserver" in window) {
+    observadorAcervo = new IntersectionObserver(entradas => {
+      if (entradas.some(e => e.isIntersecting)) despejarCards(60);
+    }, { rootMargin: "900px 0px" });
+    const sentinela = $("#sentinela-acervo");
+    if (sentinela) observadorAcervo.observe(sentinela);
+  } else if (filaCards.length) {
+    despejarCards(filaCards.length);
+  }
+}
 function desenharAcervo() {
   montarSeparadores();
   const livros = livrosFiltrados();
@@ -1564,7 +1612,7 @@ function desenharAcervo() {
       "<p>Tira um filtro ou busca pelo sobrenome do autor, que a gente acha.</p></div>";
     return;
   }
-  if (FILTROS.agrupar === "nenhum" || FILTROS.termo) { $("#conteudo").innerHTML = gradeHTML(livros); return; }
+  if (FILTROS.agrupar === "nenhum" || FILTROS.termo) { enfileirarAcervo([{ livros }]); return; }
   const chave = { genero: l => l.genero || "Outros", autor: l => l.autor, epoca: epocaDe }[FILTROS.agrupar];
   const grupos = new Map();
   for (const l of livros) { const k = chave(l); if (!grupos.has(k)) grupos.set(k, []); grupos.get(k).push(l); }
@@ -1574,7 +1622,7 @@ function desenharAcervo() {
     entradas.sort((a, b) => ordem.indexOf(a[0]) - ordem.indexOf(b[0]));
   } else if (FILTROS.agrupar === "autor") entradas.sort((a, b) => a[0].localeCompare(b[0], "pt-BR"));
   else entradas.sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0], "pt-BR"));
-  $("#conteudo").innerHTML = entradas.map(([nome, ls]) => grupoHTML(nome, ls)).join("");
+  enfileirarAcervo(entradas.map(([nome, ls]) => ({ nome, livros: ls })));
 }
 function mostrarLivros(livros, titulo, meta) { desenharAcervo(); }
 function prateleiraInicial() { desenharAcervo(); }
@@ -2616,6 +2664,11 @@ function definirMeta(titulo, descricao, imagem, tipo) {
   });
   window.addEventListener("hashchange", fechar);
 })();
+</script>
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {}));
+}
 </script>
 </body>
 </html>
