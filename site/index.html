@@ -1217,6 +1217,160 @@ html{scroll-padding-top:84px}
   .hero .hero-busca .atalhos button{flex:1 1 0%;min-width:0;text-align:center;
     padding:7px 2px;font-size:12.5px;white-space:nowrap}
 }
+/* ============================================================
+   Hero redesenhada 2026-12-22 (pedido do Anthony) + header
+   com uma linha só. Conceito: ficha de catálogo pautada —
+   manchete editorial à esquerda, busca como gaveta de
+   fichário (régua, sem pílula), capas em pé sobre a tábua
+   da prateleira, sem caixa-vitrine em volta.
+   ============================================================ */
+.topo{border-bottom:1px solid var(--linha)}
+.hero{padding:56px 0 0}
+.hero-ficha{display:flex;align-items:center;gap:10px;margin:0 0 26px;
+  font-family:"IBM Plex Mono",monospace;font-size:11.5px;letter-spacing:.2em;
+  text-transform:uppercase;color:var(--texto-suave)}
+.hero-ficha::before{content:"";width:9px;height:9px;background:#14532d;flex:none}
+.hero-ficha b{color:var(--carimbo);font-weight:500}
+.hero h1{font-size:clamp(46px,4.4vw,66px);line-height:1.02;letter-spacing:-.025em;margin-bottom:22px}
+.hero .lede{font-size:18.5px;line-height:1.65;max-width:46ch;margin-bottom:36px}
+.hero-busca form{background:none;border:0;border-bottom:2.5px solid var(--texto);
+  border-radius:0;padding:0;box-shadow:none;align-items:stretch}
+.hero-busca form:focus-within{border-color:#14532d;box-shadow:none}
+.hero-busca input{padding:14px 4px;font-family:"Fraunces",serif;font-size:21px;font-style:italic}
+.hero-busca input::placeholder{color:var(--texto-suave)}
+.hero .hero-busca form>button{background:#14532d;color:#fff;border-radius:4px 4px 0 0;
+  padding:0 26px;font-size:15.5px;align-self:stretch}
+.hero .atalhos{margin-top:14px;gap:8px;font-size:14px}
+.hero .atalhos>span{font-family:"Archivo",sans-serif;font-size:14px;
+  letter-spacing:0;text-transform:none;color:var(--texto-suave)}
+.hero .hero-busca .atalhos button{border:0;border-radius:0;padding:2px 0;
+  font-weight:600;text-decoration:underline;text-underline-offset:4px;
+  text-decoration-color:var(--linha)}
+.hero .hero-busca .atalhos button:hover{color:var(--carimbo);
+  text-decoration-color:var(--carimbo);background:none}
+.hero .atalhos .ponto{color:var(--carimbo)}
+.hero-acoes{margin-top:34px;gap:26px;align-items:center;width:auto}
+.hero-acoes .botao-principal{flex:none;background:#14532d;color:#fff;
+  border-radius:4px;padding:16px 32px;font-size:16.5px}
+.hero-acoes .link-quieto{flex:none;border:0;border-radius:0;padding:6px 0;
+  font-weight:600;text-decoration:underline;text-underline-offset:5px;
+  text-decoration-color:var(--carimbo)}
+.hero-acoes .link-quieto:hover{color:var(--carimbo)}
+.hero-meta{margin-top:26px;font-family:"IBM Plex Mono",monospace;font-size:12.5px;
+  letter-spacing:.08em;text-transform:uppercase;color:var(--texto-suave)}
+.hero-meta strong{color:var(--carimbo);font-weight:500}
+/* prateleira: sem caixa, papel pautado atrás, tábua embaixo */
+.leque{background:
+    linear-gradient(90deg,transparent 0 34px,color-mix(in srgb,var(--carimbo) 35%,transparent) 34px 35px,transparent 35px),
+    repeating-linear-gradient(180deg,transparent 0 35px,var(--linha) 35px 36px);
+  border:0;border-radius:0;box-shadow:none;padding:34px 18px 0;gap:20px;align-content:end}
+.leque::before{content:none}
+.leque figure{box-shadow:0 18px 28px -18px rgba(12,21,16,.55)}
+.leque img{border-radius:3px 3px 0 0}
+.leque figcaption{border-top:9px solid #123524;padding-top:14px;margin-top:0;
+  font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.16em;
+  text-transform:uppercase;color:var(--texto-suave)}
+:root[data-tema="escuro"] .leque figcaption{border-top-color:#2e8a52}
+@media (prefers-color-scheme:dark){
+  :root:not([data-tema="claro"]) .leque figcaption{border-top-color:#2e8a52}}
+@media(min-width:901px){
+  .hero{grid-template-columns:minmax(0,1.04fr) minmax(0,.96fr);gap:72px;
+    align-items:stretch;padding:60px 0 0}
+  .hero>div:first-child{justify-content:flex-start;padding-bottom:56px}
+  .leque{margin-top:0}
+}
+@media(max-width:900px){
+  .hero{padding:40px 0 0}
+  .leque{margin-top:44px;padding:30px 8px 0;gap:12px}
+  .leque::before{left:8px}
+  .hero .atalhos>span{flex-basis:auto}
+  .hero .hero-busca .atalhos button{flex:none;text-align:left;padding:2px 0;font-size:14px}
+}
+@media(max-width:560px){
+  .hero h1{font-size:43px}
+  .hero .lede{font-size:17px;margin-bottom:30px}
+  .hero-busca input{font-size:18px;padding:12px 2px}
+  .hero .hero-busca form>button{padding:0 18px}
+  .hero-acoes{gap:18px}
+  .hero-acoes .botao-principal{flex:1;text-align:center;padding:15px 12px}
+  .hero-ficha{font-size:10.5px;letter-spacing:.16em}
+}
+
+/* ajuste pós-print: prateleira centrada na coluna, pautado só
+   atrás das capas, ficha quebra no celular sem estourar */
+.hero-ficha{flex-wrap:wrap;row-gap:4px}
+.leque{align-content:center;background-repeat:no-repeat;
+  background-size:100% 100%,100% 460px;background-position:0 0,0 center}
+@media(min-width:901px){
+  .hero{padding-top:48px;gap:56px}
+  .hero>div:first-child{padding-bottom:48px}
+  .hero h1{font-size:60px}
+  .hero .lede{margin-bottom:30px}
+  .hero-acoes{margin-top:28px}
+}
+@media(max-width:560px){
+  .hero-acoes{flex-wrap:wrap}
+  .hero-acoes .link-quieto{margin:0 auto}
+  .hero .atalhos{flex-wrap:wrap}
+}
+
+/* ============================================================
+   Navegação mobile refeita 2026-12-22: nada de links
+   espremidos em linha. Header com marca, tema e botão Menu;
+   painel que abre embaixo com links grandes de ficha,
+   conta em botões de verdade. Rodapé em grade no celular.
+   ============================================================ */
+.botao-menu{display:none}
+@media(max-width:720px){
+  .topo-inner{height:60px;gap:10px}
+  .marca{gap:8px;min-width:0}
+  .marca img{width:30px;height:30px}
+  .marca .nome{display:block;font-size:21px;white-space:nowrap}
+  .botao-menu{margin-left:auto;display:inline-flex;align-items:center;gap:9px;
+    background:#14532d;color:#f7f5ec;border:0;border-radius:999px;
+    padding:10px 16px;font-size:14.5px;font-weight:700;min-height:44px}
+  .botao-menu .hamb{display:grid;gap:4px}
+  .botao-menu .hamb i{display:block;width:17px;height:2px;background:currentColor;
+    border-radius:2px;transition:transform .2s ease,opacity .2s ease}
+  .topo.menu-aberto .botao-menu .hamb i:nth-child(1){transform:translateY(6px) rotate(45deg)}
+  .topo.menu-aberto .botao-menu .hamb i:nth-child(2){opacity:0}
+  .topo.menu-aberto .botao-menu .hamb i:nth-child(3){transform:translateY(-6px) rotate(-45deg)}
+  .topo nav{position:absolute;left:0;right:0;top:100%;margin:0;
+    display:none;flex-direction:column;align-items:stretch;gap:0;
+    background:var(--superficie);border-bottom:2.5px solid var(--texto);
+    box-shadow:0 28px 44px -24px rgba(12,21,16,.5);
+    padding:8px 20px 20px;max-height:calc(100svh - 60px);overflow-y:auto}
+  .topo.menu-aberto nav{display:flex}
+  .topo nav>a{display:flex;align-items:center;gap:14px;
+    font-family:"Fraunces",serif;font-size:24px;font-weight:700;letter-spacing:-.01em;
+    color:var(--texto);padding:15px 2px;border-bottom:1px solid var(--linha);
+    min-height:56px}
+  .topo nav>a::before{content:attr(data-num);font-family:"IBM Plex Mono",monospace;
+    font-size:11px;font-weight:500;letter-spacing:.14em;color:var(--carimbo)}
+  .topo nav>a[aria-current="page"]{box-shadow:none;color:var(--carimbo)}
+  .topo nav>a[data-rota="inicio"]{display:flex}
+  .topo nav .contador{display:inline-block;margin-left:auto;font-size:12.5px;
+    padding:3px 10px}
+  .topo nav>a.botao-conta{justify-content:center;border:1.5px solid var(--texto);
+    border-radius:12px;margin-top:16px;padding:14px;font-family:"Archivo",sans-serif;
+    font-size:16.5px;font-weight:700}
+  .topo nav>a.botao-conta::before{content:none}
+  .topo nav>a.botao-criar{display:flex;background:#14532d;color:#fff;
+    border-color:#14532d;margin-top:10px}
+  .topo nav .controle-tema{margin:18px 0 0;align-self:flex-start}
+  .topo nav .controle-tema button{width:42px;height:38px}
+  .topo nav .controle-tema button svg{width:18px;height:18px}
+  /* rodapé: marca, frase e links em grade, sem fila espremida */
+  footer .linha-rodape{display:grid;gap:14px}
+  footer nav{display:grid;grid-template-columns:1fr 1fr;gap:0 20px;width:100%}
+  footer nav a{padding:12px 2px;border-bottom:1px solid var(--linha);
+    font-size:16px;min-height:48px;display:flex;align-items:center}
+}
+:root[data-tema="escuro"] .botao-menu{background:#1f6a3d;color:#fff}
+@media (prefers-color-scheme:dark){
+  :root:not([data-tema="claro"]) .botao-menu{background:#1f6a3d;color:#fff}
+  :root:not([data-tema="claro"]) .topo nav>a.botao-criar{background:#1f6a3d;border-color:#1f6a3d}}
+:root[data-tema="escuro"] .topo nav>a.botao-criar{background:#1f6a3d;border-color:#1f6a3d}
 </style>
 </head>
 <body>
@@ -1253,6 +1407,7 @@ html{scroll-padding-top:84px}
   <div class="envoltura">
     <section class="hero">
       <div>
+        <p class="hero-ficha">Ficha do acervo <b>·</b> EPUB e PDF</p>
         <h1>Livros que atravessaram <em>séculos</em>, a uma busca de distância.</h1>
         <p class="lede">Machado de Assis, Eça de Queiroz, Camões e Lima Barreto num acervo só, com a ortografia atualizada. Cada livro tem página própria, história e lugar na sua estante.</p>
         <div class="hero-busca">
@@ -1264,8 +1419,8 @@ html{scroll-padding-top:84px}
           <div class="atalhos">
             <span>Comece por:</span>
             <button type="button" data-termo="Machado de Assis">Machado de Assis</button>
-            <button type="button" data-termo="Eça de Queiroz">Eça de Queiroz</button>
-            <button type="button" data-termo="Lima Barreto">Lima Barreto</button>
+            <span class="ponto" aria-hidden="true">·</span><button type="button" data-termo="Eça de Queiroz">Eça de Queiroz</button>
+            <span class="ponto" aria-hidden="true">·</span><button type="button" data-termo="Lima Barreto">Lima Barreto</button>
           </div>
         </div>
         <div class="hero-acoes">
