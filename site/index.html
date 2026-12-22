@@ -10285,7 +10285,7 @@ function recusaPainelHTML(oQue) {
         '<a class="botao-secundario" href="#/acervo">Voltar pro acervo</a>') +
     "</div></div>";
 }
-function dataHoraTexto(iso) {
+function dataHoraTextoPainel(iso) {
   if (!iso) return "";
   return new Date(iso).toLocaleString("pt-BR",
     { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
@@ -10425,7 +10425,7 @@ async function desenharModeracao() {
       const contexto = d.tipo === "comentario"
         ? (c
           ? '<div class="denuncia-contexto"><p class="quem">' + escapar(c.nome) +
-            " <span>· " + dataHoraTexto(c.created_at) + "</span></p><p>" + escapar(c.texto) + "</p></div>"
+            " <span>· " + dataHoraTextoPainel(c.created_at) + "</span></p><p>" + escapar(c.texto) + "</p></div>"
           : '<div class="denuncia-contexto"><p class="sumiu">O comentário já não está no ar (apagado pelo autor ou por você).</p></div>')
         : '<div class="denuncia-contexto"><p class="sumiu">Conteúdo do tipo ' +
           escapar(ROTULOS_TIPO_DENUNCIA[d.tipo] || d.tipo) + ", registro " + escapar(d.alvo_id) + ".</p></div>";
@@ -10434,7 +10434,7 @@ async function desenharModeracao() {
       return '<article class="denuncia-cartao" data-denuncia="' + d.id + '">' +
         '<div class="denuncia-topo"><span class="denuncia-tipo">' +
         escapar(ROTULOS_TIPO_DENUNCIA[d.tipo] || d.tipo) + "</span>" +
-        '<span class="denuncia-data">' + dataHoraTexto(d.criado_em) + "</span>" +
+        '<span class="denuncia-data">' + dataHoraTextoPainel(d.criado_em) + "</span>" +
         '<span class="denuncia-carimbo' + (d.status === "aberta" ? "" : " fechada") + '">' +
         escapar(ROTULOS_STATUS_DENUNCIA[d.status] || d.status) + "</span></div>" +
         '<p class="denuncia-motivo"><strong>Motivo:</strong> ' + escapar(d.motivo) + livro + "</p>" +
@@ -10445,7 +10445,7 @@ async function desenharModeracao() {
             (d.tipo === "comentario" && c
               ? '<button type="button" class="apagar" data-acao-denuncia="apagar">Apagar o comentário</button>' : "") +
             '<button type="button" data-acao-denuncia="resolver">Marcar resolvida</button></div>'
-          : '<p class="denuncia-data">Decidida em ' + dataHoraTexto(d.resolvido_em) + ".</p>") +
+          : '<p class="denuncia-data">Decidida em ' + dataHoraTextoPainel(d.resolvido_em) + ".</p>") +
         "</article>";
     }).join("") + "</div>"
       : '<div class="fila-vazia"><p class="grande">' +
@@ -10649,7 +10649,7 @@ async function desenharNumeros() {
     ". Busca sem resultado só começou a ser registrada com esta página, em 22 de dezembro de 2026" +
     (desde.buscas_sem_resultado ? "; a primeira caiu em " + dataCurtaTexto(desde.buscas_sem_resultado) : "") +
     " — antes disso, busca vazia não deixava rastro. Contagem feita em " +
-    dataHoraTexto(dados.gerado_em) + ".</p>";
+    dataHoraTextoPainel(dados.gerado_em) + ".</p>";
   const aviso = $("#aviso-numeros");
   if (aviso) aviso.textContent = "";
   $("#corpo-numeros").innerHTML = fichas + tabela + listaBuscas + rodape;
