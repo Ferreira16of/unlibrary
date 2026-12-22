@@ -1533,7 +1533,7 @@ function desenharAcervo() {
   const livros = livrosFiltrados();
   const ativos = [FILTROS.genero, FILTROS.subgenero, FILTROS.autor, FILTROS.epoca, FILTROS.termo].filter(Boolean);
   $("#titulo-secao").textContent = FILTROS.termo ? "“" + FILTROS.termo + "”"
-    : ativos.length ? "Na prateleira separada" : "A coleção inteira";
+    : ativos.length ? "Livros encontrados" : "A coleção inteira";
   $("#meta-secao").textContent = livros.length + " de " + CATALOGO.length +
     " livros no acervo";
   $("#resumo-filtros").textContent = ativos.length
@@ -1545,7 +1545,7 @@ function desenharAcervo() {
   $("#limpar-filtros").classList.toggle("visivel", ativos.length > 0);
   if (!CATALOGO.length) {
     $("#conteudo").innerHTML = '<div class="aviso"><p class="grande">Carregando a coleção…</p>' +
-      "<p>Um instante, estamos abrindo as prateleiras.</p></div>";
+      "<p>Um instante só.</p></div>";
     return;
   }
   if (!livros.length) {
