@@ -1183,7 +1183,6 @@ footer{background:var(--verde-profundo);color:#fffdf7;margin-top:0}
 }
 .rodape-org-grupo a:hover{color:#fff;text-decoration:underline;text-underline-offset:5px}
 .rodape-org-grupo a:focus-visible{outline:2px solid #a8dcb8;outline-offset:3px;border-radius:4px}
-.rodape-org-grupo[hidden]{display:none}
 .rodape-org-grupo a[hidden]{display:none}
 .rodape-credito{
   display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;
@@ -2986,13 +2985,6 @@ footer{background:var(--verde-profundo);color:#fffdf7;margin-top:0}
         <li><a href="/contato.html">Contato</a></li>
         <li><a href="/privacidade.html">Privacidade</a></li>
         <li><a href="/termos.html">Termos de uso</a></li>
-      </ul>
-    </nav>
-    <nav class="rodape-org-grupo" aria-label="Bastidores" data-rodape-bastidores hidden>
-      <h2><span class="rodape-org-num">05</span>Bastidores</h2>
-      <ul>
-        <li><a href="#/moderacao" data-so-anthony hidden>Moderação</a></li>
-        <li><a href="#/numeros" data-so-anthony hidden>Números</a></li>
       </ul>
     </nav>
   </div>
@@ -10311,27 +10303,54 @@ function definirMeta(titulo, descricao, imagem, tipo) {
    visitante, sem devolver dado nenhum. O que está aqui embaixo é só
    a tela: quem não é ele vê a recusa, sem nem chamar o banco. */
 function ehAnthony() {
+  /* Sessao velha no aparelho nao basta: email certo com token vencido
+     nao mostra nada ate a renovacao confirmar a conta de verdade. */
   return !!(sessao && sessao.user &&
-    String(sessao.user.email || "").toLowerCase() === "thony.ferreira.az@gmail.com");
+    String(sessao.user.email || "").trim().toLowerCase() === "thony.ferreira.az@gmail.com" &&
+    (sessao.expires_at || 0) * 1000 > Date.now());
 }
 function atualizarLinksAnthony() {
-  document.querySelectorAll("[data-so-anthony]").forEach(a => { a.hidden = !ehAnthony(); });
+  rodapeOrgAtualizar();
 }
 window.addEventListener("hashchange", atualizarLinksAnthony);
 atualizarLinksAnthony();
 
 /* Rodapé organizado (frente rodapé): Entrar/Criar conta só deslogado,
-   Minha conta só logado, e o grupo Bastidores (Moderação/Números) só
-   aparece pra conta do Anthony — o resto do site nem vê o grupo. */
+   Minha conta só logado. O grupo Bastidores (Moderação/Números) não
+   mora no HTML: ele só é criado no DOM quando a conta logada é a do
+   Anthony com sessão válida, e é removido do DOM em qualquer outro
+   estado (visitante, outra conta, sessão vencida ou logout) — nada
+   de link escondido esperando clique. */
 function rodapeOrgAtualizar() {
   const logado = !!(typeof sessao !== "undefined" && sessao && sessao.user);
   document.querySelectorAll("[data-rodape-deslogado]").forEach(a => { a.hidden = logado; });
   document.querySelectorAll("[data-rodape-logado]").forEach(a => { a.hidden = !logado; });
-  const bastidores = document.querySelector("[data-rodape-bastidores]");
-  if (bastidores) bastidores.hidden = !(logado && ehAnthony());
+  const existente = document.querySelector("[data-rodape-bastidores]");
+  if (!ehAnthony()) {
+    if (existente) existente.remove();
+    return;
+  }
+  if (existente) return;
+  const linha = document.querySelector("footer .linha-rodape");
+  if (!linha) return;
+  const nav = document.createElement("nav");
+  nav.className = "rodape-org-grupo";
+  nav.setAttribute("aria-label", "Bastidores");
+  nav.setAttribute("data-rodape-bastidores", "");
+  nav.innerHTML = '<h2><span class="rodape-org-num">05</span>Bastidores</h2>' +
+    "<ul>" +
+    '<li><a href="#/moderacao" data-so-anthony>Moderação</a></li>' +
+    '<li><a href="#/numeros" data-so-anthony>Números</a></li>' +
+    "</ul>";
+  linha.appendChild(nav);
 }
 window.addEventListener("hashchange", rodapeOrgAtualizar);
 rodapeOrgAtualizar();
+/* Sessão vencida guardada no aparelho: tenta renovar em silêncio; se a
+   renovação confirmar o Anthony, guardarSessao chama rodapeOrgAtualizar
+   e o grupo nasce. Se não confirmar, ele nunca existiu na página. */
+if (sessao && (sessao.expires_at || 0) * 1000 <= Date.now())
+  garantirSessao().then(() => rodapeOrgAtualizar());
 
 function recusaPainelHTML(oQue) {
   return '<div class="painel-cabeca"><p class="sobrelinha">Bastidores da UnLibrary</p>' +
@@ -10436,6 +10455,7 @@ async function desenharModeracao() {
   const caixa = $("#conteudo-moderacao");
   if (!caixa) return;
   document.title = "Moderação · UnLibrary";
+  await garantirSessao();
   atualizarLinksAnthony();
   if (!ehAnthony()) { caixa.innerHTML = recusaPainelHTML("A fila de denúncias"); return; }
   caixa.innerHTML = '<div class="painel-cabeca"><p class="sobrelinha">Bastidores · só você</p>' +
@@ -10618,6 +10638,7 @@ async function desenharNumeros() {
   const caixa = $("#conteudo-numeros");
   if (!caixa) return;
   document.title = "Números · UnLibrary";
+  await garantirSessao();
   atualizarLinksAnthony();
   if (!ehAnthony()) { caixa.innerHTML = recusaPainelHTML("O painel de números"); return; }
   caixa.innerHTML = '<div class="painel-cabeca"><p class="sobrelinha">Bastidores · só você</p>' +
