@@ -37,7 +37,7 @@ async function enviarDiretoKindle({ kindleEmail, titulo, slug, base }) {
     body: JSON.stringify({
       message: {
         subject: titulo,
-        body: { contentType: "Text", content: `${titulo} — edição em português de hoje da UnLibrary. Boa leitura!` },
+        body: { contentType: "Text", content: `${titulo} — edição da UnLibrary, com a ortografia atualizada. Boa leitura!` },
         toRecipients: [{ emailAddress: { address: kindleEmail } }],
         attachments: [{
           "@odata.type": "#microsoft.graph.fileAttachment",

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>UnLibrary — clássicos a uma busca de distância</title>
-<meta name="description" content="Clássicos em português de hoje: busque, abra cada livro e monte sua estante.">
+<meta name="description" content="Machado, Eça, Camões e companhia, com a ortografia atualizada pra você ler sem travar. Busque, abra cada livro e monte sua estante.">
 <link rel="canonical" href="https://unlib.vercel.app/">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
@@ -15,14 +15,14 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="UnLibrary">
 <meta property="og:locale" content="pt_BR">
-<meta property="og:title" content="UnLibrary — clássicos em português de hoje">
+<meta property="og:title" content="UnLibrary — os clássicos, sem ortografia antiga no caminho">
 <meta property="og:description" content="Machado, Eça, Grimm, Poe e muito mais: clássicos modernizados pra baixar em EPUB e PDF ou ler no Kindle.">
 <meta property="og:url" content="https://unlib.vercel.app/">
 <meta property="og:image" content="https://unlib.vercel.app/compartilhar.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="UnLibrary — clássicos em português de hoje">
+<meta name="twitter:title" content="UnLibrary — os clássicos, sem ortografia antiga no caminho">
 <meta name="twitter:description" content="Clássicos modernizados pra baixar em EPUB e PDF ou ler no Kindle.">
 <meta name="twitter:image" content="https://unlib.vercel.app/compartilhar.jpg">
 
@@ -576,28 +576,28 @@ a.livro{text-decoration:none;color:inherit}
    templates (2026-10-22, grade de capas com legenda curta),
    medium-marketing-home (hierarquia editorial). Estrutura
    apenas, sem copiar marca/texto. Conceito próprio: ficha de
-   catálogo — papel, tinta, carimbo vermelho, réguas duplas,
+   catálogo — papel, tinta, carimbo verde da logo, réguas duplas,
    números de ficha em mono. Nada de faixa colorida.
    ============================================================ */
 :root{
-  --fundo:#faf7f0; --fundo-2:#f1ebdd; --superficie:#fffdf8; --superficie-2:#f3edde;
-  --texto:#191613; --texto-suave:#6b6455; --linha:rgba(25,22,19,.18);
-  --destaque:#8c2b1d; --destaque-fundo:#191613; --destaque-texto:#faf7f0;
-  --carimbo:#8c2b1d; --dourado:#b07d2b;
-  --capa-fundo:#efe8d8; --sombra:0 18px 36px -20px rgba(25,22,19,.4); --raio:10px;
+  --fundo:#f7f5ec; --fundo-2:#e9eedd; --superficie:#fffdf6; --superficie-2:#eef1e2;
+  --texto:#14231a; --texto-suave:#5c6a5e; --linha:rgba(20,35,26,.18);
+  --destaque:#14532d; --destaque-fundo:#123524; --destaque-texto:#f7f5ec;
+  --carimbo:#14532d; --dourado:#b07d2b;
+  --capa-fundo:#e7ecdc; --sombra:0 18px 36px -20px rgba(18,53,36,.4); --raio:10px;
 }
 :root[data-tema="escuro"]{
-  --fundo:#14120f; --fundo-2:#1a1713; --superficie:#1e1b16; --superficie-2:#26221b;
-  --texto:#f0e9da; --texto-suave:#a89d88; --linha:rgba(240,233,218,.18);
-  --destaque:#e0785c; --destaque-fundo:#f0e9da; --destaque-texto:#191613;
-  --carimbo:#e0785c; --capa-fundo:#26221b; --sombra:0 22px 44px -20px rgba(0,0,0,.85);
+  --fundo:#0c1510; --fundo-2:#101d15; --superficie:#14231a; --superficie-2:#1b2f22;
+  --texto:#eef3e6; --texto-suave:#a9bda9; --linha:rgba(238,243,230,.16);
+  --destaque:#93c9a6; --destaque-fundo:#1f6a3d; --destaque-texto:#ffffff;
+  --carimbo:#93c9a6; --capa-fundo:#1b2f22; --sombra:0 22px 44px -20px rgba(0,0,0,.85);
 }
 @media (prefers-color-scheme:dark){
   :root:not([data-tema="claro"]){
-    --fundo:#14120f; --fundo-2:#1a1713; --superficie:#1e1b16; --superficie-2:#26221b;
-    --texto:#f0e9da; --texto-suave:#a89d88; --linha:rgba(240,233,218,.18);
-    --destaque:#e0785c; --destaque-fundo:#f0e9da; --destaque-texto:#191613;
-    --carimbo:#e0785c; --capa-fundo:#26221b; --sombra:0 22px 44px -20px rgba(0,0,0,.85);
+    --fundo:#0c1510; --fundo-2:#101d15; --superficie:#14231a; --superficie-2:#1b2f22;
+    --texto:#eef3e6; --texto-suave:#a9bda9; --linha:rgba(238,243,230,.16);
+    --destaque:#93c9a6; --destaque-fundo:#1f6a3d; --destaque-texto:#ffffff;
+    --carimbo:#93c9a6; --capa-fundo:#1b2f22; --sombra:0 22px 44px -20px rgba(0,0,0,.85);
   }
 }
 .envoltura{max-width:1280px}
@@ -814,6 +814,81 @@ footer .marca-rodape{color:var(--texto)}
 footer .marca-rodape em{color:var(--carimbo)}
 footer nav a:hover{color:var(--texto)}
 main .respiro{padding-bottom:88px}
+
+/* identidade verde da logo: botão verde fechado no escuro, sem salmão */
+:root[data-tema="escuro"] .topo .botao-criar,:root[data-tema="escuro"] .contador,
+:root[data-tema="escuro"] .hero-busca button,:root[data-tema="escuro"] .barra-busca .ir,
+:root[data-tema="escuro"] .chip[aria-pressed="true"],:root[data-tema="escuro"] .livro-acoes .botao-principal,
+:root[data-tema="escuro"] .conta-abas button[aria-selected="true"],:root[data-tema="escuro"] .conta-painel .botao-principal{
+  background:#1f6a3d;color:#fff}
+@media (prefers-color-scheme:dark){
+  :root:not([data-tema="claro"]) .topo .botao-criar,:root:not([data-tema="claro"]) .contador,
+  :root:not([data-tema="claro"]) .hero-busca button,:root:not([data-tema="claro"]) .barra-busca .ir,
+  :root:not([data-tema="claro"]) .chip[aria-pressed="true"],:root:not([data-tema="claro"]) .livro-acoes .botao-principal,
+  :root:not([data-tema="claro"]) .conta-abas button[aria-selected="true"],:root:not([data-tema="claro"]) .conta-painel .botao-principal{
+    background:#1f6a3d;color:#fff}
+}
+/* acervo no celular: busca, separadores e só depois a grade */
+@media(max-width:900px){
+  .acervo-layout{display:flex;flex-direction:column;gap:18px}
+  .acervo-principal{display:contents}
+  .acervo-principal .barra-busca{order:1;width:100%}
+  .acervo-principal .sugestoes{order:2;margin-top:0}
+  .acervo-lateral{order:3;width:100%}
+  .acervo-principal .estado-linha{order:4;width:100%;margin-top:10px}
+  .acervo-principal #conteudo{order:5;width:100%}
+  .separadores{box-shadow:none;padding:18px 16px}
+  .filtros-grade{grid-template-columns:1fr 1fr}
+}
+@media(max-width:560px){.filtros-grade{grid-template-columns:1fr}}
+
+/* conta refeita: copiar decente, tutorial em passos */
+.sobrelinha-conta{font-family:"IBM Plex Mono",monospace;font-size:11.5px;letter-spacing:.22em;
+  text-transform:uppercase;color:var(--carimbo);margin:0 0 10px}
+.conta-perfil{padding:38px 36px}
+@media(max-width:560px){.conta-perfil{padding:28px 20px}}
+.conta-perfil form{gap:18px;margin-top:22px}
+.conta-perfil label{gap:8px;font-size:15px}
+.conta-perfil input{padding:15px 17px;border-radius:12px;font-size:16px;background:var(--fundo)}
+.conta-perfil input:focus{outline:none;border-color:var(--carimbo);
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--carimbo) 22%,transparent)}
+.tutorial-kindle{padding:24px 22px;border-radius:14px}
+.tutorial-kindle h3{font-family:"Fraunces",serif;font-size:22px;margin:0 0 16px}
+.passos-kindle{list-style:none;margin:0;padding:0;display:grid;gap:16px}
+.passos-kindle li{display:flex;gap:14px;align-items:flex-start;line-height:1.6;color:var(--texto-suave);font-size:15.5px}
+.passos-kindle strong{color:var(--texto)}
+.passos-kindle .num{font-family:"Fraunces",serif;font-style:italic;font-weight:700;font-size:26px;
+  line-height:1;color:var(--carimbo);flex:none;width:24px;text-align:center}
+.copiar-remetente{display:flex;gap:10px;align-items:stretch;margin:16px 0 16px 38px;flex-wrap:wrap}
+.copiar-remetente code{flex:1;min-width:220px;display:flex;align-items:center;
+  font-family:"IBM Plex Mono",monospace;font-size:15px;color:var(--texto);
+  background:var(--superficie-2);border:1px solid var(--linha);border-radius:12px;padding:13px 16px;overflow-wrap:anywhere}
+.copiar-remetente button{border:0;border-radius:12px;padding:13px 20px;font-weight:700;
+  background:var(--carimbo);color:#fff;transition:filter .15s ease}
+.copiar-remetente button:hover{filter:brightness(1.08)}
+:root[data-tema="escuro"] .copiar-remetente button{background:#1f6a3d}
+@media (prefers-color-scheme:dark){:root:not([data-tema="claro"]) .copiar-remetente button{background:#1f6a3d}}
+@media(max-width:560px){.copiar-remetente{margin-left:0}.copiar-remetente button{width:100%}}
+.botao-salvar{width:100%;text-align:center;padding:16px;font-size:16px;
+  background:var(--carimbo);color:#fff;border:0}
+:root[data-tema="escuro"] .botao-salvar{background:#1f6a3d}
+@media (prefers-color-scheme:dark){:root:not([data-tema="claro"]) .botao-salvar{background:#1f6a3d}}
+.botao-salvar:disabled{opacity:.65;cursor:wait;transform:none}
+
+/* celular sem estouro lateral */
+@media(max-width:900px){
+  .acervo-layout>*{min-width:0;max-width:100%}
+  .acervo-principal>*{min-width:0;max-width:100%}
+  .separadores,.filtros-grade,.filtro-campo{min-width:0;max-width:100%}
+  .filtro-campo select,.filtro-campo input{width:100%;min-width:0}
+  .grade{min-width:0}
+}
+@media(max-width:560px){
+  .marca .nome{display:none}
+  .topo-inner{gap:2px}
+  .topo nav a{padding:8px 6px;font-size:13px}
+  .topo .botao-conta{padding:7px 10px}
+}
 </style>
 </head>
 <body>
@@ -845,7 +920,7 @@ main .respiro{padding-bottom:88px}
       <div>
         <p class="sobrelinha">Biblioteca digital</p>
         <h1>Livros que atravessaram <em>séculos</em>, a uma busca de distância.</h1>
-        <p class="lede">Machado de Assis, Eça de Queiroz, Camões, Lima Barreto. A UnLibrary reúne clássicos em português de hoje num acervo só, cada livro com sua página, sua história e a sua estante pessoal do lado.</p>
+        <p class="lede">Machado de Assis, Eça de Queiroz, Camões, Lima Barreto. A UnLibrary reúne esses clássicos num acervo só, com a escrita atualizada pra leitura fluir: cada livro com sua página, sua história e a sua estante pessoal do lado.</p>
         <div class="hero-busca">
           <form id="form-busca-hero" role="search">
             <label for="campo-hero" style="position:absolute;left:-9999px">Buscar por título ou autor</label>
@@ -863,7 +938,7 @@ main .respiro{padding-bottom:88px}
           <a class="botao-principal" href="#/acervo">Entrar no acervo</a>
           <a class="link-quieto" href="#/criar-conta">Criar conta grátis</a>
         </div>
-        <p class="hero-meta"><strong id="contador-hero">—</strong> clássicos em português de hoje · EPUB, PDF e Kindle</p>
+        <p class="hero-meta"><strong id="contador-hero">—</strong> clássicos pra ler sem travar · EPUB, PDF e Kindle</p>
       </div>
       <div class="leque" aria-hidden="true">
         <figure class="c1"><img src="/edicoes/memorias-postumas-de-bras-cubas-capa.jpg" alt="" loading="eager"></figure>
@@ -910,7 +985,7 @@ main .respiro{padding-bottom:88px}
 
     <section class="secao" style="padding-top:0">
       <p class="sobrelinha">A coleção</p>
-      <h2>Clássicos em <em>português de hoje</em>.</h2>
+      <h2>Escrita antiga, <em>leitura leve</em>.</h2>
       <div class="colecao-grade">
         <article class="colecao-cartao">
           <h3><span id="contador-colecao">22</span> clássicos e crescendo</h3>
@@ -938,7 +1013,7 @@ main .respiro{padding-bottom:88px}
     <div class="cabeca-pagina">
       <p class="sobrelinha">Acervo</p>
       <h1>Procure um <em>livro</em>.</h1>
-      <p>Todos os livros da coleção, em português de hoje. Procure por título ou autor.</p>
+      <p>Todos os livros da coleção, com a ortografia atualizada. Procure por título ou autor.</p>
     </div>
 
     <div class="acervo-layout">
@@ -1036,7 +1111,7 @@ main .respiro{padding-bottom:88px}
 <footer>
   <div class="envoltura linha-rodape">
     <span class="marca-rodape"><em>Un</em>Library</span>
-    <span>Clássicos em português de hoje · sua estante fica só no seu navegador</span>
+    <span>Os clássicos, sem ortografia antiga no caminho · sua estante fica só no seu navegador</span>
     <nav aria-label="Rodapé">
       <a href="#/">Início</a>
       <a href="#/acervo">Acervo</a>
@@ -1239,7 +1314,7 @@ function desenharAcervo() {
   $("#titulo-secao").textContent = FILTROS.termo ? "“" + FILTROS.termo + "”"
     : ativos.length ? "Na prateleira separada" : "A coleção inteira";
   $("#meta-secao").textContent = livros.length + " de " + CATALOGO.length +
-    " clássicos em português de hoje";
+    " clássicos pra ler sem travar";
   $("#resumo-filtros").textContent = ativos.length
     ? "Separando por: " + ativos.join(" · ") : CATALOGO.length + " livros · " +
       new Set(CATALOGO.map(l => l.autor)).size + " autores · " +
@@ -1355,7 +1430,7 @@ function desenharLivro(slug) {
     ["Tipo", l.genero], ["Autor", l.autor], ["Publicação original", l.ano],
     ["Nível de leitura", l.nivel], ["Idade sugerida", l.idade],
     ["Indicado para", l.indicado], ["Tempo de leitura", tempoTexto(tempoLeitura(l))],
-    ["Edição", "Português de hoje, ortografia atual"],
+    ["Edição", "Ortografia atual, vocabulário atualizado"],
   ].filter(([, v]) => v).map(([k, v]) =>
     "<div><dt>" + escapar(k) + "</dt><dd>" + escapar(v) + "</dd></div>").join("");
   caixa.innerHTML =
@@ -1436,7 +1511,7 @@ function aplicarRota() {
   document.querySelectorAll("[data-rota]").forEach(a =>
     a.setAttribute("aria-current", a.dataset.rota === rotaAtual ? "page" : "false"));
   if (rotaAtual === "conta") document.title = (sessao ? "Minha conta" : abaContaInicial === "criar" ? "Criar conta" : "Entrar") + " · UnLibrary";
-  else if (rotaAtual !== "livro") document.title = "UnLibrary — clássicos em português de hoje";
+  else if (rotaAtual !== "livro") document.title = "UnLibrary — os clássicos, sem ortografia antiga no caminho";
   if (rotaAtual === "estante") mostrarEstante();
   if (rotaAtual === "livro") desenharLivro(decodeURIComponent(partes[1] || ""));
   if (rotaAtual === "conta") desenharConta();
@@ -1518,6 +1593,36 @@ const guardarSessao = s => {
   } catch {}
   desenharContaNav();
 };
+async function renovarSessao() {
+  if (!sessao || !sessao.refresh_token) return false;
+  try {
+    const r = await fetch(SUPA_URL + "/auth/v1/token?grant_type=refresh_token", {
+      method: "POST",
+      headers: { apikey: SUPA_KEY, "Content-Type": "application/json" },
+      body: JSON.stringify({ refresh_token: sessao.refresh_token }),
+    });
+    if (!r.ok) return false;
+    guardarSessao(await r.json());
+    return true;
+  } catch { return false; }
+}
+async function garantirSessao() {
+  if (!sessao) return false;
+  const vence = (sessao.expires_at || 0) * 1000;
+  if (vence && vence > Date.now() + 60000) return true;
+  if (await renovarSessao()) return true;
+  guardarSessao(null);
+  return false;
+}
+async function fetchAutenticado(url, opcoes) {
+  await garantirSessao();
+  const montar = () => fetch(url, { ...(opcoes || {}),
+    headers: { apikey: SUPA_KEY, Authorization: "Bearer " + (sessao ? sessao.access_token : ""),
+      ...((opcoes || {}).headers || {}) } });
+  let r = await montar();
+  if (r.status === 401 && sessao && await renovarSessao()) r = await montar();
+  return r;
+}
 async function authFetch(caminho, corpo, metodo) {
   let r;
   try {
@@ -1544,8 +1649,7 @@ async function authFetch(caminho, corpo, metodo) {
 async function sincronizarEstante() {
   if (!sessao) return;
   try {
-    const r = await fetch(SUPA_URL + "/rest/v1/estante_usuario?select=slug", {
-      headers: { apikey: SUPA_KEY, Authorization: "Bearer " + sessao.access_token } });
+    const r = await fetchAutenticado(SUPA_URL + "/rest/v1/estante_usuario?select=slug");
     if (!r.ok) return;
     const remota = (await r.json()).map(x => x.slug);
     const local = lerEstante();
@@ -1553,10 +1657,9 @@ async function sincronizarEstante() {
     salvarEstante(uniao); atualizarContador();
     const faltam = uniao.filter(s => !remota.includes(s));
     if (faltam.length) {
-      await fetch(SUPA_URL + "/rest/v1/estante_usuario", {
+      await fetchAutenticado(SUPA_URL + "/rest/v1/estante_usuario", {
         method: "POST",
-        headers: { apikey: SUPA_KEY, Authorization: "Bearer " + sessao.access_token,
-          "Content-Type": "application/json", Prefer: "resolution=ignore-duplicates" },
+        headers: { "Content-Type": "application/json", Prefer: "resolution=ignore-duplicates" },
         body: JSON.stringify(faltam.map(slug => ({ user_id: sessao.user.id, slug }))),
       });
     }
@@ -1568,10 +1671,9 @@ alternarEstante = function (slug) {
   if (sessao) {
     const url = SUPA_URL + "/rest/v1/estante_usuario" +
       (agora ? "" : "?user_id=eq." + sessao.user.id + "&slug=eq." + encodeURIComponent(slug));
-    fetch(url, {
+    fetchAutenticado(url, {
       method: agora ? "POST" : "DELETE",
-      headers: { apikey: SUPA_KEY, Authorization: "Bearer " + sessao.access_token,
-        "Content-Type": "application/json", Prefer: "resolution=ignore-duplicates" },
+      headers: { "Content-Type": "application/json", Prefer: "resolution=ignore-duplicates" },
       body: agora ? JSON.stringify({ user_id: sessao.user.id, slug }) : undefined,
     }).catch(() => {});
   }
@@ -1587,6 +1689,7 @@ function desenharContaNav() {
   if (criar) criar.style.display = sessao ? "none" : "";
 }
 async function desenharConta() {
+  await garantirSessao();
   const caixa = $("#conteudo-conta");
   const cabeca = $("#cabeca-conta");
   if (cabeca) cabeca.innerHTML = sessao
@@ -1599,7 +1702,7 @@ async function desenharConta() {
       '<h2>Os clássicos, <em>na sua estante</em>.</h2>' +
       '<ul><li>Estante sincronizada em qualquer aparelho</li>' +
       '<li>EPUB direto no seu Kindle, com um toque</li>' +
-      '<li><span id="conta-total">' + (CATALOGO.length || "—") + '</span> clássicos em português de hoje</li></ul>' +
+      '<li><span id="conta-total">' + (CATALOGO.length || "—") + '</span> clássicos pra ler sem travar</li></ul>' +
       '<div class="conta-capas" aria-hidden="true">' +
       '<img src="/edicoes/memorias-postumas-de-bras-cubas-capa.jpg" alt="">' +
       '<img src="/edicoes/dom-casmurro-capa.jpg" alt="">' +
@@ -1737,34 +1840,38 @@ async function desenharConta() {
   }
   let perfil = {};
   try {
-    const r = await fetch(SUPA_URL + "/rest/v1/perfis?select=*&id=eq." + sessao.user.id, {
-      headers: { apikey: SUPA_KEY, Authorization: "Bearer " + sessao.access_token } });
+    const r = await fetchAutenticado(SUPA_URL + "/rest/v1/perfis?select=*&id=eq." + sessao.user.id);
     if (r.ok) perfil = (await r.json())[0] || {};
   } catch {}
   const nome = perfil.nome || (sessao.user.user_metadata || {}).nome || "";
   caixa.innerHTML =
     '<section class="conta-cartao conta-perfil">' +
+    '<p class="sobrelinha-conta">Minha conta</p>' +
     "<h2>Olá" + (nome ? ", " + escapar(nome.split(" ")[0]) : "") + ".</h2>" +
     '<p class="conta-nota">' + escapar(sessao.user.email) + " · " +
-      lerEstante().length + " livro(s) na estante</p>" +
+      lerEstante().length + " livro(s) na sua estante</p>" +
     '<form id="form-perfil">' +
-    '<label>Nome<input name="nome" value="' + escapar(nome) + '" autocomplete="name"></label>' +
+    '<label>Seu nome<input name="nome" value="' + escapar(nome) + '" autocomplete="name" placeholder="Como a gente te chama"></label>' +
     '<label>Email do seu Kindle<input name="kindle" type="email" value="' +
-      escapar(perfil.kindle_email || "") + '" placeholder="seunome@kindle.com"></label>' +
-    '<p class="conta-nota">Com o email do Kindle salvo e o nosso endereço aprovado na Amazon, ' +
-      'o EPUB chega direto na biblioteca do seu Kindle.</p>' +
-    '<div class="tutorial-kindle"><h3>Como ligar seu Kindle</h3><ol>' +
-    '<li>Abra <a href="https://www.amazon.com.br/hz/mycd/preferences/myx#/home/settings/payment" target="_blank" rel="noopener">as preferências da sua conta Amazon</a> e entre com a conta ligada ao seu Kindle.</li>' +
-    "<li>Desça até <strong>“Lista de e-mails aprovados para o envio de documentos pessoais”</strong>, toque em <strong>“Adicionar um novo endereço de e-mail”</strong> e adicione o nosso endereço de envio" +
-    (EMAIL_REMETENTE
-      ? ': <strong id="remetente">' + escapar(EMAIL_REMETENTE) + '</strong> ' +
-        '<button class="botao-link" id="copiar-remetente" type="button">copiar</button>'
-      : " (ele aparece aqui assim que o envio for ligado)") +
-    ".</li>" +
-    "<li>Na mesma página, suba até <strong>“Endereço de e-mail do Kindle”</strong>, copie o email do seu Kindle e cole no campo aqui de cima. Depois toque em Salvar.</li>" +
-    "<li>Pronto: em qualquer livro, toque em <strong>“Enviar pro meu Kindle”</strong> e o livro aparece na biblioteca do aparelho.</li>" +
+      escapar(perfil.kindle_email || "") + '" placeholder="seunome@kindle.com" autocomplete="off"></label>' +
+    '<p class="conta-nota">É pra esse endereço que o EPUB vai quando você toca em “Enviar pro meu Kindle” num livro.</p>' +
+    '<div class="tutorial-kindle">' +
+    '<h3>Ligar seu Kindle em 3 passos</h3>' +
+    '<ol class="passos-kindle">' +
+    '<li><span class="num">1</span><div><strong>Autorize nosso endereço na Amazon.</strong> ' +
+    'Abra <a href="https://www.amazon.com.br/hz/mycd/preferences/myx#/home/settings/payment" target="_blank" rel="noopener">as preferências da sua conta Amazon</a>, ' +
+    'desça até <strong>“Lista de e-mails aprovados para o envio de documentos pessoais”</strong>, ' +
+    'toque em <strong>“Adicionar um novo endereço de e-mail”</strong> e cole este endereço:</div></li>' +
+    "</ol>" +
+    '<div class="copiar-remetente"><code id="remetente">' + escapar(EMAIL_REMETENTE) + "</code>" +
+    '<button id="copiar-remetente" type="button">Copiar endereço</button></div>' +
+    '<ol class="passos-kindle">' +
+    '<li><span class="num">2</span><div><strong>Copie o email do seu Kindle.</strong> ' +
+    'Na mesma página da Amazon, suba até <strong>“Endereço de e-mail do Kindle”</strong> e copie o endereço do seu aparelho.</div></li>' +
+    '<li><span class="num">3</span><div><strong>Cole aqui em cima e salve.</strong> ' +
+    'Depois, em qualquer livro, toque em <strong>“Enviar pro meu Kindle”</strong> e ele aparece na biblioteca do aparelho.</div></li>' +
     "</ol></div>" +
-    '<button class="botao-principal" type="submit">Salvar</button>' +
+    '<button class="botao-principal botao-salvar" type="submit">Salvar</button>' +
     '<p class="conta-erro" id="erro-perfil" role="alert"></p></form>' +
     '<div class="conta-acoes"><a class="botao-secundario" href="#/estante">Minha estante</a>' +
     '<button class="botao-secundario" id="sair" type="button">Sair</button></div>' +
@@ -1772,15 +1879,27 @@ async function desenharConta() {
   $("#form-perfil").addEventListener("submit", async e => {
     e.preventDefault();
     const f = new FormData(e.target);
+    const botao = e.target.querySelector('[type="submit"]');
+    const status = $("#erro-perfil");
+    botao.disabled = true; botao.textContent = "Salvando…";
+    status.classList.remove("sucesso"); status.textContent = "";
     try {
-      await salvarPerfil({ nome: f.get("nome"), kindle_email: f.get("kindle") || null });
-      $("#erro-perfil").textContent = "Tudo salvo por aqui. ✓";
-    } catch (err) { $("#erro-perfil").textContent = traduzErroAuth(err, "perfil"); }
+      await salvarPerfil({ nome: f.get("nome"), kindle_email: (f.get("kindle") || "").trim() || null });
+      status.classList.add("sucesso");
+      status.textContent = "Tudo salvo por aqui. ✓";
+    } catch (err) { status.textContent = traduzErroAuth(err, "perfil"); }
+    botao.disabled = false; botao.textContent = "Salvar";
   });
   const copiar = $("#copiar-remetente");
   if (copiar) copiar.addEventListener("click", async () => {
-    try { await navigator.clipboard.writeText(EMAIL_REMETENTE); copiar.textContent = "copiado ✓"; }
-    catch { copiar.textContent = "não deu pra copiar, seleciona o endereço e copia"; }
+    try { await navigator.clipboard.writeText(EMAIL_REMETENTE); copiar.textContent = "Copiado ✓"; }
+    catch {
+      const faixa = document.createRange();
+      faixa.selectNodeContents($("#remetente"));
+      const selecao = getSelection(); selecao.removeAllRanges(); selecao.addRange(faixa);
+      copiar.textContent = "Selecionado: agora copia";
+    }
+    setTimeout(() => { copiar.textContent = "Copiar endereço"; }, 2600);
   });
   $("#sair").addEventListener("click", async () => {
     try { await authFetch("/auth/v1/logout", null); } catch {}
@@ -1789,13 +1908,25 @@ async function desenharConta() {
   });
 }
 async function salvarPerfil(campos) {
-  const r = await fetch(SUPA_URL + "/rest/v1/perfis", {
-    method: "POST",
-    headers: { apikey: SUPA_KEY, Authorization: "Bearer " + sessao.access_token,
-      "Content-Type": "application/json", Prefer: "resolution=merge-duplicates" },
-    body: JSON.stringify({ id: sessao.user.id, ...campos, atualizado_em: new Date().toISOString() }),
-  });
-  if (!r.ok) throw new Error("não consegui salvar agora");
+  if (!await garantirSessao()) {
+    const erro = new Error("sessão vencida"); erro.codigo = "sessao_vencida"; throw erro;
+  }
+  let r;
+  try {
+    r = await fetchAutenticado(SUPA_URL + "/rest/v1/perfis?on_conflict=id", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Prefer: "resolution=merge-duplicates" },
+      body: JSON.stringify({ id: sessao.user.id, ...campos, atualizado_em: new Date().toISOString() }),
+    });
+  } catch {
+    const erro = new Error("sem conexão com o servidor de contas"); erro.codigo = "rede"; throw erro;
+  }
+  if (!r.ok) {
+    const dados = await r.json().catch(() => ({}));
+    const erro = new Error(dados.message || dados.msg || "falha ao salvar o perfil");
+    erro.codigo = dados.code || ""; erro.status = r.status;
+    throw erro;
+  }
 }
 function traduzErroAuth(err, contexto) {
   const m = String((err && err.message) || err || "").toLowerCase();
@@ -1824,9 +1955,12 @@ function traduzErroAuth(err, contexto) {
     return "O servidor tropeçou ao mandar o email de confirmação. Sua conta pode ter sido criada mesmo assim: espera um minuto e usa “reenviar confirmação” aqui embaixo, sem criar outra conta.";
   if (codigo === "signup_disabled" || m.includes("signups not allowed"))
     return "A criação de contas está pausada neste momento. Volta daqui a pouco que a estante te espera.";
-  return "Algo não saiu como esperado por aqui (código " +
-    ((err && (err.codigo || err.status)) || "desconhecido") +
-    "). Espera um minuto e tenta de novo; se repetir, esse código ajuda a gente a investigar.";
+  if (codigo === "sessao_vencida" || m.includes("jwt expired") || m.includes("invalid jwt") ||
+      (err && err.status === 401))
+    return "Sua sessão venceu, acontece depois de um tempo. Entra de novo com seu email e senha que a gente salva na hora.";
+  if (contexto === "perfil")
+    return "Não consegui salvar agora. Confere sua internet e toca em Salvar de novo; o que você escreveu continua aqui na tela.";
+  return "Algo não saiu como esperado por aqui. Espera um minuto e tenta de novo.";
 }
 
 aplicarRota();

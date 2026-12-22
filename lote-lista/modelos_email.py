@@ -5,8 +5,8 @@
 import json
 
 def modelo(sobrelinha, titulo, destaque, corpo, botao):
-    return f'''<div style="background:#0f110e;padding:36px 16px;font-family:Arial,Helvetica,sans-serif">
-<div style="max-width:560px;margin:0 auto;background:#191c17;border:1px solid #33362c;border-radius:20px;padding:14px">
+    return f'''<div style="background:#0c1510;padding:36px 16px;font-family:Arial,Helvetica,sans-serif">
+<div style="max-width:560px;margin:0 auto;background:#14231a;border:1px solid #2a4234;border-radius:20px;padding:14px">
 <div style="border:1px solid rgba(217,164,65,.35);border-radius:14px;padding:38px 36px 34px;text-align:center">
 <div style="width:64px;height:64px;line-height:64px;border-radius:50%;background:#d9a441;color:#171408;font-family:Georgia,'Times New Roman',serif;font-style:italic;font-weight:bold;font-size:24px;text-align:center;margin:0 auto 18px">Un</div>
 <p style="margin:0 0 10px;font-family:'Courier New',monospace;font-size:11px;letter-spacing:3px;color:#d9a441;text-transform:uppercase">{sobrelinha}</p>
@@ -14,9 +14,9 @@ def modelo(sobrelinha, titulo, destaque, corpo, botao):
 <p style="margin:0;font-size:16px;line-height:1.65;color:#b3ab94">{corpo}</p>
 <p style="margin:30px 0 8px"><a href="{{{{ .ConfirmationURL }}}}" style="display:inline-block;background:#d9a441;color:#171408;text-decoration:none;font-weight:bold;font-size:16px;padding:16px 34px;border-radius:999px">{botao}</a></p>
 <p style="margin:14px 0 0;font-size:12.5px;line-height:1.6;color:#8d8570">Se o botão não abrir, copia este endereço no navegador:<br><a href="{{{{ .ConfirmationURL }}}}" style="color:#d9a441;word-break:break-all">{{{{ .ConfirmationURL }}}}</a></p>
-<p style="margin:28px 0 0;padding-top:20px;border-top:1px solid #33362c;font-size:13px;line-height:1.6;color:#8d8570">Se não foi você que pediu, ignora este email. Nada muda na sua conta.</p>
+<p style="margin:28px 0 0;padding-top:20px;border-top:1px solid #2a4234;font-size:13px;line-height:1.6;color:#8d8570">Se não foi você que pediu, ignora este email. Nada muda na sua conta.</p>
 </div></div>
-<p style="text-align:center;margin:20px 0 0;font-family:Georgia,'Times New Roman',serif;font-style:italic;font-size:14px;color:#8d8570">UnLibrary · clássicos em português de hoje</p>
+<p style="text-align:center;margin:20px 0 0;font-family:Georgia,'Times New Roman',serif;font-style:italic;font-size:14px;color:#8d8570">UnLibrary · os clássicos, sem ortografia antiga no caminho</p>
 </div>'''
 
 config = {
@@ -30,7 +30,7 @@ config = {
  "mailer_subjects_invite": "Você foi convidado pra UnLibrary",
  "mailer_templates_invite_content": modelo(
    "Um convite", "Os clássicos,", "na sua estante.",
-   "Alguém te convidou pra UnLibrary: clássicos em português de hoje, com capa nova, pra baixar em EPUB e PDF ou ler no Kindle. Aceita o convite e cria sua senha.",
+   "Alguém te convidou pra UnLibrary: clássicos com capa nova e escrita atualizada, pra baixar em EPUB e PDF ou ler no Kindle. Aceita o convite e cria sua senha.",
    "Aceitar o convite"),
  "mailer_subjects_recovery": "Senha nova pra voltar à sua estante · UnLibrary",
  "mailer_templates_recovery_content": modelo(

@@ -17,7 +17,7 @@ const TEXTOS = {
     botao: "Confirmar minha conta" },
   invite: { assunto: "Você foi convidado pra UnLibrary",
     sobrelinha: "Um convite", titulo: "Os clássicos,", destaque: "na sua estante.",
-    corpo: "Alguém te convidou pra UnLibrary: clássicos em português de hoje, com capa nova, pra baixar em EPUB e PDF ou ler no Kindle. Aceita o convite e cria sua senha.",
+    corpo: "Alguém te convidou pra UnLibrary: clássicos com capa nova e escrita atualizada, pra baixar em EPUB e PDF ou ler no Kindle. Aceita o convite e cria sua senha.",
     botao: "Aceitar o convite" },
   recovery: { assunto: "Senha nova pra voltar à sua estante · UnLibrary",
     sobrelinha: "Senha nova", titulo: "Esqueceu a senha?", destaque: "A gente resolve.",
