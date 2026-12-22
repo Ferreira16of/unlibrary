@@ -121,7 +121,7 @@ function prateleiraInicial() {
   const destaques = CATALOGO.filter(l => l.destaque);
   const lista = destaques.length ? destaques : CATALOGO.slice(0, 24);
   mostrarLivros(lista, "Prateleira de abertura",
-    CATALOGO.length + " clássicos pra ler sem travar");
+    CATALOGO.length + " livros no acervo");
 }
 function distancia(a, b) {
   if (Math.abs(a.length - b.length) > 2) return 99;
@@ -300,7 +300,7 @@ function aplicarRota() {
     p.classList.toggle("ativa", p.id === "pagina-" + rotaAtual));
   document.querySelectorAll("[data-rota]").forEach(a =>
     a.setAttribute("aria-current", a.dataset.rota === rotaAtual ? "page" : "false"));
-  if (rotaAtual !== "livro") document.title = "UnLibrary — clássicos pra ler sem travar";
+  if (rotaAtual !== "livro") document.title = "UnLibrary — os clássicos, sem ortografia antiga no caminho";
   if (rotaAtual === "estante") mostrarEstante();
   if (rotaAtual === "livro") desenharLivro(decodeURIComponent(partes[1] || ""));
   if (rotaAtual === "conta") desenharConta();

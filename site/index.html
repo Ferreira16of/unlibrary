@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>UnLibrary — clássicos a uma busca de distância</title>
-<meta name="description" content="Machado, Eça, Camões e companhia, com a ortografia atualizada pra você ler sem travar. Busque, abra cada livro e monte sua estante.">
+<meta name="description" content="Machado, Eça, Camões e companhia, com a ortografia de hoje. Busque, abra cada livro e monte sua estante.">
 <link rel="canonical" href="https://unlib.vercel.app/">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
@@ -1031,6 +1031,84 @@ html{scrollbar-width:thin;scrollbar-color:#14532d var(--fundo-2)}
   .controle-tema button{width:29px;height:27px}
   .controle-tema button svg{width:15px;height:15px}
 }
+
+/* ============================================================
+   Landing corrigida 2026-12-22: erros do print desktop.
+   Título em 5 linhas, metade direita vazia, capas tortas
+   (rotação antiga vencia por especificidade), atalhos com
+   marca-texto verde (.hero-busca button pegava os atalhos),
+   prateleira branca, botões sem hierarquia, contador miúdo.
+   ============================================================ */
+html{scroll-padding-top:84px}
+.hero .sobrelinha::after{display:none}
+.hero .sobrelinha{justify-content:flex-start}
+.hero .sobrelinha{margin-bottom:18px}
+.hero h1{line-height:1.04;text-wrap:balance;margin-bottom:20px}
+.hero .lede{line-height:1.6;text-wrap:pretty}
+.hero-busca form{border:1px solid var(--linha);padding:5px;transition:border-color .15s ease,box-shadow .15s ease}
+.hero-busca form:focus-within{border-color:var(--carimbo);
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--carimbo) 22%,transparent)}
+.hero-busca input{padding:12px 18px}
+.hero .hero-busca form>button{padding:12px 26px;flex:none}
+.hero .atalhos{margin-top:12px;align-items:center;gap:8px}
+.hero .atalhos>span{font-family:"IBM Plex Mono",monospace;font-size:11px;
+  letter-spacing:.14em;text-transform:uppercase;color:var(--texto-suave)}
+.hero .hero-busca .atalhos button{background:transparent;color:var(--texto);
+  border:1px solid var(--linha);border-radius:999px;padding:6px 13px;
+  font-size:13.5px;font-weight:600;text-decoration:none;
+  transition:border-color .15s ease,color .15s ease,background .15s ease}
+.hero .hero-busca .atalhos button:hover{border-color:var(--carimbo);
+  color:var(--carimbo);background:var(--superficie)}
+.hero-acoes{margin-top:26px;gap:12px}
+.hero-acoes .botao-principal{background:#14532d;color:#fff;padding:14px 28px}
+:root[data-tema="escuro"] .hero-acoes .botao-principal{background:#1f6a3d}
+@media (prefers-color-scheme:dark){
+  :root:not([data-tema="claro"]) .hero-acoes .botao-principal{background:#1f6a3d}}
+.hero-acoes .link-quieto{border:1px solid var(--linha);border-radius:999px;
+  padding:13px 24px;text-decoration:none;color:var(--texto);
+  transition:border-color .15s ease,color .15s ease}
+.hero-acoes .link-quieto:hover{border-color:var(--carimbo);color:var(--carimbo)}
+.hero-meta{margin-top:20px;font-family:"Archivo",sans-serif;font-size:14px}
+.hero-meta strong{color:var(--texto);font-weight:700}
+/* vitrine: ficha com as três capas retas sobre a prateleira */
+.leque{background:var(--superficie);border:1px solid var(--linha);
+  border-radius:18px;padding:56px 26px 46px;gap:22px;
+  border-bottom:1px solid var(--linha);box-shadow:var(--sombra)}
+.leque::before{content:"Na prateleira";position:absolute;top:20px;left:26px;
+  font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.22em;
+  text-transform:uppercase;color:var(--carimbo)}
+.leque::after{content:"";position:absolute;left:26px;right:26px;bottom:44px;
+  height:8px;background:#123524;border-radius:2px}
+.leque figure.c1,.leque figure.c2,.leque figure.c3{transform:none}
+.leque figure{max-width:none}
+.leque figure.c2{flex:1.08}
+.leque img{border-radius:4px 4px 0 0}
+.leque figcaption{bottom:16px}
+.faixa-autores{margin-top:0}
+.controle-tema{border-radius:999px}
+.controle-tema button{border-radius:999px}
+@media(min-width:901px){
+  .hero{grid-template-columns:minmax(0,.98fr) minmax(0,1.02fr);
+    gap:56px;align-items:center;padding:56px 0 64px}
+  .hero h1{font-size:clamp(46px,4vw,58px);max-width:15ch}
+  .hero .lede{font-size:18px;max-width:47ch;margin-bottom:28px}
+  .hero-busca{max-width:560px}
+}
+@media(max-width:900px){
+  .hero{padding:40px 0 48px}
+  .leque{margin-top:36px;padding:52px 18px 44px;gap:14px}
+  .leque::before{left:18px}
+  .leque::after{left:18px;right:18px;bottom:42px}
+  .leque figcaption{bottom:14px}
+}
+@media(max-width:560px){
+  .hero h1{font-size:42px}
+  .hero .lede{font-size:17px;margin-bottom:24px}
+  .hero-acoes .botao-principal,.hero-acoes .link-quieto{
+    flex:1;text-align:center;padding-left:12px;padding-right:12px}
+  .hero-busca input{padding:12px 14px}
+  .hero .hero-busca form>button{padding:12px 20px}
+}
 </style>
 </head>
 <body>
@@ -1069,11 +1147,11 @@ html{scrollbar-width:thin;scrollbar-color:#14532d var(--fundo-2)}
       <div>
         <p class="sobrelinha">Biblioteca digital</p>
         <h1>Livros que atravessaram <em>séculos</em>, a uma busca de distância.</h1>
-        <p class="lede">Machado de Assis, Eça de Queiroz, Camões, Lima Barreto. A UnLibrary reúne esses clássicos num acervo só, com a escrita atualizada pra leitura fluir: cada livro com sua página, sua história e a sua estante pessoal do lado.</p>
+        <p class="lede">Machado de Assis, Eça de Queiroz, Camões e Lima Barreto num acervo só, com a escrita de hoje. Cada livro tem página própria, história e lugar na sua estante.</p>
         <div class="hero-busca">
           <form id="form-busca-hero" role="search">
             <label for="campo-hero" style="position:absolute;left:-9999px">Buscar por título ou autor</label>
-            <input type="search" id="campo-hero" placeholder="Dom Casmurro, Os Maias, Iracema…" autocomplete="off">
+            <input type="search" id="campo-hero" placeholder="Busque título ou autor…" autocomplete="off">
             <button type="submit">Buscar</button>
           </form>
           <div class="atalhos">
@@ -1087,7 +1165,7 @@ html{scrollbar-width:thin;scrollbar-color:#14532d var(--fundo-2)}
           <a class="botao-principal" href="#/acervo">Entrar no acervo</a>
           <a class="link-quieto" href="#/criar-conta">Criar conta grátis</a>
         </div>
-        <p class="hero-meta"><strong id="contador-hero">—</strong> clássicos pra ler sem travar · EPUB, PDF e Kindle</p>
+        <p class="hero-meta"><strong id="contador-hero">—</strong> livros no acervo · EPUB e PDF</p>
       </div>
       <div class="leque" aria-hidden="true">
         <figure class="c1"><img src="/edicoes/memorias-postumas-de-bras-cubas-capa.jpg" alt="" loading="eager"></figure>
@@ -1461,7 +1539,7 @@ function desenharAcervo() {
   $("#titulo-secao").textContent = FILTROS.termo ? "“" + FILTROS.termo + "”"
     : ativos.length ? "Na prateleira separada" : "A coleção inteira";
   $("#meta-secao").textContent = livros.length + " de " + CATALOGO.length +
-    " clássicos pra ler sem travar";
+    " livros no acervo";
   $("#resumo-filtros").textContent = ativos.length
     ? ativos.join(" · ") : CATALOGO.length + " livros · " +
       new Set(CATALOGO.map(l => l.autor)).size + " autores";
@@ -1855,7 +1933,7 @@ async function desenharConta() {
       '<h2>Os clássicos, <em>na sua estante</em>.</h2>' +
       '<ul><li>Estante sincronizada em qualquer aparelho</li>' +
       '<li>Email do seu Kindle salvo na conta</li>' +
-      '<li><span id="conta-total">' + (CATALOGO.length || "—") + '</span> clássicos pra ler sem travar</li></ul>' +
+      '<li><span id="conta-total">' + (CATALOGO.length || "—") + '</span> livros no acervo</li></ul>' +
       '<div class="conta-capas" aria-hidden="true">' +
       '<img src="/edicoes/memorias-postumas-de-bras-cubas-capa.jpg" alt="">' +
       '<img src="/edicoes/dom-casmurro-capa.jpg" alt="">' +

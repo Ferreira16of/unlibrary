@@ -53,6 +53,6 @@ for l in cat:
     y+=52*S
     for linha in quebrar("“"+cit+"”",fonte(24*S),largura_texto,d)[:3]:
         d.text((cx,y),linha,font=fonte(24*S),fill=(90,78,58),anchor="mm"); y+=34*S
-    d.text((cx,ry1-42*S),"UnLibrary · pra ler sem travar",font=fonte(22*S),fill=(110,92,60),anchor="mm")
+    d.text((cx,ry1-42*S),"UnLibrary · unlib.vercel.app",font=fonte(22*S),fill=(110,92,60),anchor="mm")
     im.resize((1200,630),Image.LANCZOS).save(destino,quality=88)
 print(len(cat),"OGs geradas")
