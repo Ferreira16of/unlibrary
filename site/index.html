@@ -897,11 +897,22 @@ button:disabled{opacity:.58;cursor:wait;transform:none!important;box-shadow:none
 .temas,.personagens{display:grid;grid-template-columns:1fr 1fr;gap:0 52px}
 .tema,.personagem{padding:24px 0;border-top:1px solid var(--linha)}
 .tema:nth-child(-n+2),.personagem:nth-child(-n+2){border-top:0;padding-top:2px}
+.tema:last-child:nth-child(odd):not(:first-child),.personagem:last-child:nth-child(odd):not(:first-child){position:relative;border-top:0}
+.tema:last-child:nth-child(odd):not(:first-child)::before,.personagem:last-child:nth-child(odd):not(:first-child)::before{
+  content:"";position:absolute;top:0;left:0;width:calc(200% + 52px);box-sizing:border-box;
+  border-top:1px solid var(--linha);
+}
+@media(max-width:900px){
+  .tema:last-child:nth-child(odd):not(:first-child),.personagem:last-child:nth-child(odd):not(:first-child){border-top:1px solid var(--linha)}
+  .tema:last-child:nth-child(odd):not(:first-child)::before,.personagem:last-child:nth-child(odd):not(:first-child)::before{display:none}
+}
 .tema h3,.personagem h3{font-size:22px;line-height:1.2;margin:0 0 9px}
 .tema p,.personagem p{color:var(--texto-suave);line-height:1.68;margin:0}
 .personagem .papel{color:var(--verde);font-size:13px;font-weight:750;letter-spacing:.04em;text-transform:uppercase;margin-bottom:9px}
 .faq{border-top:1px solid var(--linha)}
-.faq:last-of-type{border-bottom:1px solid var(--linha)}
+/* sem border-bottom no último item: quem fecha a lista é a
+   divisória da seção seguinte, senão sobra uma régua órfã
+   flutuando entre o FAQ e "Avaliações e comentários" */
 .faq summary{
   position:relative;cursor:pointer;list-style:none;padding:21px 48px 21px 0;
   font-family:"Fraunces",serif;font-size:19px;font-weight:750;line-height:1.35;
