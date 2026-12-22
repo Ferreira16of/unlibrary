@@ -1112,7 +1112,7 @@ html{scrollbar-width:thin;scrollbar-color:#14532d var(--fundo-2)}
     <section class="secao">
       <p class="sobrelinha">Como funciona</p>
       <h2>Da busca à leitura em <em>três movimentos</em>.</h2>
-      <p class="intro">Sem cadastro, sem fila, sem formulário. Você procura, abre o livro e decide o que fica na sua estante.</p>
+      <p class="intro">Procure pelo título ou pelo autor, abra a página do livro e baixe em EPUB ou PDF. A conta serve pra guardar sua estante e o email do seu Kindle.</p>
       <div class="passos">
         <article class="passo">
           <span class="num">1</span>
@@ -1141,8 +1141,8 @@ html{scrollbar-width:thin;scrollbar-color:#14532d var(--fundo-2)}
           <p>Machado, Eça, Alencar, Lima Barreto, Camilo e companhia: capa nova e texto atualizado para a ortografia de agora, sem apagar a voz de cada autor.</p>
         </article>
         <article class="colecao-cartao">
-          <h3>Para ler no seu ritmo</h3>
-          <p>Leia em EPUB ou PDF, guarde na sua estante e volte quando quiser. Sem cadastro, sem fila, sem formulário.</p>
+          <h3>EPUB, PDF e sua estante</h3>
+          <p>Baixe o livro em EPUB ou PDF. Com conta, sua estante e o email do seu Kindle ficam salvos pra próxima visita.</p>
         </article>
       </div>
     </section>
@@ -1250,7 +1250,7 @@ html{scrollbar-width:thin;scrollbar-color:#14532d var(--fundo-2)}
     <div class="cabeca-pagina" id="cabeca-conta">
       <p class="sobrelinha">Conta</p>
       <h1>Sua <em>conta</em>.</h1>
-      <p>Estante em qualquer aparelho e EPUB direto no seu Kindle.</p>
+      <p>Sua estante salva na conta e o email do seu Kindle guardado.</p>
     </div>
     <div id="conteudo-conta" aria-live="polite"></div>
   </main>
@@ -1599,7 +1599,7 @@ function desenharLivro(slug) {
             (guardado ? "★ Na sua estante" : "Guardar na estante") + "</button>" +
           '<button class="botao-secundario" id="enviar-kindle" type="button">Enviar pro meu Kindle</button>' +
         "</div>" +
-        '<p class="livro-nota">EPUB para Kindle e leitores digitais · PDF para ler ou imprimir · sem cadastro</p>' +
+        '<p class="livro-nota">EPUB para Kindle e leitores digitais · PDF para ler ou imprimir</p>' +
         ((l.nivel || l.idade)
           ? '<p class="livro-indicacao">' +
             [l.nivel ? '<span class="selo">Leitura <strong>' + escapar(l.nivel.toLowerCase()) + "</strong></span>" : "",
@@ -1846,7 +1846,7 @@ async function desenharConta() {
   const caixa = $("#conteudo-conta");
   const cabeca = $("#cabeca-conta");
   if (cabeca) cabeca.innerHTML = sessao
-    ? '<p class="sobrelinha">Conta</p><h1>Sua <em>conta</em>.</h1><p>Estante em qualquer aparelho e EPUB direto no seu Kindle.</p>'
+    ? '<p class="sobrelinha">Conta</p><h1>Sua <em>conta</em>.</h1><p>Sua estante salva na conta e o email do seu Kindle guardado.</p>'
     : "";
   if (!sessao) {
     caixa.innerHTML =
@@ -1854,7 +1854,7 @@ async function desenharConta() {
       '<aside class="conta-vitrine"><p class="sobrelinha">Sua biblioteca</p>' +
       '<h2>Os clássicos, <em>na sua estante</em>.</h2>' +
       '<ul><li>Estante sincronizada em qualquer aparelho</li>' +
-      '<li>EPUB direto no seu Kindle, com um toque</li>' +
+      '<li>Email do seu Kindle salvo na conta</li>' +
       '<li><span id="conta-total">' + (CATALOGO.length || "—") + '</span> clássicos pra ler sem travar</li></ul>' +
       '<div class="conta-capas" aria-hidden="true">' +
       '<img src="/edicoes/memorias-postumas-de-bras-cubas-capa.jpg" alt="">' +
@@ -2023,7 +2023,7 @@ async function desenharConta() {
     '<li><span class="num">2</span><div><strong class="passo-titulo">Copie o email do seu Kindle</strong><p>' +
     'Na mesma página da Amazon, suba até <strong>“Endereço de e-mail do Kindle”</strong> e copie o endereço do seu aparelho.</p></div></li>' +
     '<li><span class="num">3</span><div><strong class="passo-titulo">Cole aqui em cima e salve</strong><p>' +
-    'Depois, em qualquer livro, toque em <strong>“Enviar pro meu Kindle”</strong> e ele aparece na biblioteca do aparelho.</p></div></li>' +
+    'Depois, em qualquer livro, toque em <strong>“Enviar pro meu Kindle”</strong>. Se o envio direto ainda não estiver liberado, baixe o EPUB na página do livro.</p></div></li>' +
     "</ol></div>" +
     '<button class="botao-principal botao-salvar" type="submit">Salvar</button>' +
     '<p class="conta-erro" id="erro-perfil" role="alert"></p></form>' +
