@@ -53,10 +53,18 @@ self.addEventListener("fetch", evento => {
   }
 
   if (pedido.mode === "navigate") {
+    /* rede rapida: pagina fresca. Rede lenta: cache na hora e
+       atualiza por tras, sem deixar a pessoa olhando tela branca. */
     evento.respondWith(
-      fetch(pedido)
-        .then(resposta => guardar(pedido, resposta))
-        .catch(() => caches.match("/"))
+      caches.match("/").then(cacheado => {
+        const rede = fetch(pedido)
+          .then(resposta => guardar(pedido, resposta))
+          .catch(() => cacheado);
+        if (!cacheado) return rede;
+        const espera = new Promise(resolve =>
+          setTimeout(() => resolve(cacheado), 800));
+        return Promise.race([rede, espera]);
+      })
     );
     return;
   }
@@ -84,4 +92,47 @@ self.addEventListener("fetch", evento => {
       )
     );
   }
+});
+
+
+/* ---------- avisos com o app fechado (Web Push) ---------- */
+self.addEventListener("push", evento => {
+  let dados = {};
+  try { dados = evento.data ? evento.data.json() : {}; } catch {}
+  const titulo = dados.titulo || "UnLibrary";
+  const opcoes = {
+    body: dados.corpo || "Tem novidade na sua estante.",
+    icon: "/icon-192.png",
+    badge: "/icon-192.png",
+    tag: dados.tag || "unlibrary",
+    data: { url: dados.url || "/" },
+  };
+  evento.waitUntil(self.registration.showNotification(titulo, opcoes));
+});
+
+self.addEventListener("notificationclick", evento => {
+  evento.notification.close();
+  const destino = (evento.notification.data &&
+    evento.notification.data.url) || "/";
+  evento.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true })
+      .then(janelas => {
+        for (const janela of janelas) {
+          if ("focus" in janela) {
+            janela.navigate(destino).catch(() => {});
+            return janela.focus();
+          }
+        }
+        return self.clients.openWindow(destino);
+      })
+  );
+});
+
+self.addEventListener("pushsubscriptionchange", evento => {
+  /* a assinatura trocou: avisa as janelas abertas pra reassinar */
+  evento.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true })
+      .then(janelas => janelas.forEach(j =>
+        j.postMessage({ tipo: "push-assinatura-trocou" })))
+  );
 });

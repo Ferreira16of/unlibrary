@@ -32,6 +32,7 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://covers.openlibrary.org">
+<link rel="preconnect" href="https://ysfpkfqoxuzykftohzpg.supabase.co" crossorigin>
 <link rel="preload" href="/catalogo-leve.json" as="fetch" crossorigin>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;0,9..144,900;1,9..144,500;1,9..144,700&family=Archivo:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -75,7 +76,7 @@
   }
 }
 *{box-sizing:border-box}
-html{scroll-behavior:smooth;scroll-padding-top:92px}
+html{scroll-behavior:smooth;scroll-padding-top:92px;overflow-x:clip}
 body{
   margin:0;background:var(--fundo);color:var(--texto);overflow-x:clip;
   font-family:"Archivo",system-ui,-apple-system,sans-serif;line-height:1.55;
@@ -1044,7 +1045,7 @@ button:disabled{opacity:.58;cursor:wait;transform:none!important;box-shadow:none
 .conta-acoes{display:flex;flex-wrap:wrap;gap:11px;margin-top:28px}
 
 /* conta logada */
-.conta-leitor{display:grid;grid-template-columns:350px minmax(0,1fr);gap:28px;align-items:start;max-width:1160px;margin-inline:auto}
+.conta-leitor{overflow-x:clip;display:grid;grid-template-columns:350px minmax(0,1fr);gap:28px;align-items:start;max-width:1160px;margin-inline:auto}
 .ficha-leitor{
   position:sticky;top:100px;padding:38px;border-radius:26px;background:var(--verde-profundo);color:#fffdf7;
   overflow:hidden;
@@ -2547,7 +2548,7 @@ footer{background:var(--verde-profundo);color:#fffdf7;margin-top:0}
 .clube-datas li{border:1px solid rgba(255,253,247,.32);border-radius:14px;padding:10px 14px;font-size:14px;line-height:1.45}
 .clube-datas strong{display:block;font-family:"IBM Plex Mono",monospace;font-size:10.5px;font-weight:500;
   letter-spacing:.16em;text-transform:uppercase;color:#a8dcb8;margin-bottom:2px}
-.clube-hero-acoes{display:flex;flex-wrap:wrap;gap:12px}
+.clube-hero-acoes{display:flex;flex-wrap:wrap;gap:12px;grid-column:1/-1}
 .clube-hero .botao-principal{background:#fffdf7;color:#0c2d1b}
 .clube-hero .botao-principal:hover{background:#a8dcb8;color:#0c2d1b}
 .clube-hero .botao-secundario{color:#fffdf7;border-color:rgba(255,253,247,.45)}
@@ -2639,6 +2640,88 @@ footer{background:var(--verde-profundo);color:#fffdf7;margin-top:0}
   .clube-hero-acoes .botao-principal,.clube-hero-acoes .botao-secundario{flex:1 1 100%}
   .autores-seguidos-lista .qtd{display:none}
 }
+
+
+/* ---------- carregamento das rotas da comunidade: forma final, sem salto ---------- */
+.sk{position:relative;overflow:hidden;background:var(--superficie-2);border:1px solid var(--linha);border-radius:12px}
+.sk::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,color-mix(in srgb,var(--verde-suave) 55%,transparent) 50%,transparent 70%);background-size:220% 100%;animation:brilho 1.4s ease-in-out infinite}
+.sk-linha{height:14px;border-radius:99px;border:0;margin-top:12px}
+.sk-linha.curta{width:55%}
+.sk-linha.titulo{height:26px;width:62%;margin-top:0}
+.sk-grade-listas{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:22px}
+.sk-cartao-lista{padding:20px;border:1px solid var(--linha);border-radius:20px;background:var(--superficie)}
+.sk-cartao-lista .sk-capas{height:96px;margin-bottom:18px}
+.sk-linhas .sk-linha{margin-top:14px}
+.sk-mensagem{display:flex;gap:14px;padding:16px 4px;border-bottom:1px solid var(--linha)}
+.sk-mensagem .sk-avatar{width:42px;height:42px;border-radius:50%;flex:0 0 auto}
+.sk-mensagem .sk-corpo{flex:1;min-width:0}
+.sk-ficha{display:grid;grid-template-columns:96px minmax(0,1fr);gap:24px;align-items:center}
+.sk-ficha .sk-avatar{width:96px;height:96px;border-radius:50%}
+.sk-topo-lista .sk-linha.titulo{height:44px;width:min(560px,86%)}
+.conteudo-entra{animation:conteudoEntra .45s cubic-bezier(.22,1,.36,1)}
+@keyframes conteudoEntra{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){
+  .sk::after{animation:none}
+  .conteudo-entra{animation:none}
+}
+@media(max-width:640px){.sk-grade-listas{grid-template-columns:1fr}.sk-ficha{grid-template-columns:72px minmax(0,1fr);gap:18px}.sk-ficha .sk-avatar{width:72px;height:72px}}
+
+/* ---------- clube: entrada com hierarquia, sem despejar tudo ---------- */
+.clube-entrada{margin-bottom:34px}
+.clube-passos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:22px 0 0;padding:0;list-style:none}
+.clube-passos li{border:1px solid var(--linha);border-radius:16px;background:var(--superficie);padding:16px 18px}
+.clube-passos .num{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.14em;color:var(--verde);display:block;margin-bottom:8px}
+.clube-passos strong{display:block;font-size:16px;margin-bottom:4px}
+.clube-passos p{margin:0;color:var(--texto-suave);font-size:14.5px;line-height:1.55}
+.clube-detalhes{border:1px solid var(--linha);border-radius:16px;background:var(--superficie);padding:4px 20px;margin-top:16px}
+.clube-detalhes summary{cursor:pointer;font-weight:700;padding:14px 0;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.clube-detalhes summary::-webkit-details-marker{display:none}
+.clube-detalhes summary::after{content:"▾";color:var(--verde);transition:transform .25s ease}
+.clube-detalhes[open] summary::after{transform:rotate(180deg)}
+.clube-detalhes .clube-regras{margin:0 0 16px}
+.clube-acao-principal{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.clube-acao-principal .sk{height:52px;width:210px;border-radius:99px}
+@media(max-width:760px){
+  .clube-passos{grid-template-columns:1fr;gap:10px}
+  .clube-passos li{padding:14px 16px}
+  .clube-hero{grid-template-columns:118px minmax(0,1fr);gap:18px;align-items:start}
+  .clube-hero-capa{width:118px;margin:0}
+  .clube-hero h1{font-size:32px}
+  .clube-hero .citacao-clube{display:none}
+  .clube-datas{grid-column:1/-1}
+  .clube-hero>div{min-width:0}
+  .clube-hero-acoes{display:grid;grid-template-columns:1fr}
+  .clube-hero-acoes .botao-principal,.clube-hero-acoes .botao-secundario{width:100%;min-width:0;text-align:center}
+  .clube-acao-principal{display:block}
+  .clube-acao-principal button{width:100%}
+}
+@media(prefers-reduced-motion:reduce){.clube-detalhes summary::after{transition:none}}
+
+
+/* ---------- conta: distribuição com hierarquia ---------- */
+.conta-nav{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 30px;position:sticky;top:76px;z-index:5;
+  padding:10px;background:color-mix(in srgb,var(--superficie) 92%,transparent);
+  border:1px solid var(--linha);border-radius:99px;backdrop-filter:blur(8px)}
+.conta-nav button{border:0;background:none;cursor:pointer;font-family:inherit;padding:9px 16px;border-radius:99px;font-weight:700;font-size:14.5px;
+  color:var(--texto-suave);text-decoration:none;transition:background .16s ease,color .16s ease}
+.conta-nav button:hover{background:var(--verde-suave);color:var(--verde)}
+.conta-grupo{scroll-margin-top:150px}
+.conta-grupo-titulo{font-family:"IBM Plex Mono",monospace;font-size:11.5px;letter-spacing:.16em;
+  text-transform:uppercase;color:var(--verde);margin:44px 0 6px}
+.conta-grupo:first-of-type .conta-grupo-titulo{margin-top:0}
+.conta-grupo-intro{color:var(--texto-suave);line-height:1.6;margin:0 0 26px;max-width:62ch}
+.conta-detalhes details.conta-recolhivel{border:1px solid var(--linha);border-radius:18px;
+  background:var(--superficie);padding:4px 22px;margin-bottom:34px}
+.conta-detalhes details.conta-recolhivel>summary{cursor:pointer;font-family:"Fraunces",serif;
+  font-size:24px;font-weight:700;padding:18px 0;list-style:none;display:flex;
+  justify-content:space-between;align-items:center;gap:12px}
+.conta-detalhes details.conta-recolhivel>summary::-webkit-details-marker{display:none}
+.conta-detalhes details.conta-recolhivel>summary::after{content:"▾";color:var(--verde);
+  font-family:"Archivo",sans-serif;transition:transform .25s ease}
+.conta-detalhes details.conta-recolhivel[open]>summary::after{transform:rotate(180deg)}
+.conta-detalhes details.conta-recolhivel .conta-bloco{border-bottom:0;margin-bottom:10px;padding-bottom:18px}
+@media(max-width:640px){.ficha-leitor::after{display:none}.conta-nav{top:64px;border-radius:22px}.conta-nav button{border:0;background:none;cursor:pointer;font-family:inherit;padding:8px 12px;font-size:13.5px}}
+@media(prefers-reduced-motion:reduce){.conta-detalhes details.conta-recolhivel>summary::after{transition:none}}
 
 </style>
 </head>
@@ -5176,7 +5259,7 @@ function desenharLivro(slug) {
         "Se não chegar, confere se <strong>unlibrary@agentmail.to</strong> está na lista de remetentes aprovados da sua conta Amazon.", "sucesso"); }
       else mostrar("O envio não saiu desta vez",
         escapar(dados.erro || "O servidor de envio respondeu com erro (" + envio.status + ").") +
-        " Baixa o arquivo aqui na página por enquanto.", "erro");
+        " Enquanto isso, baixa o arquivo aqui na página e lê do mesmo jeito.", "erro");
     } catch {
       registrarEnvioKindle(l.slug, l.titulo, "falhou");
       mostrar("Não consegui falar com o servidor", "Confere sua conexão e tenta de novo. Se preferir, baixa o arquivo aqui na página.", "erro");
@@ -7791,11 +7874,8 @@ async function enviarSelecionadosKindle(livros) {
 async function montarHistoricoEnvios() {
   const caixa = $("#historico-envios");
   if (!caixa || !sessao) return;
-  try {
-    const r = await fetchAutenticado(SUPA_URL +
-      "/rest/v1/envios_kindle?select=slug,titulo,status,criado_em&order=criado_em.desc&limit=30");
-    if (!r.ok) throw new Error("historico " + r.status);
-    const lista = await r.json();
+  const cacheHistorico = cachePegar("historico-kindle:" + sessao.user.id);
+  const pintarHistorico = lista => {
     if (!document.body.contains(caixa)) return;
     if (!Array.isArray(lista) || !lista.length) {
       caixa.innerHTML = '<p class="historico-vazio">Nenhum envio ainda. Quando você mandar um livro ' +
@@ -7815,10 +7895,20 @@ async function montarHistoricoEnvios() {
         (ok ? "Enviado" : "Não saiu") + "</span></li>";
     }).join("") + "</ul>" +
       (lista.length === 30 ? '<p class="historico-nota">Mostrando os 30 envios mais recentes.</p>' : "");
+    entrarSuave(caixa);
+  };
+  if (cacheHistorico) pintarHistorico(cacheHistorico);
+  try {
+    const r = await fetchAutenticado(SUPA_URL +
+      "/rest/v1/envios_kindle?select=slug,titulo,status,criado_em&order=criado_em.desc&limit=30");
+    if (!r.ok) throw new Error("historico " + r.status);
+    const lista = await r.json();
+    cacheGuardar("historico-kindle:" + sessao.user.id, lista);
+    pintarHistorico(lista);
   } catch {
-    if (document.body.contains(caixa)) {
+    if (!cacheHistorico && document.body.contains(caixa)) {
       caixa.innerHTML = '<p class="historico-vazio">Não consegui carregar seu histórico agora. ' +
-        "Recarrega a página daqui a pouco que ele volta.</p>";
+        "Tenta de novo daqui a pouco que ele volta.</p>";
     }
   }
 }
@@ -8030,6 +8120,14 @@ function desenharContaNav() {
   if (criar) criar.style.display = sessao ? "none" : "";
 }
 async function desenharConta() {
+  if (sessao) {
+    const caixaInicial = $("#conteudo-conta");
+    if (caixaInicial && !caixaInicial.querySelector(".conta-leitor"))
+      caixaInicial.innerHTML = '<div class="sk-ficha" aria-hidden="true">' +
+        '<div class="sk sk-avatar"></div><div>' + skLinha("titulo") +
+        skLinha("") + skLinha("curta") + "</div></div>" +
+        '<div style="margin-top:36px">' + skLinhas(4) + "</div>";
+  }
   await garantirSessao();
   const caixa = $("#conteudo-conta");
   const cabeca = $("#cabeca-conta");
@@ -8208,6 +8306,16 @@ async function desenharConta() {
     '<button class="ficha-sair" id="sair" type="button">Sair da conta</button></div>' +
     "</aside>" +
     '<section class="conta-detalhes">' +
+    '<nav class="conta-nav" aria-label="Seções da sua conta">' +
+    ["Essencial|conta-essencial","Sua leitura|conta-leitura","Comunidade|conta-comunidade",
+     "Avisos|conta-avisos","Histórico|conta-historico"]
+      .map(item => { const [rotulo, alvo] = item.split("|");
+        return '<button type="button" data-conta-ir="' + alvo + '">' + rotulo + "</button>"; })
+      .join("") + "</nav>" +
+    '<div class="conta-grupo" id="conta-essencial">' +
+    '<p class="conta-grupo-titulo">Essencial</p>' +
+    '<p class="conta-grupo-intro">Seu nome e o Kindle pra onde os livros vão. ' +
+    "É só isso que a conta precisa pra funcionar.</p>" +
     '<form id="form-perfil">' +
     '<div class="conta-bloco"><h2>Seus dados</h2>' +
     '<label>Seu nome<input name="nome" value="' + escapar(nome) + '" autocomplete="name" placeholder="Como a gente te chama"></label></div>' +
@@ -8262,15 +8370,39 @@ async function desenharConta() {
     '<p class="conta-erro" id="erro-perfil" role="alert"></p>' +
     '<button class="botao-principal botao-salvar" type="submit">Salvar</button></div>' +
     "</form>" +
+    "</div>" +
+    '<div class="conta-grupo" id="conta-leitura">' +
+    '<p class="conta-grupo-titulo">Sua leitura</p>' +
+    '<p class="conta-grupo-intro">Meta do ano, sequência de dias e conquistas — ' +
+    "sem culpa quando a vida aperta.</p>" +
     '<div class="conta-bloco"><h2>Seu ritmo de leitura</h2>' +
-    '<div id="habito-conta" aria-live="polite"></div></div>' +
-    '<div class="conta-bloco historico-bloco"><h2>Envios pro seu Kindle</h2>' +
+    '<div id="habito-conta" aria-live="polite">' + skLinhas(3) + "</div></div></div>" +
+    '<div class="conta-grupo" id="conta-comunidade">' +
+    '<p class="conta-grupo-titulo">Comunidade</p>' +
+    '<p class="conta-grupo-intro">Sua ficha de leitor, autores que você segue e ' +
+    "o que entrou de novo no acervo.</p></div>" +
+    '<div class="conta-grupo" id="conta-avisos">' +
+    '<p class="conta-grupo-titulo">Avisos</p>' +
+    '<p class="conta-grupo-intro">Como a UnLibrary te avisa das novidades, ' +
+    "inclusive com o app fechado.</p>" +
+    '<div id="conta-push"></div></div>' +
+    '<div class="conta-grupo" id="conta-historico">' +
+    '<details class="conta-recolhivel"><summary>Envios pro seu Kindle</summary>' +
+    '<div class="conta-bloco historico-bloco">' +
     '<p class="historico-intro">Tudo que você já mandou daqui pro aparelho, do mais recente pro mais antigo.</p>' +
     '<div id="historico-envios" aria-live="polite">' +
-    '<p class="historico-vazio">Carregando seu histórico…</p></div></div>' +
+    skLinhas(3) + "</div></div></details></div>" +
     "</section></div>";
   montarHistoricoEnvios();
   montarHabitoConta();
+  montarBlocoPush();
+  document.querySelectorAll("[data-conta-ir]").forEach(botao =>
+    botao.addEventListener("click", () => {
+      const alvo = document.getElementById(botao.dataset.contaIr);
+      if (alvo) alvo.scrollIntoView({ behavior:
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+        block: "start" });
+    }));
   let kindleEmailSalvo = (perfil.kindle_email || "").trim();
   const resumoKindle = $("#kindle-resumo");
   const editorKindle = $("#kindle-editor");
@@ -8427,7 +8559,7 @@ function traduzErroAuth(err, contexto) {
     return "Sua sessão venceu, acontece depois de um tempo. Entra de novo com seu email e senha que a gente salva na hora.";
   if (contexto === "perfil")
     return "Não consegui salvar agora. Confere sua internet e toca em Salvar de novo; o que você escreveu continua aqui na tela.";
-  return "Algo não saiu como esperado por aqui. Espera um minuto e tenta de novo.";
+  return "O servidor tropeçou agora. Espera um minuto e tenta de novo — o que você escreveu continua aqui.";
 }
 
 
@@ -8556,6 +8688,108 @@ function irParaLivrosNovos() {
   });
 })();
 
+
+/* ---------- carregamento rápido das rotas da comunidade ----------
+   Cache em memória da sessão + prefetch no hover/toque e em tempo
+   ocioso: revisitar uma rota pinta na hora e atualiza por trás. */
+const CACHE_DADOS = new Map();
+const BUSCAS_EM_CURSO = new Map();
+function cachePegar(chave) {
+  const c = CACHE_DADOS.get(chave);
+  return c ? c.dados : null;
+}
+function cacheGuardar(chave, dados) {
+  CACHE_DADOS.set(chave, { dados, quando: Date.now() });
+}
+function buscarPublicoUmaVez(caminho, atualizar) {
+  const guardado = CACHE_DADOS.get("pub:" + caminho);
+  if (guardado && !atualizar && Date.now() - guardado.quando < 120000)
+    return Promise.resolve(guardado.dados);
+  if (BUSCAS_EM_CURSO.has(caminho)) return BUSCAS_EM_CURSO.get(caminho);
+  const promessa = lerPublico(caminho)
+    .then(dados => { cacheGuardar("pub:" + caminho, dados); return dados; })
+    .finally(() => BUSCAS_EM_CURSO.delete(caminho));
+  BUSCAS_EM_CURSO.set(caminho, promessa);
+  return promessa;
+}
+const CAMINHOS_PREFETCH = {
+  listas: () => ["listas?select=" + CAMPOS_LISTA +
+    "&publica=eq.true&order=criado_em.desc&limit=60"],
+  pedidos: () => [
+    "pedidos_livro?select=id,user_id,titulo,autor,titulo_norm,criado_em&order=criado_em.asc&limit=300",
+    "votos_pedidos?select=pedido_id,user_id&limit=10000"],
+  clube: () => [
+    "clube_participantes?select=user_id,nome,entrou_em&order=entrou_em.asc&limit=500",
+    "clube_mensagens?select=id,user_id,nome,texto,capitulo,criado_em&order=criado_em.asc&limit=200",
+    "clube_topicos?select=id,user_id,nome,titulo,capitulo,texto,criado_em&order=criado_em.desc&limit=100",
+    "clube_topico_respostas?select=id,topico_id,user_id,nome,texto,capitulo,criado_em&order=criado_em.asc&limit=500"],
+  grupos: () => [
+    "grupos?select=*&order=nome.asc",
+    "grupo_membros?select=grupo_id",
+    "grupo_mensagens?select=grupo_id",
+    "perfis_publicos?select=user_id,apelido,nome,bio&order=atualizado_em.desc&limit=24"],
+};
+const PREFETCH_FEITO = new Set();
+function prefetchRota(rota) {
+  const montar = CAMINHOS_PREFETCH[rota];
+  if (!montar || PREFETCH_FEITO.has(rota)) return;
+  PREFETCH_FEITO.add(rota);
+  montar().forEach(caminho => buscarPublicoUmaVez(caminho).catch(() => {
+    PREFETCH_FEITO.delete(rota);
+  }));
+}
+(function ligarPrefetch() {
+  const aoApontar = e => {
+    const a = e.target.closest && e.target.closest('a[href^="#/"]');
+    if (!a) return;
+    prefetchRota(a.getAttribute("href").replace(/^#\//, "").split("/")[0]);
+  };
+  document.addEventListener("pointerover", aoApontar, { passive: true });
+  document.addEventListener("focusin", aoApontar);
+  document.addEventListener("touchstart", aoApontar, { passive: true });
+  setTimeout(() => { prefetchRota("listas"); prefetchRota("pedidos"); }, 600);
+  setTimeout(() => { prefetchRota("clube"); prefetchRota("grupos"); }, 1300);
+})();
+/* skeletons com a forma final de cada bloco */
+const skLinha = (classe) => '<div class="sk sk-linha ' + (classe || "") + '"></div>';
+const skCartoesLista = n => '<div class="sk-grade-listas" aria-hidden="true">' +
+  ('<div class="sk-cartao-lista"><div class="sk sk-capas"></div>' +
+   skLinha("titulo") + skLinha("") + skLinha("curta") + "</div>").repeat(n || 6) +
+  "</div>";
+const skLinhas = n => '<div class="sk-linhas" aria-hidden="true">' +
+  (skLinha("") + skLinha("curta")).repeat(n || 3) + "</div>";
+const skMensagens = n => '<div aria-hidden="true">' +
+  ('<div class="sk-mensagem"><div class="sk sk-avatar"></div>' +
+   '<div class="sk-corpo">' + skLinha("curta") + skLinha("") + "</div></div>")
+   .repeat(n || 3) + "</div>";
+function entrarSuave(el) {
+  if (!el) return;
+  el.classList.remove("conteudo-entra");
+  void el.offsetWidth;
+  el.classList.add("conteudo-entra");
+}
+/* grade longa entra em lotes conforme rola, sem travar a pintura */
+function montarProgressivo(caixa, itens, htmlItem, lote, aoMontar) {
+  const passo = lote || 12;
+  let mostrados = 0;
+  caixa.innerHTML = "";
+  const sentinela = document.createElement("div");
+  sentinela.setAttribute("aria-hidden", "true");
+  const despejar = () => {
+    const fatia = itens.slice(mostrados, mostrados + passo);
+    mostrados += fatia.length;
+    sentinela.insertAdjacentHTML("beforebegin", fatia.map(htmlItem).join(""));
+    if (aoMontar) aoMontar(caixa);
+    if (mostrados >= itens.length) { sentinela.remove(); observador.disconnect(); }
+  };
+  const observador = new IntersectionObserver(entradas => {
+    if (entradas.some(e => e.isIntersecting)) despejar();
+  }, { rootMargin: "900px" });
+  caixa.appendChild(sentinela);
+  despejar();
+  if (mostrados < itens.length) observador.observe(sentinela);
+}
+
 /* ---------- listas: cartões e página de listagem ---------- */
 function cartaoListaHTML(lista) {
   const itens = [...(lista.lista_livros || [])]
@@ -8581,71 +8815,103 @@ const CAMPOS_LISTA = "id,user_id,titulo,descricao,publica,autor_nome,criado_em,l
 async function desenharListas() {
   const caixa = $("#conteudo-listas");
   if (!caixa) return;
+  /* casca e formulário na hora; cada bloco pinta quando chega,
+     sem um esperar o outro, e revisita pinta do cache */
   caixa.innerHTML =
     '<div class="cabeca-pagina"><p class="sobrelinha">Comunidade</p>' +
     "<h1>Listas de quem <em>lê aqui</em>.</h1>" +
     "<p>Seleções montadas por leitores da UnLibrary. Abra uma lista, " +
     "compartilhe o link da sua ou monte uma nova com os clássicos " +
     "que você quer juntar.</p></div>" +
-    '<div id="listas-corpo"><p class="aviso-comunidade">Carregando as listas…</p></div>';
-  const corpo = $("#listas-corpo");
-  let publicas = [], minhas = [], falhou = false;
-  try {
-    const pedidos = [lerPublico("listas?select=" + CAMPOS_LISTA +
-      "&publica=eq.true&order=criado_em.desc&limit=60")];
-    if (sessao) pedidos.push(lerAutenticado("listas?select=" + CAMPOS_LISTA +
-      "&user_id=eq." + sessao.user.id + "&order=criado_em.desc&limit=100"));
-    const resultados = await Promise.allSettled(pedidos);
-    if (resultados[0].status === "fulfilled") publicas = resultados[0].value;
-    else falhou = true;
-    if (resultados[1] && resultados[1].status === "fulfilled") minhas = resultados[1].value;
-  } catch { falhou = true; }
-  if (rotaAtual !== "listas" || !document.body.contains(corpo)) return;
-  const formCriar = sessao
-    ? '<section class="comunidade-secao"><h2>Suas listas</h2>' +
-      (minhas.length
-        ? '<div class="listas-grade">' + minhas.map(cartaoListaHTML).join("") + "</div>"
-        : '<div class="vazio-comunidade"><strong>Você ainda não tem lista.</strong>' +
-          "Cria a primeira aqui embaixo: vale “pra ler nas férias”, " +
-          "“Machado sem medo”, o que fizer sentido pra você.</div>") +
-      '<form class="cartao-form" id="form-nova-lista" style="margin-top:26px">' +
-      "<h2>Criar uma lista</h2>" +
-      '<p class="sub">Depois de criar, você adiciona os livros na página dela ' +
-      "ou direto da página de cada livro.</p>" +
-      '<label class="campo-comunidade"><span>Título da lista</span>' +
-      '<input name="titulo" required maxlength="120" placeholder="Ex.: Clássicos pra começar sem medo"></label>' +
-      '<label class="campo-comunidade"><span>Descrição <span class="dica">(opcional)</span></span>' +
-      '<textarea name="descricao" maxlength="600" placeholder="Conta pra quem abrir a lista por que esses livros estão juntos."></textarea></label>' +
-      '<div class="visibilidade" role="radiogroup" aria-label="Quem pode ver a lista">' +
-      '<label><input type="radio" name="publica" value="sim" checked>' +
-      '<span class="opcao"><strong>Pública</strong><span>Aparece aqui e qualquer pessoa com o link abre.</span></span></label>' +
-      '<label><input type="radio" name="publica" value="nao">' +
-      '<span class="opcao"><strong>Privada</strong><span>Só você vê, na sua conta.</span></span></label></div>' +
-      '<button class="botao-principal" type="submit" id="criar-lista">Criar lista</button>' +
-      '<p class="aviso-comunidade" id="aviso-nova-lista" role="status" aria-live="polite"></p>' +
-      "</form></section>"
-    : '<section class="comunidade-secao">' +
-      conviteEntrarHTML("<strong>Quer montar a sua lista?</strong> " +
-        "Entra na sua conta pra criar listas públicas ou privadas e " +
-        "guardar os livros do seu jeito. As listas públicas aqui embaixo " +
-        "dá pra abrir sem conta.") + "</section>";
-  corpo.innerHTML = formCriar +
+    (sessao
+      ? '<section class="comunidade-secao"><h2>Suas listas</h2>' +
+        '<div id="listas-minhas" aria-live="polite">' + skCartoesLista(3) + "</div>" +
+        '<form class="cartao-form" id="form-nova-lista" style="margin-top:26px">' +
+        "<h2>Criar uma lista</h2>" +
+        '<p class="sub">Depois de criar, você adiciona os livros na página dela ' +
+        "ou direto da página de cada livro.</p>" +
+        '<label class="campo-comunidade"><span>Título da lista</span>' +
+        '<input name="titulo" required maxlength="120" placeholder="Ex.: Clássicos pra começar sem medo"></label>' +
+        '<label class="campo-comunidade"><span>Descrição <span class="dica">(opcional)</span></span>' +
+        '<textarea name="descricao" maxlength="600" placeholder="Conta pra quem abrir a lista por que esses livros estão juntos."></textarea></label>' +
+        '<div class="visibilidade" role="radiogroup" aria-label="Quem pode ver a lista">' +
+        '<label><input type="radio" name="publica" value="sim" checked>' +
+        '<span class="opcao"><strong>Pública</strong><span>Aparece aqui e qualquer pessoa com o link abre.</span></span></label>' +
+        '<label><input type="radio" name="publica" value="nao">' +
+        '<span class="opcao"><strong>Privada</strong><span>Só você vê, na sua conta.</span></span></label></div>' +
+        '<button class="botao-principal" type="submit" id="criar-lista">Criar lista</button>' +
+        '<p class="aviso-comunidade" id="aviso-nova-lista" role="status" aria-live="polite"></p>' +
+        "</form></section>"
+      : '<section class="comunidade-secao">' +
+        conviteEntrarHTML("<strong>Quer montar a sua lista?</strong> " +
+          "Entra na sua conta pra criar listas públicas ou privadas e " +
+          "guardar os livros do seu jeito. As listas públicas aqui embaixo " +
+          "dá pra abrir sem conta.") + "</section>") +
     '<section class="comunidade-secao"><h2>Listas públicas recentes</h2>' +
     '<p class="intro">As últimas listas que leitores abriram pra todo mundo, ' +
     "da mais nova pra mais antiga.</p>" +
-    (falhou
-      ? '<div class="vazio-comunidade"><strong>Não consegui carregar as listas agora.</strong>' +
-        'Confere a conexão e <button type="button" class="botao-link" id="tentar-listas">tenta de novo</button>.</div>'
-      : publicas.length
-        ? '<div class="listas-grade">' + publicas.map(cartaoListaHTML).join("") + "</div>"
-        : '<div class="vazio-comunidade"><strong>Nenhuma lista pública ainda.</strong>' +
-          (sessao
-            ? "A primeira pode ser a sua: cria aqui em cima e deixa pública."
-            : "Quando um leitor abrir a primeira, ela aparece aqui.") +
-          "</div>") +
-    "</section>";
-  const tentar = $("#tentar-listas");
-  if (tentar) tentar.addEventListener("click", desenharListas);
+    '<div id="listas-publicas" aria-live="polite">' + skCartoesLista(6) + "</div></section>";
+
+  const pintarPublicas = (publicas, falhou) => {
+    const alvo = $("#listas-publicas");
+    if (!alvo || rotaAtual !== "listas") return;
+    if (falhou) {
+      alvo.innerHTML = '<div class="vazio-comunidade"><strong>Não consegui carregar as listas agora.</strong>' +
+        'Confere a conexão e <button type="button" class="botao-link" id="tentar-listas">tenta de novo</button>.</div>';
+      const tentar = $("#tentar-listas");
+      if (tentar) tentar.addEventListener("click", desenharListas);
+      return;
+    }
+    if (!publicas.length) {
+      alvo.innerHTML = '<div class="vazio-comunidade"><strong>Nenhuma lista pública ainda.</strong>' +
+        (sessao
+          ? "A primeira pode ser a sua: cria aqui em cima e deixa pública."
+          : "Quando um leitor abrir a primeira, ela aparece aqui.") + "</div>";
+      return;
+    }
+    alvo.innerHTML = '<div class="listas-grade"></div>';
+    montarProgressivo(alvo.firstElementChild, publicas, cartaoListaHTML, 12);
+    entrarSuave(alvo);
+  };
+  const pintarMinhas = minhas => {
+    const alvo = $("#listas-minhas");
+    if (!alvo || rotaAtual !== "listas") return;
+    if (!minhas.length) {
+      alvo.innerHTML = '<div class="vazio-comunidade"><strong>Você ainda não tem lista.</strong>' +
+        "Cria a primeira aqui embaixo: vale “pra ler nas férias”, " +
+        "“Machado sem medo”, o que fizer sentido pra você.</div>";
+      return;
+    }
+    alvo.innerHTML = '<div class="listas-grade"></div>';
+    montarProgressivo(alvo.firstElementChild, minhas, cartaoListaHTML, 12);
+    entrarSuave(alvo);
+  };
+
+  const caminhoPublicas = "listas?select=" + CAMPOS_LISTA +
+    "&publica=eq.true&order=criado_em.desc&limit=60";
+  const cachePublicas = cachePegar("pub:" + caminhoPublicas);
+  if (cachePublicas) pintarPublicas(cachePublicas, false);
+  buscarPublicoUmaVez(caminhoPublicas, true)
+    .then(publicas => {
+      if (JSON.stringify(publicas) !== JSON.stringify(cachePublicas))
+        pintarPublicas(publicas, false);
+    })
+    .catch(() => { if (!cachePublicas) pintarPublicas([], true); });
+
+  if (sessao) {
+    const chaveMinhas = "listas-minhas:" + sessao.user.id;
+    const cacheMinhas = cachePegar(chaveMinhas);
+    if (cacheMinhas) pintarMinhas(cacheMinhas);
+    lerAutenticado("listas?select=" + CAMPOS_LISTA +
+      "&user_id=eq." + sessao.user.id + "&order=criado_em.desc&limit=100")
+      .then(minhas => {
+        cacheGuardar(chaveMinhas, minhas);
+        if (JSON.stringify(minhas) !== JSON.stringify(cacheMinhas))
+          pintarMinhas(minhas);
+      })
+      .catch(() => { if (!cacheMinhas) pintarMinhas([]); });
+  }
+
   const form = $("#form-nova-lista");
   if (form) form.addEventListener("submit", async e => {
     e.preventDefault();
@@ -8667,6 +8933,9 @@ async function desenharListas() {
         publica: f.get("publica") === "sim",
         autor_nome: await nomeAutorAtual(),
       }))[0];
+      CACHE_DADOS.delete("pub:" + caminhoPublicas);
+      CACHE_DADOS.delete("listas-minhas:" + sessao.user.id);
+      PREFETCH_FEITO.delete("listas");
       location.hash = "#/lista/" + criada.id;
     } catch {
       aviso.className = "aviso-comunidade erro";
@@ -8688,10 +8957,13 @@ async function desenharPaginaLista(id) {
       '<p>O endereço parece incompleto. <a href="#/listas">Volta pras listas</a> e escolhe outra.</p></div>';
     return;
   }
-  caixa.innerHTML = '<p class="aviso-comunidade">Abrindo a lista…</p>';
+  caixa.innerHTML = '<div class="sk-topo-lista" aria-hidden="true">' + skLinha("curta") + skLinha("titulo") + skLinha("") + '</div><div style="margin-top:34px">' + ESQUELETO_GRADE + '</div>';
   try {
     const caminho = "listas?select=id,user_id,titulo,descricao,publica,autor_nome,criado_em&id=eq." + idListaAtual;
-    const listas = sessao ? await lerAutenticado(caminho) : await lerPublico(caminho);
+    const caminhoItens = "lista_livros?select=slug,ordem&lista_id=eq." +
+      idListaAtual + "&order=ordem.asc,adicionado_em.asc";
+    const ler = sessao ? lerAutenticado : lerPublico;
+    const [listas, itens] = await Promise.all([ler(caminho), ler(caminhoItens)]);
     if (rotaAtual !== "lista" || idListaAtual !== id) return;
     if (!listas.length) {
       listaAberta = null;
@@ -8700,11 +8972,6 @@ async function desenharPaginaLista(id) {
         '<a href="#/listas">Volta pras listas</a> pra ver as que estão abertas.</p></div>';
       return;
     }
-    const caminhoItens = "lista_livros?select=slug,ordem&lista_id=eq." +
-      idListaAtual + "&order=ordem.asc,adicionado_em.asc";
-    const itens = sessao ? await lerAutenticado(caminhoItens)
-      : await lerPublico(caminhoItens);
-    if (rotaAtual !== "lista" || idListaAtual !== id) return;
     listaAberta = { dados: listas[0], itens };
     desenharListaDoEstado();
   } catch {
@@ -8771,6 +9038,7 @@ function desenharListaDoEstado() {
         '<p class="aviso-comunidade" id="aviso-adicionar" role="status" aria-live="polite"></p></section>'
       : "");
   desenharLivrosDaLista();
+  entrarSuave(caixa);
   const compartilhar = $("#compartilhar-lista");
   if (compartilhar) compartilhar.addEventListener("click", async () => {
     const aviso = $("#aviso-lista");
@@ -8978,7 +9246,7 @@ async function abrirFolhaListas(slug) {
       '<a class="botao-secundario" href="#/criar-conta">Criar conta</a></div>';
     return;
   }
-  corpo.innerHTML = '<p class="aviso-comunidade">Carregando suas listas…</p>';
+  corpo.innerHTML = skLinhas(3);
   let minhas = [], dentro = new Set();
   try {
     const [listas, itens] = await Promise.all([
@@ -8990,7 +9258,7 @@ async function abrirFolhaListas(slug) {
     dentro = new Set(itens.map(i => i.lista_id));
   } catch {
     corpo.innerHTML = '<p class="aviso-comunidade erro">Não consegui carregar suas listas agora. ' +
-      'Fecha aqui e tenta de novo daqui a pouco.</p>';
+      'Confere a conexão e tenta de novo.</p>';
     return;
   }
   if (!document.body.contains(fundo)) return;
@@ -9143,11 +9411,18 @@ async function injetarResumoListasEstante() {
 /* ---------- pedidos de livro + votação ---------- */
 let pedidosCache = [];
 let meusVotos = new Set();
-async function carregarPedidos() {
+async function carregarPedidos(forcar) {
+  const caminhoPedidos = "pedidos_livro?select=id,user_id,titulo,autor,titulo_norm,criado_em" +
+    "&order=criado_em.asc&limit=300";
+  const caminhoVotos = "votos_pedidos?select=pedido_id,user_id&limit=10000";
+  if (forcar) {
+    CACHE_DADOS.delete("pub:" + caminhoPedidos);
+    CACHE_DADOS.delete("pub:" + caminhoVotos);
+    PREFETCH_FEITO.delete("pedidos");
+  }
   const [pedidos, votos] = await Promise.all([
-    lerPublico("pedidos_livro?select=id,user_id,titulo,autor,titulo_norm,criado_em" +
-      "&order=criado_em.asc&limit=300"),
-    lerPublico("votos_pedidos?select=pedido_id,user_id&limit=10000"),
+    buscarPublicoUmaVez(caminhoPedidos),
+    buscarPublicoUmaVez(caminhoVotos),
   ]);
   const contagem = new Map();
   meusVotos = new Set();
@@ -9170,7 +9445,7 @@ function desenharRankingPedidos(destaqueId) {
       "</div>";
     return;
   }
-  caixa.innerHTML = '<div class="ranking-pedidos">' + pedidosCache.map((p, i) => {
+  const linhaPedido = (p, i) => {
     const votado = meusVotos.has(p.id);
     const meu = !!(sessao && p.user_id === sessao.user.id);
     return '<article class="pedido-linha' + (p.id === destaqueId ? " destaque" : "") +
@@ -9190,12 +9465,23 @@ function desenharRankingPedidos(destaqueId) {
       '<span class="conta-votos">' + p.votos + "</span>" +
       '<span class="rotulo-voto">' + (votado ? "Seu voto ✓" : "Votar") + "</span></button>" +
       "</article>";
-  }).join("") + "</div>" +
+  };
+  caixa.innerHTML = '<div class="ranking-pedidos"></div>' +
   '<p class="ranking-nota">Um voto por pessoa em cada pedido. Tocou de novo, o voto sai. ' +
   "O ranking é só a contagem real dos votos, sem número inventado.</p>";
-  caixa.querySelectorAll("[data-votar]").forEach(botao =>
-    botao.addEventListener("click", () => alternarVoto(botao.dataset.votar, botao)));
-  caixa.querySelectorAll("[data-excluir-pedido]").forEach(botao =>
+  const gradeRanking = caixa.querySelector(".ranking-pedidos");
+  let indicePedido = 0;
+  montarProgressivo(gradeRanking, pedidosCache,
+    p => linhaPedido(p, indicePedido++), 30, () => ligarRankingPedidos(caixa));
+  entrarSuave(caixa);
+}
+function ligarRankingPedidos(caixa) {
+  caixa.querySelectorAll("[data-votar]:not([data-ligado])").forEach(botao => {
+    botao.dataset.ligado = "1";
+    botao.addEventListener("click", () => alternarVoto(botao.dataset.votar, botao));
+  });
+  caixa.querySelectorAll("[data-excluir-pedido]:not([data-ligado])").forEach(botao => {
+    botao.dataset.ligado = "1";
     botao.addEventListener("click", async () => {
       const pedido = pedidosCache.find(p => p.id === botao.dataset.excluirPedido);
       if (!confirm("Excluir o pedido “" + (pedido ? pedido.titulo : "") +
@@ -9204,7 +9490,7 @@ function desenharRankingPedidos(destaqueId) {
       try {
         await escreverBanco("pedidos_livro?id=eq." + botao.dataset.excluirPedido,
           "DELETE", null, "return=minimal");
-        await carregarPedidos();
+        await carregarPedidos(true);
         desenharRankingPedidos();
       } catch {
         botao.disabled = false;
@@ -9214,7 +9500,8 @@ function desenharRankingPedidos(destaqueId) {
           aviso.textContent = "Não consegui excluir agora. Tenta de novo daqui a pouco.";
         }
       }
-    }));
+    });
+  });
 }
 async function alternarVoto(pedidoId, botao) {
   if (!sessao) { location.hash = "#/entrar"; return; }
@@ -9229,7 +9516,7 @@ async function alternarVoto(pedidoId, botao) {
         { pedido_id: pedidoId, user_id: sessao.user.id },
         "resolution=ignore-duplicates,return=minimal");
     }
-    await carregarPedidos();
+    await carregarPedidos(true);
     desenharRankingPedidos(pedidoId);
   } catch {
     botao.disabled = false;
@@ -9268,8 +9555,9 @@ async function desenharPedidos() {
         '<a class="botao-secundario" href="#/criar-conta">Criar conta</a></div></div>') +
     '<section><h2 style="font-size:clamp(28px,3.4vw,38px);margin:0 0 8px">Os mais pedidos</h2>' +
     '<p class="aviso-comunidade" id="aviso-pedidos" role="status" aria-live="polite"></p>' +
-    '<div id="ranking-pedidos"><p class="aviso-comunidade">Carregando os pedidos…</p></div></section>' +
+    '<div id="ranking-pedidos" aria-live="polite">' + skLinhas(4) + '</div></section>' +
     "</div>";
+  if (pedidosCache.length) desenharRankingPedidos();
   try {
     await carregarPedidos();
     if (rotaAtual === "pedidos") desenharRankingPedidos();
@@ -9330,7 +9618,7 @@ async function desenharPedidos() {
       await escreverBanco("votos_pedidos", "POST",
         { pedido_id: existente.id, user_id: sessao.user.id },
         "resolution=ignore-duplicates,return=minimal");
-      await carregarPedidos();
+      await carregarPedidos(true);
       desenharRankingPedidos(existente.id);
       aviso.className = "aviso-comunidade ok";
       aviso.textContent = existente._jaExistia
@@ -9348,10 +9636,144 @@ async function desenharPedidos() {
   });
 }
 
+
+/* ---------- avisos com o app fechado (Web Push) ---------- */
+const VAPID_PUBLICA = "BCuxSM5aa5_7JVjNBqamFBJPiB7qSTyER3Y6g9BjcH1mamGmrGqATm7eTsy0zFUCE3OaTjmx_ah-4K1joAtdN00";
+function vapidParaBytes(base64url) {
+  const pad = "=".repeat((4 - base64url.length % 4) % 4);
+  const bruto = atob((base64url + pad).replace(/-/g, "+").replace(/_/g, "/"));
+  return Uint8Array.from(bruto, c => c.charCodeAt(0));
+}
+async function chamarApiPush(corpo) {
+  await garantirSessao();
+  const r = await fetch("/api/push", {
+    method: "POST",
+    headers: { "Content-Type": "application/json",
+      Authorization: "Bearer " + (sessao ? sessao.access_token : "") },
+    body: JSON.stringify(corpo),
+  });
+  const dados = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(dados.erro || "push " + r.status);
+  return dados;
+}
+async function montarBlocoPush() {
+  const caixa = $("#conta-push");
+  if (!caixa || !sessao) return;
+  const suportado = "serviceWorker" in navigator && "PushManager" in window &&
+    "Notification" in window;
+  const ehIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  const instalado = window.matchMedia("(display-mode: standalone)").matches ||
+    navigator.standalone === true;
+  caixa.innerHTML =
+    '<div class="conta-bloco"><h2>Avisos neste aparelho</h2>' +
+    '<p class="conta-nota">Livro novo no acervo, autor que você segue publicando, ' +
+    "movimento no clube: o aviso chega na tela do aparelho mesmo com a UnLibrary " +
+    "fechada. Você liga e desliga aqui, quando quiser — sem spam, só o que " +
+    "você pediu pra acompanhar.</p>" +
+    '<div id="push-estado" aria-live="polite">' + skLinhas(2) + "</div></div>";
+  const estado = caixa.querySelector("#push-estado");
+  const pintar = (html) => { estado.innerHTML = html; entrarSuave(estado); };
+  if (!suportado) {
+    pintar('<p class="conta-nota"><strong>Este navegador não recebe avisos com o app fechado.</strong> ' +
+      (ehIOS && !instalado
+        ? "No iPhone, adiciona a UnLibrary à tela de início (Compartilhar › Adicionar à Tela de Início) e abre por lá: aí o aviso passa a funcionar."
+        : "Abre a UnLibrary num navegador atual, ou instala o app na tela de início, que o aviso passa a funcionar. Enquanto isso, o aviso no site e por email continuam valendo.") +
+      "</p>");
+    return;
+  }
+  let registro = null, assinatura = null;
+  try {
+    registro = await navigator.serviceWorker.ready;
+    assinatura = await registro.pushManager.getSubscription();
+  } catch {}
+  const pintarEstado = () => {
+    if (Notification.permission === "denied") {
+      pintar('<p class="conta-nota"><strong>Os avisos estão bloqueados nas configurações deste navegador.</strong> ' +
+        "Pra liberar, abre as permissões do site no navegador e permite notificações pra UnLibrary. " +
+        "Sem essa permissão, nenhum site consegue te avisar com o app fechado.</p>");
+      return;
+    }
+    if (assinatura) {
+      pintar('<p class="conta-nota"><strong>Avisos ligados neste aparelho.</strong> ' +
+        "Quando entrar livro novo ou acontecer algo que você acompanha, o aviso chega aqui.</p>" +
+        '<div class="novidades-acoes">' +
+        '<button type="button" class="botao-secundario" id="push-testar">Mandar um aviso de teste</button>' +
+        '<button type="button" class="botao-secundario" id="push-desligar">Desligar neste aparelho</button>' +
+        '<span class="aviso-comunidade" id="push-aviso" role="status" aria-live="polite" style="margin:0"></span></div>');
+    } else {
+      pintar('<div class="novidades-acoes">' +
+        '<button type="button" class="botao-principal" id="push-ligar">Ligar avisos neste aparelho</button>' +
+        '<span class="aviso-comunidade" id="push-aviso" role="status" aria-live="polite" style="margin:0"></span></div>' +
+        '<p class="conta-nota">Ao tocar, o navegador pede sua permissão. É ela que deixa ' +
+        "o aviso chegar com o app fechado — e dá pra revogar quando quiser.</p>");
+    }
+    const aviso = estado.querySelector("#push-aviso");
+    const dizer = (texto, erro) => {
+      if (aviso) { aviso.className = "aviso-comunidade" + (erro ? " erro" : " ok"); aviso.textContent = texto; }
+    };
+    const ligar = estado.querySelector("#push-ligar");
+    if (ligar) ligar.addEventListener("click", async () => {
+      ligar.disabled = true; ligar.textContent = "Ligando…";
+      try {
+        const permissao = await Notification.requestPermission();
+        if (permissao !== "granted") { pintarEstado(); return; }
+        assinatura = await registro.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: vapidParaBytes(VAPID_PUBLICA),
+        });
+        await chamarApiPush({ acao: "assinar", assinatura: assinatura.toJSON() });
+        pintarEstado();
+        const avisoNovo = estado.querySelector("#push-aviso");
+        if (avisoNovo) { avisoNovo.className = "aviso-comunidade ok";
+          avisoNovo.textContent = "Pronto: avisos ligados neste aparelho."; }
+      } catch {
+        ligar.disabled = false; ligar.textContent = "Ligar avisos neste aparelho";
+        dizer("Não consegui ligar agora. Confere a conexão e tenta de novo.", true);
+      }
+    });
+    const desligar = estado.querySelector("#push-desligar");
+    if (desligar) desligar.addEventListener("click", async () => {
+      desligar.disabled = true;
+      try {
+        if (assinatura) {
+          await chamarApiPush({ acao: "desassinar", endpoint: assinatura.endpoint })
+            .catch(() => {});
+          await assinatura.unsubscribe().catch(() => {});
+          assinatura = null;
+        }
+        pintarEstado();
+      } catch { desligar.disabled = false; }
+    });
+    const testar = estado.querySelector("#push-testar");
+    if (testar) testar.addEventListener("click", async () => {
+      testar.disabled = true; testar.textContent = "Mandando…";
+      try {
+        const r = await chamarApiPush({ acao: "testar" });
+        dizer(r.enviados
+          ? "Aviso de teste a caminho. Ele aparece na tela em alguns segundos."
+          : "Nenhum aparelho assinado recebeu. Liga os avisos de novo aqui em cima.", !r.enviados);
+      } catch {
+        dizer("Não consegui mandar o teste agora. Tenta de novo daqui a pouco.", true);
+      } finally { testar.disabled = false; testar.textContent = "Mandar um aviso de teste"; }
+    });
+  };
+  pintarEstado();
+  if (navigator.serviceWorker) {
+    navigator.serviceWorker.addEventListener("message", e => {
+      if (e.data && e.data.tipo === "push-assinatura-trocou" && assinatura)
+        registro.pushManager.subscribe({ userVisibleOnly: true,
+          applicationServerKey: vapidParaBytes(VAPID_PUBLICA) })
+          .then(nova => { assinatura = nova;
+            return chamarApiPush({ acao: "assinar", assinatura: nova.toJSON() }); })
+          .catch(() => {});
+    });
+  }
+}
+
 /* ---------- novidades na página da conta ---------- */
 async function injetarNovidadesConta() {
   if (!sessao) return;
-  const detalhes = document.querySelector(".conta-detalhes");
+  const detalhes = $("#conta-comunidade") || document.querySelector(".conta-detalhes");
   if (!detalhes || $("#bloco-novidades")) return;
   const bloco = document.createElement("div");
   bloco.className = "conta-bloco novidades-bloco";
@@ -9359,15 +9781,14 @@ async function injetarNovidadesConta() {
   bloco.innerHTML =
     "<h2>Livros novos</h2>" +
     '<div class="linha-novidades"><div class="texto-novidades">' +
-    "<p><strong>Na página do site, o aviso já funciona:</strong> quando o acervo " +
-    "cresce, aparece uma faixa discreta no topo contando quantos livros " +
-    "entraram, com atalho pra ver os novos primeiro.</p>" +
-    "<p><strong>Por email, ainda não:</strong> hoje não sai nenhum email automático " +
-    "quando um livro entra. Se você ligar aqui, sua preferência fica salva e, " +
-    "quando o envio existir, só recebe quem pediu. Nada de spam: dá pra " +
-    "desligar neste mesmo lugar quando quiser.</p></div>" +
+    "<p>Quando um livro novo entra no acervo, você fica sabendo de três jeitos: " +
+    "a faixa discreta no topo do site, o aviso no aparelho (aqui embaixo, em Avisos) " +
+    "e um email curto contando o que chegou, com link direto pro livro.</p>" +
+    "<p><strong>Por email é só pra quem pede.</strong> Liga aqui e o próximo livro " +
+    "novo chega na sua caixa de entrada. Nada de spam, nada de email toda semana: " +
+    "só quando o acervo cresce, e dá pra desligar neste mesmo lugar quando quiser.</p></div>" +
     '<label class="interruptor"><input type="checkbox" id="quer-novidades" ' +
-    'role="switch" aria-label="Quero receber aviso de livros novos por email quando o envio existir">' +
+    'role="switch" aria-label="Quero receber aviso de livros novos por email">' +
     '<span class="trilho" aria-hidden="true"></span></label></div>' +
     '<div class="novidades-acoes">' +
     '<button type="button" class="botao-secundario" id="ver-chegaram">Ver o que chegou por último</button>' +
@@ -9381,7 +9802,7 @@ async function injetarNovidadesConta() {
       "preferencias?select=quer_novidades&user_id=eq." + sessao.user.id))[0];
     interruptor.checked = !!(pref && pref.quer_novidades);
     aviso.textContent = interruptor.checked
-      ? "Ligado: sua preferência está salva."
+      ? "Ligado: o próximo livro novo chega no seu email."
       : "Desligado: nenhum aviso por email pra você.";
   } catch {
     aviso.textContent = "Não consegui ler sua preferência agora.";
@@ -9389,16 +9810,23 @@ async function injetarNovidadesConta() {
   interruptor.addEventListener("change", async () => {
     const quer = interruptor.checked;
     interruptor.disabled = true;
+    aviso.className = "aviso-comunidade";
+    aviso.textContent = quer ? "Ligando…" : "Desligando…";
     try {
-      await escreverBanco("preferencias?on_conflict=user_id", "POST", {
-        user_id: sessao.user.id,
-        quer_novidades: quer,
-        atualizado_em: new Date().toISOString(),
-      }, "resolution=merge-duplicates,return=minimal");
+      await garantirSessao();
+      const r = await fetch("/api/avisar-novidades", {
+        method: "POST",
+        headers: { "Content-Type": "application/json",
+          Authorization: "Bearer " + (sessao ? sessao.access_token : "") },
+        body: JSON.stringify({ acao: quer ? "ligar" : "desligar" }),
+      });
+      const dados = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(dados.erro || "aviso " + r.status);
       aviso.className = "aviso-comunidade ok";
       aviso.textContent = quer
-        ? "Preferência salva. Quando o aviso por email existir, você recebe; o aviso no site já funciona."
-        : "Desligado e salvo. Você não recebe aviso por email.";
+        ? "Avisos ligados. Mandamos um email de confirmação pra " +
+          sessao.user.email + " — o próximo livro novo chega lá também."
+        : "Desligado. Você não recebe mais aviso por email.";
     } catch {
       interruptor.checked = !quer;
       aviso.className = "aviso-comunidade erro";
@@ -9600,7 +10028,7 @@ async function injetarSeguirAutor(nome) {
 }
 async function injetarAutoresSeguidosConta() {
   if (!sessao) return;
-  const detalhes = document.querySelector(".conta-detalhes");
+  const detalhes = $("#conta-comunidade") || document.querySelector(".conta-detalhes");
   if (!detalhes || $("#bloco-autores-seguidos")) return;
   const bloco = document.createElement("div");
   bloco.className = "conta-bloco";
@@ -9608,7 +10036,7 @@ async function injetarAutoresSeguidosConta() {
   bloco.innerHTML = "<h2>Autores que você segue</h2>" +
     '<p class="conta-nota">Quando entrar livro novo de um deles, aparece um aviso ' +
     "no topo do site contando qual foi. Pra seguir outro, abre a página do autor no acervo.</p>" +
-    '<div id="lista-autores-seguidos"><p class="conta-nota">Carregando…</p></div>';
+    '<div id="lista-autores-seguidos">' + skLinhas(2) + '</div>';
   detalhes.appendChild(bloco);
   const lista = bloco.querySelector("#lista-autores-seguidos");
   const desenhar = nomes => {
@@ -9695,7 +10123,7 @@ async function montarResenhas(livro) {
   if (!document.body.contains(caixa)) return;
   const editada = r => new Date(r.atualizado_em) - new Date(r.criado_em) > 60000;
   caixa.innerHTML =
-    (falhou ? '<div class="comentarios-vazio">Não consegui carregar as resenhas agora. Confere a conexão e recarrega a página.</div>'
+    (falhou ? '<div class="comentarios-vazio">Não consegui carregar as resenhas agora. Confere a conexão e tenta de novo.</div>'
     : sessao
       ? '<form class="resenha-form" id="form-resenha">' +
         "<label>" + (minha ? "Sua resenha de " + escapar(livro.titulo) : "Escrever uma resenha de " + escapar(livro.titulo)) +
@@ -9824,8 +10252,9 @@ async function desenharClube() {
   const caixa = $("#conteudo-clube");
   if (!caixa) return;
   if (!CATALOGO.length) {
-    caixa.innerHTML = '<div class="aviso aviso-carregando"><p class="grande">Abrindo o clube…</p>' +
-      "<p>Um instante, estamos pegando o livro do mês na prateleira.</p></div>";
+    caixa.innerHTML = '<div class="sk-topo-lista" aria-hidden="true">' +
+      skLinha("curta") + skLinha("titulo") + skLinha("") + "</div>" +
+      '<div style="margin-top:30px">' + skMensagens(3) + "</div>";
     return;
   }
   const mes = livroDoMes();
@@ -9834,7 +10263,10 @@ async function desenharClube() {
   clubeLivroSlug = l.slug;
   document.title = "Clube do livro · " + l.titulo + " · UnLibrary";
   const progresso = lerProgressoSalvo(l.slug);
+  /* entrada: livro do mês, datas e ação principal primeiro;
+     o resto desce em blocos claros, detalhe recolhível */
   caixa.innerHTML =
+    '<section class="clube-entrada">' +
     '<p class="sobrelinha">Clube do livro · ' + escapar(mes.nomeMes) + " de " + mes.ano + "</p>" +
     '<div class="clube-hero"><div class="clube-hero-capa"><a href="#/livro/' + escapar(l.slug) +
       '" aria-label="Abrir ' + escapar(l.titulo) + '">' + capaImg(l) + "</a></div>" +
@@ -9847,47 +10279,57 @@ async function desenharClube() {
     "<li><strong>Encontro</strong>" + (mes.encontroPassou
       ? "foi " + escapar(mes.encontroTexto) + ", às 19h — a conversa continua aberta até o fim do mês"
       : escapar(mes.encontroTexto) + ", às 19h, aqui mesmo na conversa") + "</li>" +
-    "<li><strong>Próxima troca</strong>1º de " + escapar(mes.proximoMes) + ", com outro livro</li></ul>" +
-    '<div class="clube-hero-acoes"><a class="botao-principal" href="#/ler/' + escapar(l.slug) + '">' +
+    "<li><strong>Próxima troca</strong>1º de " + escapar(mes.proximoMes) + ", com outro livro</li></ul></div>" +
+    '<div class="clube-hero-acoes">' +
+    '<a class="botao-principal" href="#/ler/' + escapar(l.slug) + '">' +
     (progresso && progresso.cap > 1 ? "Continuar lendo · cap. " + progresso.cap : "Começar a ler aqui") + "</a>" +
+    '<span class="clube-acao-principal" id="clube-acao-topo" aria-live="polite">' +
+    '<span class="sk" aria-hidden="true"></span></span>' +
     '<a class="botao-secundario" href="#/livro/' + escapar(l.slug) + '">Página do livro</a></div>' +
-    "</div></div>" +
-    '<p class="clube-como">Um livro por mês, o mesmo pra todo mundo: a escolha gira entre os ' +
-    "destaques da casa e troca sozinha na virada do mês. Você lê no seu ritmo, conversa " +
-    "aqui embaixo e marca o capítulo quando for falar de uma parte específica — quem " +
-    "ainda não chegou lá vê o texto borrado, sem spoiler.</p>" +
+    "</div>" +
+    '<ol class="clube-passos">' +
+    "<li><span class=\"num\">01</span><strong>Leia no seu ritmo</strong>" +
+    "<p>Um livro por mês, o mesmo pra todo mundo. Sem pressa: o prazo é só um combinado.</p></li>" +
+    "<li><span class=\"num\">02</span><strong>Converse sem spoiler</strong>" +
+    "<p>Marca o capítulo quando falar de uma cena. Quem ainda não chegou lá vê borrado.</p></li>" +
+    "<li><span class=\"num\">03</span><strong>Encontre a turma</strong>" +
+    "<p>No dia do encontro a conversa esquenta aqui mesmo, às 19h.</p></li></ol>" +
+    '<details class="clube-detalhes"><summary>Como o clube funciona</summary>' +
+    '<p class="clube-como" style="margin:0 0 16px">A escolha gira entre os destaques da casa e ' +
+    "troca sozinha na virada do mês. Você lê, conversa aqui embaixo e marca o capítulo quando " +
+    "for falar de uma parte específica. A conversa fica salva e atualiza sozinha enquanto " +
+    "esta página está aberta.</p></details>" +
+    "</section>" +
     '<div class="clube-grade"><div class="clube-coluna">' +
     '<section class="clube-secao"><h2>Conversa do clube</h2>' +
-    '<p class="intro">A conversa fica salva aqui e atualiza sozinha a cada poucos segundos ' +
-    "enquanto esta página está aberta. Vai falar de um capítulo específico? Marca o número " +
-    "que a gente protege quem ainda não chegou lá.</p>" +
+    '<p class="intro">Conta em que capítulo você está e o que achou até aqui.</p>' +
     '<div class="clube-onde-estou"><label for="clube-meu-capitulo">Estou no capítulo</label>' +
     '<input type="number" id="clube-meu-capitulo" min="1" max="999" inputmode="numeric" placeholder="ex.: 5" value="' +
     (meuCapituloClube() || "") + '">' +
     '<span class="dica">' + (progresso && progresso.cap
       ? "No leitor daqui você parou no capítulo " + progresso.cap + " deste livro. " +
-        "Tópicos e mensagens de capítulos depois do seu ficam borrados até você revelar."
-      : "Tópicos e mensagens de capítulos depois do seu ficam borrados até você revelar. " +
+        "Mensagens de capítulos depois do seu ficam borradas até você revelar."
+      : "Mensagens de capítulos depois do seu ficam borradas até você revelar. " +
         "Sem número aqui, tudo que tem capítulo fica protegido.") + "</span></div>" +
     '<div class="clube-conversa"><div class="clube-mensagens" id="clube-mensagens" aria-live="polite">' +
-    '<div class="clube-vazio">Carregando a conversa…</div></div>' +
+    skMensagens(3) + "</div>" +
     '<div id="clube-form-conversa"></div></div></section>' +
     '<section class="clube-secao"><h2>Tópicos por capítulo</h2>' +
-    '<p class="intro">Pra discutir uma cena sem estragar a leitura de ninguém: o tópico ' +
-    "nasce marcado com o capítulo, e só abre pra quem já passou dele — ou pra quem tocar pra revelar.</p>" +
-    '<div class="clube-topicos" id="clube-topicos"><div class="clube-vazio">Carregando os tópicos…</div></div>' +
+    '<p class="intro">Uma cena que merece conversa própria, marcada pelo capítulo.</p>' +
+    '<div class="clube-topicos" id="clube-topicos">' + skLinhas(3) + "</div>" +
     '<div id="clube-form-topico"></div></section>' +
     "</div>" +
     '<aside class="clube-lateral">' +
     '<div class="clube-cartao" id="clube-participantes-cartao"><h2>Quem está no clube</h2>' +
-    '<div id="clube-participantes"><p>Carregando…</p></div></div>' +
-    '<div class="clube-cartao"><h2>Combinado do clube</h2><ul class="clube-regras">' +
+    '<div id="clube-participantes">' + skLinhas(2) + "</div></div>" +
+    '<details class="clube-detalhes"><summary>Combinado do clube</summary>' +
+    '<ul class="clube-regras">' +
     "<li><strong>Spoiler só com capítulo marcado.</strong> Sem marca, assume que todo mundo ainda está no começo.</li>" +
     "<li><strong>Discordar do livro, sim; atacar a pessoa, não.</strong> Crítica à obra é bem-vinda, ofensa a leitor não.</li>" +
     "<li><strong>Nada de spam nem link de venda.</strong> O clube é pra ler junto.</li>" +
     "<li><strong>Você apaga o que escreveu</strong> quando quiser, no botão Apagar da sua mensagem.</li>" +
     "<li><strong>Viu algo fora do combinado?</strong> Toca em Denunciar na mensagem. A denúncia fica registrada pra moderação olhar.</li>" +
-    "</ul></div></aside></div>";
+    "</ul></details></aside></div>";
   const campoCap = $("#clube-meu-capitulo");
   campoCap.addEventListener("change", () => {
     const cap = capituloValido(campoCap.value);
@@ -9903,34 +10345,61 @@ async function desenharClube() {
 }
 async function carregarClube(primeira) {
   if (rotaAtual !== "clube") return;
-  let participantes = [], mensagens = [], topicos = [], respostas = [], falhou = false;
-  try {
-    [participantes, mensagens, topicos, respostas] = await Promise.all([
-      lerPublico("clube_participantes?select=user_id,nome,entrou_em&order=entrou_em.asc&limit=500"),
-      lerPublico("clube_mensagens?select=id,user_id,nome,texto,capitulo,criado_em&order=criado_em.asc&limit=200"),
-      lerPublico("clube_topicos?select=id,user_id,nome,titulo,capitulo,texto,criado_em&order=criado_em.desc&limit=100"),
-      lerPublico("clube_topico_respostas?select=id,topico_id,user_id,nome,texto,capitulo,criado_em&order=criado_em.asc&limit=500"),
-    ]);
-  } catch { falhou = true; }
-  if (rotaAtual !== "clube") return;
-  clubeParticipa = !!(sessao && participantes.some(p => p.user_id === sessao.user.id));
+  const caminhos = {
+    participantes: "clube_participantes?select=user_id,nome,entrou_em&order=entrou_em.asc&limit=500",
+    mensagens: "clube_mensagens?select=id,user_id,nome,texto,capitulo,criado_em&order=criado_em.asc&limit=200",
+    topicos: "clube_topicos?select=id,user_id,nome,titulo,capitulo,texto,criado_em&order=criado_em.desc&limit=100",
+    respostas: "clube_topico_respostas?select=id,topico_id,user_id,nome,texto,capitulo,criado_em&order=criado_em.asc&limit=500",
+  };
   const assinatura = (chave, dados) => {
     const texto = JSON.stringify(dados);
     if (clubeAssinaturas[chave] === texto) return false;
     clubeAssinaturas[chave] = texto;
     return true;
   };
-  if (falhou) {
-    const caixaMsg = $("#clube-mensagens");
-    if (caixaMsg && primeira) caixaMsg.innerHTML =
-      '<div class="clube-vazio"><strong>Não consegui carregar a conversa agora.</strong>' +
-      "Confere a conexão e recarrega a página.</div>";
-    return;
+  const pintar = (chave, dados) => {
+    if (rotaAtual !== "clube") return;
+    if (chave === "participantes") {
+      clubeParticipa = !!(sessao && dados.some(p => p.user_id === sessao.user.id));
+      if (assinatura(chave, dados) || primeira) desenharParticipantesClube(dados);
+      if (primeira) desenharFormulariosClube();
+    } else if (chave === "mensagens") {
+      if (assinatura(chave, dados) || primeira) desenharMensagensClube(dados, primeira);
+    }
+  };
+  /* revisita: pinta do cache na hora, atualiza por trás */
+  if (primeira) {
+    for (const chave of ["participantes", "mensagens"]) {
+      const guardado = cachePegar("pub:" + caminhos[chave]);
+      if (guardado) pintar(chave, guardado);
+    }
+    const topGuardados = cachePegar("pub:" + caminhos.topicos);
+    const respGuardadas = cachePegar("pub:" + caminhos.respostas);
+    if (topGuardados && respGuardadas &&
+        (assinatura("topicos", [topGuardados, respGuardadas]) || true))
+      desenharTopicosClube(topGuardados, respGuardadas);
   }
-  if (assinatura("participantes", participantes) || primeira) desenharParticipantesClube(participantes);
-  if (assinatura("mensagens", mensagens) || primeira) desenharMensagensClube(mensagens, primeira);
-  if (assinatura("topicos", [topicos, respostas]) || primeira) desenharTopicosClube(topicos, respostas);
-  if (primeira) desenharFormulariosClube();
+  /* cada bloco pinta quando a sua consulta chega */
+  const pedidos = {};
+  for (const [chave, caminho] of Object.entries(caminhos)) {
+    pedidos[chave] = (primeira ? buscarPublicoUmaVez(caminho, true) : lerPublico(caminho))
+      .then(dados => { cacheGuardar("pub:" + caminho, dados); return dados; });
+  }
+  pedidos.participantes.then(d => pintar("participantes", d)).catch(() => {});
+  pedidos.mensagens.then(d => pintar("mensagens", d)).catch(() => {
+    const caixaMsg = $("#clube-mensagens");
+    if (caixaMsg && primeira && !cachePegar("pub:" + caminhos.mensagens))
+      caixaMsg.innerHTML =
+        '<div class="clube-vazio"><strong>Não consegui carregar a conversa agora.</strong>' +
+        "Confere a conexão e tenta de novo daqui a pouco.</div>";
+  });
+  Promise.all([pedidos.topicos, pedidos.respostas])
+    .then(([topicos, respostas]) => {
+      if (rotaAtual !== "clube") return;
+      if (assinatura("topicos", [topicos, respostas]) || primeira)
+        desenharTopicosClube(topicos, respostas);
+    }).catch(() => {});
+  await Promise.allSettled(Object.values(pedidos));
 }
 function desenharParticipantesClube(participantes) {
   const caixa = $("#clube-participantes");
@@ -9973,6 +10442,17 @@ function desenharParticipantesClube(participantes) {
       if (aviso) { aviso.className = "aviso-comunidade erro"; aviso.textContent = "Não consegui agora. Confere a conexão e tenta de novo."; }
     }
   });
+  const topo = $("#clube-acao-topo");
+  if (topo) {
+    topo.innerHTML = sessao
+      ? '<button type="button" class="botao-' + (clubeParticipa ? "secundario" : "principal") +
+        '" id="botao-clube-topo">' + (clubeParticipa ? "Você está no clube ✓" : "Entrar no clube") + "</button>"
+      : '<a class="botao-principal" href="#/entrar">Entrar pra participar</a>';
+    const botaoTopo = $("#botao-clube-topo");
+    if (botaoTopo && botao) botaoTopo.addEventListener("click", () => botao.click());
+    entrarSuave(topo);
+  }
+  entrarSuave(caixa);
 }
 function desenharMensagensClube(mensagens, primeira) {
   const caixa = $("#clube-mensagens");
@@ -10512,7 +10992,7 @@ async function desenharModeracao() {
   caixa.innerHTML = '<div class="painel-cabeca"><p class="sobrelinha">Bastidores · só você</p>' +
     "<h1>Fila de <em>denúncias</em>.</h1>" +
     '<p class="lede">O que os leitores apontaram, com o conteúdo do lado pra você decidir sem caçar pela página do livro.</p></div>' +
-    '<p class="painel-aviso" id="aviso-moderacao" role="status" aria-live="polite">Carregando a fila…</p>' +
+    '<div id="aviso-moderacao" role="status" aria-live="polite">' + skLinhas(3) + '</div>' +
     '<div id="fila-denuncias"></div>';
   let denuncias = [];
   try {
@@ -11962,15 +12442,17 @@ async function desenharNumeros() {
       '<p class="intro">Romance, poesia, terror, conto de fadas: entra no grupo do que você ' +
       "gosta de ler, conta o que achou e pega a próxima leitura na conversa. " +
       "<strong>Sem pressa e sem spoiler sem aviso.</strong></p></div>" +
-      '<div class="aviso aviso-carregando"><p class="grande">Arrumando as mesas…</p>' +
-      "<p>Um instante, estamos contando os livros de cada gênero.</p></div>";
+      '<div id="social-grupos-corpo">' + skCartoesLista(6) + "</div>" +
+      '<section class="social-secao"><p class="sobrelinha">Leitores</p>' +
+      "<h2>Quem já <em>abriu a ficha</em></h2>" +
+      '<div id="social-leitores-corpo">' + skLinhas(3) + "</div></section>";
     let grupos, membros, mensagens, leitores, meusGrupos = [];
     try {
       [grupos, membros, mensagens, leitores] = await Promise.all([
-        lerPublico("grupos?select=*&order=nome.asc"),
-        lerPublico("grupo_membros?select=grupo_id"),
-        lerPublico("grupo_mensagens?select=grupo_id"),
-        lerPublico("perfis_publicos?select=user_id,apelido,nome,bio&order=atualizado_em.desc&limit=24"),
+        buscarPublicoUmaVez("grupos?select=*&order=nome.asc"),
+        buscarPublicoUmaVez("grupo_membros?select=grupo_id"),
+        buscarPublicoUmaVez("grupo_mensagens?select=grupo_id"),
+        buscarPublicoUmaVez("perfis_publicos?select=user_id,apelido,nome,bio&order=atualizado_em.desc&limit=24"),
       ]);
       if (sessao) {
         try {
@@ -12023,18 +12505,19 @@ async function desenharNumeros() {
           ? 'Quer ser o primeiro? <a href="#/conta">Abre o seu na sua conta</a>.'
           : '<a href="#/criar-conta">Cria sua conta</a> e abre o seu quando quiser.') +
         "</div>";
-    caixa.innerHTML =
-      '<div class="social-cabeca"><p class="sobrelinha">Grupos de leitura</p>' +
-      "<h1>Uma mesa pra <em>cada gênero</em>.</h1>" +
-      '<p class="intro">Romance, poesia, terror, conto de fadas: entra no grupo do que você ' +
-      "gosta de ler, conta o que achou e pega a próxima leitura na conversa. " +
-      "<strong>Sem pressa e sem spoiler sem aviso.</strong></p></div>" +
-      '<div class="social-grade-grupos">' + cartoes + "</div>" +
-      '<section class="social-secao"><p class="sobrelinha">Leitores</p>' +
-      "<h2>Quem já <em>abriu a ficha</em></h2>" +
-      '<p class="intro">Estes leitores ligaram o perfil público por vontade própria. ' +
-      "Abre a ficha, vê o que a pessoa deixou público e segue pra acompanhar a leitura dela.</p>" +
-      leitoresHTML + "</section>";
+    const corpoGrupos = $("#social-grupos-corpo");
+    if (corpoGrupos) {
+      corpoGrupos.innerHTML = '<div class="social-grade-grupos">' + cartoes + "</div>";
+      entrarSuave(corpoGrupos);
+    }
+    const corpoLeitores = $("#social-leitores-corpo");
+    if (corpoLeitores) {
+      corpoLeitores.innerHTML =
+        '<p class="intro">Estes leitores ligaram o perfil público por vontade própria. ' +
+        "Abre a ficha, vê o que a pessoa deixou público e segue pra acompanhar a leitura dela.</p>" +
+        leitoresHTML;
+      entrarSuave(corpoLeitores);
+    }
   }
 
   /* ---------- #/grupo/<slug> ---------- */
@@ -12051,8 +12534,9 @@ async function desenharNumeros() {
     if (!caixa) return;
     socialGrupoAberto = null;
     socialAssinaturaMsgs = null;
-    caixa.innerHTML = '<div class="aviso aviso-carregando"><p class="grande">Abrindo o grupo…</p>' +
-      "<p>Um instante.</p></div>";
+    caixa.innerHTML = '<div class="sk-topo-lista" aria-hidden="true">' +
+      skLinha("curta") + skLinha("titulo") + skLinha("") + "</div>" +
+      '<div style="margin-top:30px">' + skMensagens(3) + "</div>";
     const ehUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(chave);
     let grupo = null;
     try {
@@ -12084,7 +12568,7 @@ async function desenharNumeros() {
       '<p class="social-conversa-intro">O que o pessoal anda lendo, relendo e discutindo. ' +
       "A conversa se atualiza sozinha enquanto você está aqui.</p>" +
       '<div class="clube-conversa"><div class="clube-mensagens" id="social-grupo-mensagens" aria-live="polite">' +
-      '<div class="clube-vazio"><strong>Carregando a conversa…</strong></div></div>' +
+      skMensagens(3) + "</div>" +
       '<div id="social-grupo-form-area"></div></div>' +
       (livros.length
         ? '<section class="social-secao"><p class="sobrelinha">Pra puxar assunto</p>' +
@@ -12095,7 +12579,7 @@ async function desenharNumeros() {
         : "") +
       '</div><aside class="social-grupo-lateral">' +
       '<div class="social-cartao"><h2>Quem está na mesa</h2><div id="social-grupo-membros">' +
-      '<p>Carregando…</p></div></div>' +
+      skLinhas(2) + "</div></div>" +
       socialRegrasHTML +
       "</aside></div>";
     socialGrupoAberto = { dados: grupo, souMembro: false };
@@ -12125,8 +12609,8 @@ async function desenharNumeros() {
       (membros.length === 1 ? "leitor na mesa" : "leitores na mesa") +
       " · <strong>" + mensagens.length + "</strong> " +
       (mensagens.length === 1 ? "mensagem" : "mensagens");
-    await socialDesenharMembrosGrupo(membros);
     socialDesenharMensagensGrupo(mensagens, primeira);
+    socialDesenharMembrosGrupo(membros);
   }
 
   function socialDesenharAcoesGrupo() {
@@ -12312,8 +12796,10 @@ async function desenharNumeros() {
   async function socialDesenharLeitor(apelido) {
     const caixa = $("#conteudo-leitor");
     if (!caixa) return;
-    caixa.innerHTML = '<div class="aviso aviso-carregando"><p class="grande">Pegando a ficha…</p>' +
-      "<p>Um instante.</p></div>";
+    caixa.innerHTML = '<div class="sk-ficha" aria-hidden="true">' +
+      '<div class="sk sk-avatar"></div><div>' + skLinha("titulo") +
+      skLinha("") + skLinha("curta") + "</div></div>" +
+      '<div style="margin-top:36px">' + ESQUELETO_GRADE + "</div>";
     let perfil = null;
     try {
       perfil = (await lerPublico("perfis_publicos?select=user_id,apelido,nome,bio," +
@@ -12470,10 +12956,14 @@ async function desenharNumeros() {
     const bloco = document.createElement("div");
     bloco.className = "conta-bloco";
     bloco.id = "social-bloco-conta";
-    bloco.innerHTML = "<h2>Seu perfil de leitor</h2><p class=\"social-conta-nota\">Carregando sua ficha…</p>";
-    const ritmo = [...detalhes.querySelectorAll(".conta-bloco")]
-      .find(b => b.querySelector("#habito-conta"));
-    if (ritmo) detalhes.insertBefore(bloco, ritmo); else detalhes.appendChild(bloco);
+    bloco.innerHTML = "<h2>Seu perfil de leitor</h2>" + skLinhas(3);
+    const comunidade = document.querySelector("#conta-comunidade");
+    if (comunidade) comunidade.appendChild(bloco);
+    else {
+      const ritmo = [...detalhes.querySelectorAll(".conta-bloco")]
+        .find(b => b.querySelector("#habito-conta"));
+      if (ritmo) detalhes.insertBefore(bloco, ritmo); else detalhes.appendChild(bloco);
+    }
     const meu = await socialBuscarMeuPerfil(true);
     if (rotaAtual !== "conta" || !document.body.contains(bloco)) return;
     let nomeConta = "";

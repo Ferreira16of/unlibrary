@@ -103,5 +103,11 @@
       "destination": "/#/acervo",
       "permanent": false
     }
+  ],
+  "crons": [
+    {
+      "path": "/api/avisar-novidades",
+      "schedule": "0 13 * * *"
+    }
   ]
 }
