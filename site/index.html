@@ -1447,10 +1447,13 @@ html{scroll-padding-top:84px}
       <img src="/icon-192.png" alt="" width="34" height="34">
       <span class="nome"><em>Un</em>Library</span>
     </a>
-    <nav aria-label="Navegação principal">
-      <a href="#/" data-rota="inicio">Início</a>
-      <a href="#/acervo" data-rota="acervo">Acervo</a>
-      <a href="#/estante" data-rota="estante">Estante<span class="contador" id="contador-estante">0</span></a>
+    <button type="button" class="botao-menu" id="botao-menu" aria-expanded="false" aria-controls="menu-principal" aria-label="Abrir menu">
+      <span class="hamb" aria-hidden="true"><i></i><i></i><i></i></span>Menu
+    </button>
+    <nav aria-label="Navegação principal" id="menu-principal">
+      <a href="#/" data-rota="inicio" data-num="01">Início</a>
+      <a href="#/acervo" data-rota="acervo" data-num="02">Acervo</a>
+      <a href="#/estante" data-rota="estante" data-num="03">Estante<span class="contador" id="contador-estante">0</span></a>
       <a href="#/entrar" data-rota="conta" class="botao-conta" id="link-conta">Entrar</a>
       <a href="#/criar-conta" data-rota="conta" class="botao-conta botao-criar" id="link-criar">Criar conta</a>
       <div class="controle-tema" role="group" aria-label="Tema do site">
@@ -2761,6 +2764,32 @@ function definirMeta(titulo, descricao, imagem, tipo) {
   }
 }
 
+
+/* menu mobile: abre/fecha, fecha ao navegar, Escape e clique fora */
+(function(){
+  const topo = document.querySelector(".topo");
+  const botao = document.getElementById("botao-menu");
+  const menu = document.getElementById("menu-principal");
+  if (!topo || !botao || !menu) return;
+  const fechar = () => {
+    topo.classList.remove("menu-aberto");
+    botao.setAttribute("aria-expanded", "false");
+    botao.setAttribute("aria-label", "Abrir menu");
+  };
+  botao.addEventListener("click", () => {
+    const aberto = topo.classList.toggle("menu-aberto");
+    botao.setAttribute("aria-expanded", String(aberto));
+    botao.setAttribute("aria-label", aberto ? "Fechar menu" : "Abrir menu");
+  });
+  menu.addEventListener("click", e => { if (e.target.closest("a")) fechar(); });
+  document.addEventListener("click", e => {
+    if (topo.classList.contains("menu-aberto") && !topo.contains(e.target)) fechar();
+  });
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape" && topo.classList.contains("menu-aberto")) { fechar(); botao.focus(); }
+  });
+  window.addEventListener("hashchange", fechar);
+})();
 </script>
 </body>
 </html>
