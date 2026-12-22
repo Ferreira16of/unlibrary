@@ -1497,6 +1497,41 @@ footer nav a:hover{color:#fff;text-decoration:underline;text-underline-offset:5p
   .autor-bio{padding:20px}
 }
 
+/* ---------- presenca de leitura + autor da semana ---------- */
+.presenca-lendo{display:flex;align-items:center;gap:9px;margin:0 0 14px;
+  font-size:14px;font-weight:650;color:var(--verde)}
+.presenca-lendo[hidden]{display:none}
+.presenca-ponto{width:9px;height:9px;border-radius:50%;background:#2e8a52;flex:none;
+  box-shadow:0 0 0 4px color-mix(in srgb,#2e8a52 22%,transparent);
+  animation:presenca-pulso 2.4s ease-in-out infinite}
+@keyframes presenca-pulso{0%,100%{opacity:1}50%{opacity:.45}}
+.presenca-leitor{max-width:760px;margin:-6px auto 18px}
+.presenca-leitor .presenca-lendo{margin:0}
+.semana{margin-top:22px;display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,.98fr);
+  gap:clamp(24px,4vw,48px);align-items:center;padding:clamp(26px,4vw,42px);
+  border:1px solid var(--linha);border-radius:24px;background:var(--superficie)}
+.semana h2{font-size:clamp(34px,4.2vw,52px);line-height:1.02;margin:0 0 10px;max-width:none}
+.semana-meta{margin:0 0 14px;color:var(--texto-suave);font-weight:650}
+.semana-bio{margin:0 0 22px;line-height:1.65;color:var(--texto-suave);max-width:56ch}
+.semana-nota{margin:14px 0 0;font-size:13.5px;color:var(--texto-suave)}
+.semana-capas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.semana-capas a{color:inherit;text-decoration:none;min-width:0}
+.semana-capas img{width:100%;height:auto;display:block;border-radius:6px;
+  border:1px solid var(--linha);box-shadow:var(--sombra-capa);
+  transition:transform .25s cubic-bezier(.22,1,.36,1)}
+.semana-capas a:hover img{transform:translateY(-4px)}
+.semana-capas span{display:block;margin-top:8px;font-size:12.5px;line-height:1.35;
+  color:var(--texto-suave);overflow-wrap:anywhere}
+@media(max-width:760px){
+  .semana{grid-template-columns:1fr;gap:24px}
+  .semana-capas{gap:10px}
+}
+@media(prefers-reduced-motion:reduce){
+  .presenca-ponto{animation:none}
+  .semana-capas img{transition:none}
+  .semana-capas a:hover img{transform:none}
+}
+
 /* ---------- comunidade: listas, pedidos, novidades ---------- */
 .banner-novos{border-bottom:1px solid var(--linha);background:var(--verde-suave)}
 .banner-novos[hidden]{display:none}
@@ -8267,6 +8302,249 @@ async function desenharNumeros() {
     if (e.key === "Escape" && topo.classList.contains("menu-aberto")) { fechar(); botao.focus(); }
   });
   window.addEventListener("hashchange", fechar);
+})();
+/* ---------- presença de leitura + autor da semana ----------
+   Presença REAL: heartbeat de 30s no leitor grava em presenca_leitura
+   (RPC entrar_presenca, validada no servidor: slug do acervo, user_id
+   só o da própria sessão); a contagem (RPC contar_presenca) soma só
+   quem foi visto nos últimos 90s e limpa expirados. Ninguém é
+   identificado na tela: anônimo conta como pessoa, sem nome. */
+(function () {
+  if (window.__unlibPresencaSemana) return;
+  window.__unlibPresencaSemana = true;
+
+  let sessaoPresenca = null;
+  try {
+    sessaoPresenca = sessionStorage.getItem("unlibrary-presenca");
+    if (!sessaoPresenca) {
+      sessaoPresenca = (window.crypto && crypto.randomUUID)
+        ? crypto.randomUUID()
+        : "s" + Date.now().toString(36) + Math.random().toString(36).slice(2, 14);
+      sessionStorage.setItem("unlibrary-presenca", sessaoPresenca);
+    }
+  } catch {
+    sessaoPresenca = "s" + Date.now().toString(36) + Math.random().toString(36).slice(2, 14);
+  }
+
+  async function rpcPresenca(nome, corpo, comUsuario) {
+    try {
+      const cab = { apikey: SUPA_KEY, "Content-Type": "application/json",
+        Authorization: "Bearer " + SUPA_KEY };
+      if (comUsuario && typeof sessao !== "undefined" && sessao && sessao.access_token)
+        cab.Authorization = "Bearer " + sessao.access_token;
+      const r = await fetch(SUPA_URL + "/rest/v1/rpc/" + nome, {
+        method: "POST", headers: cab, body: JSON.stringify(corpo), keepalive: true });
+      if (!r.ok) return { ok: false, valor: null };
+      const texto = await r.text();
+      return { ok: true, valor: texto ? JSON.parse(texto) : null };
+    } catch { return { ok: false, valor: null }; }
+  }
+
+  const rotaInfo = () => {
+    const partes = location.hash.replace(/^#\/?/, "").split("/");
+    return { rota: partes[0] || "inicio", slug: decodeURIComponent(partes[1] || "") };
+  };
+
+  /* ----- selo "lendo agora" (página do livro e leitor) ----- */
+  const seloHTML = (slug, noLeitor) =>
+    '<p class="presenca-lendo" data-presenca-slug="' + escapar(slug) + '"' +
+    (noLeitor ? ' data-presenca-leitor="1"' : "") + ' hidden>' +
+    '<span class="presenca-ponto" aria-hidden="true"></span>' +
+    '<span data-presenca-texto></span></p>';
+
+  function textoPresenca(n, noLeitor) {
+    if (noLeitor) return n <= 1 ? "Só você lendo agora"
+      : n + " pessoas lendo agora, contando você";
+    return n === 1 ? "1 pessoa lendo agora" : n + " pessoas lendo agora";
+  }
+
+  async function atualizarContagens() {
+    const selos = [...document.querySelectorAll("[data-presenca-slug]")];
+    if (!selos.length) return;
+    const slugs = [...new Set(selos.map(s => s.dataset.presencaSlug))];
+    for (const slug of slugs) {
+      const r = await rpcPresenca("contar_presenca", { p_slug: slug }, false);
+      if (!r.ok || typeof r.valor !== "number") continue; /* sem resposta, sem número */
+      for (const selo of selos.filter(s => s.dataset.presencaSlug === slug)) {
+        const noLeitor = selo.dataset.presencaLeitor === "1";
+        selo.querySelector("[data-presenca-texto]").textContent =
+          textoPresenca(r.valor, noLeitor);
+        selo.hidden = !noLeitor && r.valor === 0; /* zero some na página do livro */
+      }
+    }
+  }
+
+  function garantirSelos() {
+    const { rota, slug } = rotaInfo();
+    if (!slug) return;
+    if (rota === "livro") {
+      const caixa = $("#conteudo-livro");
+      if (!caixa || caixa.querySelector("[data-presenca-slug]")) return;
+      const ancora = caixa.querySelector(".livro-acoes");
+      if (!ancora) return;
+      ancora.insertAdjacentHTML("beforebegin", seloHTML(slug, false));
+      atualizarContagens();
+    } else if (rota === "ler") {
+      const abertura = document.querySelector("#conteudo-ler .leitor-abertura");
+      if (!abertura || document.querySelector("#conteudo-ler [data-presenca-slug]")) return;
+      abertura.insertAdjacentHTML("afterend",
+        '<div class="presenca-leitor">' + seloHTML(slug, true) + "</div>");
+      atualizarContagens();
+    }
+  }
+
+  /* ----- heartbeat enquanto está no leitor ----- */
+  let slugPresente = null;
+  async function baterPresenca() {
+    if (!slugPresente || document.hidden) return;
+    const r = await rpcPresenca("entrar_presenca",
+      { p_sessao: sessaoPresenca, p_slug: slugPresente }, true);
+    if (!r.ok) /* sessão vencida não pode apagar a presença: tenta anônimo */
+      await rpcPresenca("entrar_presenca",
+        { p_sessao: sessaoPresenca, p_slug: slugPresente }, false);
+  }
+  function sairPresenca() {
+    if (slugPresente)
+      rpcPresenca("sair_presenca", { p_sessao: sessaoPresenca }, false);
+  }
+  function sincronizarPresenca() {
+    const { rota, slug } = rotaInfo();
+    const alvo = (rota === "ler" && slug) ? slug : null;
+    if (alvo !== slugPresente) {
+      sairPresenca();
+      slugPresente = alvo;
+      if (slugPresente) baterPresenca().then(atualizarContagens);
+    }
+    garantirSelos();
+  }
+  window.addEventListener("hashchange", sincronizarPresenca);
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) sairPresenca();
+    else if (slugPresente) baterPresenca().then(atualizarContagens);
+  });
+  window.addEventListener("pagehide", sairPresenca);
+  window.addEventListener("beforeunload", sairPresenca);
+  setInterval(() => { baterPresenca(); atualizarContagens(); }, 30000);
+
+  /* ----- autor da semana: determinístico, muda na segunda ----- */
+  function autorDaSemana() {
+    if (!CATALOGO.length) return null;
+    const porAutor = new Map();
+    for (const l of CATALOGO) {
+      if (!porAutor.has(l.autor)) porAutor.set(l.autor, []);
+      porAutor.get(l.autor).push(l);
+    }
+    const candidatos = [...porAutor.entries()]
+      .filter(([, livros]) => livros.length >= 4)
+      .sort((a, b) => slugAutor(a[0]).localeCompare(slugAutor(b[0])));
+    if (!candidatos.length) return null;
+    const partes = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo",
+      year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(new Date());
+    const pega = t => Number(partes.find(p => p.type === t).value);
+    const hoje = Math.floor(Date.UTC(pega("year"), pega("month") - 1, pega("day")) / 86400000);
+    const diaSemana = new Date(hoje * 86400000).getUTCDay();
+    const segunda = hoje - ((diaSemana + 6) % 7);
+    const semana = Math.floor(segunda / 7);
+    /* não repete nenhum autor do livro do dia desta semana (seg–dom),
+       avançando na lista de forma determinística: o autor fica o mesmo
+       a semana toda, mesmo com o livro do dia trocando. */
+    const destaques = CATALOGO.filter(l => l.destaque)
+      .sort((a, b) => (a.ordem ?? 9999) - (b.ordem ?? 9999));
+    const escolher = (sem, seg, evitar) => {
+      const autoresDia = new Set();
+      if (destaques.length)
+        for (let i = 0; i < 7; i++)
+          autoresDia.add(destaques[(((seg + i) % destaques.length) + destaques.length) % destaques.length].autor);
+      let base = ((sem % candidatos.length) + candidatos.length) % candidatos.length;
+      for (let tent = 0; tent < candidatos.length; tent++) {
+        const cand = candidatos[(base + tent) % candidatos.length];
+        if (!autoresDia.has(cand[0]) && cand[0] !== evitar)
+          return (base + tent) % candidatos.length;
+      }
+      return base;
+    };
+    /* também não repete o autor da semana passada: muda toda segunda */
+    const anterior = candidatos[escolher(semana - 1, segunda - 7, null)][0];
+    const idx = escolher(semana, segunda, anterior);
+    const [nome, livros] = candidatos[idx];
+    const ordenados = [...livros].sort((a, b) =>
+      (b.destaque ? 1 : 0) - (a.destaque ? 1 : 0) ||
+      (a.ordem ?? 9999) - (b.ordem ?? 9999) ||
+      a.titulo.localeCompare(b.titulo, "pt-BR"));
+    return { nome, livros: ordenados, total: livros.length, segunda, domingo: segunda + 6 };
+  }
+
+  let semanaDesenhada = null;
+  function desenharAutorSemana() {
+    const dia = $("#livro-do-dia");
+    if (!dia || !CATALOGO.length) return;
+    const info = autorDaSemana();
+    if (!info) return;
+    let caixa = $("#autor-da-semana");
+    if (!caixa) {
+      caixa = document.createElement("div");
+      caixa.id = "autor-da-semana";
+      caixa.className = "semana";
+      caixa.setAttribute("aria-live", "polite");
+      dia.insertAdjacentElement("afterend", caixa);
+    }
+    const chave = info.nome + "|" + info.segunda;
+    if (semanaDesenhada === chave && caixa.innerHTML) return;
+    semanaDesenhada = chave;
+    const fmt = d => new Date(d * 86400000)
+      .toLocaleDateString("pt-BR", { day: "numeric", month: "long", timeZone: "UTC" });
+    const anos = info.livros.map(l => l.ano).filter(a => typeof a === "number");
+    const generos = [...new Set(info.livros.map(l => l.genero).filter(Boolean))]
+      .slice(0, 3).join(" · ");
+    const bioFactual = "Na UnLibrary, " + info.nome + " está em " + info.total +
+      " livros com a ortografia de hoje" +
+      (generos ? " — " + generos.toLowerCase() : "") +
+      ". Começa por um dos daqui do lado ou abre a página do autor pra ver todos.";
+    caixa.innerHTML =
+      '<div class="semana-texto"><p class="sobrelinha">Autor da semana · ' +
+        fmt(info.segunda) + " a " + fmt(info.domingo) + "</p>" +
+      "<h2>" + escapar(info.nome) + "</h2>" +
+      '<p class="semana-meta">' + info.total + " livros no acervo" +
+        (anos.length ? " · " + Math.min(...anos) + "–" + Math.max(...anos) : "") +
+        (generos ? " · " + escapar(generos) : "") + "</p>" +
+      '<p class="semana-bio" data-semana-bio>' + escapar(bioFactual) + "</p>" +
+      '<a class="botao-principal" href="#/autor/' + slugAutor(info.nome) +
+        '">Ver os livros do autor</a>' +
+      '<p class="semana-nota">Um autor por semana, o mesmo pra todo mundo. ' +
+        "Na segunda que vem, troca.</p></div>" +
+      '<div class="semana-capas">' +
+        info.livros.slice(0, 4).map(l =>
+          '<a href="#/livro/' + escapar(l.slug) + '" aria-label="Abrir ' +
+          escapar(l.titulo) + '">' + capaImg(l, ' loading="lazy"') +
+          "<span>" + escapar(l.titulo) + "</span></a>").join("") +
+      "</div>";
+    /* bio curta de verdade, da ficha do primeiro livro; sem bio, fica o factual */
+    fetch("/livro-dados/" + encodeURIComponent(info.livros[0].slug) + ".json")
+      .then(r => r.ok ? r.json() : null)
+      .then(det => {
+        if (!det || !det.autor_bio || semanaDesenhada !== chave) return;
+        const alvo = caixa.querySelector("[data-semana-bio]");
+        if (!alvo) return;
+        let bio = String(det.autor_bio).split(/\n\s*\n/)[0].trim();
+        if (bio.length > 320) {
+          bio = bio.slice(0, 320);
+          const corte = Math.max(bio.lastIndexOf(". "), bio.lastIndexOf(" "));
+          bio = bio.slice(0, corte > 120 ? corte + 1 : 320).trim();
+          if (!/[.!?…]$/.test(bio)) bio += "…";
+        }
+        if (bio) alvo.textContent = bio;
+      }).catch(() => {});
+  }
+
+  /* o catálogo e as páginas nascem depois deste bloco: observa e completa */
+  let relogioObs = null;
+  new MutationObserver(() => {
+    clearTimeout(relogioObs);
+    relogioObs = setTimeout(() => { desenharAutorSemana(); garantirSelos(); }, 120);
+  }).observe(document.body, { childList: true, subtree: true });
+  window.addEventListener("hashchange", desenharAutorSemana);
+  desenharAutorSemana();
+  sincronizarPresenca();
 })();
 </script>
 <script>
