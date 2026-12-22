@@ -2723,6 +2723,98 @@ footer{background:var(--verde-profundo);color:#fffdf7;margin-top:0}
 @media(max-width:640px){.ficha-leitor::after{display:none}.conta-nav{top:64px;border-radius:22px}.conta-nav button{border:0;background:none;cursor:pointer;font-family:inherit;padding:8px 12px;font-size:13.5px}}
 @media(prefers-reduced-motion:reduce){.conta-detalhes details.conta-recolhivel>summary::after{transition:none}}
 
+/* ---------- minha conta: reformada geral (ficha do leitor + abas) ---------- */
+.conta2{max-width:1120px;margin-inline:auto}
+.conta2-cabeca{
+  position:relative;overflow:hidden;display:flex;align-items:center;gap:26px;flex-wrap:wrap;
+  padding:34px clamp(24px,4vw,44px);border-radius:26px;
+  background:var(--verde-profundo);color:#fffdf7;
+}
+.conta2-cabeca::after{
+  content:"";position:absolute;right:-110px;top:-150px;width:300px;height:300px;border-radius:50%;
+  border:1px solid rgba(255,255,255,.16);box-shadow:0 0 0 38px rgba(255,255,255,.035);pointer-events:none;
+}
+.conta2-selo{
+  display:grid;place-items:center;flex:none;width:72px;height:72px;border-radius:20px;
+  background:rgba(255,255,255,.12);color:#a8dcb8;
+  font-family:"Fraunces",serif;font-size:34px;font-weight:900;
+}
+.conta2-identidade{flex:1 1 300px;min-width:0;position:relative;z-index:1}
+.conta2-rotulo{
+  font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacing:.14em;white-space:nowrap;
+  text-transform:uppercase;color:#a8dcb8;margin:0 0 8px;
+}
+.conta2-identidade h1{font-size:clamp(32px,4vw,46px);line-height:1.02;margin:0 0 8px;overflow-wrap:break-word}
+.conta2-identidade h1 em{color:#a8dcb8}
+.conta2-email{color:rgba(255,253,247,.74);margin:0;overflow-wrap:anywhere}
+.conta2-numeros{display:flex;gap:0;margin:0;position:relative;z-index:1}
+.conta2-numeros>div{padding:2px 18px;border-left:1px solid rgba(255,255,255,.18)}
+.conta2-numeros dt{
+  font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacing:.14em;
+  text-transform:uppercase;color:rgba(255,253,247,.62);margin-bottom:5px;
+}
+.conta2-numeros dd{margin:0;font-family:"Fraunces",serif;font-size:21px;font-weight:800;line-height:1.1}
+.conta2-acoes{display:flex;gap:10px;flex-wrap:wrap;position:relative;z-index:1}
+.conta2 .ficha-botao{min-height:48px;padding:12px 24px;white-space:nowrap;text-align:center}
+.conta2 .ficha-sair{min-height:48px;padding:12px 20px;white-space:nowrap}
+.conta2-abas{
+  display:flex;gap:6px;margin:20px 0 0;padding:8px;overflow-x:auto;scrollbar-width:none;
+  border:1px solid var(--linha);border-radius:999px;background:var(--superficie);
+  position:sticky;top:76px;z-index:6;
+}
+.conta2-abas::-webkit-scrollbar{display:none}
+.conta2-abas button{
+  flex:1 0 auto;border:0;background:none;cursor:pointer;font-family:inherit;
+  padding:11px 18px;border-radius:999px;font-weight:750;font-size:15px;color:var(--texto-suave);
+  white-space:nowrap;transition:background .16s ease,color .16s ease;
+}
+.conta2-abas button:hover{color:var(--verde);background:var(--verde-suave)}
+.conta2-abas button[aria-selected="true"]{background:var(--destaque-fundo);color:var(--destaque-texto)}
+.conta2-abas button:focus-visible{outline:2px solid var(--verde);outline-offset:2px}
+.conta2 .conta-detalhes{padding:0;border:0;background:none;box-shadow:none;border-radius:0}
+.conta2-painel{
+  margin-top:20px;padding:clamp(26px,4vw,44px);border-radius:26px;
+  background:var(--superficie);border:1px solid var(--linha);box-shadow:var(--sombra);
+  animation:entra .3s ease;
+}
+.conta2-painel[hidden]{display:none}
+.conta2-painel-cabeca{margin-bottom:30px;max-width:64ch}
+.conta2-painel-cabeca h2{font-size:clamp(27px,3.2vw,36px);line-height:1.08;margin:0 0 10px}
+.conta2-painel-cabeca p{color:var(--texto-suave);line-height:1.65;margin:0}
+.conta2 .conta-bloco{padding:0 0 30px;margin:0 0 30px;border-bottom:1px solid var(--linha)}
+.conta2 .conta-bloco:last-child{padding-bottom:0;margin-bottom:0;border-bottom:0}
+.conta2 .conta-bloco h2{font-size:24px;margin:0 0 18px}
+.conta2 .conta-nota{max-width:64ch}
+.conta2 .habito{margin-top:0}
+.conta2 .habito-cartao{background:var(--superficie-2)}
+.conta2 .conta-salvar-linha{
+  margin-top:6px;padding:16px;border-radius:18px;
+  background:var(--superficie-2);border:1px solid var(--linha);
+}
+.conta2 .historico-bloco{border-bottom:0}
+@media(max-width:900px){
+  .conta2-abas{top:64px}
+}
+@media(max-width:640px){
+  .conta2-cabeca{gap:18px;padding:26px 22px;border-radius:22px}
+  .conta2-selo{width:58px;height:58px;border-radius:16px;font-size:27px}
+  .conta2-numeros{flex:1 1 100%;order:3}
+  .conta2-numeros>div{padding:2px 18px 2px 0;border-left:0}
+  .conta2-numeros>div+div{padding-left:18px;border-left:1px solid rgba(255,255,255,.18)}
+  .conta2-acoes{flex:1 1 100%;order:4}
+  .conta2-acoes .ficha-botao,.conta2-acoes .ficha-sair{flex:1}
+  .conta2-abas{border-radius:22px;padding:7px}
+  .conta2-abas button{padding:10px 14px;font-size:14px}
+  .conta2-painel{padding:24px 20px;border-radius:22px}
+  .conta2 .conta-salvar-linha{flex-direction:column;align-items:stretch}
+  .conta2 .botao-salvar{width:100%}
+  .conta2 .copiar-remetente{margin-left:0}
+}
+@media(prefers-reduced-motion:reduce){
+  .conta2-painel{animation:none}
+  .conta2-abas button{transition:none}
+}
+
 
 /* ---------- filtros: nada cortado, capitalização consistente ----------
    Dropdown acompanha o conteúdo (não fica preso à largura do campo),
@@ -8330,38 +8422,43 @@ async function desenharConta() {
   let tutorialOcultoSalvo = false;
   try { tutorialOcultoSalvo = localStorage.getItem("unlibrary-tutorial-kindle-oculto") === "1"; } catch {}
   const tutorialVisivelInicial = !kindleConectado && !tutorialOcultoSalvo;
+  const desde = sessao.user.created_at
+    ? new Date(sessao.user.created_at).toLocaleDateString("pt-BR", { month: "short", year: "numeric" })
+    : "";
   caixa.innerHTML =
-    '<div class="conta-leitor">' +
-    '<aside class="ficha-leitor">' +
-    '<div class="ficha-selo" aria-hidden="true">' +
+    '<div class="conta2">' +
+    '<header class="conta2-cabeca">' +
+    '<div class="conta2-selo" aria-hidden="true">' +
       escapar((primeiroNome || sessao.user.email || "U").charAt(0).toUpperCase()) + "</div>" +
-    '<p class="ficha-rotulo">Ficha do leitor</p>' +
+    '<div class="conta2-identidade">' +
+    '<p class="conta2-rotulo">Ficha do leitor' + (desde ? " · desde " + escapar(desde) : "") + "</p>" +
     "<h1>Olá" + (primeiroNome ? ", <em>" + escapar(primeiroNome) + "</em>" : "") + ".</h1>" +
-    '<p class="ficha-email">' + escapar(sessao.user.email) + "</p>" +
-    '<dl class="ficha-dados">' +
-    "<div><dt>Na sua estante</dt><dd>" + totalEstante +
+    '<p class="conta2-email">' + escapar(sessao.user.email) + "</p></div>" +
+    '<dl class="conta2-numeros">' +
+    "<div><dt>Na estante</dt><dd>" + totalEstante +
       (totalEstante === 1 ? " livro" : " livros") + "</dd></div>" +
     '<div><dt>Kindle</dt><dd id="ficha-kindle-estado">' +
-      (kindleConectado ? "conectado" : "ainda não conectado") + "</dd></div>" +
+      (kindleConectado ? "conectado" : "não conectado") + "</dd></div>" +
     "</dl>" +
-    '<div class="ficha-acoes"><a class="ficha-botao" href="#/estante">Minha estante</a>' +
+    '<div class="conta2-acoes"><a class="ficha-botao" href="#/estante">Minha estante</a>' +
     '<button class="ficha-sair" id="sair" type="button">Sair da conta</button></div>' +
-    "</aside>" +
-    '<section class="conta-detalhes">' +
-    '<nav class="conta-nav" aria-label="Seções da sua conta">' +
-    ["Essencial|conta-essencial","Sua leitura|conta-leitura","Comunidade|conta-comunidade",
-     "Avisos|conta-avisos","Histórico|conta-historico"]
-      .map(item => { const [rotulo, alvo] = item.split("|");
-        return '<button type="button" data-conta-ir="' + alvo + '">' + rotulo + "</button>"; })
+    "</header>" +
+    '<nav class="conta2-abas" role="tablist" aria-label="Seções da sua conta">' +
+    [["Kindle e dados", "conta-essencial"], ["Sua leitura", "conta-leitura"],
+     ["Comunidade", "conta-comunidade"], ["Avisos", "conta-avisos"],
+     ["Envios", "conta-historico"]]
+      .map((item, i) => '<button type="button" role="tab" id="aba-' + item[1] +
+        '" aria-controls="' + item[1] + '" aria-selected="' + (i === 0) +
+        '" data-conta-aba="' + item[1] + '">' + item[0] + "</button>")
       .join("") + "</nav>" +
-    '<div class="conta-grupo" id="conta-essencial">' +
-    '<p class="conta-grupo-titulo">Essencial</p>' +
-    '<p class="conta-grupo-intro">Seu nome e o Kindle pra onde os livros vão. ' +
-    "É só isso que a conta precisa pra funcionar.</p>" +
+    '<div class="conta-detalhes">' +
+    '<section class="conta2-painel conta-grupo" id="conta-essencial" role="tabpanel" aria-labelledby="aba-conta-essencial">' +
+    '<div class="conta2-painel-cabeca"><h2>Kindle e dados</h2>' +
+    "<p>Seu nome e o aparelho pra onde os livros vão. É só isso que a conta precisa pra funcionar — o resto é leitura.</p></div>" +
     '<form id="form-perfil">' +
     '<div class="conta-bloco"><h2>Seus dados</h2>' +
     '<label>Seu nome<input name="nome" value="' + escapar(nome) + '" autocomplete="name" placeholder="Como a gente te chama"></label></div>' +
-    '<div class="conta-bloco" id="bloco-kindle">' +
+'<div class="conta-bloco" id="bloco-kindle">' +
     '<div class="kindle-cabeca"><h2>Seu Kindle</h2>' +
     '<span class="kindle-estado' + (kindleConectado ? " conectado" : "") + '" id="kindle-estado">' +
       (kindleConectado ? "Kindle conectado" : "Kindle ainda não conectado") + "</span></div>" +
@@ -8408,43 +8505,58 @@ async function desenharConta() {
     '<li><span class="num">3</span><div><strong class="passo-titulo">Cole aqui em cima e salve</strong><p>' +
     'Depois, em qualquer livro, toque em <strong>“Enviar pro meu Kindle”</strong> e o arquivo chega direto na biblioteca do seu aparelho.</p></div></li>' +
     "</ol></div></div>" +
-    '<div class="conta-salvar-linha">' +
+        '<div class="conta-salvar-linha">' +
     '<p class="conta-erro" id="erro-perfil" role="alert"></p>' +
     '<button class="botao-principal botao-salvar" type="submit">Salvar</button></div>' +
-    "</form>" +
-    "</div>" +
-    '<div class="conta-grupo" id="conta-leitura">' +
-    '<p class="conta-grupo-titulo">Sua leitura</p>' +
-    '<p class="conta-grupo-intro">Meta do ano, sequência de dias e conquistas — ' +
-    "sem culpa quando a vida aperta.</p>" +
-    '<div class="conta-bloco"><h2>Seu ritmo de leitura</h2>' +
-    '<div id="habito-conta" aria-live="polite">' + skLinhas(3) + "</div></div></div>" +
-    '<div class="conta-grupo" id="conta-comunidade">' +
-    '<p class="conta-grupo-titulo">Comunidade</p>' +
-    '<p class="conta-grupo-intro">Sua ficha de leitor, autores que você segue e ' +
-    "o que entrou de novo no acervo.</p></div>" +
-    '<div class="conta-grupo" id="conta-avisos">' +
-    '<p class="conta-grupo-titulo">Avisos</p>' +
-    '<p class="conta-grupo-intro">Como a UnLibrary te avisa das novidades, ' +
-    "inclusive com o app fechado.</p>" +
-    '<div id="conta-push"></div></div>' +
-    '<div class="conta-grupo" id="conta-historico">' +
-    '<details class="conta-recolhivel"><summary>Envios pro seu Kindle</summary>' +
-    '<div class="conta-bloco historico-bloco">' +
-    '<p class="historico-intro">Tudo que você já mandou daqui pro aparelho, do mais recente pro mais antigo.</p>' +
-    '<div id="historico-envios" aria-live="polite">' +
-    skLinhas(3) + "</div></div></details></div>" +
-    "</section></div>";
+    "</form></section>" +
+    '<section class="conta2-painel conta-grupo" id="conta-leitura" role="tabpanel" aria-labelledby="aba-conta-leitura" hidden>' +
+    '<div class="conta2-painel-cabeca"><h2>Sua leitura</h2>' +
+    "<p>Meta do ano, sequência de dias e conquistas — sem culpa quando a vida aperta.</p></div>" +
+    '<div id="habito-conta" aria-live="polite">' + skLinhas(3) + "</div></section>" +
+    '<section class="conta2-painel conta-grupo" id="conta-comunidade" role="tabpanel" aria-labelledby="aba-conta-comunidade" hidden>' +
+    '<div class="conta2-painel-cabeca"><h2>Comunidade</h2>' +
+    "<p>Sua ficha de leitor e os autores que você acompanha. Você decide o que fica público — o padrão é tudo fechado.</p></div>" +
+    '<div id="conta-comunidade-social"></div>' +
+    '<div id="conta-comunidade-autores"></div></section>' +
+    '<section class="conta2-painel conta-grupo" id="conta-avisos" role="tabpanel" aria-labelledby="aba-conta-avisos" hidden>' +
+    '<div class="conta2-painel-cabeca"><h2>Avisos</h2>' +
+    "<p>Como a UnLibrary te conta das novidades: no site, por email e no aparelho, mesmo com o app fechado. Só o que você ligar aqui.</p></div>" +
+    '<div id="conta-avisos-novidades"></div>' +
+    '<div id="conta-push"></div></section>' +
+    '<section class="conta2-painel conta-grupo" id="conta-historico" role="tabpanel" aria-labelledby="aba-conta-historico" hidden>' +
+    '<div class="conta2-painel-cabeca"><h2>Envios pro seu Kindle</h2>' +
+    "<p>Tudo que você já mandou daqui pro aparelho, do mais recente pro mais antigo.</p></div>" +
+    '<div id="historico-envios" aria-live="polite">' + skLinhas(3) + "</div></section>" +
+    "</div></div>";
   montarHistoricoEnvios();
   montarHabitoConta();
   montarBlocoPush();
-  document.querySelectorAll("[data-conta-ir]").forEach(botao =>
-    botao.addEventListener("click", () => {
-      const alvo = document.getElementById(botao.dataset.contaIr);
-      if (alvo) alvo.scrollIntoView({ behavior:
-        window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
-        block: "start" });
-    }));
+  const abasConta = [...document.querySelectorAll("[data-conta-aba]")];
+  function ativarAbaConta(alvo, focar) {
+    abasConta.forEach(botao => {
+      const ativa = botao.dataset.contaAba === alvo;
+      botao.setAttribute("aria-selected", String(ativa));
+      botao.tabIndex = ativa ? 0 : -1;
+      const painel = document.getElementById(botao.dataset.contaAba);
+      if (painel) painel.hidden = !ativa;
+      if (ativa && focar) botao.focus();
+    });
+    try { sessionStorage.setItem("unlibrary-conta-aba", alvo); } catch {}
+  }
+  abasConta.forEach((botao, i) => {
+    botao.addEventListener("click", () => ativarAbaConta(botao.dataset.contaAba, false));
+    botao.addEventListener("keydown", e => {
+      if (!["ArrowRight", "ArrowLeft", "Home", "End"].includes(e.key)) return;
+      e.preventDefault();
+      const proxima = e.key === "Home" ? 0
+        : e.key === "End" ? abasConta.length - 1
+        : (i + (e.key === "ArrowRight" ? 1 : -1) + abasConta.length) % abasConta.length;
+      ativarAbaConta(abasConta[proxima].dataset.contaAba, true);
+    });
+  });
+  let abaSalva = "";
+  try { abaSalva = sessionStorage.getItem("unlibrary-conta-aba") || ""; } catch {}
+  if (abasConta.some(b => b.dataset.contaAba === abaSalva)) ativarAbaConta(abaSalva, false);
   let kindleEmailSalvo = (perfil.kindle_email || "").trim();
   const resumoKindle = $("#kindle-resumo");
   const editorKindle = $("#kindle-editor");
@@ -8472,7 +8584,7 @@ async function desenharConta() {
     const estado = $("#kindle-estado");
     estado.textContent = conectado ? "Kindle conectado" : "Kindle ainda não conectado";
     estado.classList.toggle("conectado", conectado);
-    $("#ficha-kindle-estado").textContent = conectado ? "conectado" : "ainda não conectado";
+    $("#ficha-kindle-estado").textContent = conectado ? "conectado" : "não conectado";
     $("#kindle-email-atual").textContent = kindleEmailSalvo;
     $("#tutorial-kindle-titulo").textContent =
       conectado ? "Reconfigurar em 3 passos" : "Ligar seu Kindle em 3 passos";
@@ -9815,7 +9927,7 @@ async function montarBlocoPush() {
 /* ---------- novidades na página da conta ---------- */
 async function injetarNovidadesConta() {
   if (!sessao) return;
-  const detalhes = $("#conta-comunidade") || document.querySelector(".conta-detalhes");
+  const detalhes = $("#conta-avisos-novidades") || $("#conta-avisos") || document.querySelector(".conta-detalhes");
   if (!detalhes || $("#bloco-novidades")) return;
   const bloco = document.createElement("div");
   bloco.className = "conta-bloco novidades-bloco";
@@ -10070,7 +10182,7 @@ async function injetarSeguirAutor(nome) {
 }
 async function injetarAutoresSeguidosConta() {
   if (!sessao) return;
-  const detalhes = $("#conta-comunidade") || document.querySelector(".conta-detalhes");
+  const detalhes = $("#conta-comunidade-autores") || $("#conta-comunidade") || document.querySelector(".conta-detalhes");
   if (!detalhes || $("#bloco-autores-seguidos")) return;
   const bloco = document.createElement("div");
   bloco.className = "conta-bloco";
@@ -12991,15 +13103,20 @@ async function desenharNumeros() {
     return base.length >= 3 ? base : "";
   }
 
-  async function socialInjetarConta() {
+  async function socialInjetarConta(tentativa) {
     if (!sessao || rotaAtual !== "conta") return;
     const detalhes = document.querySelector(".conta-detalhes");
-    if (!detalhes || detalhes.querySelector("#social-bloco-conta")) return;
+    if (!detalhes) {
+      if ((tentativa || 0) < 25)
+        setTimeout(() => socialInjetarConta((tentativa || 0) + 1), 200);
+      return;
+    }
+    if (detalhes.querySelector("#social-bloco-conta")) return;
     const bloco = document.createElement("div");
     bloco.className = "conta-bloco";
     bloco.id = "social-bloco-conta";
     bloco.innerHTML = "<h2>Seu perfil de leitor</h2>" + skLinhas(3);
-    const comunidade = document.querySelector("#conta-comunidade");
+    const comunidade = document.querySelector("#conta-comunidade-social") || document.querySelector("#conta-comunidade");
     if (comunidade) comunidade.appendChild(bloco);
     else {
       const ritmo = [...detalhes.querySelectorAll(".conta-bloco")]
@@ -13231,6 +13348,7 @@ async function desenharNumeros() {
     await socialDesenharContaAntes();
     socialInjetarConta();
   };
+  if (sessao && rotaAtual === "conta") socialInjetarConta();
   const socialDesenharTudoAntes = desenharTudo;
   let socialCatalogoVisto = false;
   desenharTudo = function () {
