@@ -1115,6 +1115,11 @@ def main():
     (site / "paises.html").write_text(
         pagina_paises(catalogo, descobertas, total), encoding="utf-8")
     urls.append(f"{BASE}/paises.html")
+    # rotas públicas dos grupos de leitura (perfis de leitor são dinâmicos)
+    urls.append(f"{BASE}/#/grupos")
+    for slug_grupo in ("contos", "conto-de-fadas", "fabula", "fantasia",
+                       "filosofia", "poesia", "romance", "teatro", "terror"):
+        urls.append(f"{BASE}/#/grupo/{slug_grupo}")
     garantir_metas_404_e_robots(site)
 
     total_sitemap = atualizar_sitemap(site / "sitemap.xml", urls)
