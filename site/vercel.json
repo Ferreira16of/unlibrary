@@ -90,5 +90,18 @@
         }
       ]
     }
+  ],
+  "rewrites": [
+    {
+      "source": "/l/:slug",
+      "destination": "/livro/:slug.html"
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/l",
+      "destination": "/#/acervo",
+      "permanent": false
+    }
   ]
 }
