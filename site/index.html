@@ -574,10 +574,18 @@ button:disabled{opacity:.58;cursor:wait;transform:none!important;box-shadow:none
 }
 .faq[open] summary::after{transform:rotate(45deg);background:var(--verde);color:#fff}
 .faq p{color:var(--texto-suave);line-height:1.72;max-width:72ch;margin:0;padding:0 48px 24px 0}
-.ficha{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin:0;border-top:1px solid var(--linha)}
-.ficha>div{padding:22px 24px 22px 0;border-bottom:1px solid var(--linha);min-width:0}
-.ficha dt{font-size:11.5px;font-weight:750;letter-spacing:.1em;text-transform:uppercase;color:var(--texto-suave);margin-bottom:7px}
-.ficha dd{margin:0;font-size:16px;line-height:1.5;overflow-wrap:break-word}
+.ficha{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:36px 48px;margin:0;padding:38px 40px;
+  background:var(--superficie);border-radius:20px;
+}
+.ficha>div{min-width:0}
+.ficha dt{
+  font-family:"IBM Plex Mono",monospace;font-size:11px;font-weight:500;
+  letter-spacing:.16em;text-transform:uppercase;color:var(--verde);margin-bottom:9px;
+}
+.ficha dd{margin:0;font-size:16.5px;font-weight:600;line-height:1.5;overflow-wrap:break-word}
+.ficha .ficha-larga dd{font-weight:500;max-width:34ch}
 
 /* ---------- conta ---------- */
 .conta-palco{
@@ -921,7 +929,8 @@ footer nav a:hover{color:#fff;text-decoration:underline;text-underline-offset:5p
   .livro-secao{padding-block:42px}
   .faq summary{font-size:17.5px;padding-right:44px}
   .faq p{padding-right:0}
-  .ficha{grid-template-columns:1fr 1fr}
+  .ficha{grid-template-columns:1fr 1fr;gap:28px 22px;padding:28px 24px}
+  .ficha .ficha-larga{grid-column:span 2}
   .conta-palco{border-radius:22px}
   .conta-vitrine,.conta-formulario{padding:30px 24px}
   .conta-vitrine h2{font-size:34px;margin-bottom:18px;max-width:none}
@@ -948,7 +957,8 @@ footer nav a:hover{color:#fff;text-decoration:underline;text-underline-offset:5p
   .filtro-campo[data-campo="autor"]{grid-column:auto}
   .modos{grid-template-columns:repeat(2,1fr)}
   .livro-acoes{grid-template-columns:1fr}
-  .ficha{grid-template-columns:1fr}
+  .ficha{gap:24px 18px;padding:24px 20px;border-radius:16px}
+  .ficha dd{font-size:15px}
   .conta-abas button{font-size:14.5px}
 }
 
@@ -1636,7 +1646,8 @@ function desenharLivro(slug) {
     ["Indicado para", l.indicado], ["Tempo de leitura", tempoTexto(tempoLeitura(l))],
     ["Edição", "Ortografia atual, vocabulário atualizado"],
   ].filter(([, v]) => v).map(([k, v]) =>
-    "<div><dt>" + escapar(k) + "</dt><dd>" + escapar(v) + "</dd></div>").join("");
+    '<div' + (k === "Indicado para" ? ' class="ficha-larga"' : "") + "><dt>" +
+    escapar(k) + "</dt><dd>" + escapar(v) + "</dd></div>").join("");
   caixa.innerHTML =
     '<p class="migalha"><a href="#/acervo">Acervo</a> · ' + escapar(l.genero || "Livro") + "</p>" +
     '<div class="livro-topo">' +
