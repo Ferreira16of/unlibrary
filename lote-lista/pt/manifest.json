@@ -1,0 +1,850 @@
+[
+ {
+  "slug": "a-cartomante",
+  "titulo": "A Cartomante",
+  "autor": "Machado de Assis",
+  "status": "pronto",
+  "palavras": 3107,
+  "paginas": null,
+  "cache": true
+ },
+ {
+  "slug": "a-moreninha",
+  "titulo": "A Moreninha",
+  "autor": "Joaquim Manuel de Macedo",
+  "status": "pronto",
+  "palavras": 47881,
+  "paginas": null,
+  "cache": true
+ },
+ {
+  "slug": "cancao-do-exilio",
+  "titulo": "Canção do Exílio",
+  "autor": "Gonçalves Dias",
+  "status": "pendente",
+  "motivo_pendencia": "texto integral não localizado na fonte interna"
+ },
+ {
+  "slug": "clara-dos-anjos",
+  "titulo": "Clara dos Anjos",
+  "autor": "Lima Barreto",
+  "status": "pronto",
+  "palavras": 50410,
+  "paginas": null,
+  "cache": true
+ },
+ {
+  "slug": "a-causa-secreta",
+  "titulo": "A Causa Secreta",
+  "autor": "Machado de Assis",
+  "status": "pronto",
+  "palavras": 3337,
+  "paginas": null,
+  "cache": true
+ },
+ {
+  "slug": "a-falencia",
+  "titulo": "A Falência",
+  "autor": "Júlia Lopes de Almeida",
+  "status": "pronto",
+  "palavras": 73704,
+  "paginas": null,
+  "cache": true
+ },
+ {
+  "slug": "a-igreja-do-diabo",
+  "titulo": "A Igreja do Diabo",
+  "autor": "Machado de Assis",
+  "status": "pronto",
+  "palavras": 2628,
+  "paginas": null,
+  "cache": true
+ },
+ {
+  "slug": "a-mao-e-a-luva",
+  "titulo": "A Mão e a Luva",
+  "autor": "Machado de Assis",
+  "status": "pronto",
+  "palavras": 35235,
+  "paginas": null,
+  "cache": true
+ },
+ {
+  "slug": "a-viuvinha",
+  "titulo": "A Viuvinha",
+  "autor": "José de Alencar",
+  "status": "pronto",
+  "palavras": 17664,
+  "paginas": null,
+  "cache": true
+ },
+ {
+  "slug": "amor-por-anexins",
+  "titulo": "Amor por Anexins",
+  "autor": "Artur Azevedo",
+  "status": "pronto",
+  "palavras": 3692,
+  "paginas": null,
+  "cache": true
+ },
+ {
+  "slug": "auto-da-barca-do-inferno",
+  "titulo": "Auto da Barca do Inferno",
+  "autor": "Gil Vicente",
+  "status": "pronto",
+  "palavras": 4620,
+  "paginas": null,
+  "cache": true
+ },
+ {
+  "slug": "auto-da-india",
+  "titulo": "Auto da Índia",
+  "autor": "Gil Vicente",
+  "status": "pronto",
+  "palavras": 2673,
+  "paginas": null,
+  "cache": true
+ },
+ {
+  "slug": "broqueis",
+  "titulo": "Broquéis",
+  "autor": "Cruz e Sousa",
+  "status": "pendente",
+  "motivo_pendencia": "texto integral não localizado na fonte interna"
+ },
+ {
+  "slug": "carta-de-pero-vaz-de-caminha",
+  "titulo": "Carta de Pero Vaz de Caminha",
+  "autor": "Pero Vaz de Caminha",
+  "status": "pronto",
+  "palavras": 8053,
+  "paginas": 1
+ },
+ {
+  "slug": "cartas-chilenas",
+  "titulo": "Cartas Chilenas",
+  "autor": "Tomás Antônio Gonzaga",
+  "status": "pronto",
+  "palavras": 27319,
+  "paginas": null,
+  "cache": true
+ },
+ {
+  "slug": "casa-velha",
+  "titulo": "Casa Velha",
+  "autor": "Machado de Assis",
+  "status": "pronto",
+  "palavras": 22218,
+  "paginas": null,
+  "cache": true
+ },
+ {
+  "slug": "charneca-em-flor",
+  "titulo": "Charneca em Flor",
+  "autor": "Florbela Espanca",
+  "status": "pronto",
+  "palavras": 8710,
+  "paginas": 76
+ },
+ {
+  "slug": "conselhos-a-minha-filha",
+  "titulo": "Conselhos à Minha Filha",
+  "autor": "Nísia Floresta",
+  "status": "pendente",
+  "motivo_pendencia": "texto integral não localizado na fonte interna"
+ },
+ {
+  "slug": "conto-de-escola",
+  "titulo": "Conto de Escola",
+  "autor": "Machado de Assis",
+  "status": "pronto",
+  "palavras": 2861,
+  "paginas": 1
+ },
+ {
+  "slug": "contos-gauchescos",
+  "titulo": "Contos Gauchescos",
+  "autor": "João Simões Lopes Neto",
+  "status": "pronto",
+  "palavras": 31142,
+  "paginas": 19
+ },
+ {
+  "slug": "esau-e-jaco",
+  "titulo": "Esaú e Jacó",
+  "autor": "Machado de Assis",
+  "status": "pronto",
+  "motivo_pendencia": "erro de coleta: tempo esgotado na coleta",
+  "palavras": 71882,
+  "paginas": 122
+ },
+ {
+  "slug": "espumas-flutuantes",
+  "titulo": "Espumas Flutuantes",
+  "autor": "Castro Alves",
+  "status": "pendente",
+  "motivo_pendencia": "texto coletado curto demais (0 palavras)",
+  "palavras": 0
+ },
+ {
+  "slug": "eu",
+  "titulo": "Eu",
+  "autor": "Augusto dos Anjos",
+  "status": "pronto",
+  "palavras": 15973,
+  "paginas": 92
+ },
+ {
+  "slug": "fabulas-de-narizinho",
+  "titulo": "Fábulas de Narizinho",
+  "autor": "Monteiro Lobato",
+  "status": "pendente",
+  "motivo_pendencia": "texto integral não localizado na fonte interna"
+ },
+ {
+  "slug": "farois",
+  "titulo": "Faróis",
+  "autor": "Cruz e Sousa",
+  "status": "pendente",
+  "motivo_pendencia": "erro de coleta: 'query'"
+ },
+ {
+  "slug": "farsa-de-ines-pereira",
+  "titulo": "Farsa de Inês Pereira",
+  "autor": "Gil Vicente",
+  "status": "pronto",
+  "palavras": 6038,
+  "paginas": 1
+ },
+ {
+  "slug": "i-juca-pirama",
+  "titulo": "I-Juca-Pirama",
+  "autor": "Gonçalves Dias",
+  "status": "pronto",
+  "palavras": 2580,
+  "paginas": 10
+ },
+ {
+  "slug": "inocencia",
+  "titulo": "Inocência",
+  "autor": "Visconde de Taunay",
+  "status": "pronto",
+  "palavras": 50548,
+  "paginas": 31
+ },
+ {
+  "slug": "lira-dos-vinte-anos",
+  "titulo": "Lira dos Vinte Anos",
+  "autor": "Álvares de Azevedo",
+  "status": "pronto",
+  "palavras": 746,
+  "paginas": 2
+ },
+ {
+  "slug": "o-grande-livro-de-sao-cipriano",
+  "titulo": "O Grande Livro de São Cipriano",
+  "autor": "São Cipriano",
+  "status": "pendente",
+  "motivo_pendencia": "texto integral não localizado na fonte interna"
+ },
+ {
+  "slug": "luciola",
+  "titulo": "Lucíola",
+  "autor": "José de Alencar",
+  "status": "pronto",
+  "palavras": 45950,
+  "paginas": 20
+ },
+ {
+  "slug": "macario",
+  "titulo": "Macário",
+  "autor": "Álvares de Azevedo",
+  "status": "pronto",
+  "palavras": 14225,
+  "paginas": 1
+ },
+ {
+  "slug": "macunaima",
+  "titulo": "Macunaíma",
+  "autor": "Mário de Andrade",
+  "status": "pronto",
+  "palavras": 44607,
+  "paginas": 20
+ },
+ {
+  "slug": "marilia-de-dirceu",
+  "titulo": "Marília de Dirceu",
+  "autor": "Tomás Antônio Gonzaga",
+  "status": "pronto",
+  "palavras": 21977,
+  "paginas": 96
+ },
+ {
+  "slug": "memorial-de-aires",
+  "titulo": "Memorial de Aires",
+  "autor": "Machado de Assis",
+  "status": "pronto",
+  "motivo_pendencia": "erro de coleta: tempo esgotado na coleta",
+  "palavras": 50612,
+  "paginas": 181
+ },
+ {
+  "slug": "memorias-de-martha",
+  "titulo": "Memórias de Martha",
+  "autor": "Júlia Lopes de Almeida",
+  "status": "pendente",
+  "motivo_pendencia": "texto integral não localizado na fonte interna"
+ },
+ {
+  "slug": "memorias-de-um-sargento-de-milicias",
+  "titulo": "Memórias de um Sargento de Milícias",
+  "autor": "Manuel Antônio de Almeida",
+  "status": "pronto",
+  "palavras": 59624,
+  "paginas": 48
+ },
+ {
+  "slug": "mensagem",
+  "titulo": "Mensagem",
+  "autor": "Fernando Pessoa",
+  "status": "pronto",
+  "palavras": 666,
+  "paginas": 1
+ },
+ {
+  "slug": "missa-do-galo",
+  "titulo": "Missa do Galo",
+  "autor": "Machado de Assis",
+  "status": "pronto",
+  "palavras": 2498,
+  "paginas": 1
+ },
+ {
+  "slug": "nebulosas",
+  "titulo": "Nebulosas",
+  "autor": "Narcisa Amália",
+  "status": "pendente",
+  "motivo_pendencia": "texto integral não localizado na fonte interna"
+ },
+ {
+  "slug": "noite-na-taverna",
+  "titulo": "Noite na Taverna",
+  "autor": "Álvares de Azevedo",
+  "status": "pronto",
+  "palavras": 18070,
+  "paginas": 7
+ },
+ {
+  "slug": "o-alienista",
+  "titulo": "O Alienista",
+  "autor": "Machado de Assis",
+  "status": "pronto",
+  "palavras": 16524,
+  "paginas": 13
+ },
+ {
+  "slug": "o-caso-da-vara",
+  "titulo": "O Caso da Vara",
+  "autor": "Machado de Assis",
+  "status": "pronto",
+  "palavras": 2436,
+  "paginas": 1
+ },
+ {
+  "slug": "o-demonio-familiar",
+  "titulo": "O Demônio Familiar",
+  "autor": "José de Alencar",
+  "status": "pronto",
+  "palavras": 19047,
+  "paginas": 4
+ },
+ {
+  "slug": "o-enfermeiro",
+  "titulo": "O Enfermeiro",
+  "autor": "Machado de Assis",
+  "status": "pronto",
+  "palavras": 3074,
+  "paginas": 1
+ },
+ {
+  "slug": "o-espelho",
+  "titulo": "O Espelho",
+  "autor": "Machado de Assis",
+  "status": "pronto",
+  "palavras": 3170,
+  "paginas": 1
+ },
+ {
+  "slug": "o-mandarim",
+  "titulo": "O Mandarim",
+  "autor": "Eça de Queirós",
+  "status": "pronto",
+  "palavras": 19886,
+  "paginas": 9
+ },
+ {
+  "slug": "o-mulato",
+  "titulo": "O Mulato",
+  "autor": "Aluísio Azevedo",
+  "status": "pronto",
+  "palavras": 95421,
+  "paginas": 19
+ },
+ {
+  "slug": "o-navio-negreiro",
+  "titulo": "O Navio Negreiro",
+  "autor": "Castro Alves",
+  "status": "pronto",
+  "palavras": 1306,
+  "paginas": 1
+ },
+ {
+  "slug": "o-rei-da-vela",
+  "titulo": "O Rei da Vela",
+  "autor": "Oswald de Andrade",
+  "status": "pendente",
+  "motivo_pendencia": "texto integral não localizado na fonte interna"
+ },
+ {
+  "slug": "o-seminarista",
+  "titulo": "O Seminarista",
+  "autor": "Bernardo Guimarães",
+  "status": "pronto",
+  "palavras": 39404,
+  "paginas": 24
+ },
+ {
+  "slug": "o-uraguai",
+  "titulo": "O Uraguai",
+  "autor": "Basílio da Gama",
+  "status": "pronto",
+  "palavras": 9025,
+  "paginas": 5
+ },
+ {
+  "slug": "opusculo-humanitario",
+  "titulo": "Opúsculo Humanitário",
+  "autor": "Nísia Floresta",
+  "status": "pendente",
+  "motivo_pendencia": "texto integral não localizado na fonte interna"
+ },
+ {
+  "slug": "os-sertoes",
+  "titulo": "Os Sertões",
+  "autor": "Euclides da Cunha",
+  "status": "pronto",
+  "palavras": 151146,
+  "paginas": 46
+ },
+ {
+  "slug": "os-timbiras",
+  "titulo": "Os Timbiras",
+  "autor": "Gonçalves Dias",
+  "status": "pronto",
+  "palavras": 12961,
+  "paginas": 5
+ },
+ {
+  "slug": "pai-contra-mae",
+  "titulo": "Pai contra Mãe",
+  "autor": "Machado de Assis",
+  "status": "pronto",
+  "palavras": 3872,
+  "paginas": 1
+ },
+ {
+  "slug": "pau-brasil",
+  "titulo": "Pau Brasil",
+  "autor": "Oswald de Andrade",
+  "status": "pronto",
+  "palavras": 7154,
+  "paginas": 11
+ },
+ {
+  "slug": "sao-bernardo",
+  "titulo": "São Bernardo",
+  "autor": "Graciliano Ramos",
+  "status": "pendente",
+  "motivo_pendencia": "texto integral não localizado na fonte interna"
+ },
+ {
+  "slug": "senhora",
+  "titulo": "Senhora",
+  "autor": "José de Alencar",
+  "status": "pronto",
+  "palavras": 77253,
+  "paginas": 46
+ },
+ {
+  "slug": "sermao-da-sexagesima",
+  "titulo": "Sermão da Sexagésima",
+  "autor": "Padre Antônio Vieira",
+  "status": "pendente",
+  "motivo_pendencia": "texto integral não localizado na fonte interna"
+ },
+ {
+  "slug": "singular-ocorrencia",
+  "titulo": "Singular Ocorrência",
+  "autor": "Machado de Assis",
+  "status": "pronto",
+  "palavras": 2539,
+  "paginas": 1
+ },
+ {
+  "slug": "teoria-do-medalhao",
+  "titulo": "Teoria do Medalhão",
+  "autor": "Machado de Assis",
+  "status": "pronto",
+  "palavras": 2928,
+  "paginas": 1
+ },
+ {
+  "slug": "ubirajara",
+  "titulo": "Ubirajara",
+  "autor": "José de Alencar",
+  "status": "pronto",
+  "palavras": 22906,
+  "paginas": 11
+ },
+ {
+  "slug": "ultimos-sonetos",
+  "titulo": "Últimos Sonetos",
+  "autor": "Cruz e Sousa",
+  "status": "pendente",
+  "motivo_pendencia": "texto integral não localizado na fonte interna"
+ },
+ {
+  "slug": "um-homem-celebre",
+  "titulo": "Um Homem Célebre",
+  "autor": "Machado de Assis",
+  "status": "pronto",
+  "palavras": 3325,
+  "paginas": 1
+ },
+ {
+  "slug": "uns-bracos",
+  "titulo": "Uns Braços",
+  "autor": "Machado de Assis",
+  "status": "pronto",
+  "palavras": 3261,
+  "paginas": 1
+ },
+ {
+  "slug": "urupes",
+  "titulo": "Urupês",
+  "autor": "Monteiro Lobato",
+  "status": "pronto",
+  "palavras": 42842,
+  "paginas": 14
+ },
+ {
+  "slug": "vida-e-morte-de-m-j-gonzaga-de-sa",
+  "titulo": "Vida e Morte de M. J. Gonzaga de Sá",
+  "autor": "Lima Barreto",
+  "status": "pronto",
+  "palavras": 33446,
+  "paginas": 14
+ },
+ {
+  "slug": "vidas-secas",
+  "titulo": "Vidas Secas",
+  "autor": "Graciliano Ramos",
+  "status": "pronto",
+  "palavras": 6405,
+  "paginas": 3
+ },
+ {
+  "slug": "a-cabra-o-cabritinho-e-o-lobo",
+  "titulo": "A Cabra, o Cabritinho e o Lobo",
+  "autor": "Monteiro Lobato",
+  "status": "pendente",
+  "motivo_pendencia": "texto integral não localizado na fonte interna"
+ },
+ {
+  "slug": "a-cigarra-e-a-formiga",
+  "titulo": "A Cigarra e a Formiga",
+  "autor": "Monteiro Lobato",
+  "status": "pendente",
+  "motivo_pendencia": "texto integral não localizado na fonte interna"
+ },
+ {
+  "slug": "a-colcha-de-retalhos",
+  "titulo": "A Colcha de Retalhos",
+  "autor": "Monteiro Lobato",
+  "status": "pendente",
+  "motivo_pendencia": "texto integral não localizado na fonte interna"
+ },
+ {
+  "slug": "a-coruja-e-a-aguia",
+  "titulo": "A Coruja e a Águia",
+  "autor": "Monteiro Lobato",
+  "status": "pendente",
+  "motivo_pendencia": "texto integral não localizado na fonte interna"
+ },
+ {
+  "slug": "a-galinha-dos-ovos-de-ouro",
+  "titulo": "A Galinha dos Ovos de Ouro",
+  "autor": "Monteiro Lobato",
+  "status": "pendente",
+  "motivo_pendencia": "texto integral não localizado na fonte interna"
+ },
+ {
+  "slug": "a-mosca-e-o-automovel",
+  "titulo": "A Mosca e o Automóvel",
+  "autor": "Monteiro Lobato",
+  "status": "pendente",
+  "motivo_pendencia": "texto integral não localizado na fonte interna"
+ },
+ {
+  "slug": "a-onca-a-anta-e-o-macaco",
+  "titulo": "A Onça, a Anta e o Macaco",
+  "autor": "Monteiro Lobato",
+  "status": "pendente",
+  "motivo_pendencia": "texto integral não localizado na fonte interna"
+ },
+ {
+  "slug": "a-piuva-e-o-jabuti",
+  "titulo": "A Piúva e o Jabuti",
+  "autor": "Monteiro Lobato",
+  "status": "pendente",
+  "motivo_pendencia": "texto integral não localizado na fonte interna"
+ },
+ {
+  "slug": "a-qualidade-e-a-quantidade",
+  "titulo": "A Qualidade e a Quantidade",
+  "autor": "Monteiro Lobato",
+  "status": "pendente",
+  "motivo_pendencia": "texto integral não localizado na fonte interna"
+ },
+ {
+  "slug": "a-raposa-e-as-uvas",
+  "titulo": "A Raposa e as Uvas",
+  "autor": "Monteiro Lobato",
+  "status": "pendente",
+  "motivo_pendencia": "texto integral não localizado na fonte interna"
+ },
+ {
+  "slug": "as-abelhas-e-os-zangaos",
+  "titulo": "As Abelhas e os Zangãos",
+  "autor": "Monteiro Lobato",
+  "status": "pendente",
+  "motivo_pendencia": "erro de coleta: 'query'"
+ },
+ {
+  "slug": "bocatorta",
+  "titulo": "Bocatorta",
+  "autor": "Monteiro Lobato",
+  "status": "pendente",
+  "motivo_pendencia": "texto integral não localizado na fonte interna"
+ },
+ {
+  "slug": "bucolica",
+  "titulo": "Bucólica",
+  "autor": "Monteiro Lobato",
+  "status": "pendente",
+  "motivo_pendencia": "texto integral não localizado na fonte interna"
+ },
+ {
+  "slug": "choo-pan",
+  "titulo": "Chóó!... Pan!...",
+  "autor": "Monteiro Lobato",
+  "status": "pendente",
+  "motivo_pendencia": "texto integral não localizado na fonte interna"
+ },
+ {
+  "slug": "meu-conto-de-maupassant",
+  "titulo": "Meu Conto de Maupassant",
+  "autor": "Monteiro Lobato",
+  "status": "pendente",
+  "motivo_pendencia": "texto integral não localizado na fonte interna"
+ },
+ {
+  "slug": "o-asno-pedante-e-o-burro-humilde",
+  "titulo": "O Asno Pedante e o Burro Humilde",
+  "autor": "Monteiro Lobato",
+  "status": "pendente",
+  "motivo_pendencia": "texto integral não localizado na fonte interna"
+ },
+ {
+  "slug": "o-cao-e-o-lobo",
+  "titulo": "O Cão e o Lobo",
+  "autor": "Monteiro Lobato",
+  "status": "pendente",
+  "motivo_pendencia": "texto integral não localizado na fonte interna"
+ },
+ {
+  "slug": "o-cavalo-e-as-mutucas",
+  "titulo": "O Cavalo e as Mutucas",
+  "autor": "Monteiro Lobato",
+  "status": "pendente",
+  "motivo_pendencia": "texto integral não localizado na fonte interna"
+ },
+ {
+  "slug": "o-charlatao",
+  "titulo": "O Charlatão",
+  "autor": "Monteiro Lobato",
+  "status": "pendente",
+  "motivo_pendencia": "texto integral não localizado na fonte interna"
+ },
+ {
+  "slug": "o-comprador-de-fazendas",
+  "titulo": "O Comprador de Fazendas",
+  "autor": "Monteiro Lobato",
+  "status": "pendente",
+  "motivo_pendencia": "texto integral não localizado na fonte interna"
+ },
+ {
+  "slug": "o-corvo-e-o-pavao",
+  "titulo": "O Corvo e o Pavão",
+  "autor": "Monteiro Lobato",
+  "status": "pendente",
+  "motivo_pendencia": "texto integral não localizado na fonte interna"
+ },
+ {
+  "slug": "o-elefante-e-o-burro",
+  "titulo": "O Elefante e o Burro",
+  "autor": "Monteiro Lobato",
+  "status": "pendente",
+  "motivo_pendencia": "texto integral não localizado na fonte interna"
+ },
+ {
+  "slug": "o-engracado-arrependido",
+  "titulo": "O Engraçado Arrependido",
+  "autor": "Monteiro Lobato",
+  "status": "pendente",
+  "motivo_pendencia": "texto integral não localizado na fonte interna"
+ },
+ {
+  "slug": "o-estigma",
+  "titulo": "O Estigma",
+  "autor": "Monteiro Lobato",
+  "status": "pendente",
+  "motivo_pendencia": "texto integral não localizado na fonte interna"
+ },
+ {
+  "slug": "o-gato-e-a-raposa",
+  "titulo": "O Gato e a Raposa",
+  "autor": "Monteiro Lobato",
+  "status": "pendente",
+  "motivo_pendencia": "texto integral não localizado na fonte interna"
+ },
+ {
+  "slug": "o-gato-e-o-sabia",
+  "titulo": "O Gato e o Sabiá",
+  "autor": "Monteiro Lobato",
+  "status": "pendente",
+  "motivo_pendencia": "texto integral não localizado na fonte interna"
+ },
+ {
+  "slug": "o-leao-e-o-ratinho",
+  "titulo": "O Leão e o Ratinho",
+  "autor": "Monteiro Lobato",
+  "status": "pendente",
+  "motivo_pendencia": "texto integral não localizado na fonte interna"
+ },
+ {
+  "slug": "o-lobo-a-raposa-e-a-ovelha",
+  "titulo": "O Lobo, a Raposa e a Ovelha",
+  "autor": "Monteiro Lobato",
+  "status": "pendente",
+  "motivo_pendencia": "erro de coleta: 'query'"
+ },
+ {
+  "slug": "o-lobo-e-o-cordeiro",
+  "titulo": "O Lobo e o Cordeiro",
+  "autor": "Monteiro Lobato",
+  "status": "pendente",
+  "motivo_pendencia": "texto integral não localizado na fonte interna"
+ },
+ {
+  "slug": "o-macaco-e-o-gato",
+  "titulo": "O Macaco e o Gato",
+  "autor": "Monteiro Lobato",
+  "status": "pendente",
+  "motivo_pendencia": "texto integral não localizado na fonte interna"
+ },
+ {
+  "slug": "o-mata-pau",
+  "titulo": "O Mata-Pau",
+  "autor": "Monteiro Lobato",
+  "status": "pendente",
+  "motivo_pendencia": "texto integral não localizado na fonte interna"
+ },
+ {
+  "slug": "o-pastor-e-o-leao",
+  "titulo": "O Pastor e o Leão",
+  "autor": "Monteiro Lobato",
+  "status": "pendente",
+  "motivo_pendencia": "texto integral não localizado na fonte interna"
+ },
+ {
+  "slug": "o-reformador-do-mundo",
+  "titulo": "O Reformador do Mundo",
+  "autor": "Monteiro Lobato",
+  "status": "pendente",
+  "motivo_pendencia": "texto integral não localizado na fonte interna"
+ },
+ {
+  "slug": "o-sabia-na-gaiola",
+  "titulo": "O Sabiá na Gaiola",
+  "autor": "Monteiro Lobato",
+  "status": "pendente",
+  "motivo_pendencia": "texto integral não localizado na fonte interna"
+ },
+ {
+  "slug": "o-veado-e-a-moita",
+  "titulo": "O Veado e a Moita",
+  "autor": "Monteiro Lobato",
+  "status": "pendente",
+  "motivo_pendencia": "texto integral não localizado na fonte interna"
+ },
+ {
+  "slug": "os-animais-e-a-peste",
+  "titulo": "Os Animais e a Peste",
+  "autor": "Monteiro Lobato",
+  "status": "pendente",
+  "motivo_pendencia": "erro de coleta: 'query'"
+ },
+ {
+  "slug": "os-dois-burrinhos",
+  "titulo": "Os Dois Burrinhos",
+  "autor": "Monteiro Lobato",
+  "status": "pendente",
+  "motivo_pendencia": "texto integral não localizado na fonte interna"
+ },
+ {
+  "slug": "os-dois-pombinhos",
+  "titulo": "Os Dois Pombinhos",
+  "autor": "Monteiro Lobato",
+  "status": "pendente",
+  "motivo_pendencia": "texto integral não localizado na fonte interna"
+ },
+ {
+  "slug": "os-faroleiros",
+  "titulo": "Os Faroleiros",
+  "autor": "Monteiro Lobato",
+  "status": "pendente",
+  "motivo_pendencia": "texto integral não localizado na fonte interna"
+ },
+ {
+  "slug": "pollice-verso",
+  "titulo": "Pollice Verso",
+  "autor": "Monteiro Lobato",
+  "status": "pendente",
+  "motivo_pendencia": "texto integral não localizado na fonte interna"
+ },
+ {
+  "slug": "suplicio-moderno",
+  "titulo": "Suplício Moderno",
+  "autor": "Monteiro Lobato",
+  "status": "pendente",
+  "motivo_pendencia": "texto integral não localizado na fonte interna"
+ },
+ {
+  "slug": "velha-praga",
+  "titulo": "Velha Praga",
+  "autor": "Monteiro Lobato",
+  "status": "pendente",
+  "motivo_pendencia": "texto integral não localizado na fonte interna"
+ }
+]
