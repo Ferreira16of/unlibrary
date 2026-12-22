@@ -2,8 +2,11 @@
    Navegação: rede primeiro (site sempre novo), cache só se estiver offline.
    Catálogo leve e dados do livro: mostra o cache na hora e atualiza por trás.
    Capas e ícones do próprio site: cache primeiro.
-   API, autenticação e downloads (EPUB/PDF) nunca passam pelo cache. */
+   API e autenticação nunca passam pelo cache. EPUB/PDF: rede primeiro;
+   só cai pro cache offline quando o leitor baixou o livro de propósito
+   ("Baixar pra ler offline") e a rede falhou ou respondeu erro. */
 const VERSAO = "unlibrary-v1";
+const CACHE_OFFLINE = "unlibrary-offline-v1";
 const ESSENCIAIS = ["/", "/catalogo-leve.json", "/favicon.ico", "/icon-192.png", "/icon-512.png"];
 
 self.addEventListener("install", evento => {
@@ -17,7 +20,7 @@ self.addEventListener("install", evento => {
 self.addEventListener("activate", evento => {
   evento.waitUntil(
     caches.keys()
-      .then(nomes => Promise.all(nomes.filter(n => n !== VERSAO).map(n => caches.delete(n))))
+      .then(nomes => Promise.all(nomes.filter(n => n !== VERSAO && n !== CACHE_OFFLINE).map(n => caches.delete(n))))
       .then(() => self.clients.claim())
   );
 });
@@ -36,7 +39,18 @@ self.addEventListener("fetch", evento => {
   const url = new URL(pedido.url);
   if (url.origin !== self.location.origin) return;
   if (url.pathname.startsWith("/api/")) return;
-  if (/\.(epub|pdf)$/i.test(url.pathname)) return;
+  if (/\.(epub|pdf)$/i.test(url.pathname)) {
+    evento.respondWith(
+      fetch(pedido)
+        .then(resposta => resposta.ok ? resposta
+          : caches.open(CACHE_OFFLINE).then(c => c.match(pedido))
+              .then(guardado => guardado || resposta))
+        .catch(() => caches.open(CACHE_OFFLINE).then(c => c.match(pedido))
+          .then(guardado => guardado ||
+            new Response("offline", { status: 503, statusText: "Sem conexão" })))
+    );
+    return;
+  }
 
   if (pedido.mode === "navigate") {
     evento.respondWith(
