@@ -2723,6 +2723,30 @@ footer{background:var(--verde-profundo);color:#fffdf7;margin-top:0}
 @media(max-width:640px){.ficha-leitor::after{display:none}.conta-nav{top:64px;border-radius:22px}.conta-nav button{border:0;background:none;cursor:pointer;font-family:inherit;padding:8px 12px;font-size:13.5px}}
 @media(prefers-reduced-motion:reduce){.conta-detalhes details.conta-recolhivel>summary::after{transition:none}}
 
+
+/* ---------- filtros: nada cortado, capitalização consistente ----------
+   Dropdown acompanha o conteúdo (não fica preso à largura do campo),
+   opção longa quebra em duas linhas em vez de virar reticências,
+   contagem alinhada à direita e scrollbar fina verde. */
+.seletor-lista,.autor-caixa .sugestoes{
+  width:max-content;min-width:100%;max-width:min(380px,calc(100vw - 32px));
+  right:auto;overscroll-behavior:contain;
+}
+.seletor-lista::-webkit-scrollbar,.autor-caixa .sugestoes::-webkit-scrollbar{width:6px}
+.seletor-lista::-webkit-scrollbar-thumb,.autor-caixa .sugestoes::-webkit-scrollbar-thumb{
+  background:var(--verde);border-radius:99px}
+.seletor-lista::-webkit-scrollbar-track,.autor-caixa .sugestoes::-webkit-scrollbar-track{background:transparent}
+.seletor-opcao{align-items:flex-start;min-height:44px}
+.seletor-opcao .marca{margin-top:1px}
+.seletor-opcao .nome{white-space:normal;overflow:visible;text-overflow:clip;
+  line-height:1.35;overflow-wrap:break-word;padding-top:1px}
+.seletor-opcao .conta{flex:none;min-width:2ch;text-align:right;margin-top:3px;
+  font-variant-numeric:tabular-nums}
+.seletor-botao .valor{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.3}
+@media(max-width:900px){
+  .seletor-lista,.autor-caixa .sugestoes{max-width:calc(100vw - 32px)}
+  .seletor-opcao{padding:11px 12px}
+}
 </style>
 </head>
 <body>
@@ -2925,7 +2949,7 @@ footer{background:var(--verde-profundo);color:#fffdf7;margin-top:0}
       <div class="filtros-grade">
         <div class="filtro-campo" data-campo="genero"><span class="rotulo" id="rotulo-genero">Gênero</span><span class="pontos" aria-hidden="true"></span><div class="seletor" id="filtro-genero"></div></div>
         <div class="filtro-campo" data-campo="subgenero"><span class="rotulo" id="rotulo-subgenero">Subgênero</span><span class="pontos" aria-hidden="true"></span><div class="seletor" id="filtro-subgenero"></div></div>
-        <div class="filtro-campo" data-campo="autor"><label for="filtro-autor">Autor</label><span class="pontos" aria-hidden="true"></span><span class="autor-caixa"><input id="filtro-autor" placeholder="qualquer um" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="sugestoes-autor" aria-autocomplete="list"><ul class="sugestoes" id="sugestoes-autor" role="listbox" aria-label="Autores" hidden></ul></span></div>
+        <div class="filtro-campo" data-campo="autor"><label for="filtro-autor">Autor</label><span class="pontos" aria-hidden="true"></span><span class="autor-caixa"><input id="filtro-autor" placeholder="Qualquer um" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="sugestoes-autor" aria-autocomplete="list"><ul class="sugestoes" id="sugestoes-autor" role="listbox" aria-label="Autores" hidden></ul></span></div>
         <div class="filtro-campo" data-campo="epoca"><span class="rotulo" id="rotulo-epoca">Época</span><span class="pontos" aria-hidden="true"></span><div class="seletor" id="filtro-epoca"></div></div>
         <div class="filtro-campo barra-ordem" data-campo="ordenar"><span class="rotulo" id="rotulo-ordenar">Ordenar por</span><div class="seletor" id="ordenar"></div></div>
       </div>
@@ -3147,6 +3171,10 @@ function escapar(texto) {
     ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 }
 const semAcento = s => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+/* capitalização consistente nos filtros: primeira letra maiúscula,
+   resto como veio (não vira Título De Cada Palavra) */
+const rotuloFiltro = v => { const t = String(v || "").trim();
+  return t ? t.charAt(0).toLocaleUpperCase("pt-BR") + t.slice(1) : t; };
 /* Capa externa só exibida via src, sem baixar nem
    hospedar, conforme a documentação da Covers API. Livro com capa
    própria não tem capa_externa_url e usa a capa da casa. Se a externa
@@ -3790,7 +3818,7 @@ function livroHTML(l) {
     '<span class="capa">' + capaImg(l, ' loading="lazy"') + "</span>" +
     '<span class="corpo"><h3>' + escapar(l.titulo) + "</h3>" +
     '<span class="autores">' + escapar(l.autor) + "</span>" + trechoBusca(l) +
-    (l.genero ? '<span class="genero-tag">' + escapar(l.genero) + "</span>" : "") +
+    (l.genero ? '<span class="genero-tag">' + escapar(rotuloFiltro(l.genero)) + "</span>" : "") +
     '<span class="rodape"><span class="ano-tag">' + (l.ano || "") + "</span>" + nota + guardado + "</span>" +
     "</span></a>";
 }
@@ -3838,6 +3866,14 @@ function criarSeletor(id, rotuloId, aoMudar) {
         o.querySelector(".seletor-botao").setAttribute("aria-expanded", "false"); }});
     estado.aberto = true;
     raiz.classList.add("aberto");
+    /* dropdown acompanha o conteúdo, mas nunca sai da tela:
+       desloca o mínimo pra caber com margem dos dois lados */
+    lista.style.translate = "";
+    const caixa = lista.getBoundingClientRect();
+    let dx = 0;
+    if (caixa.right > window.innerWidth - 12) dx = window.innerWidth - 12 - caixa.right;
+    if (caixa.left + dx < 12) dx = 12 - caixa.left;
+    if (dx) lista.style.translate = dx + "px 0";
     botao.setAttribute("aria-expanded", "true");
     const bs = botoes();
     const alvo = (focoNoSelecionado && bs.find(b => b.dataset.valor === estado.valor)) || bs[0];
@@ -3888,7 +3924,7 @@ function criarSeletor(id, rotuloId, aoMudar) {
   return {
     definir(pares, rotuloTodos, valorAtual, desabilitado) {
       estado.opcoes = [{ valor: "", rotulo: rotuloTodos, conta: null }]
-        .concat(pares.map(([v, n]) => ({ valor: v, rotulo: v, conta: n })));
+        .concat(pares.map(([v, n]) => ({ valor: v, rotulo: rotuloFiltro(v), conta: n })));
       estado.valor = valorAtual;
       botao.disabled = !!desabilitado;
       desenhar();
@@ -4035,7 +4071,7 @@ function desenharAcervo() {
   $("#meta-secao").textContent = livros.length + " de " + CATALOGO.length +
     " livros no acervo";
   $("#resumo-filtros").textContent = ativos.length
-    ? ativos.join(" · ") : CATALOGO.length + " livros · " +
+    ? ativos.map(rotuloFiltro).join(" · ") : CATALOGO.length + " livros · " +
       new Set(CATALOGO.map(l => l.autor)).size + " autores";
   document.querySelectorAll(".filtro-campo").forEach(c =>
     c.classList.toggle("ativo", !!FILTROS[c.dataset.campo] &&
@@ -5108,7 +5144,7 @@ function desenharLivro(slug) {
     return;
   }
   document.title = l.titulo + " · UnLibrary";
-  const meta = [l.genero, l.subgenero, tempoTexto(tempoLeitura(l))].filter(Boolean).join(" · ");
+  const meta = [rotuloFiltro(l.genero), rotuloFiltro(l.subgenero), tempoTexto(tempoLeitura(l))].filter(Boolean).join(" · ");
   const guardado = naEstante(l.slug);
   if (!l._detalhe) {
     l._detalhe = "buscando";
@@ -7524,9 +7560,15 @@ document.querySelectorAll("[data-agrupar]").forEach(b => b.addEventListener("cli
     caixa.innerHTML = achados.map(([a, n]) =>
       '<li role="presentation"><button type="button" role="option" tabindex="-1" class="seletor-opcao" ' +
       'aria-selected="' + (a === campo.value.trim()) + '" data-autor="' + escapar(a) + '">' +
-      '<span class="marca" aria-hidden="true">✓</span><span class="nome">' + escapar(a) + "</span>" +
+      '<span class="marca" aria-hidden="true">✓</span><span class="nome">' + escapar(rotuloFiltro(a)) + "</span>" +
       '<span class="conta">' + n + (n === 1 ? " livro" : " livros") + "</span></button></li>").join("");
     caixa.hidden = false;
+    caixa.style.translate = "";
+    const ret = caixa.getBoundingClientRect();
+    let dx = 0;
+    if (ret.right > window.innerWidth - 12) dx = window.innerWidth - 12 - ret.right;
+    if (ret.left + dx < 12) dx = 12 - ret.left;
+    if (dx) caixa.style.translate = dx + "px 0";
     campo.setAttribute("aria-expanded", "true");
     caixa.querySelectorAll(".seletor-opcao").forEach(b =>
       b.addEventListener("mousedown", e => {

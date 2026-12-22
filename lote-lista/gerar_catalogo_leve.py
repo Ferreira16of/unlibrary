@@ -9,11 +9,17 @@ LEVE = ["slug","titulo","autor","ano","genero","subgenero","nivel","idade",
         "indicado","citacao","tempo_leitura_min","destaque","ordem",
         "capa_externa_url","capa_externa_fonte"]
 DETALHE = ["sinopse","temas","personagens","faq","autor_bio","motivo"]
+def _rotulo(t):
+    # capitalização consistente: primeira letra maiúscula, resto como veio
+    t = str(t or "").strip()
+    return t[:1].upper() + t[1:] if t else t
 catalogo = json.load(open(os.path.join(RAIZ, "catalogo.json")))
 leve = []
 os.makedirs(os.path.join(RAIZ, "livro-dados"), exist_ok=True)
 for l in catalogo:
     x = {k: l[k] for k in LEVE if k in l}
+    for campo in ("genero", "subgenero"):
+        if x.get(campo): x[campo] = _rotulo(x[campo])
     if l.get("capa_url") and l["capa_url"] != f"/edicoes/{l['slug']}-capa.jpg":
         x["capa_url"] = l["capa_url"]
     if l.get("epub_url") and l["epub_url"] != f"/edicoes/{l['slug']}-modernizado.epub":

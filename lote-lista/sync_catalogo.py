@@ -106,17 +106,21 @@ import re as _re, unicodedata as _ud
 def _sem_acento(t):
     return "".join(c for c in _ud.normalize("NFD", str(t or "")) if _ud.category(c) != "Mn").lower()
 STOP=set("para com uma uns umas dos das pelo pela pelos pelas que nao mais como quando onde sobre entre depois antes muito pouco tambem ainda assim entao porque pois sua seu suas seus dele dela deles delas este esta estes estas esse essa isso aquilo aquele aquela era sao foi ser ter tem tinha havia".split())
-SUBGENEROS=[("horror","terror e horror"),("terror","terror e horror"),("fabula","fábula moral"),
- ("conto","conto clássico"),("romance","romance clássico"),("poesia epica","poesia épica"),
- ("poema epico","poesia épica"),("poesia","poesia lírica"),("teatro","teatro clássico"),
- ("filosofia","filosofia clássica"),("novela","novela clássica"),("fantasia","fantasia clássica"),
- ("doutrina","espiritismo"),("carta","relato histórico"),("panfleto","ensaio político")]
+SUBGENEROS=[("horror","Terror e horror"),("terror","Terror e horror"),("fabula","Fábula moral"),
+ ("conto","Conto clássico"),("romance","Romance clássico"),("poesia epica","Poesia épica"),
+ ("poema epico","Poesia épica"),("poesia","Poesia lírica"),("teatro","Teatro clássico"),
+ ("filosofia","Filosofia clássica"),("novela","Novela clássica"),("fantasia","Fantasia clássica"),
+ ("doutrina","Espiritismo"),("carta","Relato histórico"),("panfleto","Ensaio político")]
+def _rotulo(t):
+    # capitalização consistente: primeira letra maiúscula, resto como veio
+    t=str(t or "").strip()
+    return t[:1].upper()+t[1:] if t else t
 def subgenero_de(info):
-    if info.get("subgenero"): return info["subgenero"]
+    if info.get("subgenero"): return _rotulo(info["subgenero"])
     g=_sem_acento(info.get("genero"))
     for chave,sub in SUBGENEROS:
         if chave in g: return sub
-    return info.get("genero") or "clássico"
+    return _rotulo(info.get("genero")) or "Clássico"
 def palavras_chave_de(titulo,autor,ano,info):
     termos=[]
     def add(t):
@@ -159,7 +163,7 @@ def entrada(slug, titulo, autor, ano, info, ordem, destaque, palavras=None):
         tempo = max(1, round(palavras / 180))
     return {
         "slug": slug, "titulo": titulo, "autor": autor, "ano": ano,
-        "genero": info.get("genero") or "Clássico", "subgenero": subgenero_de(info),
+        "genero": _rotulo(info.get("genero")) or "Clássico", "subgenero": subgenero_de(info),
         "palavras_chave": palavras_chave_de(titulo, autor, ano, info),
         "nivel": info.get("nivel") or "Médio",
         "idade": info.get("idade") or "livre", "indicado": info.get("indicado") or "quem gosta de clássicos",

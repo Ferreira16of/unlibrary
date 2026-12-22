@@ -1074,6 +1074,10 @@ def main():
     raiz = Path(args.raiz)
     site = raiz / "site"
     catalogo = json.loads((site / "catalogo.json").read_text(encoding="utf-8"))
+    for _l in catalogo:  # capitalização consistente de gênero/subgênero
+        for _campo in ("genero", "subgenero"):
+            _v = str(_l.get(_campo) or "").strip()
+            if _v: _l[_campo] = _v[:1].upper() + _v[1:]
     descobertas = json.loads((site / "descobertas.json").read_text(encoding="utf-8"))
     colecoes = descobertas.get("colecoes") or []
     total = len(catalogo)
