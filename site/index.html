@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="google-site-verification" content="D_zBtfDTcrhJIURleDHkSQRISozygxSeMiE0jfKStW8" />
-<meta name="unlibrary-versao" content="2026-12-22.5">
+<meta name="unlibrary-versao" content="2026-12-22.6">
 <meta name="google-adsense-account" content="ca-pub-8923037253221093">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>UnLibrary | 400 clássicos em EPUB e PDF, com ortografia atual</title>
@@ -194,12 +194,6 @@ button:disabled{opacity:.58;cursor:wait;transform:none!important;box-shadow:none
   box-shadow:0 10px 20px -14px rgba(12,45,27,.8);
 }
 .nav-grupo>a[aria-current="page"]:hover{background:var(--verde-fundo-hover);color:#fff}
-.contador{
-  display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;margin-left:7px;
-  border-radius:999px;background:var(--verde-suave);color:var(--verde);
-  font-family:"IBM Plex Mono",monospace;font-size:11px;font-weight:600;
-}
-.nav-grupo>a[aria-current="page"] .contador{background:rgba(255,255,255,.24);color:#fff}
 .topo-acoes{
   display:flex;align-items:center;gap:7px;margin-left:2px;
   padding-left:11px;border-left:1px solid var(--linha);
@@ -292,8 +286,6 @@ button:disabled{opacity:.58;cursor:wait;transform:none!important;box-shadow:none
   .nav-grupo>a:hover{transform:none;background:var(--superficie-2)}
   .nav-grupo>a[aria-current="page"]{background:var(--verde-suave);color:var(--verde);box-shadow:none}
   .nav-grupo>a[aria-current="page"]:hover{background:var(--verde-suave);color:var(--verde)}
-  .nav-grupo>a[aria-current="page"] .contador{background:var(--verde-fundo);color:#fff}
-  .contador{margin-left:auto;min-width:26px;height:26px;font-size:12px}
   .topo-acoes{
     flex-wrap:wrap;gap:10px;margin:10px 0 0;padding:16px 0 2px;
     border-left:0;border-top:1px solid var(--linha);
@@ -871,7 +863,30 @@ button:disabled{opacity:.58;cursor:wait;transform:none!important;box-shadow:none
   width:15px;height:15px;border-radius:50%;background:var(--superficie);
   border:2.5px solid var(--verde);box-shadow:0 4px 10px -4px rgba(12,45,27,.55);
 }
-.progresso-cap{display:block;font-size:11.5px;color:var(--texto-suave);margin-top:1px}
+.progresso-cap{display:block;font-size:11.5px;color:var(--texto-suave);margin-top:1px;line-height:1.5}
+.selo-kindle{
+  display:inline-flex;align-items:center;gap:6px;align-self:flex-start;margin-top:10px;
+  padding:5px 11px;border-radius:999px;font-size:11.5px;font-weight:750;
+  color:var(--verde);background:var(--verde-suave);
+  border:1px solid color-mix(in srgb,var(--verde) 30%,transparent);
+}
+.selo-kindle svg{width:13px;height:13px}
+.leitura-espera,.leitura-fechada{margin:12px 0 0;font-size:13px;line-height:1.6;color:var(--texto-suave)}
+.leitura-espera strong{color:var(--verde)}
+.leitura-fechada{display:flex;align-items:center;gap:8px;color:var(--verde);font-weight:650}
+.leitura-check{
+  display:inline-grid;place-items:center;width:22px;height:22px;flex:none;border-radius:50%;
+  background:var(--verde-fundo);color:#fff;font-size:12px;font-weight:800;
+}
+.marcar-lido{
+  align-self:flex-start;margin-top:11px;min-height:38px;padding:9px 16px;border-radius:999px;
+  border:1.5px solid color-mix(in srgb,var(--verde) 45%,transparent);
+  background:transparent;color:var(--verde);font-weight:750;font-size:13px;
+  transition:background .16s ease,color .16s ease,transform .16s ease;
+}
+.marcar-lido:hover{background:var(--verde-fundo);color:#fff;transform:translateY(-1px)}
+.painel-leitura .selo-kindle{margin-top:13px}
+.painel-leitura .leitura-espera,.painel-leitura .leitura-fechada{font-size:14px}
 .painel-leitura{
   margin:0 0 22px;padding:18px 20px 14px;max-width:520px;
   border:1px solid var(--linha);border-radius:18px;background:var(--superficie);
@@ -2976,7 +2991,7 @@ footer{background:var(--verde-profundo);color:#fffdf7;margin-top:0}
       </div>
       <div class="nav-grupo">
         <span class="nav-rotulo" aria-hidden="true">Sua leitura</span>
-        <a href="#/estante" data-rota="estante">Estante<span class="contador" id="contador-estante">0</span></a>
+        <a href="#/estante" data-rota="estante">Estante</a>
         <a href="#/listas" data-rota="listas">Listas</a>
       </div>
       <div class="nav-grupo">
@@ -3413,7 +3428,7 @@ const lerEstante = () => {
 };
 const salvarEstante = lista => localStorage.setItem(chaveEstante, JSON.stringify(lista));
 const naEstante = slug => lerEstante().includes(slug);
-function atualizarContador() { $("#contador-estante").textContent = lerEstante().length; }
+function atualizarContador() { /* header sem contador: a estante nao precisa de numerozinho */ }
 function alternarEstante(slug) {
   const lista = lerEstante();
   const i = lista.indexOf(slug);
@@ -3455,7 +3470,18 @@ function progressoDe(slug) {
   return {
     cap: p.cap ?? null, total: p.total ?? null,
     pct: pctValido(p.pct), atualizado: instanteDe(p.atualizado),
+    fonte: p.fonte || (p.pos != null || p.cap != null ? "site" : null),
   };
+}
+/* Livro enviado pro Kindle: a estante reconhece sem fingir progresso.
+   Registro local na hora do envio + historico da conta no sync. */
+const chaveNoKindle = "unlib-no-kindle";
+const noKindle = slug => !!lerMapaLocal(chaveNoKindle)[slug];
+function marcarNoKindle(slug, quando) {
+  if (!slug) return;
+  const mapa = lerMapaLocal(chaveNoKindle);
+  mapa[slug] = Math.max(instanteDe(mapa[slug]), quando || Date.now());
+  salvarMapaLocal(chaveNoKindle, mapa);
 }
 function estadoDe(slug) {
   const salvo = lerMapaLocal(chaveEstadoEstante)[slug] || {};
@@ -3470,9 +3496,11 @@ function pctDe(slug) {
   const estado = estadoDe(slug);
   if (estado === "lido") return 100;
   if (estado === "quero-ler") return 0;
-  return Math.max(1, Math.min(99, progressoDe(slug).pct || 1));
+  /* lendo sem % marcado e 0 de verdade: quem le no Kindle ou no
+     papel nao fica preso num percentual inventado */
+  return Math.min(99, progressoDe(slug).pct);
 }
-function gravarLeitura(slug, estado, pct, quando) {
+function gravarLeitura(slug, estado, pct, quando, fonte) {
   const agora = quando || Date.now();
   const estados = lerMapaLocal(chaveEstadoEstante);
   estados[slug] = { estado, atualizado: agora };
@@ -3482,23 +3510,26 @@ function gravarLeitura(slug, estado, pct, quando) {
   progressos[slug] = {
     cap: anterior.cap ?? null, total: anterior.total ?? null,
     pct: pctValido(pct), atualizado: agora,
+    fonte: fonte || anterior.fonte || null,
   };
+  if (anterior.pos != null) progressos[slug].pos = anterior.pos;
+  if (anterior.rolagem != null) progressos[slug].rolagem = anterior.rolagem;
   salvarMapaLocal(chaveProgresso, progressos);
-  if (estado === "lido") registrarConclusao(slug, agora);
+  if (estado === "lido") { registrarConclusao(slug, agora); registrarDiaLeitura(); }
   else apagarConclusao(slug);
 }
 function definirEstado(slug, estado) {
   if (!ESTADOS_LEITURA.includes(estado)) return;
   const pct = estado === "lido" ? 100
     : estado === "quero-ler" ? 0
-    : Math.max(1, Math.min(99, progressoDe(slug).pct || 1));
+    : Math.min(99, progressoDe(slug).pct);
   gravarLeitura(slug, estado, pct);
   enviarLeituraRemota(slug);
 }
 function definirProgresso(slug, pct) {
   const valor = pctValido(pct);
   if (valor > progressoDe(slug).pct) registrarDiaLeitura();
-  gravarLeitura(slug, valor >= 100 ? "lido" : valor > 0 ? "lendo" : "quero-ler", valor);
+  gravarLeitura(slug, valor >= 100 ? "lido" : valor > 0 ? "lendo" : "quero-ler", valor, null, "manual");
   enviarLeituraRemota(slug);
 }
 
@@ -5030,21 +5061,50 @@ function controleLeituraHTML(l) {
   const estado = estadoDe(l.slug);
   const pct = pctDe(l.slug);
   const progresso = progressoDe(l.slug);
+  const kindle = noKindle(l.slug);
   const botoes = ESTADOS_LEITURA.map(valor =>
     '<button type="button" class="estado-botao' + (valor === estado ? " ativo" : "") +
     '" data-estado="' + valor + '" data-slug="' + escapar(l.slug) +
     '" aria-pressed="' + (valor === estado ? "true" : "false") + '">' +
     ROTULOS_ESTADO[valor] + "</button>").join("");
-  const capitulo = progresso.cap && progresso.total
-    ? '<span class="progresso-cap">capítulo ' + progresso.cap + " de " + progresso.total + "</span>"
+  const selo = kindle
+    ? '<span class="selo-kindle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v11"/><path d="m7 10 5 5 5-5"/><path d="M4 19h16"/></svg>No seu Kindle</span>'
     : "";
-  return '<div class="estado-controle" role="group" aria-label="Estado de leitura de ' +
-    escapar(l.titulo) + '">' + botoes + "</div>" +
-    '<label class="progresso-leitura"><span class="progresso-rotulo"><span>Progresso</span>' +
-    "<strong data-pct-rotulo>" + pct + "%</strong></span>" +
-    '<input type="range" class="progresso-slider" min="0" max="100" step="1" value="' + pct +
-    '" style="--pct:' + pct + '%" data-progresso="' + escapar(l.slug) +
-    '" aria-label="Progresso de leitura de ' + escapar(l.titulo) + '">' + capitulo + "</label>";
+  let corpo = "";
+  if (estado === "lido") {
+    const quando = lerConcluidos()[l.slug];
+    const data = quando ? new Date(quando) : null;
+    corpo = '<p class="leitura-fechada"><span class="leitura-check" aria-hidden="true">✓</span>' +
+      (data && !isNaN(data)
+        ? "Terminado em " + data.toLocaleDateString("pt-BR", { day: "numeric", month: "long", year: "numeric" }) + "."
+        : "Livro terminado. Última página virada.") + "</p>";
+  } else if (estado === "lendo") {
+    const onde = progresso.fonte === "site" && progresso.cap
+      ? "capítulo " + progresso.cap + (progresso.total ? " de " + progresso.total : "") + " no leitor do site"
+      : pct > 0 ? "marcado por você" : "sem marcar ainda — e tudo bem";
+    corpo = '<label class="progresso-leitura"><span class="progresso-rotulo">' +
+      "<span>Onde você está</span>" +
+      "<strong data-pct-rotulo>" + (pct > 0 ? pct + "%" : "—") + "</strong></span>" +
+      '<input type="range" class="progresso-slider" min="0" max="100" step="1" value="' + pct +
+      '" style="--pct:' + pct + '%" data-progresso="' + escapar(l.slug) +
+      '" aria-label="Progresso de leitura de ' + escapar(l.titulo) + '">' +
+      '<span class="progresso-cap">' + onde + ". Lê no Kindle ou no papel? " +
+      "Ajusta aqui quando quiser, vale igual.</span></label>" +
+      '<button type="button" class="marcar-lido" data-estado="lido" data-slug="' +
+      escapar(l.slug) + '">Marcar como lido</button>';
+  } else {
+    corpo = '<p class="leitura-espera">' +
+      (kindle
+        ? "Está no seu Kindle, esperando a primeira página. Quando começar, " +
+          "marca <strong>Lendo</strong> aqui em cima."
+        : "Na fila, sem pressa. Quando começar — aqui, no Kindle ou no papel — " +
+          "marca <strong>Lendo</strong> aqui em cima.") + "</p>" +
+      '<button type="button" class="marcar-lido" data-estado="lido" data-slug="' +
+      escapar(l.slug) + '">Já li · marcar como lido</button>';
+  }
+  return selo +
+    '<div class="estado-controle" role="group" aria-label="Estado de leitura de ' +
+    escapar(l.titulo) + '">' + botoes + "</div>" + corpo;
 }
 function ligarControlesLeitura(raiz, aoMudar) {
   raiz.querySelectorAll("[data-estado]").forEach(botao =>
@@ -5058,7 +5118,7 @@ function ligarControlesLeitura(raiz, aoMudar) {
     slider.addEventListener("input", () => {
       slider.style.setProperty("--pct", slider.value + "%");
       const rotulo = slider.closest(".progresso-leitura").querySelector("[data-pct-rotulo]");
-      if (rotulo) rotulo.textContent = slider.value + "%";
+      if (rotulo) rotulo.textContent = Number(slider.value) > 0 ? slider.value + "%" : "—";
     });
     slider.addEventListener("change", () => {
       definirProgresso(slider.dataset.progresso, Number(slider.value));
@@ -5122,7 +5182,9 @@ function estatisticasEstanteHTML(livros, contagens) {
       '<p class="retrato-tempo-detalhe">' +
       (tempoLido >= 1
         ? "Você já leu ~" + formatoTempoEstante(tempoLido) + " disso. "
-        : "Você ainda não começou nenhum deles. ") +
+        : contagens.lendo
+          ? "Você está lendo, sem progresso marcado ainda — e tudo bem. "
+          : "Você ainda não começou nenhum deles. ") +
       (tempoTotal - tempoLido >= 1
         ? "Faltam ~" + formatoTempoEstante(tempoTotal - tempoLido) + " pra fechar a estante."
         : "Estante fechada, tudo lido.") +
@@ -5149,7 +5211,11 @@ function estatisticasEstanteHTML(livros, contagens) {
     '<ul class="retrato-estados">' +
     "<li><strong>" + contagens.lido + "</strong>" + (contagens.lido === 1 ? "lido" : "lidos") + "</li>" +
     "<li><strong>" + contagens.lendo + "</strong>lendo</li>" +
-    "<li><strong>" + contagens["quero-ler"] + "</strong>quero ler</li></ul></div>" +
+    "<li><strong>" + contagens["quero-ler"] + "</strong>quero ler</li>" +
+    (livros.filter(l => noKindle(l.slug)).length
+      ? "<li><strong>" + livros.filter(l => noKindle(l.slug)).length +
+        "</strong>no seu Kindle</li>" : "") +
+    "</ul></div>" +
     blocoTempo + blocoGostos + "</section>";
 }
 const TEXTOS_ABA_VAZIA = {
@@ -5267,7 +5333,8 @@ function mostrarEstante() {
     const livro = CATALOGO.find(l => l.slug === slug);
     const titulo = livro ? "“" + livro.titulo + "”" : "Livro";
     mensagemEstante = estado === "lido" ? titulo + " marcado como lido. Boa!"
-      : estado === "lendo" ? titulo + " em andamento: " + pctDe(slug) + "% lido."
+      : estado === "lendo" ? titulo + " em andamento" +
+        (pctDe(slug) > 0 ? ": " + pctDe(slug) + "% lido." : ". Boa leitura!")
       : titulo + " voltou pra fila do “quero ler”.";
     mostrarEstante();
   });
@@ -6592,9 +6659,9 @@ function desenharContinuarLendo() {
 
 /* ---------- 8. marcador fino: capítulo + rolagem ---------- */
 const gravarLeituraOriginal = gravarLeitura;
-gravarLeitura = function (slug, estado, pct, quando) {
+gravarLeitura = function (slug, estado, pct, quando, fonte) {
   const rolagem = (lerMapaLocal(chaveProgresso)[slug] || {}).rolagem;
-  gravarLeituraOriginal(slug, estado, pct, quando);
+  gravarLeituraOriginal(slug, estado, pct, quando, fonte);
   if (rolagem != null) {
     const progressos = lerMapaLocal(chaveProgresso);
     if (progressos[slug]) {
@@ -7918,6 +7985,7 @@ const selecaoEstante = { ativa: false, slugs: new Set(), enviando: false, itens:
 const LIMITE_ENVIOS_DIA = 100;
 
 function registrarEnvioKindle(slug, titulo, status) {
+  if (status === "enviado") marcarNoKindle(slug);
   if (!sessao) return;
   try {
     fetchAutenticado(SUPA_URL + "/rest/v1/envios_kindle", {
@@ -8192,10 +8260,15 @@ async function authFetch(caminho, corpo, metodo) {
 async function sincronizarEstante() {
   if (!sessao) return;
   try {
-    const [rEstante, rProgresso] = await Promise.all([
+    const [rEstante, rProgresso, rEnvios] = await Promise.all([
       fetchAutenticado(SUPA_URL + "/rest/v1/estante_usuario?select=slug,estado,progresso,atualizado_em"),
       fetchAutenticado(SUPA_URL + "/rest/v1/progresso_leitura?select=slug,capitulo,total_capitulos,pct,atualizado_em"),
+      fetchAutenticado(SUPA_URL + "/rest/v1/envios_kindle?select=slug,status,criado_em&status=eq.enviado&order=criado_em.desc&limit=200")
+        .catch(() => null),
     ]);
+    if (rEnvios && rEnvios.ok) {
+      (await rEnvios.json()).forEach(e => marcarNoKindle(e.slug, instanteDe(e.criado_em)));
+    }
     if (!rEstante.ok) {
       /* Banco sem as colunas novas: mantem o comportamento antigo,
          so a uniao dos guardados, sem perder nada. */
@@ -8226,7 +8299,7 @@ async function sincronizarEstante() {
     const linhasProgresso = [];
     const coerente = (estado, pct) => estado === "lido" ? 100
       : estado === "quero-ler" ? 0
-      : Math.max(1, Math.min(99, pctValido(pct) || 1));
+      : Math.min(99, pctValido(pct));
     for (const slug of uniao) {
       const eLocal = estados[slug] || {};
       const pLocal = progressos[slug] || {};
