@@ -29,6 +29,8 @@
 <meta name="twitter:image:alt" content="UnLibrary: 400 clássicos com a ortografia de hoje, em EPUB, PDF e envio direto ao Kindle">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://covers.openlibrary.org">
+<link rel="preload" href="/catalogo-leve.json" as="fetch" crossorigin>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;0,9..144,900;1,9..144,500;1,9..144,700&family=Archivo:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
@@ -92,8 +94,8 @@ img{max-width:100%}
 h1,h2,h3{font-family:"Fraunces",Georgia,serif;letter-spacing:-.025em;text-wrap:balance}
 h1 em,h2 em{font-style:italic;font-weight:700;color:var(--verde)}
 .pagina{display:none}
-.pagina.ativa{display:block;animation:entra .38s cubic-bezier(.22,1,.36,1)}
-@keyframes entra{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.pagina.ativa{display:block;animation:entra .22s ease-out}
+@keyframes entra{from{opacity:0}to{opacity:1}}
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
   html{scroll-behavior:auto}
@@ -265,9 +267,24 @@ button:disabled{opacity:.58;cursor:wait;transform:none!important;box-shadow:none
 .chamada-final .botao-principal{background:#fffdf7;color:var(--verde-profundo)}
 .chamada-final .botao-principal:hover{background:var(--verde-suave);color:var(--verde-profundo)}
 
+/* ---------- carregamento: skeleton sem salto de layout ---------- */
+.esqueleto-grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:38px 24px}
+.esqueleto .capa-vazia{aspect-ratio:2/3;border-radius:10px;background:var(--superficie-2);border:1px solid var(--linha);position:relative;overflow:hidden}
+.esqueleto .linha-vazia{height:14px;border-radius:99px;background:var(--superficie-2);margin-top:14px}
+.esqueleto .linha-vazia.curta{width:55%;height:11px;margin-top:9px}
+.esqueleto .capa-vazia::after,.esqueleto .linha-vazia{position:relative}
+.esqueleto .capa-vazia::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,color-mix(in srgb,var(--verde-suave) 55%,transparent) 50%,transparent 70%);background-size:220% 100%;animation:brilho 1.4s ease-in-out infinite}
+@keyframes brilho{from{background-position:180% 0}to{background-position:-80% 0}}
+@keyframes capaEntra{from{opacity:0}to{opacity:1}}
+.esqueleto-livro{display:grid;grid-template-columns:300px 1fr;gap:48px;align-items:start}
+.esqueleto-livro .capa-vazia{aspect-ratio:2/3;border-radius:12px;background:var(--superficie-2);border:1px solid var(--linha);position:relative;overflow:hidden}
+.esqueleto-livro .capa-vazia::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,color-mix(in srgb,var(--verde-suave) 55%,transparent) 50%,transparent 70%);background-size:220% 100%;animation:brilho 1.4s ease-in-out infinite}
+.esqueleto-livro .linha-vazia{height:16px;border-radius:99px;background:var(--superficie-2);margin-top:16px}
+@media(max-width:760px){.esqueleto-grade{grid-template-columns:repeat(2,minmax(0,1fr));gap:32px 16px}.esqueleto-livro{grid-template-columns:1fr;gap:28px}.esqueleto-livro .capa-vazia{max-width:240px}}
+
 /* ---------- grade de livros ---------- */
 .grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:38px 24px}
-.livro{display:flex;flex-direction:column;min-width:0;text-decoration:none;border-radius:12px}
+.livro{display:flex;flex-direction:column;min-width:0;text-decoration:none;border-radius:12px;content-visibility:auto;contain-intrinsic-size:auto 430px}
 .livro .capa{
   display:grid;place-items:center;aspect-ratio:2/3;padding:10px;border-radius:10px;
   background:var(--superficie-2);border:1px solid var(--linha);overflow:hidden;
@@ -275,7 +292,7 @@ button:disabled{opacity:.58;cursor:wait;transform:none!important;box-shadow:none
 }
 .livro .capa img{
   width:100%;height:100%;object-fit:contain;display:block;border-radius:3px;
-  box-shadow:var(--sombra-capa);transition:transform .3s cubic-bezier(.22,1,.36,1);
+  box-shadow:var(--sombra-capa);transition:transform .3s cubic-bezier(.22,1,.36,1);animation:capaEntra .35s ease-out}
 }
 .livro:hover .capa{border-color:color-mix(in srgb,var(--verde) 45%,transparent)}
 .livro:hover .capa img{transform:translateY(-6px) scale(1.015)}
@@ -1034,7 +1051,7 @@ footer nav a:hover{color:#fff;text-decoration:underline;text-underline-offset:5p
     <section class="secao">
       <p class="sobrelinha">Primeira prateleira</p>
       <h2>Seis clássicos para a <em>primeira leitura</em>.</h2>
-      <div class="prateleira-inicial" id="prateleira-inicial"></div>
+      <div class="prateleira-inicial" id="prateleira-inicial" aria-busy="true"><div class="esqueleto-grade" aria-hidden="true"><div class="esqueleto"><div class="capa-vazia"></div><div class="linha-vazia"></div><div class="linha-vazia curta"></div></div><div class="esqueleto"><div class="capa-vazia"></div><div class="linha-vazia"></div><div class="linha-vazia curta"></div></div><div class="esqueleto"><div class="capa-vazia"></div><div class="linha-vazia"></div><div class="linha-vazia curta"></div></div><div class="esqueleto"><div class="capa-vazia"></div><div class="linha-vazia"></div><div class="linha-vazia curta"></div></div><div class="esqueleto"><div class="capa-vazia"></div><div class="linha-vazia"></div><div class="linha-vazia curta"></div></div><div class="esqueleto"><div class="capa-vazia"></div><div class="linha-vazia"></div><div class="linha-vazia curta"></div></div></div></div>
     </section>
 
     <section class="secao">
@@ -1128,7 +1145,7 @@ footer nav a:hover{color:#fff;text-decoration:underline;text-underline-offset:5p
       <h2 id="titulo-secao">A coleção inteira</h2>
       <span class="meta" id="meta-secao"></span>
     </div>
-    <div id="conteudo" aria-live="polite"><div class="aviso aviso-carregando"><p class="grande">Carregando a coleção…</p><p>Um instante só.</p></div></div>
+    <div id="conteudo" aria-live="polite" aria-busy="true"><div class="esqueleto-grade" aria-hidden="true"><div class="esqueleto"><div class="capa-vazia"></div><div class="linha-vazia"></div><div class="linha-vazia curta"></div></div><div class="esqueleto"><div class="capa-vazia"></div><div class="linha-vazia"></div><div class="linha-vazia curta"></div></div><div class="esqueleto"><div class="capa-vazia"></div><div class="linha-vazia"></div><div class="linha-vazia curta"></div></div><div class="esqueleto"><div class="capa-vazia"></div><div class="linha-vazia"></div><div class="linha-vazia curta"></div></div><div class="esqueleto"><div class="capa-vazia"></div><div class="linha-vazia"></div><div class="linha-vazia curta"></div></div><div class="esqueleto"><div class="capa-vazia"></div><div class="linha-vazia"></div><div class="linha-vazia curta"></div></div><div class="esqueleto"><div class="capa-vazia"></div><div class="linha-vazia"></div><div class="linha-vazia curta"></div></div><div class="esqueleto"><div class="capa-vazia"></div><div class="linha-vazia"></div><div class="linha-vazia curta"></div></div><div class="esqueleto"><div class="capa-vazia"></div><div class="linha-vazia"></div><div class="linha-vazia curta"></div></div><div class="esqueleto"><div class="capa-vazia"></div><div class="linha-vazia"></div><div class="linha-vazia curta"></div></div><div class="esqueleto"><div class="capa-vazia"></div><div class="linha-vazia"></div><div class="linha-vazia curta"></div></div><div class="esqueleto"><div class="capa-vazia"></div><div class="linha-vazia"></div><div class="linha-vazia curta"></div></div></div></div>
     </div>
     </div>
   </main>
@@ -1234,7 +1251,7 @@ const semAcento = s => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]
 const capaLocalDe = l => l.capa_url || ("/edicoes/" + l.slug + "-capa.jpg");
 const capaDe = l => l.capa_externa_url || capaLocalDe(l);
 const capaImg = (l, extra) =>
-  '<img src="' + escapar(capaDe(l)) + '" alt="Capa de ' + escapar(l.titulo) + '"' +
+  '<img width="400" height="600" decoding="async" src="' + escapar(capaDe(l)) + '" alt="Capa de ' + escapar(l.titulo) + '"' +
   (l.capa_externa_url
     ? ' referrerpolicy="no-referrer" onerror="this.onerror=null;this.src=\'' +
       escapar(capaLocalDe(l)) + '\'"'
@@ -1270,32 +1287,58 @@ function alternarEstante(slug) {
 }
 
 /* ---------- catálogo: banco com reserva embutida ---------- */
+const ESQUELETO_GRADE = '<div class="esqueleto-grade" aria-hidden="true">' +
+  '<div class="esqueleto"><div class="capa-vazia"></div><div class="linha-vazia"></div><div class="linha-vazia curta"></div></div>'.repeat(12) + "</div>";
 async function carregarCatalogo() {
-  for (let tentativa = 0; tentativa < 3 && !CATALOGO.length; tentativa++) {
+  // Visita repetida: desenha na hora do cache local e confere por tras.
+  let cacheLocal = "";
+  try { cacheLocal = localStorage.getItem("unlibrary-catalogo-leve") || ""; } catch {}
+  if (cacheLocal) {
+    try { CATALOGO = JSON.parse(cacheLocal); if (CATALOGO.length) desenharTudo(); } catch {}
+  }
+  for (let tentativa = 0; tentativa < 3; tentativa++) {
     try {
-      const r = await fetch("/catalogo.json", { cache: "no-cache" });
-      if (r.ok) CATALOGO = await r.json();
+      const r = await fetch("/catalogo-leve.json");
+      if (r.ok) {
+        const texto = await r.text();
+        if (texto !== cacheLocal) {
+          CATALOGO = JSON.parse(texto);
+          try { localStorage.setItem("unlibrary-catalogo-leve", texto); } catch {}
+          desenharTudo();
+        }
+        break;
+      }
     } catch {}
     if (!CATALOGO.length) await new Promise(res => setTimeout(res, 800 * (tentativa + 1)));
   }
-  desenharTudo();
+  if (!CATALOGO.length) desenharTudo();
+  // Banco: so confere se ha livro novo fora do catalogo leve (slugs),
+  // sem baixar a tabela inteira nem redesenhar tudo a toa.
   try {
     const controle = new AbortController();
     const relogio = setTimeout(() => controle.abort(), 6000);
-    const r = await fetch(SUPA_URL + "/rest/v1/livros?select=*&order=ordem.asc,titulo.asc", {
+    const r = await fetch(SUPA_URL + "/rest/v1/livros?select=slug", {
       headers: { apikey: SUPA_KEY, Authorization: "Bearer " + SUPA_KEY },
       signal: controle.signal,
     });
     clearTimeout(relogio);
     if (r.ok) {
-      const dados = await r.json();
-      if (Array.isArray(dados) && dados.length) {
-        // União das duas fontes: nenhum livro some se uma delas
-        // estiver atrasada em relação à outra.
-        const porSlug = new Map(CATALOGO.map(l => [l.slug, l]));
-        for (const l of dados) porSlug.set(l.slug, { ...porSlug.get(l.slug), ...l });
-        CATALOGO = [...porSlug.values()];
-        desenharTudo();
+      const slugs = await r.json();
+      const conhecidos = new Set(CATALOGO.map(l => l.slug));
+      const faltantes = (Array.isArray(slugs) ? slugs : [])
+        .map(x => x.slug).filter(slug => slug && !conhecidos.has(slug));
+      if (faltantes.length) {
+        const r2 = await fetch(SUPA_URL + "/rest/v1/livros?select=*&slug=in.(" +
+          faltantes.map(encodeURIComponent).join(",") + ")", {
+          headers: { apikey: SUPA_KEY, Authorization: "Bearer " + SUPA_KEY },
+        });
+        if (r2.ok) {
+          const novos = await r2.json();
+          if (Array.isArray(novos) && novos.length) {
+            CATALOGO = CATALOGO.concat(novos);
+            desenharTudo();
+          }
+        }
       }
     }
   } catch {}
@@ -1493,8 +1536,7 @@ function desenharAcervo() {
       !(c.dataset.campo === "ordenar" && FILTROS.ordenar === "titulo")));
   $("#limpar-filtros").classList.toggle("visivel", ativos.length > 0);
   if (!CATALOGO.length) {
-    $("#conteudo").innerHTML = '<div class="aviso"><p class="grande">Carregando a coleção…</p>' +
-      "<p>Um instante só.</p></div>";
+    $("#conteudo").innerHTML = ESQUELETO_GRADE;
     return;
   }
   if (!livros.length) {
@@ -1624,6 +1666,12 @@ function relacionados(l) {
 function desenharLivro(slug) {
   const l = CATALOGO.find(x => x.slug === slug);
   const caixa = $("#conteudo-livro");
+  if (!CATALOGO.length) {
+    caixa.innerHTML = '<div class="esqueleto-livro" aria-hidden="true"><div class="capa-vazia"></div>' +
+      '<div><div class="linha-vazia" style="width:38%"></div><div class="linha-vazia" style="width:82%;height:34px"></div>' +
+      '<div class="linha-vazia" style="width:64%"></div><div class="linha-vazia" style="width:52%"></div></div></div>';
+    return;
+  }
   if (!l) {
     caixa.innerHTML = '<div class="aviso"><p class="grande">Esse livro ainda não chegou à coleção.</p>' +
       '<p>Enquanto isso, <a href="#/acervo">volta pro acervo</a> e escolhe outro clássico.</p></div>';
@@ -1632,6 +1680,18 @@ function desenharLivro(slug) {
   document.title = l.titulo + " · UnLibrary";
   const meta = [l.genero, l.subgenero, tempoTexto(tempoLeitura(l))].filter(Boolean).join(" · ");
   const guardado = naEstante(l.slug);
+  if (!l._detalhe) {
+    l._detalhe = "buscando";
+    fetch("/livro-dados/" + encodeURIComponent(l.slug) + ".json")
+      .then(r => r.ok ? r.json() : null)
+      .then(d => {
+        l._detalhe = "ok";
+        if (d) Object.assign(l, d);
+        if (rotaAtual === "livro" && location.hash.includes(l.slug)) desenharLivro(l.slug);
+      })
+      .catch(() => { l._detalhe = "ok"; });
+  }
+  const detalhePronto = l._detalhe === "ok";
   const temas = (l.temas || []).map(t =>
     '<article class="tema"><h3>' + escapar(t.titulo) + "</h3><p>" + escapar(t.texto) + "</p></article>").join("");
   const personagens = (l.personagens || []).map(p =>
@@ -1685,7 +1745,8 @@ function desenharLivro(slug) {
           : "") +
       "</div>" +
     "</div>" +
-    (l.sinopse ? '<section class="livro-secao"><h2>Sobre a obra</h2>' + paragrafos(l.sinopse) + "</section>" : "") +
+    (detalhePronto && l.sinopse ? '<section class="livro-secao"><h2>Sobre a obra</h2>' + paragrafos(l.sinopse) + "</section>"
+      : !detalhePronto ? '<section class="livro-secao" aria-hidden="true"><div class="esqueleto"><div class="linha-vazia" style="width:34%"></div><div class="linha-vazia"></div><div class="linha-vazia"></div><div class="linha-vazia curta"></div></div></section>' : "") +
     (temas ? '<section class="livro-secao"><h2>O que está em jogo</h2><div class="temas">' + temas + "</div></section>" : "") +
     (personagens ? '<section class="livro-secao"><h2>Personagens</h2><div class="personagens">' + personagens + "</div></section>" : "") +
     (faq ? '<section class="livro-secao"><h2>Perguntas frequentes</h2>' + faq + "</section>" : "") +
@@ -1778,7 +1839,12 @@ function irParaBusca(termo) {
 $("#form-busca").addEventListener("submit", e => {
   e.preventDefault(); buscar($("#campo").value);
 });
-$("#campo").addEventListener("input", e => buscar(e.target.value));
+let relogioBusca = null;
+$("#campo").addEventListener("input", e => {
+  clearTimeout(relogioBusca);
+  const valor = e.target.value;
+  relogioBusca = setTimeout(() => buscar(valor), 140);
+});
 $("#form-busca-hero").addEventListener("submit", e => {
   e.preventDefault(); irParaBusca($("#campo-hero").value);
 });
@@ -1880,7 +1946,6 @@ function desenharAutores() {
 function desenharTudo() {
   desenharAutores();
   atualizarContador();
-  if (rotaAtual === "acervo") desenharAcervo();
   if (rotaAtual === "acervo") desenharAcervo();
   if (rotaAtual === "estante") mostrarEstante();
   if (rotaAtual === "livro") {
