@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="google-site-verification" content="D_zBtfDTcrhJIURleDHkSQRISozygxSeMiE0jfKStW8" />
-<meta name="unlibrary-versao" content="2026-12-22.6">
+<meta name="unlibrary-versao" content="2026-12-22.7">
 <meta name="google-adsense-account" content="ca-pub-8923037253221093">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>UnLibrary | 400 clássicos em EPUB e PDF, com ortografia atual</title>
@@ -324,12 +324,13 @@ button:disabled{opacity:.58;cursor:wait;transform:none!important;box-shadow:none
   font:inherit;font-size:16.5px;padding:11px 18px;outline:none;
 }
 .hero-busca input::placeholder,.barra-busca input::placeholder{color:var(--texto-suave)}
-.hero-busca button,.barra-busca .ir{
+.hero-busca button[type="submit"],.barra-busca .ir{
   flex:none;border:0;border-radius:999px;background:var(--destaque-fundo);color:var(--destaque-texto);
-  font-weight:750;padding:13px 28px;transition:background .18s ease,transform .18s ease;
+  display:inline-flex;align-items:center;justify-content:center;height:46px;
+  font-weight:750;padding:0 28px;transition:background .18s ease,transform .18s ease;
 }
-.hero-busca button:hover,.barra-busca .ir:hover{background:var(--verde-2)}
-.hero-busca button:active,.barra-busca .ir:active{transform:scale(.97)}
+.hero-busca button[type="submit"]:hover,.barra-busca .ir:hover{background:var(--verde-2)}
+.hero-busca button[type="submit"]:active,.barra-busca .ir:active{transform:scale(.97)}
 .hero-acoes{display:flex;flex-wrap:wrap;gap:12px;margin-top:18px}
 .hero-capas{
   position:relative;min-height:520px;border-radius:28px;overflow:hidden;
@@ -547,7 +548,7 @@ button:disabled{opacity:.58;cursor:wait;transform:none!important;box-shadow:none
 .barra-busca{margin-bottom:34px}
 .barra-busca form{border-radius:18px;padding:7px}
 .barra-busca input{font-size:17.5px;padding:13px 18px}
-.barra-busca .ir{border-radius:12px;padding:14px 32px}
+.barra-busca .ir{border-radius:12px;padding:0 32px;height:48px}
 .estado-linha{
   display:flex;align-items:baseline;justify-content:space-between;gap:24px;
   padding-bottom:16px;margin-bottom:34px;border-bottom:1px solid var(--linha);
@@ -1390,7 +1391,7 @@ footer{background:var(--verde-profundo);color:#fffdf7;margin-top:0}
   .hero .lede{font-size:17px}
   .hero-busca form{border-radius:18px;padding:6px}
   .hero-busca input{padding-inline:13px;font-size:16px}
-  .hero-busca button{padding-inline:20px;border-radius:12px}
+  .hero-busca button[type="submit"]{padding-inline:20px;border-radius:12px}
   .hero-acoes{display:grid;grid-template-columns:1fr 1fr}
   .hero-acoes a{padding-inline:14px}
   .hero-capas{min-height:430px;border-radius:22px}
@@ -2237,10 +2238,12 @@ footer{background:var(--verde-profundo);color:#fffdf7;margin-top:0}
 
 /* ---------- botão de microfone nas buscas ---------- */
 .bc-voz{
-  flex:none;width:46px;height:46px;display:grid;place-items:center;border-radius:999px;
+  flex:none;width:46px;height:46px;padding:0;margin:0;align-self:center;
+  display:grid;place-items:center;border-radius:999px;
   border:1.5px solid var(--linha-forte);background:transparent;color:var(--verde);
   transition:background .18s ease,color .18s ease,border-color .18s ease,transform .18s ease;
 }
+.barra-busca .bc-voz{width:48px;height:48px;border-radius:14px}
 .bc-voz svg{width:20px;height:20px;display:block}
 .bc-voz:hover{border-color:var(--verde);background:var(--verde-suave)}
 .bc-voz:active{transform:scale(.96)}
@@ -2261,9 +2264,10 @@ footer{background:var(--verde-profundo);color:#fffdf7;margin-top:0}
 .bc-voz-status .bc-ouvido{font-family:"Fraunces",Georgia,serif;font-style:italic;font-weight:700;color:var(--verde)}
 .bc-voz-nota{margin:10px 4px 0;max-width:600px;font-size:12.5px;line-height:1.5;color:var(--texto-suave)}
 @media (max-width:640px){
-  .bc-voz{width:42px;height:42px}
+  .bc-voz,.barra-busca .bc-voz{width:44px;height:44px}
+  .hero-busca button[type="submit"],.barra-busca .ir{height:44px}
   .hero-busca input,.barra-busca input{padding-inline:12px}
-  .hero-busca button,.barra-busca .ir{padding-inline:17px}
+  .hero-busca button[type="submit"],.barra-busca .ir{padding-inline:17px}
 }
 
 /* ---------- estado vazio da busca: "você quis dizer…?" ---------- */
