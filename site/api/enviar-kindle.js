@@ -7,7 +7,8 @@
 // 2. Maileroo  MAILEROO_API_KEY + KINDLE_FROM_EMAIL (domínio verificado)
 // 3. turboSMTP TURBOSMTP_CONSUMER_KEY/SECRET + KINDLE_FROM_EMAIL
 // 4. SMTP genérico SMTP_HOST/PORT/USER/PASS + KINDLE_FROM_EMAIL (ex.: mail.de)
-// 5. Microsoft Graph MS_CLIENT_ID + MS_REFRESH_TOKEN (caixa Outlook)
+// 5. Mailjet   MAILJET_API_KEY + MAILJET_SECRET_KEY + KINDLE_FROM_EMAIL
+// 6. Microsoft Graph MS_CLIENT_ID + MS_REFRESH_TOKEN (caixa Outlook)
 // Sem nenhuma ligada, responde 503 honesto, sem link disfarçado de envio.
 
 const REMETENTE_NOME = "UnLibrary • your Classic Book, on your Kindle";
@@ -19,6 +20,7 @@ function rotaAtiva() {
   if (process.env.MAILEROO_API_KEY && from) return "maileroo";
   if (process.env.TURBOSMTP_CONSUMER_KEY && process.env.TURBOSMTP_CONSUMER_SECRET && from) return "turbosmtp";
   if (process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS && from) return "smtp";
+  if (process.env.MAILJET_API_KEY && process.env.MAILJET_SECRET_KEY && from) return "mailjet";
   if (process.env.MS_CLIENT_ID && process.env.MS_REFRESH_TOKEN) return "graph";
   return null;
 }
@@ -98,6 +100,33 @@ async function viaTurboSmtp({ kindleEmail, titulo, bytes, nomeArquivo }) {
   });
   if (!r.ok) throw new Error("turbosmtp " + r.status + " " + (await r.text()).slice(0, 300));
   return null;
+}
+
+async function viaMailjet({ kindleEmail, titulo, bytes, nomeArquivo }) {
+  const credenciais = Buffer.from(`${process.env.MAILJET_API_KEY}:${process.env.MAILJET_SECRET_KEY}`).toString("base64");
+  const r = await fetch("https://api.mailjet.com/v3.1/send", {
+    method: "POST",
+    headers: { Authorization: "Basic " + credenciais, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      Messages: [{
+        From: { Email: process.env.KINDLE_FROM_EMAIL, Name: REMETENTE_NOME },
+        To: [{ Email: kindleEmail }],
+        Subject: titulo,
+        TextPart: corpoTexto(titulo),
+        Attachments: [{
+          ContentType: "application/epub+zip",
+          Filename: nomeArquivo,
+          Base64Content: bytes.toString("base64"),
+        }],
+      }],
+    }),
+  });
+  const dados = await r.json().catch(() => ({}));
+  const mensagem = dados?.Messages?.[0];
+  if (!r.ok || mensagem?.Status !== "success") {
+    throw new Error("mailjet " + r.status + " " + JSON.stringify(dados).slice(0, 300));
+  }
+  return mensagem?.To?.[0]?.MessageID || null;
 }
 
 async function tokenGraph() {
@@ -226,7 +255,7 @@ async function viaSmtp({ kindleEmail, titulo, bytes, nomeArquivo }) {
   return fim.slice(0, 120);
 }
 
-const ROTAS = { resend: viaResend, maileroo: viaMaileroo, turbosmtp: viaTurboSmtp, smtp: viaSmtp, graph: viaGraph };
+const ROTAS = { resend: viaResend, maileroo: viaMaileroo, turbosmtp: viaTurboSmtp, smtp: viaSmtp, mailjet: viaMailjet, graph: viaGraph };
 
 export default async function handler(req, res) {
   const rota = rotaAtiva();
