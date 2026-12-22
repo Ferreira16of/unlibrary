@@ -1613,6 +1613,289 @@ footer nav a:hover{color:#fff;text-decoration:underline;text-underline-offset:5p
   .lista-acoes .botao-principal,.lista-acoes .botao-secundario{flex:1}
 }
 
+/* ---------- leitor: ler aqui no navegador ---------- */
+.botao-ler-aqui{border-color:color-mix(in srgb,var(--verde) 55%,transparent);color:var(--verde);
+  background:color-mix(in srgb,var(--verde-suave) 55%,transparent)}
+.botao-ler-aqui:hover{background:var(--verde-suave);border-color:var(--verde);color:var(--verde)}
+.botao-ler-aqui svg{width:19px;height:19px;flex:none}
+.livro-baixar{flex-wrap:wrap}
+@media(max-width:860px){.livro-baixar .botao-ler-aqui{grid-column:1/-1;min-height:54px;font-size:16px}}
+
+#pagina-ler{
+  --ler-fundo:var(--fundo);--ler-papel:var(--superficie);--ler-texto:var(--texto);
+  --ler-suave:var(--texto-suave);--ler-linha:var(--linha);--ler-linha-forte:var(--linha-forte);
+  --ler-verde:var(--verde);--ler-verde-fundo:var(--destaque-fundo);--ler-verde-texto:var(--destaque-texto);
+  --ler-suave-fundo:var(--verde-suave);--ler-ouro:var(--ouro);
+  --ler-fonte:19.5px;--ler-altura:1.78;--ler-coluna:66ch;
+  background:var(--ler-fundo);color:var(--ler-texto);
+  transition:background .25s ease,color .25s ease;
+}
+#pagina-ler[data-ler-tema="sepia"]{
+  --ler-fundo:#efe3c8;--ler-papel:#f8efdb;--ler-texto:#3b2d1b;--ler-suave:#7c684a;
+  --ler-linha:rgba(59,45,27,.16);--ler-linha-forte:rgba(59,45,27,.34);
+  --ler-verde:#14532d;--ler-verde-fundo:#14532d;--ler-verde-texto:#fffdf7;
+  --ler-suave-fundo:#e7d9b8;--ler-ouro:#96690f;
+}
+#pagina-ler[data-ler-tema="noite"]{
+  --ler-fundo:#0a130e;--ler-papel:#111e15;--ler-texto:#ede5d0;--ler-suave:#a7b39f;
+  --ler-linha:rgba(237,229,208,.15);--ler-linha-forte:rgba(237,229,208,.32);
+  --ler-verde:#8fd3a8;--ler-verde-fundo:#2e8a52;--ler-verde-texto:#ffffff;
+  --ler-suave-fundo:#1d3325;--ler-ouro:#d9a441;
+}
+.leitor{padding:0 0 84px}
+.leitor-barra{
+  position:sticky;top:72px;z-index:40;
+  background:color-mix(in srgb,var(--ler-fundo) 92%,transparent);
+  backdrop-filter:blur(14px) saturate(1.1);-webkit-backdrop-filter:blur(14px) saturate(1.1);
+  border-bottom:1px solid var(--ler-linha);
+}
+.leitor-barra-inner{display:flex;align-items:center;gap:10px;min-height:58px;padding-block:8px}
+.leitor-voltar{
+  display:inline-flex;align-items:center;gap:7px;flex:none;text-decoration:none;
+  font-weight:700;font-size:14.5px;color:var(--ler-suave);padding:9px 6px 9px 2px;border-radius:999px;
+  transition:color .16s ease;
+}
+.leitor-voltar:hover{color:var(--ler-verde)}
+.leitor-voltar svg{width:17px;height:17px}
+.leitor-barra-titulo{
+  flex:1;min-width:0;text-align:center;font-family:"Fraunces",Georgia,serif;
+  font-weight:700;font-size:16.5px;letter-spacing:-.01em;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.leitor-barra-titulo small{display:block;font-family:"Archivo",sans-serif;font-weight:600;
+  font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ler-suave)}
+.leitor-botao{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;flex:none;
+  min-height:42px;padding:10px 17px;border-radius:999px;border:1.5px solid var(--ler-linha-forte);
+  background:transparent;color:var(--ler-texto);font-weight:700;font-size:14.5px;line-height:1;
+  text-decoration:none;transition:border-color .16s ease,color .16s ease,background .16s ease,transform .16s ease;
+}
+.leitor-botao:hover{border-color:var(--ler-verde);color:var(--ler-verde)}
+.leitor-botao:active{transform:scale(.98)}
+.leitor-botao svg{width:17px;height:17px;flex:none}
+.leitor-botao .aa{font-family:"Fraunces",Georgia,serif;font-size:17px;font-weight:900;line-height:1}
+.leitor-progresso{height:3px;background:color-mix(in srgb,var(--ler-verde) 16%,transparent)}
+.leitor-progresso i{display:block;height:100%;width:0;background:var(--ler-verde);
+  transition:width .3s ease}
+.leitor-miolo{width:min(100% - 32px,980px);margin-inline:auto}
+.leitor-abertura{
+  display:flex;align-items:center;gap:20px;padding:34px 0 26px;max-width:760px;margin-inline:auto;
+}
+.leitor-abertura img{
+  width:62px;aspect-ratio:2/3;object-fit:cover;border-radius:5px;flex:none;
+  box-shadow:0 14px 26px -14px rgba(12,45,27,.65);background:var(--ler-suave-fundo);
+}
+.leitor-abertura .sobrelinha{color:var(--ler-verde);margin-bottom:7px}
+.leitor-abertura h1{font-size:clamp(28px,4.4vw,42px);font-weight:900;line-height:1.04;margin:0 0 7px}
+.leitor-abertura p{margin:0;color:var(--ler-suave);font-size:15px;line-height:1.55}
+.leitor-retomada{
+  display:flex;align-items:center;gap:14px;flex-wrap:wrap;max-width:760px;margin:0 auto 18px;
+  padding:13px 18px;border:1px solid color-mix(in srgb,var(--ler-verde) 34%,var(--ler-linha));
+  border-radius:16px;background:color-mix(in srgb,var(--ler-suave-fundo) 62%,transparent);
+  font-size:14.5px;line-height:1.5;
+}
+.leitor-retomada p{margin:0;flex:1;min-width:200px}
+.leitor-retomada button{
+  border:0;background:none;padding:6px 2px;font-weight:750;color:var(--ler-verde);
+  text-decoration:underline;text-underline-offset:4px;
+}
+.leitor-folha{
+  font-size:var(--ler-fonte);
+  width:min(100%,var(--ler-coluna));margin-inline:auto;
+  background:var(--ler-papel);border:1px solid var(--ler-linha);border-radius:22px;
+  box-shadow:0 26px 50px -34px rgba(12,45,27,.5);
+  padding:clamp(30px,6vw,62px) clamp(22px,6vw,64px) clamp(34px,6vw,58px);
+  transition:background .25s ease,border-color .25s ease;
+}
+.leitor-cap-cabeca{text-align:center;margin-bottom:2.1em}
+.leitor-cap-cabeca .sobrelinha{color:var(--ler-verde);margin-bottom:12px}
+.leitor-cap-cabeca h2{
+  font-size:clamp(30px,5.4vw,46px);font-weight:900;line-height:1.08;margin:0;
+  overflow-wrap:break-word;
+}
+.leitor-ornamento{display:flex;align-items:center;gap:14px;justify-content:center;margin-top:22px}
+.leitor-ornamento::before,.leitor-ornamento::after{
+  content:"";height:1px;width:64px;background:var(--ler-linha-forte);
+}
+.leitor-ornamento i{width:7px;height:7px;flex:none;background:var(--ler-ouro);
+  transform:rotate(45deg)}
+.leitor-texto{
+  font-family:"Fraunces",Georgia,"Times New Roman",serif;font-weight:500;
+  font-size:1em;line-height:var(--ler-altura);letter-spacing:.002em;
+  overflow-wrap:break-word;hyphens:auto;
+}
+.leitor-texto p{margin:0 0 1.12em}
+.leitor-texto p.subtitulo-cap{
+  text-align:center;font-style:italic;color:var(--ler-suave);
+  font-size:1.04em;margin-bottom:1.7em;
+}
+.leitor-texto h1,.leitor-texto h2,.leitor-texto h3,.leitor-texto h4{
+  line-height:1.22;margin:1.7em 0 .7em;font-weight:800;
+}
+.leitor-texto h1{font-size:1.55em}.leitor-texto h2{font-size:1.32em}
+.leitor-texto h3{font-size:1.14em}.leitor-texto h4{font-size:1em}
+.leitor-texto blockquote{
+  margin:1.5em 0;padding:.15em 0 .15em 1.1em;border-left:3px solid var(--ler-ouro);
+  font-style:italic;color:color-mix(in srgb,var(--ler-texto) 88%,var(--ler-suave));
+}
+.leitor-texto ul,.leitor-texto ol{margin:0 0 1.12em;padding-left:1.5em}
+.leitor-texto li{margin-bottom:.42em}
+.leitor-texto hr{border:0;text-align:center;margin:2em 0}
+.leitor-texto hr::after{content:"· · ·";letter-spacing:.6em;color:var(--ler-suave)}
+.leitor-texto .estrofe{margin:0 0 1.35em}
+.leitor-texto .estrofe p{margin:0 0 .18em;padding-left:1.3em;text-indent:-1.3em}
+.leitor-texto .nota{font-size:.86em;color:var(--ler-suave);font-style:italic}
+.leitor-texto img{display:block;max-width:100%;height:auto;margin:1.4em auto;border-radius:10px}
+.leitor-texto a{color:var(--ler-verde);text-decoration:underline;text-underline-offset:3px}
+.leitor-texto pre{white-space:pre-wrap;font-size:.86em;line-height:1.6}
+.leitor-texto table{border-collapse:collapse;max-width:100%;font-size:.9em}
+.leitor-texto td,.leitor-texto th{border:1px solid var(--ler-linha);padding:.4em .6em}
+
+.leitor-fim{margin-top:2.6em;padding-top:1.6em;border-top:1px solid var(--ler-linha);text-align:center}
+.leitor-fim p{margin:0 0 .4em;font-family:"Fraunces",Georgia,serif;font-style:italic;
+  font-size:1.05em;color:var(--ler-suave)}
+.leitor-fim .pct{font-family:"IBM Plex Mono",monospace;font-style:normal;font-size:12px;
+  letter-spacing:.14em;text-transform:uppercase;color:var(--ler-verde)}
+.leitor-virar{
+  display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:760px;margin:26px auto 0;
+}
+.leitor-virar button{
+  text-align:left;padding:20px 22px;border-radius:18px;border:1.5px solid var(--ler-linha-forte);
+  background:transparent;color:var(--ler-texto);min-height:96px;
+  transition:border-color .16s ease,background .16s ease,transform .16s ease;
+}
+.leitor-virar button:hover:not(:disabled){border-color:var(--ler-verde);transform:translateY(-1px)}
+.leitor-virar button:disabled{opacity:.42;cursor:default}
+.leitor-virar .rotulo{display:block;font-family:"IBM Plex Mono",monospace;font-size:11px;
+  letter-spacing:.16em;text-transform:uppercase;color:var(--ler-suave);margin-bottom:8px}
+.leitor-virar .titulo-cap{display:block;font-family:"Fraunces",Georgia,serif;font-weight:750;
+  font-size:19px;line-height:1.25;overflow-wrap:break-word}
+.leitor-virar .proximo{background:var(--ler-verde-fundo);border-color:var(--ler-verde-fundo);
+  color:var(--ler-verde-texto);text-align:right}
+.leitor-virar .proximo .rotulo{color:color-mix(in srgb,var(--ler-verde-texto) 78%,transparent)}
+.leitor-virar .proximo:hover:not(:disabled){background:var(--ler-verde);border-color:var(--ler-verde);
+  color:var(--ler-verde-texto)}
+.leitor-rodape-fixo{
+  position:sticky;bottom:14px;z-index:40;width:fit-content;max-width:calc(100% - 24px);
+  margin:30px auto 0;display:flex;align-items:center;gap:4px;padding:6px;
+  border:1px solid var(--ler-linha);border-radius:999px;
+  background:color-mix(in srgb,var(--ler-papel) 94%,transparent);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  box-shadow:0 20px 40px -22px rgba(12,45,27,.55);
+}
+.leitor-rodape-fixo button{
+  border:0;background:transparent;color:var(--ler-texto);font-weight:700;font-size:14px;
+  padding:10px 16px;border-radius:999px;white-space:nowrap;transition:background .16s ease,color .16s ease;
+}
+.leitor-rodape-fixo button:hover:not(:disabled){background:var(--ler-suave-fundo);color:var(--ler-verde)}
+.leitor-rodape-fixo button:disabled{opacity:.38;cursor:default}
+.leitor-rodape-fixo .onde{
+  font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--ler-suave);
+  padding:0 10px;white-space:nowrap;
+}
+.leitor-rodape-fixo .onde strong{color:var(--ler-verde);font-weight:600}
+.leitor-esqueleto{max-width:760px;margin:36px auto 0}
+.leitor-esqueleto .folha-vazia{
+  background:var(--ler-papel);border:1px solid var(--ler-linha);border-radius:22px;
+  padding:clamp(30px,6vw,56px) clamp(22px,6vw,60px);
+}
+.leitor-esqueleto .linha-vazia{background:var(--ler-suave-fundo);height:15px;border-radius:99px;margin-top:18px}
+.leitor-esqueleto .linha-vazia.titulo{height:34px;width:56%;margin:6px auto 30px}
+.leitor-esqueleto .linha-vazia.curta{width:58%}
+.leitor-esqueleto .abrindo{text-align:center;color:var(--ler-suave);font-size:15px;margin:0 0 22px}
+.leitor-erro{max-width:640px;margin:48px auto 0;text-align:center;padding:0 6px}
+.leitor-erro h2{font-size:clamp(28px,5vw,40px);font-weight:900;line-height:1.1;margin:0 0 14px}
+.leitor-erro p{color:var(--ler-suave);line-height:1.65;margin:0 auto 26px;max-width:52ch}
+.leitor-erro .acoes{display:flex;gap:11px;justify-content:center;flex-wrap:wrap}
+.leitor-erro .principal{background:var(--ler-verde-fundo);border-color:var(--ler-verde-fundo);
+  color:var(--ler-verde-texto)}
+.leitor-erro .principal:hover{background:var(--ler-verde);color:var(--ler-verde-texto)}
+
+/* painéis do leitor: índice e ajustes */
+.leitor-veu{
+  position:fixed;inset:0;z-index:90;background:rgba(8,20,13,.52);
+  opacity:0;pointer-events:none;transition:opacity .22s ease;
+}
+.leitor-veu.aberto{opacity:1;pointer-events:auto}
+.leitor-painel{
+  position:fixed;top:0;right:0;bottom:0;z-index:91;width:min(430px,94vw);
+  display:flex;flex-direction:column;background:var(--ler-papel);color:var(--ler-texto);
+  border-left:1px solid var(--ler-linha);box-shadow:-30px 0 60px -34px rgba(8,20,13,.6);
+  transform:translateX(102%);transition:transform .26s cubic-bezier(.22,1,.36,1);
+}
+.leitor-painel.aberto{transform:translateX(0)}
+.leitor-painel-topo{
+  display:flex;align-items:flex-start;gap:14px;padding:24px 24px 18px;
+  border-bottom:1px solid var(--ler-linha);
+}
+.leitor-painel-topo .sobrelinha{color:var(--ler-verde);margin-bottom:6px}
+.leitor-painel-topo h2{font-size:26px;font-weight:900;line-height:1.1;margin:0}
+.leitor-fechar{
+  margin-left:auto;flex:none;width:42px;height:42px;display:grid;place-items:center;
+  border:1.5px solid var(--ler-linha-forte);border-radius:50%;background:transparent;
+  color:var(--ler-texto);transition:border-color .16s ease,color .16s ease;
+}
+.leitor-fechar:hover{border-color:var(--ler-verde);color:var(--ler-verde)}
+.leitor-fechar svg{width:17px;height:17px}
+.leitor-indice{overflow-y:auto;overscroll-behavior:contain;padding:10px 12px 26px;flex:1}
+.leitor-indice button{
+  display:flex;align-items:baseline;gap:14px;width:100%;text-align:left;
+  padding:13px 14px;border:0;border-radius:13px;background:transparent;color:var(--ler-texto);
+  transition:background .15s ease;
+}
+.leitor-indice button:hover{background:var(--ler-suave-fundo)}
+.leitor-indice .num{font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--ler-suave);
+  min-width:34px;text-align:right;flex:none}
+.leitor-indice .nome{font-family:"Fraunces",Georgia,serif;font-size:17.5px;font-weight:650;
+  line-height:1.3;overflow-wrap:break-word}
+.leitor-indice .aqui{margin-left:auto;flex:none;font-size:11.5px;font-weight:750;
+  letter-spacing:.05em;text-transform:uppercase;color:var(--ler-verde)}
+.leitor-indice button.atual{background:var(--ler-suave-fundo)}
+.leitor-indice button.atual .num{color:var(--ler-verde);font-weight:600}
+.leitor-ajustes{overflow-y:auto;overscroll-behavior:contain;padding:8px 24px 30px;flex:1}
+.leitor-ajuste{padding:20px 0;border-bottom:1px solid var(--ler-linha)}
+.leitor-ajuste:last-of-type{border-bottom:0}
+.leitor-ajuste h3{font-family:"Archivo",sans-serif;font-size:13px;font-weight:800;
+  letter-spacing:.09em;text-transform:uppercase;margin:0 0 5px}
+.leitor-ajuste p{margin:0 0 15px;color:var(--ler-suave);font-size:14px;line-height:1.55}
+.leitor-passo{display:flex;align-items:center;gap:14px}
+.leitor-passo button{
+  width:52px;height:52px;flex:none;display:grid;place-items:center;border-radius:50%;
+  border:1.5px solid var(--ler-linha-forte);background:transparent;color:var(--ler-texto);
+  font-family:"Fraunces",Georgia,serif;font-weight:900;transition:border-color .16s ease,color .16s ease;
+}
+.leitor-passo button:hover:not(:disabled){border-color:var(--ler-verde);color:var(--ler-verde)}
+.leitor-passo button:disabled{opacity:.35;cursor:default}
+.leitor-passo .menos{font-size:15px}.leitor-passo .mais{font-size:23px}
+.leitor-passo .valor{flex:1;text-align:center;font-family:"IBM Plex Mono",monospace;font-size:14px}
+.leitor-opcoes{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.leitor-opcoes button{
+  padding:13px 8px;border-radius:14px;border:1.5px solid var(--ler-linha-forte);
+  background:transparent;color:var(--ler-texto);font-weight:700;font-size:14px;line-height:1.25;
+  transition:border-color .16s ease,background .16s ease,color .16s ease;
+}
+.leitor-opcoes button .amostra{display:block;height:22px;margin:0 auto 8px;border-radius:6px;
+  border:1px solid var(--ler-linha-forte)}
+.leitor-opcoes button[aria-pressed="true"]{
+  border-color:var(--ler-verde);background:var(--ler-suave-fundo);color:var(--ler-verde);
+}
+.leitor-ajustes .guardado{color:var(--ler-suave);font-size:13.5px;line-height:1.6;margin:18px 0 0}
+@media(max-width:860px){.leitor-barra{top:64px}}
+@media(max-width:640px){
+  .leitor-miolo{width:calc(100% - 24px)}
+  .leitor-barra-titulo{display:none}
+  .leitor-barra-inner{gap:8px}
+  .leitor-botao{padding:10px 14px}
+  .leitor-abertura{gap:15px;padding:26px 2px 20px}
+  .leitor-abertura img{width:50px}
+  .leitor-folha{border-radius:18px}
+  .leitor-virar{grid-template-columns:1fr}
+  .leitor-virar button{min-height:0}
+  .leitor-virar .anterior{order:2}
+  .leitor-rodape-fixo button{padding:10px 11px;font-size:13.5px}
+  .leitor-rodape-fixo .onde{padding:0 3px;font-size:11.5px}
+}
+
 </style>
 </head>
 <body>
@@ -1843,6 +2126,12 @@ footer nav a:hover{color:#fff;text-decoration:underline;text-underline-offset:5p
   <main class="envoltura respiro">
     <div id="conteudo-livro" aria-live="polite"></div>
   </main>
+</div>
+
+
+<!-- ===================== LEITOR ===================== -->
+<div class="pagina" id="pagina-ler">
+  <main id="conteudo-ler" aria-live="polite"></main>
 </div>
 
 
@@ -2866,6 +3155,11 @@ function desenharLivro(slug) {
             '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v11"/><path d="m7 10 5 5 5-5"/><path d="M4 19h16"/></svg>' +
             "<span>Enviar pro meu Kindle</span></button>" +
           '<div class="livro-baixar">' +
+            '<a class="botao-secundario botao-ler-aqui" href="#/ler/' + escapar(l.slug) + '">' +
+              '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6c-1.8-1.5-4.2-2.2-8-2.2v14.4c3.8 0 6.2.7 8 2.2 1.8-1.5 4.2-2.2 8-2.2V3.8c-3.8 0-6.2.7-8 2.2z"/><path d="M12 6v14.4"/></svg>' +
+              "<span>" + (lerProgressoSalvo(l.slug) && lerProgressoSalvo(l.slug).cap > 1
+                ? "Continuar lendo · cap. " + lerProgressoSalvo(l.slug).cap
+                : "Ler aqui") + "</span></a>" +
             '<a class="botao-secundario" href="' + escapar(epubDe(l)) + '" download>Baixar EPUB</a>' +
             '<a class="botao-secundario" href="' + escapar(pdfDe(l)) + '" download>Baixar PDF</a>' +
           "</div>" +
@@ -2875,7 +3169,7 @@ function desenharLivro(slug) {
           "<span>" + (guardado ? "Na sua estante" : "Guardar na estante") + "</span></button>" +
         '<div id="painel-leitura-livro">' + (guardado ? painelLeituraLivroHTML(l) : "") + "</div>" +
         '<div class="envio-status" id="envio-status" role="status" aria-live="polite" hidden></div>' +
-        '<p class="livro-nota">EPUB para Kindle e leitores digitais · PDF para ler ou imprimir</p>' +
+        '<p class="livro-nota">Leia aqui no navegador, sem baixar · EPUB para Kindle e leitores digitais · PDF para ler ou imprimir</p>' +
         ((l.nivel || l.idade)
           ? '<p class="livro-indicacao">' +
             [l.nivel ? '<span class="selo">Leitura <strong>' + escapar(l.nivel.toLowerCase()) + "</strong></span>" : "",
@@ -3315,6 +3609,618 @@ function desenharSobre(caixa) {
     "apresentação em todos os " + CATALOGO.length + ".</p></div>";
 }
 
+/* ---------- leitor: ler aqui no navegador ----------
+   Baixa o EPUB já hospedado, abre o zip aqui mesmo (parse do diretório
+   central + DecompressionStream), segue a spine do OPF e mostra um
+   capítulo por vez, sanitizado. Progresso em localStorage
+   "unlib-progresso" e, com conta, na tabela progresso_leitura. */
+const LEITOR = {
+  slug: "", livro: null, capitulos: [], atual: 0, entradas: new Map(),
+  porCaminho: new Map(), imagens: new Map(), token: 0, retomou: false,
+  frac: 0, relogioSalvar: null, relogioRemoto: null, focoAnterior: null,
+};
+const LEITOR_PREFS_PADRAO = { fonte: 19.5, altura: 1.78, largura: "normal", tema: "site" };
+const LEITOR_LARGURAS = { estreita: "56ch", normal: "66ch", larga: "76ch" };
+function prefsLeitor() {
+  try {
+    const salvo = JSON.parse(localStorage.getItem("unlib-leitor-prefs")) || {};
+    return { ...LEITOR_PREFS_PADRAO, ...salvo };
+  } catch { return { ...LEITOR_PREFS_PADRAO }; }
+}
+function aplicarPrefsLeitor() {
+  const prefs = prefsLeitor();
+  const pagina = $("#pagina-ler");
+  if (!pagina) return prefs;
+  pagina.style.setProperty("--ler-fonte", prefs.fonte + "px");
+  pagina.style.setProperty("--ler-altura", String(prefs.altura));
+  pagina.style.setProperty("--ler-coluna", LEITOR_LARGURAS[prefs.largura] || LEITOR_LARGURAS.normal);
+  if (prefs.tema === "sepia" || prefs.tema === "noite") pagina.dataset.lerTema = prefs.tema;
+  else delete pagina.dataset.lerTema;
+  return prefs;
+}
+function salvarPrefsLeitor(mudanca) {
+  const prefs = { ...prefsLeitor(), ...mudanca };
+  try { localStorage.setItem("unlib-leitor-prefs", JSON.stringify(prefs)); } catch {}
+  aplicarPrefsLeitor();
+  atualizarControlesLeitor(prefs);
+}
+function progressoTodo() {
+  try { return JSON.parse(localStorage.getItem("unlib-progresso")) || {}; } catch { return {}; }
+}
+function lerProgressoSalvo(slug) {
+  const p = progressoTodo()[slug];
+  return p && Number(p.cap) > 0 ? p : null;
+}
+function pctLeitor() {
+  const total = LEITOR.capitulos.length || 1;
+  const bruto = ((LEITOR.atual + LEITOR.frac) / total) * 100;
+  let pct = Math.round(bruto);
+  if (bruto > 0 && pct === 0) pct = 1;       /* começou a ler, já saiu do zero */
+  if (bruto < 99.95 && pct >= 100) pct = 99; /* 100% só na última página mesmo */
+  return Math.max(0, Math.min(100, pct));
+}
+function salvarProgressoLeitor() {
+  if (!LEITOR.slug || !LEITOR.capitulos.length) return;
+  const registro = {
+    cap: LEITOR.atual + 1, total: LEITOR.capitulos.length,
+    pct: pctLeitor(), atualizado: new Date().toISOString(),
+  };
+  try {
+    const todo = progressoTodo();
+    todo[LEITOR.slug] = registro;
+    localStorage.setItem("unlib-progresso", JSON.stringify(todo));
+  } catch {}
+  clearTimeout(LEITOR.relogioRemoto);
+  LEITOR.relogioRemoto = setTimeout(() => enviarProgressoRemoto(registro), 1200);
+}
+async function enviarProgressoRemoto(registro) {
+  let usuario = null;
+  try { usuario = sessao && sessao.user; } catch {}
+  if (!usuario || !usuario.id) return;
+  try {
+    await fetchAutenticado(SUPA_URL + "/rest/v1/progresso_leitura?on_conflict=user_id,slug", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Prefer: "resolution=merge-duplicates,return=minimal" },
+      body: JSON.stringify({
+        user_id: usuario.id, slug: LEITOR.slug, capitulo: registro.cap,
+        total_capitulos: registro.total, pct: registro.pct,
+        atualizado_em: registro.atualizado,
+      }),
+    });
+  } catch {} /* tabela pode não existir ainda: a leitura segue, o local já salvou */
+}
+
+/* --- zip: diretório central + deflate-raw, sem biblioteca --- */
+function entradasDoZip(buffer) {
+  const vista = new DataView(buffer);
+  const bytes = new Uint8Array(buffer);
+  let fim = -1;
+  for (let i = bytes.length - 22; i >= Math.max(0, bytes.length - 66000); i--) {
+    if (vista.getUint32(i, true) === 0x06054b50) { fim = i; break; }
+  }
+  if (fim < 0) throw new Error("zip sem diretório");
+  const total = vista.getUint16(fim + 10, true);
+  let pos = vista.getUint32(fim + 16, true);
+  const entradas = new Map();
+  const decodificador = new TextDecoder("utf-8");
+  for (let n = 0; n < total; n++) {
+    if (vista.getUint32(pos, true) !== 0x02014b50) break;
+    const metodo = vista.getUint16(pos + 10, true);
+    const tamanhoComp = vista.getUint32(pos + 20, true);
+    const tamNome = vista.getUint16(pos + 28, true);
+    const tamExtra = vista.getUint16(pos + 30, true);
+    const tamComentario = vista.getUint16(pos + 32, true);
+    const deslocLocal = vista.getUint32(pos + 42, true);
+    const nome = decodificador.decode(bytes.subarray(pos + 46, pos + 46 + tamNome));
+    entradas.set(nome, { metodo, tamanhoComp, deslocLocal });
+    pos += 46 + tamNome + tamExtra + tamComentario;
+  }
+  if (!entradas.size) throw new Error("zip vazio");
+  return entradas;
+}
+async function extrairDoZip(buffer, entrada) {
+  const vista = new DataView(buffer);
+  const pos = entrada.deslocLocal;
+  if (vista.getUint32(pos, true) !== 0x04034b50) throw new Error("zip quebrado");
+  const inicio = pos + 30 + vista.getUint16(pos + 26, true) + vista.getUint16(pos + 28, true);
+  const dados = buffer.slice(inicio, inicio + entrada.tamanhoComp);
+  if (entrada.metodo === 0) return dados;
+  if (entrada.metodo !== 8 || typeof DecompressionStream === "undefined") {
+    throw new Error("navegador sem descompressão");
+  }
+  const fluxo = new Blob([dados]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+  return await new Response(fluxo).arrayBuffer();
+}
+const textoDoZip = async (buffer, entrada) =>
+  new TextDecoder("utf-8").decode(await extrairDoZip(buffer, entrada));
+function resolverCaminho(base, href) {
+  const limpo = decodeURIComponent(String(href || "").split("#")[0]);
+  const partes = (base ? base.split("/").slice(0, -1) : []).concat(limpo.split("/"));
+  const saida = [];
+  for (const parte of partes) {
+    if (!parte || parte === ".") continue;
+    if (parte === "..") saida.pop(); else saida.push(parte);
+  }
+  return saida.join("/");
+}
+async function abrirEpub(buffer) {
+  const entradas = entradasDoZip(buffer);
+  LEITOR.entradas = entradas;
+  LEITOR.buffer = buffer;
+  let caminhoOpf = [...entradas.keys()].find(n => n.toLowerCase().endsWith(".opf")) || "";
+  const container = entradas.get("META-INF/container.xml");
+  if (container) {
+    const xml = new DOMParser().parseFromString(await textoDoZip(buffer, container), "application/xml");
+    const raiz = xml.getElementsByTagNameNS("*", "rootfile")[0];
+    if (raiz && raiz.getAttribute("full-path")) caminhoOpf = raiz.getAttribute("full-path");
+  }
+  if (!caminhoOpf || !entradas.has(caminhoOpf)) throw new Error("EPUB sem pacote");
+  const opf = new DOMParser().parseFromString(
+    await textoDoZip(buffer, entradas.get(caminhoOpf)), "application/xml");
+  const manifesto = new Map();
+  let caminhoNav = "";
+  for (const item of opf.getElementsByTagNameNS("*", "item")) {
+    const caminho = resolverCaminho(caminhoOpf, item.getAttribute("href") || "");
+    manifesto.set(item.getAttribute("id"), {
+      caminho, tipo: item.getAttribute("media-type") || "",
+      propriedades: item.getAttribute("properties") || "",
+    });
+    if ((item.getAttribute("properties") || "").includes("nav")) caminhoNav = caminho;
+  }
+  const titulosNav = new Map();
+  if (caminhoNav && entradas.has(caminhoNav)) {
+    try {
+      const nav = new DOMParser().parseFromString(
+        await textoDoZip(buffer, entradas.get(caminhoNav)), "text/html");
+      nav.querySelectorAll("a[href]").forEach(a => {
+        const caminho = resolverCaminho(caminhoNav, a.getAttribute("href"));
+        const titulo = a.textContent.trim().replace(/\s+/g, " ");
+        if (titulo) titulosNav.set(caminho, titulo);
+      });
+    } catch {}
+  }
+  const capitulos = [];
+  for (const ref of opf.getElementsByTagNameNS("*", "itemref")) {
+    const item = manifesto.get(ref.getAttribute("idref"));
+    if (!item || !/xhtml|html/.test(item.tipo)) continue;
+    if (item.caminho === caminhoNav) continue;
+    if (/(^|\/)(capa|cover)[^/]*\.x?html$/i.test(item.caminho)) continue;
+    if (!entradas.has(item.caminho)) continue;
+    capitulos.push({
+      caminho: item.caminho,
+      titulo: titulosNav.get(item.caminho) || "",
+      html: null,
+    });
+  }
+  if (!capitulos.length) throw new Error("EPUB sem capítulos");
+  capitulos.forEach((cap, i) => { if (!cap.titulo) cap.titulo = "Capítulo " + (i + 1); });
+  return capitulos;
+}
+
+/* --- sanitização do capítulo: só texto e ênfase sobrevivem --- */
+const LEITOR_TAGS_OK = new Set(["P", "H1", "H2", "H3", "H4", "H5", "H6", "EM", "I",
+  "STRONG", "B", "BLOCKQUOTE", "UL", "OL", "LI", "BR", "HR", "DIV", "SPAN",
+  "SECTION", "ARTICLE", "SUP", "SUB", "SMALL", "PRE", "CODE", "TABLE",
+  "THEAD", "TBODY", "TR", "TD", "TH", "A", "IMG", "FIGURE", "FIGCAPTION"]);
+const LEITOR_TAGS_FORA = new Set(["SCRIPT", "STYLE", "IFRAME", "OBJECT", "EMBED",
+  "LINK", "META", "FORM", "INPUT", "BUTTON", "TEXTAREA", "SELECT", "SVG",
+  "VIDEO", "AUDIO", "SOURCE", "CANVAS", "NOSCRIPT", "TITLE"]);
+async function sanitizarCapitulo(cap) {
+  const bruto = await textoDoZip(LEITOR.buffer, LEITOR.entradas.get(cap.caminho));
+  const doc = new DOMParser().parseFromString(bruto, "text/html");
+  const corpo = doc.body;
+  let titulo = "";
+  const primeiroTitulo = corpo.querySelector("h1, h2");
+  if (primeiroTitulo && corpo.firstElementChild === primeiroTitulo) {
+    titulo = primeiroTitulo.textContent.trim().replace(/\s+/g, " ");
+    primeiroTitulo.remove();
+  }
+  if (!titulo && doc.title) titulo = doc.title.trim();
+  for (const el of [...corpo.querySelectorAll("*")].reverse()) {
+    if (LEITOR_TAGS_FORA.has(el.tagName)) { el.remove(); continue; }
+    if (!LEITOR_TAGS_OK.has(el.tagName)) {
+      el.replaceWith(...el.childNodes);
+      continue;
+    }
+    for (const attr of [...el.attributes]) {
+      const nome = attr.name.toLowerCase();
+      const manter = (el.tagName === "A" && nome === "href") ||
+        (el.tagName === "IMG" && (nome === "src" || nome === "alt")) ||
+        (nome === "class" && /^(estrofe|nota)$/.test(attr.value.trim()));
+      if (!manter) el.removeAttribute(attr.name);
+    }
+  }
+  for (const a of corpo.querySelectorAll("a")) {
+    const href = a.getAttribute("href") || "";
+    const destino = LEITOR.porCaminho.get(resolverCaminho(cap.caminho, href));
+    if (destino !== undefined) {
+      a.setAttribute("href", "#");
+      a.dataset.acao = "cap";
+      a.dataset.cap = String(destino);
+    } else if (/^https?:\/\//i.test(href)) {
+      a.setAttribute("target", "_blank");
+      a.setAttribute("rel", "noopener");
+    } else {
+      a.removeAttribute("href");
+    }
+  }
+  for (const img of corpo.querySelectorAll("img")) {
+    const caminho = resolverCaminho(cap.caminho, img.getAttribute("src") || "");
+    const entrada = LEITOR.entradas.get(caminho);
+    if (!entrada) { img.remove(); continue; }
+    if (!LEITOR.imagens.has(caminho)) {
+      const tipo = /\.png$/i.test(caminho) ? "image/png"
+        : /\.gif$/i.test(caminho) ? "image/gif"
+        : /\.webp$/i.test(caminho) ? "image/webp" : "image/jpeg";
+      const dados = await extrairDoZip(LEITOR.buffer, entrada);
+      LEITOR.imagens.set(caminho, URL.createObjectURL(new Blob([dados], { type: tipo })));
+    }
+    img.setAttribute("src", LEITOR.imagens.get(caminho));
+    img.setAttribute("loading", "lazy");
+  }
+  const primeiro = corpo.firstElementChild;
+  if (primeiro && primeiro.tagName === "P" &&
+      primeiro.textContent.trim().length <= 45 && corpo.children.length > 1) {
+    primeiro.classList.add("subtitulo-cap");
+  }
+  return { html: corpo.innerHTML, titulo };
+}
+async function htmlDoCapitulo(indice) {
+  const cap = LEITOR.capitulos[indice];
+  if (!cap) return "";
+  if (cap.html === null) {
+    const pronto = await sanitizarCapitulo(cap);
+    cap.html = pronto.html;
+    if (pronto.titulo && /^Capítulo \d+$/.test(cap.titulo)) {
+      cap.titulo = pronto.titulo;
+      const botao = document.querySelector('[data-indice-cap="' + indice + '"] .nome');
+      if (botao) botao.textContent = cap.titulo;
+    }
+  }
+  return cap.html;
+}
+
+/* --- desenho do leitor --- */
+const ICONE_VOLTAR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
+const ICONE_INDICE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"/><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"/><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"/></svg>';
+const ICONE_FECHAR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+function esqueletoLeitor(livro) {
+  return '<div class="leitor"><div class="leitor-miolo"><div class="leitor-esqueleto" aria-busy="true">' +
+    '<p class="abrindo">' + (livro
+      ? "Abrindo <strong>" + escapar(livro.titulo) + "</strong>…"
+      : "Abrindo o livro…") + "</p>" +
+    '<div class="folha-vazia" aria-hidden="true"><div class="linha-vazia titulo"></div>' +
+    '<div class="linha-vazia"></div><div class="linha-vazia"></div><div class="linha-vazia"></div>' +
+    '<div class="linha-vazia curta"></div><div class="linha-vazia"></div><div class="linha-vazia"></div>' +
+    '<div class="linha-vazia"></div><div class="linha-vazia curta"></div></div></div></div></div>';
+}
+function erroLeitor(livro, motivo) {
+  const caixa = $("#conteudo-ler");
+  if (!caixa) return;
+  caixa.innerHTML = '<div class="leitor"><div class="leitor-miolo"><div class="leitor-erro">' +
+    '<p class="sobrelinha" style="color:var(--ler-verde)">Não abriu aqui</p>' +
+    "<h2>" + (livro ? escapar(livro.titulo) : "Esse livro") + " não abriu no navegador.</h2>" +
+    "<p>" + escapar(motivo) + " O arquivo continua inteiro: baixa o EPUB e lê no Kindle " +
+    "ou no seu leitor de sempre, sem perder nada.</p>" +
+    '<div class="acoes">' +
+    (livro ? '<a class="leitor-botao principal" href="' + escapar(epubDe(livro)) + '" download>Baixar o EPUB</a>' : "") +
+    '<button class="leitor-botao" type="button" data-acao="tentar">Tentar de novo</button>' +
+    (livro ? '<a class="leitor-botao" href="#/livro/' + escapar(livro.slug) + '">Voltar pro livro</a>'
+           : '<a class="leitor-botao" href="#/acervo">Ir pro acervo</a>') +
+    "</div></div></div></div>";
+}
+function controlesAjustesHTML(prefs) {
+  const opcao = (grupo, valor, rotulo, amostra) =>
+    '<button type="button" data-acao="' + grupo + '" data-valor="' + valor + '" aria-pressed="' +
+    (prefs[grupo] === valor) + '">' +
+    (amostra ? '<span class="amostra" style="background:' + amostra + '"></span>' : "") +
+    rotulo + "</button>";
+  return '<div class="leitor-ajustes">' +
+    '<section class="leitor-ajuste"><h3>Tamanho da letra</h3>' +
+    "<p>Maior pra ler de longe, menor pra caber mais texto na tela.</p>" +
+    '<div class="leitor-passo">' +
+    '<button type="button" class="menos" data-acao="fonte-menos" aria-label="Diminuir a letra">A</button>' +
+    '<span class="valor" id="ler-valor-fonte"></span>' +
+    '<button type="button" class="mais" data-acao="fonte-mais" aria-label="Aumentar a letra">A</button>' +
+    "</div></section>" +
+    '<section class="leitor-ajuste"><h3>Espaçamento entre linhas</h3>' +
+    "<p>Mais ar entre uma linha e outra cansa menos a vista.</p>" +
+    '<div class="leitor-passo">' +
+    '<button type="button" class="menos" data-acao="altura-menos" aria-label="Diminuir o espaçamento">−</button>' +
+    '<span class="valor" id="ler-valor-altura"></span>' +
+    '<button type="button" class="mais" data-acao="altura-mais" aria-label="Aumentar o espaçamento">+</button>' +
+    "</div></section>" +
+    '<section class="leitor-ajuste"><h3>Largura da coluna</h3>' +
+    "<p>Coluna estreita, o olho volta pro começo da linha sem se perder.</p>" +
+    '<div class="leitor-opcoes">' +
+    opcao("largura", "estreita", "Estreita") + opcao("largura", "normal", "Normal") +
+    opcao("largura", "larga", "Larga") + "</div></section>" +
+    '<section class="leitor-ajuste"><h3>Fundo da página</h3>' +
+    "<p>Do site segue o claro e escuro que você escolheu lá em cima.</p>" +
+    '<div class="leitor-opcoes">' +
+    opcao("tema", "site", "Do site", "linear-gradient(90deg,#fffdf7 50%,#162019 50%)") +
+    opcao("tema", "sepia", "Sépia", "#f3e7cf") +
+    opcao("tema", "noite", "Noite", "#111e15") + "</div></section>" +
+    '<p class="guardado">Isso fica salvo neste aparelho e vale pra todos os livros que você ler aqui.</p>' +
+    "</div>";
+}
+function atualizarControlesLeitor(prefs) {
+  prefs = prefs || prefsLeitor();
+  const fonte = $("#ler-valor-fonte"), altura = $("#ler-valor-altura");
+  if (fonte) fonte.textContent = String(prefs.fonte).replace(".", ",") + " px";
+  if (altura) altura.textContent = prefs.altura <= 1.62 ? "apertado"
+    : prefs.altura >= 1.9 ? "folgado" : "normal";
+  document.querySelectorAll('[data-acao="fonte-menos"]').forEach(b => b.disabled = prefs.fonte <= 16.5);
+  document.querySelectorAll('[data-acao="fonte-mais"]').forEach(b => b.disabled = prefs.fonte >= 24);
+  document.querySelectorAll('[data-acao="altura-menos"]').forEach(b => b.disabled = prefs.altura <= 1.5);
+  document.querySelectorAll('[data-acao="altura-mais"]').forEach(b => b.disabled = prefs.altura >= 2.1);
+  document.querySelectorAll('[data-acao="largura"], [data-acao="tema"]').forEach(b =>
+    b.setAttribute("aria-pressed", String(prefs[b.dataset.acao] === b.dataset.valor)));
+}
+function desenharLeitorPronto() {
+  const livro = LEITOR.livro, total = LEITOR.capitulos.length;
+  const prefs = aplicarPrefsLeitor();
+  const indice = LEITOR.capitulos.map((cap, i) =>
+    '<button type="button" data-acao="cap" data-cap="' + i + '" data-indice-cap="' + i + '">' +
+    '<span class="num">' + (i + 1) + '</span><span class="nome">' + escapar(cap.titulo) + "</span>" +
+    '<span class="aqui" hidden>você está aqui</span></button>').join("");
+  $("#conteudo-ler").innerHTML =
+    '<div class="leitor">' +
+    '<div class="leitor-barra"><div class="leitor-miolo leitor-barra-inner">' +
+    '<a class="leitor-voltar" href="#/livro/' + escapar(livro.slug) + '">' + ICONE_VOLTAR + "O livro</a>" +
+    '<div class="leitor-barra-titulo">' + escapar(livro.titulo) +
+    "<small>" + escapar(livro.autor || "") + "</small></div>" +
+    '<button class="leitor-botao" type="button" data-acao="indice" aria-haspopup="dialog">' +
+    ICONE_INDICE + "Índice</button>" +
+    '<button class="leitor-botao" type="button" data-acao="ajustes" aria-haspopup="dialog" ' +
+    'aria-label="Ajustar letra, espaçamento e fundo"><span class="aa" aria-hidden="true">Aa</span>Ajustes</button>' +
+    '</div><div class="leitor-progresso" aria-hidden="true"><i id="ler-barra-progresso"></i></div></div>' +
+    '<div class="leitor-miolo">' +
+    '<div class="leitor-abertura">' +
+    '<img src="' + escapar(capaDe(livro)) + '" alt="Capa de ' + escapar(livro.titulo) + '" ' +
+    'onerror="this.onerror=null;this.src=\'' + escapar(capaLocalDe(livro)) + '\'">' +
+    "<div><p class=\"sobrelinha\">Lendo aqui</p><h1>" + escapar(livro.titulo) + "</h1>" +
+    "<p>" + escapar(livro.autor || "") + anoEstante(livro) +
+    " · " + total + (total === 1 ? " capítulo" : " capítulos") +
+    ", com a ortografia de hoje. Sem baixar nada.</p></div></div>" +
+    (LEITOR.retomou
+      ? '<div class="leitor-retomada" id="ler-retomada"><p>Você parou no capítulo ' +
+        (LEITOR.atual + 1) + " — retomamos daí, sem você precisar caçar a página.</p>" +
+        '<button type="button" data-acao="recomecar">Começar do início</button></div>'
+      : "") +
+    '<article class="leitor-folha" id="ler-folha">' +
+    '<header class="leitor-cap-cabeca"><p class="sobrelinha" id="ler-cap-numero"></p>' +
+    '<h2 id="ler-cap-titulo"></h2>' +
+    '<div class="leitor-ornamento" aria-hidden="true"><i></i></div></header>' +
+    '<div class="leitor-texto" id="ler-texto"></div>' +
+    '<footer class="leitor-fim"><p id="ler-fim-texto"></p><p class="pct" id="ler-fim-pct"></p></footer>' +
+    "</article>" +
+    '<nav class="leitor-virar" aria-label="Capítulo anterior e próximo">' +
+    '<button type="button" class="anterior" data-acao="anterior" id="ler-anterior"></button>' +
+    '<button type="button" class="proximo" data-acao="proximo" id="ler-proximo"></button></nav>' +
+    '<div class="leitor-rodape-fixo">' +
+    '<button type="button" data-acao="anterior" id="ler-ant-fixo">← Anterior</button>' +
+    '<span class="onde" id="ler-onde"></span>' +
+    '<button type="button" data-acao="proximo" id="ler-prox-fixo">Próximo →</button></div>' +
+    "</div>" +
+    '<div class="leitor-veu" data-acao="fechar-paineis"></div>' +
+    '<aside class="leitor-painel" id="ler-painel-indice" role="dialog" aria-modal="true" ' +
+    'aria-label="Índice de capítulos" aria-hidden="true">' +
+    '<div class="leitor-painel-topo"><div><p class="sobrelinha">' + escapar(livro.titulo) + "</p>" +
+    "<h2>Índice</h2></div>" +
+    '<button class="leitor-fechar" type="button" data-acao="fechar-paineis" aria-label="Fechar o índice">' +
+    ICONE_FECHAR + "</button></div>" +
+    '<nav class="leitor-indice" aria-label="Capítulos">' + indice + "</nav></aside>" +
+    '<aside class="leitor-painel" id="ler-painel-ajustes" role="dialog" aria-modal="true" ' +
+    'aria-label="Ajustes de leitura" aria-hidden="true">' +
+    '<div class="leitor-painel-topo"><div><p class="sobrelinha">Do seu jeito</p>' +
+    "<h2>Letra e página</h2></div>" +
+    '<button class="leitor-fechar" type="button" data-acao="fechar-paineis" aria-label="Fechar os ajustes">' +
+    ICONE_FECHAR + "</button></div>" +
+    controlesAjustesHTML(prefs) + "</aside>" +
+    "</div>";
+  atualizarControlesLeitor(prefs);
+}
+function atualizarProgressoVisual() {
+  const pct = pctLeitor();
+  const barra = $("#ler-barra-progresso");
+  if (barra) barra.style.width = pct + "%";
+  const onde = $("#ler-onde");
+  if (onde) onde.innerHTML = "cap. " + (LEITOR.atual + 1) + " de " +
+    LEITOR.capitulos.length + " · <strong>" + pct + "%</strong>";
+  const fimPct = $("#ler-fim-pct");
+  if (fimPct) fimPct.textContent = "Você está em " + pct + "% do livro";
+}
+async function mostrarCapitulo(indice, opcoes) {
+  opcoes = opcoes || {};
+  const total = LEITOR.capitulos.length;
+  LEITOR.atual = Math.max(0, Math.min(total - 1, indice));
+  LEITOR.frac = 0;
+  const cap = LEITOR.capitulos[LEITOR.atual];
+  const token = LEITOR.token;
+  const texto = $("#ler-texto");
+  if (texto) texto.innerHTML = '<p class="nota">Virando a página…</p>';
+  let html = "";
+  try { html = await htmlDoCapitulo(LEITOR.atual); } catch { html = ""; }
+  if (token !== LEITOR.token || rotaAtual !== "ler") return;
+  if (texto) texto.innerHTML = html ||
+    '<p class="nota">Este capítulo veio vazio na edição. Segue pro próximo que a história continua.</p>';
+  $("#ler-cap-numero").textContent = "Capítulo " + (LEITOR.atual + 1) + " de " + total;
+  $("#ler-cap-titulo").textContent = cap.titulo;
+  document.title = cap.titulo + " · " + LEITOR.livro.titulo + " · UnLibrary";
+  const anterior = LEITOR.capitulos[LEITOR.atual - 1];
+  const proximo = LEITOR.capitulos[LEITOR.atual + 1];
+  const botaoAnt = $("#ler-anterior"), botaoProx = $("#ler-proximo");
+  botaoAnt.disabled = !anterior;
+  botaoAnt.innerHTML = '<span class="rotulo">← Capítulo anterior</span>' +
+    '<span class="titulo-cap">' + (anterior ? escapar(anterior.titulo) : "Você está no começo") + "</span>";
+  botaoProx.disabled = !proximo;
+  botaoProx.innerHTML = '<span class="rotulo">' +
+    (proximo ? "Próximo capítulo →" : "Fim do livro") + "</span>" +
+    '<span class="titulo-cap">' + (proximo ? escapar(proximo.titulo)
+      : "Você chegou à última página. Que tal guardar na estante?") + "</span>";
+  $("#ler-ant-fixo").disabled = !anterior;
+  $("#ler-prox-fixo").disabled = !proximo;
+  $("#ler-fim-texto").textContent = proximo
+    ? "Fim do capítulo " + (LEITOR.atual + 1) + "."
+    : "Fim. Obrigado por ler até aqui.";
+  document.querySelectorAll("[data-indice-cap]").forEach((b, i) => {
+    b.classList.toggle("atual", i === LEITOR.atual);
+    const aqui = b.querySelector(".aqui");
+    if (aqui) aqui.hidden = i !== LEITOR.atual;
+  });
+  atualizarProgressoVisual();
+  salvarProgressoLeitor();
+  if (opcoes.rolar !== false) {
+    const folha = $("#ler-folha");
+    const topo = folha ? folha.getBoundingClientRect().top + window.scrollY - 150 : 0;
+    window.scrollTo({ top: Math.max(0, topo), behavior: "auto" });
+  }
+  if (proximo) setTimeout(() => { htmlDoCapitulo(LEITOR.atual + 1).catch(() => {}); }, 350);
+}
+function abrirPainelLeitor(qual, botao) {
+  fecharPaineisLeitor(false);
+  const painel = $("#ler-painel-" + qual);
+  const veu = document.querySelector(".leitor-veu");
+  if (!painel || !veu) return;
+  LEITOR.focoAnterior = botao || document.activeElement;
+  veu.classList.add("aberto");
+  painel.classList.add("aberto");
+  painel.setAttribute("aria-hidden", "false");
+  document.documentElement.style.overflow = "hidden";
+  if (qual === "indice") {
+    const atual = painel.querySelector("[data-indice-cap].atual");
+    if (atual) atual.scrollIntoView({ block: "center" });
+  }
+  const fechar = painel.querySelector(".leitor-fechar");
+  if (fechar) fechar.focus({ preventScroll: true });
+}
+function fecharPaineisLeitor(devolverFoco) {
+  const veu = document.querySelector(".leitor-veu");
+  if (veu) veu.classList.remove("aberto");
+  document.querySelectorAll(".leitor-painel.aberto").forEach(p => {
+    p.classList.remove("aberto");
+    p.setAttribute("aria-hidden", "true");
+  });
+  document.documentElement.style.overflow = "";
+  if (devolverFoco !== false && LEITOR.focoAnterior &&
+      document.body.contains(LEITOR.focoAnterior)) {
+    LEITOR.focoAnterior.focus({ preventScroll: true });
+  }
+}
+async function desenharLeitor(slug, forcar) {
+  aplicarPrefsLeitor();
+  const caixa = $("#conteudo-ler");
+  if (!caixa) return;
+  if (!forcar && LEITOR.slug === slug && LEITOR.capitulos.length &&
+      document.querySelector("#ler-texto")) {
+    /* já estava aberto nesta sessão: mantém o capítulo e avisa a retomada */
+    if (LEITOR.atual > 0 && !document.querySelector("#ler-retomada")) {
+      const abertura = document.querySelector(".leitor-abertura");
+      if (abertura) abertura.insertAdjacentHTML("afterend",
+        '<div class="leitor-retomada" id="ler-retomada"><p>Você parou no capítulo ' +
+        (LEITOR.atual + 1) + " — retomamos daí, sem você precisar caçar a página.</p>" +
+        '<button type="button" data-acao="recomecar">Começar do início</button></div>');
+    }
+    window.scrollTo({ top: 0 });
+    return;
+  }
+  const token = ++LEITOR.token;
+  if (!CATALOGO.length) { caixa.innerHTML = esqueletoLeitor(null); return; }
+  const livro = CATALOGO.find(l => l.slug === slug);
+  if (!livro) {
+    LEITOR.slug = slug; LEITOR.capitulos = [];
+    erroLeitor(null, "Esse livro ainda não chegou à coleção, então não tem o que abrir por aqui.");
+    return;
+  }
+  LEITOR.slug = slug;
+  LEITOR.livro = livro;
+  document.title = "Lendo " + livro.titulo + " · UnLibrary";
+  caixa.innerHTML = esqueletoLeitor(livro);
+  window.scrollTo({ top: 0 });
+  try {
+    if (typeof DecompressionStream === "undefined") {
+      throw new Error("Este navegador é antigo demais pra abrir o livro aqui dentro.");
+    }
+    const resposta = await fetch(epubDe(livro));
+    if (!resposta.ok) throw new Error("O arquivo do livro não respondeu agora (erro " + resposta.status + ").");
+    const buffer = await resposta.arrayBuffer();
+    if (token !== LEITOR.token) return;
+    const capitulos = await abrirEpub(buffer);
+    if (token !== LEITOR.token) return;
+    LEITOR.slug = slug;
+    LEITOR.livro = livro;
+    LEITOR.capitulos = capitulos;
+    LEITOR.porCaminho = new Map(capitulos.map((cap, i) => [cap.caminho, i]));
+    const salvo = lerProgressoSalvo(slug);
+    const inicial = salvo ? Math.max(0, Math.min(capitulos.length - 1, Number(salvo.cap) - 1)) : 0;
+    LEITOR.atual = inicial;
+    LEITOR.retomou = inicial > 0;
+    desenharLeitorPronto();
+    await mostrarCapitulo(inicial, { rolar: false });
+    window.scrollTo({ top: 0 });
+  } catch (erro) {
+    if (token !== LEITOR.token) return;
+    LEITOR.capitulos = [];
+    erroLeitor(livro, (erro && erro.message && /navegador|arquivo/.test(erro.message))
+      ? erro.message
+      : "Aconteceu alguma coisa ao abrir o arquivo aqui dentro — pode ser a conexão no meio do caminho.");
+  }
+}
+document.addEventListener("click", evento => {
+  if (rotaAtual !== "ler") return;
+  const alvo = evento.target.closest("[data-acao]");
+  if (!alvo || !$("#conteudo-ler").contains(alvo)) return;
+  const acao = alvo.dataset.acao;
+  const prefs = prefsLeitor();
+  if (acao === "indice") abrirPainelLeitor("indice", alvo);
+  else if (acao === "ajustes") abrirPainelLeitor("ajustes", alvo);
+  else if (acao === "fechar-paineis") fecharPaineisLeitor();
+  else if (acao === "anterior") mostrarCapitulo(LEITOR.atual - 1);
+  else if (acao === "proximo") mostrarCapitulo(LEITOR.atual + 1);
+  else if (acao === "cap") {
+    evento.preventDefault();
+    fecharPaineisLeitor(false);
+    const retomada = $("#ler-retomada");
+    if (retomada) retomada.remove();
+    mostrarCapitulo(Number(alvo.dataset.cap) || 0);
+  }
+  else if (acao === "recomecar") {
+    const retomada = $("#ler-retomada");
+    if (retomada) retomada.remove();
+    LEITOR.retomou = false;
+    mostrarCapitulo(0);
+  }
+  else if (acao === "tentar") desenharLeitor(LEITOR.slug, true);
+  else if (acao === "fonte-mais") salvarPrefsLeitor({ fonte: Math.min(24, prefs.fonte + 1) });
+  else if (acao === "fonte-menos") salvarPrefsLeitor({ fonte: Math.max(16.5, prefs.fonte - 1) });
+  else if (acao === "altura-mais") salvarPrefsLeitor({ altura: Math.min(2.1, +(prefs.altura + 0.12).toFixed(2)) });
+  else if (acao === "altura-menos") salvarPrefsLeitor({ altura: Math.max(1.5, +(prefs.altura - 0.12).toFixed(2)) });
+  else if (acao === "largura") salvarPrefsLeitor({ largura: alvo.dataset.valor });
+  else if (acao === "tema") salvarPrefsLeitor({ tema: alvo.dataset.valor });
+});
+document.addEventListener("keydown", evento => {
+  if (rotaAtual !== "ler") return;
+  if (evento.key === "Escape") { fecharPaineisLeitor(); return; }
+  if (document.querySelector(".leitor-painel.aberto")) return;
+  if (evento.metaKey || evento.ctrlKey || evento.altKey) return;
+  const alvo = evento.target;
+  if (alvo && (alvo.isContentEditable || /INPUT|TEXTAREA|SELECT/.test(alvo.tagName || ""))) return;
+  if (evento.key === "ArrowRight") mostrarCapitulo(LEITOR.atual + 1);
+  else if (evento.key === "ArrowLeft") mostrarCapitulo(LEITOR.atual - 1);
+});
+window.addEventListener("scroll", () => {
+  if (rotaAtual !== "ler" || !LEITOR.capitulos.length) return;
+  const folha = $("#ler-folha");
+  if (!folha) return;
+  const retangulo = folha.getBoundingClientRect();
+  const percorrido = window.innerHeight * 0.55 - retangulo.top;
+  LEITOR.frac = Math.max(0, Math.min(1, percorrido / Math.max(1, retangulo.height)));
+  atualizarProgressoVisual();
+  clearTimeout(LEITOR.relogioSalvar);
+  LEITOR.relogioSalvar = setTimeout(salvarProgressoLeitor, 1500);
+}, { passive: true });
+
 /* ---------- rotas ---------- */
 function aplicarRota() {
   const h = location.hash.replace(/^#\/?/, "");
@@ -3326,18 +4232,19 @@ function aplicarRota() {
   else if (rotaAtual === "conta") abaContaInicial = null;
   if (["entrar", "criar-conta"].includes(rotaAtual)) rotaAtual = "conta";
   if (rotaAtual === "confirmar") rotaAtual = "conta";
-  if (!["inicio", "acervo", "estante", "livro", "conta", ...ROTAS_DESCOBERTA].includes(rotaAtual)) rotaAtual = "inicio";
+  if (!["inicio", "acervo", "estante", "livro", "ler", "conta", ...ROTAS_DESCOBERTA].includes(rotaAtual)) rotaAtual = "inicio";
   document.querySelectorAll(".pagina").forEach(p =>
     p.classList.toggle("ativa", p.id === "pagina-" + (ROTAS_DESCOBERTA.includes(rotaAtual) ? "descoberta" : rotaAtual)));
   document.querySelectorAll("[data-rota]").forEach(a =>
     a.setAttribute("aria-current", a.dataset.rota === rotaAtual ? "page" : "false"));
   if (rotaAtual === "conta") document.title = (sessao ? "Minha conta" : abaContaInicial === "criar" ? "Criar conta" : "Entrar") + " · UnLibrary";
   else if (rotaAtual === "inicio") document.title = "UnLibrary | 400 clássicos em EPUB e PDF, com ortografia atual";
-  else if (rotaAtual !== "livro") document.title = "UnLibrary";
+  else if (rotaAtual !== "livro" && rotaAtual !== "ler") document.title = "UnLibrary";
   if (rotaAtual === "inicio") requestAnimationFrame(prepararRevelacaoLanding);
   if (rotaAtual === "acervo") desenharAcervo();
   if (rotaAtual === "estante") mostrarEstante();
   if (rotaAtual === "livro") desenharLivro(decodeURIComponent(partes[1] || ""));
+  if (rotaAtual === "ler") desenharLeitor(decodeURIComponent(partes[1] || ""));
   if (rotaAtual === "conta") desenharConta();
   if (ROTAS_DESCOBERTA.includes(rotaAtual)) desenharDescoberta(partes);
   if (rotaOriginal === "confirmar") confirmarEmail();
@@ -3478,6 +4385,10 @@ function desenharTudo() {
   if (rotaAtual === "livro") {
     const slug = decodeURIComponent(location.hash.replace(/^#\/?livro\//, ""));
     desenharLivro(slug);
+  }
+  if (rotaAtual === "ler") {
+    const slug = decodeURIComponent(location.hash.replace(/^#\/?ler\//, ""));
+    desenharLeitor(slug);
   }
 }
 
