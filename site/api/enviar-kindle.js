@@ -31,7 +31,7 @@ function rotaAtiva() {
 
 function remetenteEmail(rota) {
   if (rota === "graph") return "envios.unlibrary@outlook.com";
-  return process.env.KINDLE_FROM_EMAIL || "envios.unlibrary@outlook.com";
+  return process.env.KINDLE_FROM_EMAIL || "unlibrary@agentmail.to";
 }
 
 async function baixarEpub(slug, base) {

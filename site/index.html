@@ -1799,6 +1799,7 @@ function desenharTudo() {
 
 /* ---------- conta, perfil e Kindle ---------- */
 const EMAIL_REMETENTE = "envios.unlibrary@outlook.com";
+const EMAIL_REMETENTE_KINDLE = "unlibrary@agentmail.to";
 let sessao = null;
 try { sessao = JSON.parse(localStorage.getItem("unlibrary-sessao")); } catch {}
 const guardarSessao = s => {
@@ -2094,13 +2095,13 @@ async function desenharConta() {
     'desça até <strong>“Lista de e-mails aprovados para o envio de documentos pessoais”</strong>, ' +
     'toque em <strong>“Adicionar um novo endereço de e-mail”</strong> e cole este endereço:</p></div></li>' +
     "</ol>" +
-    '<div class="copiar-remetente"><code id="remetente">' + escapar(EMAIL_REMETENTE) + "</code>" +
+    '<div class="copiar-remetente"><code id="remetente">' + escapar(EMAIL_REMETENTE_KINDLE) + "</code>" +
     '<button id="copiar-remetente" type="button">Copiar endereço</button></div>' +
     '<ol class="passos-kindle">' +
     '<li><span class="num">2</span><div><strong class="passo-titulo">Copie o email do seu Kindle</strong><p>' +
     'Na mesma página da Amazon, suba até <strong>“Endereço de e-mail do Kindle”</strong> e copie o endereço do seu aparelho.</p></div></li>' +
     '<li><span class="num">3</span><div><strong class="passo-titulo">Cole aqui em cima e salve</strong><p>' +
-    'Depois, em qualquer livro, toque em <strong>“Enviar pro meu Kindle”</strong>. Se o envio direto ainda não estiver liberado, baixe o EPUB na página do livro.</p></div></li>' +
+    'Depois, em qualquer livro, toque em <strong>“Enviar pro meu Kindle”</strong> e o EPUB chega direto na biblioteca do seu aparelho.</p></div></li>' +
     "</ol></div></div>" +
     '<div class="conta-salvar-linha">' +
     '<p class="conta-erro" id="erro-perfil" role="alert"></p>' +
@@ -2122,7 +2123,7 @@ async function desenharConta() {
   });
   const copiar = $("#copiar-remetente");
   if (copiar) copiar.addEventListener("click", async () => {
-    try { await navigator.clipboard.writeText(EMAIL_REMETENTE); copiar.textContent = "Copiado ✓"; }
+    try { await navigator.clipboard.writeText(EMAIL_REMETENTE_KINDLE); copiar.textContent = "Copiado ✓"; }
     catch {
       const faixa = document.createRange();
       faixa.selectNodeContents($("#remetente"));
