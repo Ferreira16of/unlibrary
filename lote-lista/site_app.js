@@ -240,7 +240,7 @@ function desenharLivro(slug) {
             (guardado ? "★ Na sua estante" : "Guardar na estante") + "</button>" +
           '<button class="botao-secundario" id="enviar-kindle" type="button">Enviar pro meu Kindle</button>' +
         "</div>" +
-        '<p class="envio-status" id="envio-status" role="status" aria-live="polite" hidden></p>' +
+        '<div class="envio-status" id="envio-status" role="status" aria-live="polite" hidden></div>' +
         '<p class="livro-nota">EPUB para Kindle e leitores digitais · PDF para ler ou imprimir</p>' +
         ((l.nivel || l.idade || l.indicado)
           ? '<p class="livro-indicacao">' +
@@ -283,12 +283,39 @@ function desenharLivro(slug) {
       });
       const dados = await envio.json().catch(() => ({}));
       const status = $("#envio-status");
-      status.textContent = (envio.ok && dados.direto) ? "Enviado pro seu Kindle ✓ Ele aparece na sua biblioteca em alguns minutos." : (dados.erro || "O servidor de envio respondeu com erro (" + envio.status + "). Baixa o EPUB aqui na página por enquanto.");
+      const ICONES_ENVIO = {
+      sucesso: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5 9.5 17.5 19.5 6.5"/></svg>',
+      erro: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 6v8"/><path d="M12 17.6v.4"/></svg>',
+      info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="m4 7 8 6 8-6"/></svg>',
+      };
+      const mostrar = (titulo, texto, tipo) => {
+      status.className = "envio-status " + (tipo || "info");
+      status.innerHTML = '<span class="envio-icone" aria-hidden="true">' + ICONES_ENVIO[tipo || "info"] + "</span>" +
+        '<div class="envio-corpo"><p class="envio-titulo">' + titulo + '</p>' +
+        '<p class="envio-texto">' + texto + "</p></div>";
       status.hidden = false;
+      };
+      if (envio.ok && dados.direto) mostrar("A caminho do seu Kindle",
+        "<strong>" + escapar(l.titulo) + "</strong> foi enviado e aparece na sua biblioteca em alguns minutos. " +
+        "Se não chegar, confere se <strong>unlibrary@agentmail.to</strong> está na lista de remetentes aprovados da sua conta Amazon.", "sucesso");
+      else mostrar("O envio não saiu desta vez",
+        escapar(dados.erro || "O servidor de envio respondeu com erro (" + envio.status + ").") +
+        " Baixa o arquivo aqui na página por enquanto.", "erro");
     } catch {
       const status = $("#envio-status");
-      status.textContent = "Não consegui falar com o servidor de envio agora. Confere sua conexão e tenta de novo, ou baixa o EPUB aqui na página.";
+      const ICONES_ENVIO = {
+      sucesso: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5 9.5 17.5 19.5 6.5"/></svg>',
+      erro: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 6v8"/><path d="M12 17.6v.4"/></svg>',
+      info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="m4 7 8 6 8-6"/></svg>',
+      };
+      const mostrar = (titulo, texto, tipo) => {
+      status.className = "envio-status " + (tipo || "info");
+      status.innerHTML = '<span class="envio-icone" aria-hidden="true">' + ICONES_ENVIO[tipo || "info"] + "</span>" +
+        '<div class="envio-corpo"><p class="envio-titulo">' + titulo + '</p>' +
+        '<p class="envio-texto">' + texto + "</p></div>";
       status.hidden = false;
+      };
+      mostrar("Não consegui falar com o servidor", "Confere sua conexão e tenta de novo. Se preferir, baixa o arquivo aqui na página.", "erro");
     } finally {
       botao.disabled = false; botao.textContent = "Enviar pro meu Kindle";
     }
