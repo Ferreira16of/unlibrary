@@ -279,6 +279,11 @@ export default async function handler(req, res) {
     return res.status(200).json({ ok: true, direto: true, rota, id });
   } catch (e) {
     console.error("Falha no envio direto ao Kindle", rota, e.message);
-    return res.status(502).json({ erro: "O envio ao Kindle não saiu desta vez. Tenta de novo em instantes." });
+    const codigo = String(e.message || "").match(/^(resend|maileroo|turbosmtp|smtp|mailjet|graph|token) (\d{3})/);
+    return res.status(502).json({
+      erro: "O envio ao Kindle não saiu desta vez. Tenta de novo em instantes.",
+      rota,
+      provedorStatus: codigo ? Number(codigo[2]) : null,
+    });
   }
 }
