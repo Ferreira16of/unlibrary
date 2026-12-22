@@ -240,7 +240,8 @@ function desenharLivro(slug) {
             (guardado ? "★ Na sua estante" : "Guardar na estante") + "</button>" +
           '<button class="botao-secundario" id="enviar-kindle" type="button">Enviar pro meu Kindle</button>' +
         "</div>" +
-        '<p class="livro-nota">EPUB para Kindle e leitores digitais · PDF para ler ou imprimir · sem cadastro</p>' +
+        '<p class="envio-status" id="envio-status" role="status" aria-live="polite" hidden></p>' +
+        '<p class="livro-nota">EPUB para Kindle e leitores digitais · PDF para ler ou imprimir</p>' +
         ((l.nivel || l.idade || l.indicado)
           ? '<p class="livro-indicacao">' +
             [l.nivel ? "Leitura <strong>" + escapar(l.nivel.toLowerCase()) + "</strong>" : "",
@@ -281,10 +282,15 @@ function desenharLivro(slug) {
           emailPessoal: sessao.user.email }),
       });
       const dados = await envio.json().catch(() => ({}));
-      botao.textContent = envio.ok ? "Enviado pro seu Kindle ✓" : (dados.erro || "Não consegui enviar agora");
-      botao.disabled = false;
+      const status = $("#envio-status");
+      status.textContent = (envio.ok && dados.direto) ? "Enviado pro seu Kindle ✓ Ele aparece na sua biblioteca em alguns minutos." : (dados.erro || "O servidor de envio respondeu com erro (" + envio.status + "). Baixa o EPUB aqui na página por enquanto.");
+      status.hidden = false;
     } catch {
-      botao.disabled = false; botao.textContent = "Não consegui enviar agora";
+      const status = $("#envio-status");
+      status.textContent = "Não consegui falar com o servidor de envio agora. Confere sua conexão e tenta de novo, ou baixa o EPUB aqui na página.";
+      status.hidden = false;
+    } finally {
+      botao.disabled = false; botao.textContent = "Enviar pro meu Kindle";
     }
   });
   window.scrollTo({ top: 0 });
@@ -300,7 +306,7 @@ function aplicarRota() {
     p.classList.toggle("ativa", p.id === "pagina-" + rotaAtual));
   document.querySelectorAll("[data-rota]").forEach(a =>
     a.setAttribute("aria-current", a.dataset.rota === rotaAtual ? "page" : "false"));
-  if (rotaAtual !== "livro") document.title = "UnLibrary — os clássicos, sem ortografia antiga no caminho";
+  if (rotaAtual !== "livro") document.title = "UnLibrary";
   if (rotaAtual === "estante") mostrarEstante();
   if (rotaAtual === "livro") desenharLivro(decodeURIComponent(partes[1] || ""));
   if (rotaAtual === "conta") desenharConta();
@@ -344,7 +350,7 @@ function desenharTudo() {
 }
 
 /* ---------- conta, perfil e Kindle ---------- */
-const EMAIL_REMETENTE = ""; /* definido quando o fluxo de envio fechar */
+const EMAIL_REMETENTE = "unlibrary@agentmail.to"; /* remetente aprovado na Amazon, envio direto ao Kindle */
 let sessao = null;
 try { sessao = JSON.parse(localStorage.getItem("unlibrary-sessao")); } catch {}
 const guardarSessao = s => {
