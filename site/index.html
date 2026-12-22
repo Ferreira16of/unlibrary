@@ -268,6 +268,11 @@ button:disabled{opacity:.58;cursor:wait;transform:none!important;box-shadow:none
 .chamada-final .botao-principal:hover{background:#a8dcb8;color:#0c2d1b;transform:translateY(-2px);box-shadow:0 20px 34px -18px rgba(0,0,0,.75)}
 .chamada-final .botao-principal:focus-visible{outline-color:#a8dcb8}
 
+/* ---------- entrada suave ao rolar a landing ---------- */
+.revelar{opacity:0;transform:translateY(22px);transition:opacity .65s cubic-bezier(.22,1,.36,1),transform .65s cubic-bezier(.22,1,.36,1);transition-delay:var(--revelar-atraso,0ms);will-change:opacity,transform}
+.revelar.revelado{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){.revelar{opacity:1;transform:none;transition:none}}
+
 /* ---------- carregamento: skeleton sem salto de layout ---------- */
 .esqueleto-grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:38px 24px}
 .esqueleto .capa-vazia{aspect-ratio:2/3;border-radius:10px;background:var(--superficie-2);border:1px solid var(--linha);position:relative;overflow:hidden}
@@ -1900,6 +1905,50 @@ function desenharLivro(slug) {
   window.scrollTo({ top: 0 });
 }
 
+
+/* ---------- animações de entrada ao rolar a landing ---------- */
+let revelacaoLandingPronta = false;
+function prepararRevelacaoLanding() {
+  if (revelacaoLandingPronta) return;
+  revelacaoLandingPronta = true;
+  const pagina = document.getElementById("pagina-inicio");
+  if (!pagina) return;
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) return;
+  const alvos = [];
+  const juntar = (seletor, atrasoBase = 0, passoAtraso = 0) => {
+    pagina.querySelectorAll(seletor).forEach((el, i) => {
+      el.style.setProperty("--revelar-atraso", Math.min(atrasoBase + i * passoAtraso, 350) + "ms");
+      alvos.push(el);
+    });
+  };
+  juntar(".faixa-autores");
+  juntar(".secao > .sobrelinha");
+  juntar(".secao > h2", 60);
+  juntar(".secao > .intro", 120);
+  juntar(".prateleira-inicial", 80);
+  juntar(".passo", 0, 90);
+  juntar(".colecao-cartao", 0, 90);
+  juntar(".chamada-final h2");
+  juntar(".chamada-final .botao-principal", 90);
+  const limite = window.innerHeight * 0.92;
+  const observador = new IntersectionObserver(entradas => {
+    entradas.forEach(entrada => {
+      if (!entrada.isIntersecting) return;
+      const el = entrada.target;
+      observador.unobserve(el);
+      el.classList.add("revelado");
+      const atraso = parseInt(el.style.getPropertyValue("--revelar-atraso")) || 0;
+      setTimeout(() => { el.classList.remove("revelar", "revelado"); el.style.removeProperty("--revelar-atraso"); }, 720 + atraso);
+    });
+  }, { threshold: 0.12, rootMargin: "0px 0px -8% 0px" });
+  alvos.forEach(el => {
+    if (el.getBoundingClientRect().top > limite) {
+      el.classList.add("revelar");
+      observador.observe(el);
+    }
+  });
+}
+
 /* ---------- rotas ---------- */
 function aplicarRota() {
   const h = location.hash.replace(/^#\/?/, "");
@@ -1919,6 +1968,7 @@ function aplicarRota() {
   if (rotaAtual === "conta") document.title = (sessao ? "Minha conta" : abaContaInicial === "criar" ? "Criar conta" : "Entrar") + " · UnLibrary";
   else if (rotaAtual === "inicio") document.title = "UnLibrary | 400 clássicos em EPUB e PDF, com ortografia atual";
   else if (rotaAtual !== "livro") document.title = "UnLibrary";
+  if (rotaAtual === "inicio") requestAnimationFrame(prepararRevelacaoLanding);
   if (rotaAtual === "acervo") desenharAcervo();
   if (rotaAtual === "estante") mostrarEstante();
   if (rotaAtual === "livro") desenharLivro(decodeURIComponent(partes[1] || ""));
