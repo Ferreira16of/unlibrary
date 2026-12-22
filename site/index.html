@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="google-site-verification" content="D_zBtfDTcrhJIURleDHkSQRISozygxSeMiE0jfKStW8" />
+<meta name="unlibrary-versao" content="2026-12-22.2">
 <meta name="google-adsense-account" content="ca-pub-8923037253221093">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>UnLibrary | 400 clássicos em EPUB e PDF, com ortografia atual</title>
@@ -45,9 +46,9 @@
 :root{
   --fundo:#f6f1e6; --fundo-2:#eee6d4; --superficie:#fffdf7; --superficie-2:#f0e8d7;
   --texto:#17211a; --texto-suave:#5d685e; --linha:rgba(23,33,26,.14); --linha-forte:rgba(23,33,26,.28);
-  --verde:#14532d; --verde-2:#1f6a3d; --verde-profundo:#0c2d1b; --verde-suave:#dcead9;
+  --verde:#14532d; --verde-2:#1f6a3d; --verde-fundo:#14532d; --verde-fundo-hover:#1f6a3d; --verde-profundo:#0c2d1b; --verde-suave:#dcead9;
   --destaque:#14532d; --destaque-fundo:#14532d; --destaque-texto:#fffdf7; --carimbo:#14532d;
-  --ouro:#a8741f; --erro:#9b2c2c; --erro-fundo:#f7e3dd; --ok-fundo:#e0eddc;
+  --ouro:#8a5c0d; --erro:#9b2c2c; --erro-fundo:#f7e3dd; --ok-fundo:#e0eddc;
   --capa-fundo:#e9dfc9; --sombra:0 18px 38px -24px rgba(18,38,25,.45);
   --sombra-capa:0 16px 30px -16px rgba(18,38,25,.55);
   --raio:16px; --raio-menor:10px; --largura:1280px;
@@ -56,8 +57,8 @@
 :root[data-tema="escuro"]{
   --fundo:#0d140f; --fundo-2:#121c15; --superficie:#162019; --superficie-2:#1d2a20;
   --texto:#f1ebdb; --texto-suave:#aeb9aa; --linha:rgba(241,235,219,.15); --linha-forte:rgba(241,235,219,.32);
-  --verde:#7fc79a; --verde-2:#2e8a52; --verde-profundo:#0a2416; --verde-suave:#1d3325;
-  --destaque:#8fd3a8; --destaque-fundo:#2e8a52; --destaque-texto:#ffffff; --carimbo:#8fd3a8;
+  --verde:#7fc79a; --verde-2:#2e8a52; --verde-fundo:#256b41; --verde-fundo-hover:#1f5c37; --verde-profundo:#0a2416; --verde-suave:#1d3325;
+  --destaque:#8fd3a8; --destaque-fundo:#256b41; --destaque-texto:#ffffff; --carimbo:#8fd3a8;
   --ouro:#d9a441; --erro:#f0a49a; --erro-fundo:#3a211d; --ok-fundo:#1d3325;
   --capa-fundo:#223026; --sombra:0 22px 44px -24px rgba(0,0,0,.75);
   --sombra-capa:0 18px 34px -16px rgba(0,0,0,.8);
@@ -67,8 +68,8 @@
   :root:not([data-tema="claro"]){
     --fundo:#0d140f; --fundo-2:#121c15; --superficie:#162019; --superficie-2:#1d2a20;
     --texto:#f1ebdb; --texto-suave:#aeb9aa; --linha:rgba(241,235,219,.15); --linha-forte:rgba(241,235,219,.32);
-    --verde:#7fc79a; --verde-2:#2e8a52; --verde-profundo:#0a2416; --verde-suave:#1d3325;
-    --destaque:#8fd3a8; --destaque-fundo:#2e8a52; --destaque-texto:#ffffff; --carimbo:#8fd3a8;
+    --verde:#7fc79a; --verde-2:#2e8a52; --verde-fundo:#256b41; --verde-fundo-hover:#1f5c37; --verde-profundo:#0a2416; --verde-suave:#1d3325;
+    --destaque:#8fd3a8; --destaque-fundo:#256b41; --destaque-texto:#ffffff; --carimbo:#8fd3a8;
     --ouro:#d9a441; --erro:#f0a49a; --erro-fundo:#3a211d; --ok-fundo:#1d3325;
     --capa-fundo:#223026; --sombra:0 22px 44px -24px rgba(0,0,0,.75);
     --sombra-capa:0 18px 34px -16px rgba(0,0,0,.8);
@@ -83,7 +84,7 @@ body{
   -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
   transition:background .25s ease,color .25s ease;
 }
-::selection{background:var(--verde);color:#fff}
+::selection{background:var(--verde-fundo);color:#fff}
 a{color:inherit}
 button{font:inherit;color:inherit;cursor:pointer}
 img{max-width:100%}
@@ -115,7 +116,7 @@ h1 em,h2 em{font-style:italic;font-weight:700;color:var(--verde)}
   transition:background .18s ease,border-color .18s ease,color .18s ease,transform .18s ease,box-shadow .18s ease;
 }
 .botao-principal,.botao-acervo{background:var(--destaque-fundo);color:var(--destaque-texto)}
-.botao-principal:hover,.botao-acervo:hover{background:var(--verde-2);transform:translateY(-1px);box-shadow:0 12px 24px -16px rgba(12,45,27,.7)}
+.botao-principal:hover,.botao-acervo:hover{background:var(--verde-fundo-hover);transform:translateY(-1px);box-shadow:0 12px 24px -16px rgba(12,45,27,.7)}
 .botao-secundario,.link-quieto{background:transparent;color:var(--texto);border-color:var(--linha-forte)}
 .botao-secundario:hover,.link-quieto:hover{border-color:var(--verde);color:var(--verde);transform:translateY(-1px)}
 .botao-principal:active,.botao-secundario:active,.link-quieto:active,.botao-acervo:active{transform:translateY(0) scale(.985)}
@@ -123,10 +124,46 @@ button:disabled{opacity:.58;cursor:wait;transform:none!important;box-shadow:none
 .botao-link{background:none;border:0;padding:6px 0;font-weight:650;color:var(--verde);text-decoration:underline;text-underline-offset:4px}
 .botao-link:hover{color:var(--verde-2)}
 
+
+/* ---------- aviso calmo de versao nova ---------- */
+.aviso-versao{
+  position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));z-index:120;
+  width:min(480px,calc(100% - 28px));transform:translate(-50%,16px);
+  display:flex;gap:14px;align-items:flex-start;padding:18px 18px 16px;
+  background:var(--superficie);color:var(--texto);
+  border:1px solid var(--linha-forte);border-radius:18px;box-shadow:var(--sombra);
+  opacity:0;pointer-events:none;
+  transition:opacity .45s ease,transform .45s cubic-bezier(.22,1,.36,1);
+}
+.aviso-versao.mostra{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.aviso-versao .selo{
+  flex:none;width:38px;height:38px;display:grid;place-items:center;border-radius:12px;
+  background:var(--verde-suave);color:var(--verde);
+}
+.aviso-versao .selo svg{width:19px;height:19px}
+.aviso-versao h2{font-size:19px;line-height:1.2;margin:1px 0 4px}
+.aviso-versao p{margin:0;color:var(--texto-suave);font-size:14.5px;line-height:1.55}
+.aviso-versao .acoes{display:flex;gap:9px;flex-wrap:wrap;margin-top:13px}
+.aviso-versao .atualizar{
+  min-height:44px;padding:11px 20px;border-radius:999px;border:1.5px solid transparent;
+  background:var(--verde-fundo);color:#fff;font-weight:750;font-size:14.5px;line-height:1;
+  transition:background .18s ease,transform .18s ease;
+}
+.aviso-versao .atualizar:hover{background:var(--verde-fundo-hover);transform:translateY(-1px)}
+.aviso-versao .depois{
+  min-height:44px;padding:11px 18px;border-radius:999px;
+  border:1.5px solid var(--linha-forte);background:transparent;color:var(--texto);
+  font-weight:700;font-size:14.5px;line-height:1;
+  transition:border-color .18s ease,color .18s ease;
+}
+.aviso-versao .depois:hover{border-color:var(--verde);color:var(--verde)}
+@media(max-width:480px){.aviso-versao{bottom:calc(12px + env(safe-area-inset-bottom));padding:16px}}
+@media(prefers-reduced-motion:reduce){.aviso-versao{transition:none;transform:translate(-50%,0)}}
+
 /* ---------- topo ---------- */
 .topo{
   position:sticky;top:0;z-index:60;border-bottom:1px solid var(--linha);
-  background:color-mix(in srgb,var(--fundo) 90%,transparent);
+  background:color-mix(in srgb,var(--fundo) 96%,transparent);
   backdrop-filter:blur(16px) saturate(1.15);-webkit-backdrop-filter:blur(16px) saturate(1.15);
 }
 .topo-inner{min-height:72px;display:flex;align-items:center;gap:28px}
@@ -147,7 +184,7 @@ button:disabled{opacity:.58;cursor:wait;transform:none!important;box-shadow:none
 .topo .botao-conta{border:1.5px solid var(--linha-forte);color:var(--texto);padding:9px 17px;margin-left:8px}
 .topo .botao-conta::after{display:none}
 .topo .botao-criar{background:var(--destaque-fundo);border-color:var(--destaque-fundo);color:var(--destaque-texto);margin-left:2px}
-.topo .botao-criar:hover{background:var(--verde-2);color:#fff}
+.topo .botao-criar:hover{background:var(--verde-fundo-hover);color:#fff}
 .topo nav>a.botao-criar[aria-current="page"]{color:var(--destaque-texto)}
 .contador{
   display:inline-grid;place-items:center;min-width:21px;height:21px;padding:0 6px;margin-left:7px;
@@ -159,11 +196,11 @@ button:disabled{opacity:.58;cursor:wait;transform:none!important;box-shadow:none
   border-radius:999px;background:var(--superficie);
 }
 .controle-tema button{
-  width:34px;height:34px;display:grid;place-items:center;border:0;border-radius:999px;
+  width:40px;height:40px;display:grid;place-items:center;border:0;border-radius:999px;
   background:transparent;color:var(--texto-suave);transition:background .16s ease,color .16s ease;
 }
 .controle-tema button:hover{color:var(--texto)}
-.controle-tema button[aria-pressed="true"]{background:var(--verde);color:#fff}
+.controle-tema button[aria-pressed="true"]{background:var(--verde-fundo);color:#fff}
 .controle-tema svg{width:16px;height:16px}
 .botao-menu{display:none}
 
@@ -352,7 +389,7 @@ button:disabled{opacity:.58;cursor:wait;transform:none!important;box-shadow:none
   font-weight:700;font-size:13.5px;padding:9px 8px;transition:background .16s ease,color .16s ease;
 }
 .modos .aba:hover{color:var(--texto)}
-.modos .aba[aria-pressed="true"]{background:var(--verde);color:#fff;box-shadow:0 8px 18px -12px rgba(12,45,27,.8)}
+.modos .aba[aria-pressed="true"]{background:var(--verde-fundo);color:#fff;box-shadow:0 8px 18px -12px rgba(12,45,27,.8)}
 .filtros-grade{display:grid;gap:16px}
 .filtro-campo{display:grid;gap:7px;min-width:0}
 .filtro-campo .rotulo,.filtro-campo>label{
@@ -521,7 +558,7 @@ button:disabled{opacity:.58;cursor:wait;transform:none!important;box-shadow:none
   border:1.5px solid var(--verde);background:transparent;color:var(--verde);font-size:13px;font-weight:750;
   transition:background .16s ease,color .16s ease;
 }
-.sugestao .guardar:hover{background:var(--verde);color:#fff}
+.sugestao .guardar:hover{background:var(--verde-fundo);color:#fff}
 
 /* ---------- estante: selecionar e enviar varios pro Kindle ---------- */
 .estante-ferramentas{
@@ -538,7 +575,7 @@ button:disabled{opacity:.58;cursor:wait;transform:none!important;box-shadow:none
   transition:background .18s ease,color .18s ease,transform .18s ease;
 }
 .botao-selecionar svg{width:18px;height:18px;flex:none}
-.botao-selecionar:hover{background:var(--verde);color:#fff;transform:translateY(-1px)}
+.botao-selecionar:hover{background:var(--verde-fundo);color:#fff;transform:translateY(-1px)}
 .na-prateleira{position:relative}
 .selecao-caixa{
   position:absolute;top:12px;left:12px;z-index:3;display:grid;place-items:center;
@@ -552,7 +589,7 @@ button:disabled{opacity:.58;cursor:wait;transform:none!important;box-shadow:none
 }
 .selecao-marca svg{width:16px;height:16px}
 .selecao-caixa:hover .selecao-marca{border-color:var(--verde);transform:scale(1.06)}
-.selecao-caixa input:checked + .selecao-marca{background:var(--verde);border-color:var(--verde);color:#fff}
+.selecao-caixa input:checked + .selecao-marca{background:var(--verde-fundo);border-color:var(--verde-fundo);color:#fff}
 .selecao-caixa input:focus-visible + .selecao-marca{outline:3px solid color-mix(in srgb,var(--verde) 55%,transparent);outline-offset:3px}
 .na-prateleira.selecionavel{cursor:pointer}
 .na-prateleira.selecionavel .acoes-estante{display:none}
@@ -802,7 +839,7 @@ button:disabled{opacity:.58;cursor:wait;transform:none!important;box-shadow:none
 .conquistas-lista{list-style:none;margin:14px 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:6px 34px}
 .conquista{display:flex;gap:14px;padding:13px 0;border-top:1px solid var(--linha);align-items:flex-start}
 .conquista-selo{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:15px;font-weight:900;border:1.5px dashed var(--linha-forte);color:var(--texto-suave);margin-top:1px}
-.conquista.feita .conquista-selo{background:var(--verde);border:1.5px solid var(--verde);color:#fffdf7}
+.conquista.feita .conquista-selo{background:var(--verde-fundo);border:1.5px solid var(--verde-fundo);color:#fffdf7}
 .conquista-corpo{min-width:0;flex:1}
 .conquista h4{font-family:"Fraunces",Georgia,serif;font-size:17.5px;margin:0 0 3px;line-height:1.2}
 .conquista:not(.feita) h4{color:var(--texto-suave)}
@@ -925,7 +962,7 @@ button:disabled{opacity:.58;cursor:wait;transform:none!important;box-shadow:none
   background:var(--verde-suave);color:var(--verde);font-family:"Archivo",sans-serif;font-size:21px;font-weight:500;
   transition:transform .2s ease,background .2s ease,color .2s ease;
 }
-.faq[open] summary::after{transform:rotate(45deg);background:var(--verde);color:#fff}
+.faq[open] summary::after{transform:rotate(45deg);background:var(--verde-fundo);color:#fff}
 .faq p{color:var(--texto-suave);line-height:1.72;max-width:72ch;margin:0;padding:0 48px 24px 0}
 .ficha{
   display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
@@ -980,7 +1017,7 @@ button:disabled{opacity:.58;cursor:wait;transform:none!important;box-shadow:none
   font-weight:750;transition:background .16s ease,color .16s ease;
 }
 .conta-abas button:hover{color:var(--texto)}
-.conta-abas button[aria-selected="true"]{background:var(--verde);color:#fff}
+.conta-abas button[aria-selected="true"]{background:var(--verde-fundo);color:#fff}
 .conta-painel{display:none}
 .conta-painel.ativo{display:block;animation:entra .3s ease}
 .conta-painel h2{font-size:clamp(30px,3.4vw,40px);line-height:1.08;margin:0 0 10px}
@@ -1104,7 +1141,7 @@ button:disabled{opacity:.58;cursor:wait;transform:none!important;box-shadow:none
 }
 .kindle-selo{
   display:grid;place-items:center;flex:none;width:48px;height:48px;border-radius:50%;
-  background:var(--verde);color:#fff;font-family:"Fraunces",serif;font-size:24px;font-weight:900;
+  background:var(--verde-fundo);color:#fff;font-family:"Fraunces",serif;font-size:24px;font-weight:900;
 }
 .kindle-conectado-corpo{flex:1;min-width:0}
 .kindle-conectado-corpo strong{font-family:"Fraunces",serif;font-size:22px;letter-spacing:-.02em}
@@ -1118,8 +1155,8 @@ button:disabled{opacity:.58;cursor:wait;transform:none!important;box-shadow:none
   transition:border-color .16s ease,color .16s ease,background .16s ease,transform .16s ease;
 }
 .botao-conta-acao:hover{border-color:var(--verde);color:var(--verde);transform:translateY(-1px)}
-.botao-conta-acao.principal{border-color:var(--verde);background:var(--verde);color:#fff}
-.botao-conta-acao.principal:hover{background:var(--verde-2);color:#fff}
+.botao-conta-acao.principal{border-color:var(--verde-fundo);background:var(--verde-fundo);color:#fff}
+.botao-conta-acao.principal:hover{background:var(--verde-fundo-hover);color:#fff}
 .botao-conta-acao.perigo:hover{border-color:var(--erro);color:var(--erro)}
 .botao-conta-acao .seta{display:inline-block;transition:transform .2s ease}
 .botao-conta-acao[aria-expanded="true"] .seta{transform:rotate(180deg)}
@@ -1146,7 +1183,7 @@ button:disabled{opacity:.58;cursor:wait;transform:none!important;box-shadow:none
 }
 .copiar-remetente code{flex:1;min-width:190px;font-family:"IBM Plex Mono",monospace;font-size:13.5px;overflow-wrap:anywhere}
 .copiar-remetente button{
-  border:0;border-radius:10px;background:var(--verde);color:#fff;font-weight:750;
+  border:0;border-radius:10px;background:var(--verde-fundo);color:#fff;font-weight:750;
   padding:11px 17px;transition:background .16s ease,transform .16s ease;
 }
 .copiar-remetente button:hover{background:var(--verde-2)}
@@ -1178,7 +1215,7 @@ footer{background:var(--verde-profundo);color:#fffdf7;margin-top:0}
 .rodape-org-grupo h2 .rodape-org-num{color:rgba(255,253,247,.45);margin-right:8px}
 .rodape-org-grupo ul{list-style:none;margin:0;padding:0;display:grid;gap:2px}
 .rodape-org-grupo a{
-  display:inline-flex;align-items:center;min-height:34px;padding:4px 0;
+  display:inline-flex;align-items:center;min-height:40px;padding:4px 0;
   color:rgba(255,253,247,.8);text-decoration:none;font-weight:600;font-size:15px;
   transition:color .16s ease;
 }
@@ -1355,7 +1392,7 @@ footer{background:var(--verde-profundo);color:#fffdf7;margin-top:0}
 .estado-linha{margin-bottom:30px}
 .livro .nota-tag{color:var(--verde);font-weight:800;white-space:nowrap}
 .livro-nota-linha{display:flex;align-items:center;gap:9px;margin:2px 0 14px;font-size:14.5px;color:var(--texto-suave)}
-.estrelas-mostra{color:#d99a16;letter-spacing:2px;font-size:16px;line-height:1}
+.estrelas-mostra{color:var(--ouro);letter-spacing:2px;font-size:16px;line-height:1}
 .avaliacao-resumo{display:flex;align-items:center;gap:26px;flex-wrap:wrap;padding:26px 28px;border:1px solid var(--linha);border-radius:20px;background:var(--superficie);margin-bottom:26px}
 .avaliacao-media{font-family:"Fraunces",serif;font-size:54px;font-weight:900;line-height:1;color:var(--verde)}
 .avaliacao-detalhe{display:grid;gap:5px;font-size:14.5px;color:var(--texto-suave)}
@@ -1378,7 +1415,7 @@ footer{background:var(--verde-profundo);color:#fffdf7;margin-top:0}
 .comentario{padding:20px 2px;border-top:1px solid var(--linha)}
 .comentario:first-child{border-top:0;padding-top:4px}
 .comentario-cabeca{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:7px}
-.comentario-avatar{display:grid;place-items:center;width:36px;height:36px;flex:none;border-radius:50%;background:var(--verde);color:#fff;font-family:"Fraunces",serif;font-weight:900;font-size:16px}
+.comentario-avatar{display:grid;place-items:center;width:36px;height:36px;flex:none;border-radius:50%;background:var(--verde-fundo);color:#fff;font-family:"Fraunces",serif;font-weight:900;font-size:16px}
 .comentario-nome{font-weight:800}
 .comentario-data{font-size:13px;color:var(--texto-suave)}
 .comentario-excluir{margin-left:auto;border:0;background:none;color:var(--texto-suave);font-weight:700;font-size:13.5px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
@@ -1454,7 +1491,7 @@ footer{background:var(--verde-profundo);color:#fffdf7;margin-top:0}
 .sugestao img,.conta-capas img{height:auto;aspect-ratio:auto}
 
 /* ---------- descoberta: coleções, livro do dia, autor, países, sobre ---------- */
-.autor-link{color:inherit;text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--verde) 45%,transparent);text-underline-offset:3px}
+.autor-link{display:inline-block;padding-block:6px;margin-block:-6px;color:inherit;text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--verde) 45%,transparent);text-underline-offset:3px}
 .autor-link:hover{color:var(--verde)}
 .dia{display:grid;grid-template-columns:230px minmax(0,1fr);gap:clamp(28px,5vw,56px);align-items:center;
   padding:clamp(28px,4vw,44px);border-radius:24px;background:var(--verde-profundo);color:#fffdf7}
@@ -1765,13 +1802,13 @@ footer{background:var(--verde-profundo);color:#fffdf7;margin-top:0}
 #pagina-ler[data-ler-tema="noite"]{
   --ler-fundo:#0a130e;--ler-papel:#111e15;--ler-texto:#ede5d0;--ler-suave:#a7b39f;
   --ler-linha:rgba(237,229,208,.15);--ler-linha-forte:rgba(237,229,208,.32);
-  --ler-verde:#8fd3a8;--ler-verde-fundo:#2e8a52;--ler-verde-texto:#ffffff;
+  --ler-verde:#8fd3a8;--ler-verde-fundo:#256b41;--ler-verde-texto:#ffffff;
   --ler-suave-fundo:#1d3325;--ler-ouro:#d9a441;
 }
 .leitor{padding:0 0 84px}
 .leitor-barra{
   position:sticky;top:72px;z-index:40;
-  background:color-mix(in srgb,var(--ler-fundo) 92%,transparent);
+  background:color-mix(in srgb,var(--ler-fundo) 96%,transparent);
   backdrop-filter:blur(14px) saturate(1.1);-webkit-backdrop-filter:blur(14px) saturate(1.1);
   border-bottom:1px solid var(--ler-linha);
 }
@@ -1877,7 +1914,7 @@ footer{background:var(--verde-profundo);color:#fffdf7;margin-top:0}
 .leitor-texto table{border-collapse:collapse;max-width:100%;font-size:.9em}
 .leitor-texto td,.leitor-texto th{border:1px solid var(--ler-linha);padding:.4em .6em}
 
-.leitor-fim{margin-top:2.6em;padding-top:1.6em;border-top:1px solid var(--ler-linha);text-align:center}
+.leitor-fim{background:transparent;color:inherit;margin-top:2.6em;padding-top:1.6em;border-top:1px solid var(--ler-linha);text-align:center}
 .leitor-fim p{margin:0 0 .4em;font-family:"Fraunces",Georgia,serif;font-style:italic;
   font-size:1.05em;color:var(--ler-suave)}
 .leitor-fim .pct{font-family:"IBM Plex Mono",monospace;font-style:normal;font-size:12px;
@@ -1899,13 +1936,13 @@ footer{background:var(--verde-profundo);color:#fffdf7;margin-top:0}
 .leitor-virar .proximo{background:var(--ler-verde-fundo);border-color:var(--ler-verde-fundo);
   color:var(--ler-verde-texto);text-align:right}
 .leitor-virar .proximo .rotulo{color:color-mix(in srgb,var(--ler-verde-texto) 78%,transparent)}
-.leitor-virar .proximo:hover:not(:disabled){background:var(--ler-verde);border-color:var(--ler-verde);
+.leitor-virar .proximo:hover:not(:disabled){filter:brightness(1.12);
   color:var(--ler-verde-texto)}
 .leitor-rodape-fixo{
   position:sticky;bottom:14px;z-index:40;width:fit-content;max-width:calc(100% - 24px);
   margin:30px auto 0;display:flex;align-items:center;gap:4px;padding:6px;
   border:1px solid var(--ler-linha);border-radius:999px;
-  background:color-mix(in srgb,var(--ler-papel) 94%,transparent);
+  background:color-mix(in srgb,var(--ler-papel) 97%,transparent);
   backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
   box-shadow:0 20px 40px -22px rgba(12,45,27,.55);
 }
@@ -1935,7 +1972,7 @@ footer{background:var(--verde-profundo);color:#fffdf7;margin-top:0}
 .leitor-erro .acoes{display:flex;gap:11px;justify-content:center;flex-wrap:wrap}
 .leitor-erro .principal{background:var(--ler-verde-fundo);border-color:var(--ler-verde-fundo);
   color:var(--ler-verde-texto)}
-.leitor-erro .principal:hover{background:var(--ler-verde);color:var(--ler-verde-texto)}
+.leitor-erro .principal:hover{filter:brightness(1.12)}
 
 /* painéis do leitor: índice e ajustes */
 .leitor-veu{
@@ -1946,10 +1983,13 @@ footer{background:var(--verde-profundo);color:#fffdf7;margin-top:0}
 .leitor-painel{
   position:fixed;top:0;right:0;bottom:0;z-index:91;width:min(430px,94vw);
   display:flex;flex-direction:column;background:var(--ler-papel);color:var(--ler-texto);
-  border-left:1px solid var(--ler-linha);box-shadow:-30px 0 60px -34px rgba(8,20,13,.6);
-  transform:translateX(102%);transition:transform .26s cubic-bezier(.22,1,.36,1);
+  border-left:1px solid var(--ler-linha);
+  transform:translateX(102%);visibility:hidden;
+  transition:transform .26s cubic-bezier(.22,1,.36,1),visibility 0s .26s;
 }
-.leitor-painel.aberto{transform:translateX(0)}
+.leitor-painel.aberto{transform:translateX(0);visibility:visible;
+  box-shadow:-30px 0 60px -34px rgba(8,20,13,.6);
+  transition:transform .26s cubic-bezier(.22,1,.36,1)}
 .leitor-painel-topo{
   display:flex;align-items:flex-start;gap:14px;padding:24px 24px 18px;
   border-bottom:1px solid var(--ler-linha);
@@ -2031,7 +2071,7 @@ footer{background:var(--verde-profundo);color:#fffdf7;margin-top:0}
 .denuncia-form p{margin:0 0 14px;color:var(--texto-suave);font-size:14.5px}
 .denuncia-motivos{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
 .denuncia-motivos button{border:1.5px solid var(--linha-forte);background:none;border-radius:999px;padding:9px 15px;font-weight:700;font-size:14px;cursor:pointer}
-.denuncia-motivos button[aria-pressed="true"]{background:var(--verde);border-color:var(--verde);color:#fffdf7}
+.denuncia-motivos button[aria-pressed="true"]{background:var(--verde-fundo);border-color:var(--verde-fundo);color:#fffdf7}
 .denuncia-form textarea{width:100%;min-height:74px;resize:vertical;border:1.5px solid var(--linha-forte);border-radius:14px;background:var(--fundo);color:var(--texto);font:inherit;padding:12px 14px}
 .denuncia-form-linha{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:12px}
 .denuncia-form .botao-principal{min-height:46px;padding:11px 22px;font-size:15px}
@@ -2045,7 +2085,7 @@ footer{background:var(--verde-profundo);color:#fffdf7;margin-top:0}
 .painel-recusa .acoes{display:flex;gap:12px;flex-wrap:wrap}
 .painel-abas{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 22px}
 .painel-abas button{border:1.5px solid var(--linha-forte);background:none;border-radius:999px;padding:10px 18px;font-weight:750;font-size:14.5px;cursor:pointer;color:var(--texto)}
-.painel-abas button[aria-pressed="true"]{background:var(--verde);border-color:var(--verde);color:#fffdf7}
+.painel-abas button[aria-pressed="true"]{background:var(--verde-fundo);border-color:var(--verde-fundo);color:#fffdf7}
 .painel-aviso{font-weight:750;color:var(--verde);margin:0 0 18px;min-height:1.4em}
 .painel-aviso.erro{color:var(--erro)}
 .denuncias-fila{display:grid;gap:16px;max-width:860px}
@@ -2567,7 +2607,7 @@ footer{background:var(--verde-profundo);color:#fffdf7;margin-top:0}
 .clube-participantes li{display:flex;align-items:center;gap:11px;min-width:0;font-weight:700}
 .clube-participantes .desde{margin-left:auto;color:var(--texto-suave);font-size:12.5px;font-weight:500;white-space:nowrap}
 .clube-avatar{display:grid;place-items:center;width:34px;height:34px;flex:none;border-radius:50%;
-  background:var(--verde);color:#fff;font-family:"Fraunces",serif;font-weight:900;font-size:15px}
+  background:var(--verde-fundo);color:#fff;font-family:"Fraunces",serif;font-weight:900;font-size:15px}
 .clube-regras{margin:0;padding-left:20px;display:grid;gap:9px;color:var(--texto-suave);line-height:1.6}
 .clube-regras strong{color:var(--texto)}
 .clube-onde-estou{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:16px 18px;margin-bottom:22px;
@@ -2898,7 +2938,7 @@ footer{background:var(--verde-profundo);color:#fffdf7;margin-top:0}
         <div class="hero-busca">
           <form id="form-busca-hero" role="search">
             <label for="campo-hero" style="position:absolute;left:-9999px">Buscar por título ou autor</label>
-            <input type="search" id="campo-hero" placeholder="Dom Casmurro, Machado, Os Maias…" autocomplete="off">
+            <input type="search" id="campo-hero" placeholder="Título ou autor…" autocomplete="off">
             <button type="submit">Buscar</button>
           </form>
         </div>
@@ -3021,7 +3061,7 @@ footer{background:var(--verde-profundo);color:#fffdf7;margin-top:0}
     <div class="barra-busca">
       <form id="form-busca" role="search">
         <label for="campo" style="position:absolute;left:-9999px">Buscar por título ou autor</label>
-        <input type="search" id="campo" placeholder="Dom Casmurro, Machado de Assis, Os Maias…" autocomplete="off">
+        <input type="search" id="campo" placeholder="Título ou autor…" autocomplete="off">
         <button class="ir" type="submit">Buscar</button>
       </form>
     </div>
@@ -9187,7 +9227,7 @@ function desenharListaDoEstado() {
         "Também dá pra adicionar direto da página de cada livro.</p>" +
         '<label class="campo-comunidade"><span>Buscar no acervo</span>' +
         '<input id="busca-adicionar" type="search" autocomplete="off" ' +
-        'placeholder="Dom Casmurro, Machado, Os Maias…"></label>' +
+        'placeholder="Título ou autor…"></label>' +
         '<div class="resultados-adicionar" id="resultados-adicionar"></div>' +
         '<p class="aviso-comunidade" id="aviso-adicionar" role="status" aria-live="polite"></p></section>'
       : "");
@@ -13367,9 +13407,144 @@ async function desenharNumeros() {
 })();
 </script>
 <script>
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {}));
-}
+/* Auto-atualizacao calma: detecta versao nova publicada (versao.json e
+   service worker novo) e avisa sem brusquidao. Nunca recarrega sozinho;
+   a pessoa atualiza quando quiser, e volta pra mesma rota e posicao.
+   Publicar versao nova = subir o numero em versao.json, na meta
+   unlibrary-versao do index e no VERSAO do sw.js, sempre juntos. */
+(function () {
+  var meta = document.querySelector('meta[name="unlibrary-versao"]');
+  var VERSAO_ATUAL = meta ? meta.content : "";
+  if (!VERSAO_ATUAL) return;
+  var CHAVE_ADIAR = "unlibrary-versao-adiada";
+  var novaVersao = null, registroSW = null, atualizando = false, aviso = null;
+
+  /* volta pra onde estava depois de atualizar */
+  try {
+    var guardado = JSON.parse(sessionStorage.getItem("unlibrary-retomar") || "null");
+    if (guardado && guardado.hash === location.hash && guardado.y > 0) {
+      sessionStorage.removeItem("unlibrary-retomar");
+      var tentativas = 0, mexeu = false;
+      var marcar = function () { mexeu = true; };
+      addEventListener("wheel", marcar, { passive: true, once: true });
+      addEventListener("touchstart", marcar, { passive: true, once: true });
+      var retomar = setInterval(function () {
+        if (mexeu || ++tentativas > 48) { clearInterval(retomar); return; }
+        if (document.documentElement.scrollHeight > guardado.y + innerHeight / 2)
+          window.scrollTo({ top: guardado.y, behavior: "instant" });
+        if (Math.abs(window.scrollY - guardado.y) < 4 && tentativas > 8)
+          clearInterval(retomar);
+      }, 250);
+    }
+  } catch (e) {}
+
+  function adiadoRecentemente(versao) {
+    try {
+      var a = JSON.parse(localStorage.getItem(CHAVE_ADIAR) || "null");
+      return a && a.versao === versao && Date.now() - a.quando < 12 * 3600 * 1000;
+    } catch (e) { return false; }
+  }
+
+  function mostrarAviso() {
+    if (aviso || !novaVersao || adiadoRecentemente(novaVersao)) return;
+    aviso = document.createElement("div");
+    aviso.className = "aviso-versao";
+    aviso.setAttribute("role", "status");
+    aviso.innerHTML =
+      '<span class="selo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span>' +
+      '<div><h2>Tem uma versão nova da UnLibrary</h2>' +
+      '<p>Quando quiser, atualiza pra pegar as melhorias. Você continua de onde parou, na mesma página.</p>' +
+      '<div class="acoes"><button type="button" class="atualizar">Atualizar agora</button>' +
+      '<button type="button" class="depois">Mais tarde</button></div></div>';
+    document.body.appendChild(aviso);
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () { aviso.classList.add("mostra"); });
+    });
+    aviso.querySelector(".depois").addEventListener("click", function () {
+      try {
+        localStorage.setItem(CHAVE_ADIAR,
+          JSON.stringify({ versao: novaVersao, quando: Date.now() }));
+      } catch (e) {}
+      aviso.classList.remove("mostra");
+      setTimeout(function () { aviso.remove(); aviso = null; }, 500);
+    });
+    aviso.querySelector(".atualizar").addEventListener("click", atualizar);
+  }
+
+  function atualizar() {
+    if (atualizando) return;
+    atualizando = true;
+    try {
+      sessionStorage.setItem("unlibrary-retomar",
+        JSON.stringify({ hash: location.hash, y: window.scrollY }));
+      localStorage.removeItem(CHAVE_ADIAR);
+    } catch (e) {}
+    var recarregar = function () { location.reload(); };
+    var espera = setTimeout(recarregar, 2500);
+    var limparERecarregar = function () {
+      clearTimeout(espera);
+      /* limpa caches do site, menos os livros baixados pra ler offline;
+         estante e preferencias ficam no localStorage, intactos */
+      if (window.caches) {
+        caches.keys().then(function (nomes) {
+          return Promise.all(nomes
+            .filter(function (n) { return n.indexOf("offline") === -1; })
+            .map(function (n) { return caches.delete(n); }));
+        }).then(recarregar, recarregar);
+      } else recarregar();
+    };
+    if (registroSW && registroSW.waiting) {
+      navigator.serviceWorker.addEventListener("controllerchange",
+        function () { clearTimeout(espera); limparERecarregar(); }, { once: true });
+      registroSW.waiting.postMessage({ tipo: "atualizar-agora" });
+    } else limparERecarregar();
+  }
+
+  function conferirVersao() {
+    if (novaVersao || document.hidden) return;
+    fetch("/versao.json", { cache: "no-store" })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (dados) {
+        if (dados && dados.versao && dados.versao !== VERSAO_ATUAL) {
+          novaVersao = dados.versao;
+          mostrarAviso();
+        }
+      }).catch(function () {});
+  }
+
+  /* checagem leve: ao abrir, ao voltar pra aba e a cada 30 minutos */
+  setTimeout(conferirVersao, 4000);
+  document.addEventListener("visibilitychange", function () {
+    if (!document.hidden) conferirVersao();
+  });
+  setInterval(conferirVersao, 30 * 60 * 1000);
+
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", function () {
+      navigator.serviceWorker.register("/sw.js").then(function (registro) {
+        registroSW = registro;
+        var vigiar = function (worker) {
+          if (!worker) return;
+          worker.addEventListener("statechange", function () {
+            if (worker.state === "installed" && navigator.serviceWorker.controller) {
+              if (!novaVersao) novaVersao = "nova";
+              mostrarAviso();
+            }
+          });
+        };
+        if (registro.waiting && navigator.serviceWorker.controller) {
+          novaVersao = novaVersao || "nova";
+          mostrarAviso();
+        }
+        registro.addEventListener("updatefound", function () {
+          vigiar(registro.installing);
+        });
+        setInterval(function () { registro.update().catch(function () {}); },
+          60 * 60 * 1000);
+      }).catch(function () {});
+    });
+  }
+})();
 </script>
 </body>
 </html>

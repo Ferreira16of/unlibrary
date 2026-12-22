@@ -5,7 +5,7 @@
    API e autenticação nunca passam pelo cache. EPUB/PDF: rede primeiro;
    só cai pro cache offline quando o leitor baixou o livro de propósito
    ("Baixar pra ler offline") e a rede falhou ou respondeu erro. */
-const VERSAO = "unlibrary-v1";
+const VERSAO = "unlibrary-2026-12-22.2";
 const CACHE_OFFLINE = "unlibrary-offline-v1";
 const ESSENCIAIS = ["/", "/catalogo-leve.json", "/favicon.ico", "/icon-192.png", "/icon-512.png"];
 
@@ -13,8 +13,11 @@ self.addEventListener("install", evento => {
   evento.waitUntil(
     caches.open(VERSAO)
       .then(cache => cache.addAll(ESSENCIAIS).catch(() => {}))
-      .then(() => self.skipWaiting())
   );
+});
+
+self.addEventListener("message", evento => {
+  if (evento.data && evento.data.tipo === "atualizar-agora") self.skipWaiting();
 });
 
 self.addEventListener("activate", evento => {
@@ -39,6 +42,7 @@ self.addEventListener("fetch", evento => {
   const url = new URL(pedido.url);
   if (url.origin !== self.location.origin) return;
   if (url.pathname.startsWith("/api/")) return;
+  if (url.pathname === "/versao.json") return;
   if (/\.(epub|pdf)$/i.test(url.pathname)) {
     evento.respondWith(
       fetch(pedido)
