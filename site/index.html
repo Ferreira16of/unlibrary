@@ -1371,6 +1371,72 @@ html{scroll-padding-top:84px}
   :root:not([data-tema="claro"]) .botao-menu{background:#1f6a3d;color:#fff}
   :root:not([data-tema="claro"]) .topo nav>a.botao-criar{background:#1f6a3d;border-color:#1f6a3d}}
 :root[data-tema="escuro"] .topo nav>a.botao-criar{background:#1f6a3d;border-color:#1f6a3d}
+
+/* ============================================================
+   Conta logada refeita: ficha do leitor verde + detalhes.
+   Um título só, hierarquia clara, sem cartão solto.
+   ============================================================ */
+#pagina-conta .cabeca-pagina{padding:0}
+.conta-leitor{display:grid;grid-template-columns:340px 1fr;gap:26px;
+  max-width:1020px;margin:44px auto 0;align-items:start}
+.ficha-leitor{position:sticky;top:96px;border-radius:22px;padding:34px 30px 30px;
+  color:#f4efe4;background:linear-gradient(165deg,#175c33 0%,#0f4023 62%,#0b331c 100%);
+  box-shadow:0 28px 52px -26px rgba(11,51,28,.65);overflow:hidden}
+.ficha-leitor::after{content:"";position:absolute;inset:10px;border:1px solid rgba(244,239,228,.28);
+  border-radius:15px;pointer-events:none}
+.ficha-selo{width:62px;height:62px;border-radius:50%;display:grid;place-items:center;
+  font-family:"Fraunces",serif;font-weight:900;font-size:30px;color:#0f4023;
+  background:#f4efe4;box-shadow:inset 0 0 0 3px #175c33,inset 0 0 0 5px #f4efe4;margin-bottom:22px}
+.ficha-rotulo{font-family:"IBM Plex Mono",monospace;font-size:11.5px;letter-spacing:.24em;
+  text-transform:uppercase;color:#a9d3b6;margin:0 0 10px}
+.ficha-leitor h1{font-family:"Fraunces",serif;font-weight:900;letter-spacing:-.025em;
+  font-size:clamp(34px,4vw,44px);line-height:1.02;margin:0 0 10px;overflow-wrap:anywhere}
+.ficha-leitor h1 em{font-style:italic;font-weight:700;color:#a9d3b6}
+.ficha-email{margin:0;color:rgba(244,239,228,.82);font-size:15px;overflow-wrap:anywhere}
+.ficha-dados{margin:28px 0 0;padding:20px 0 0;border-top:1px dotted rgba(244,239,228,.45);
+  display:grid;gap:14px}
+.ficha-dados div{display:flex;align-items:baseline;gap:10px}
+.ficha-dados dt{font-family:"IBM Plex Mono",monospace;font-size:11.5px;letter-spacing:.16em;
+  text-transform:uppercase;color:#a9d3b6;white-space:nowrap}
+.ficha-dados div::after{content:"";order:2;flex:1;border-bottom:1px dotted rgba(244,239,228,.4);
+  transform:translateY(-4px)}
+.ficha-dados dd{order:3;margin:0;font-family:"Fraunces",serif;font-weight:700;font-size:19px;white-space:nowrap}
+.ficha-acoes{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-top:30px;position:relative;z-index:1}
+.ficha-botao{text-decoration:none;font-weight:700;font-size:15px;color:#f4efe4;
+  border:1.5px solid rgba(244,239,228,.75);border-radius:999px;padding:11px 22px;
+  transition:background .15s ease,color .15s ease}
+.ficha-botao:hover{background:#f4efe4;color:#0f4023}
+.ficha-sair{background:none;border:0;padding:6px 2px;font-weight:600;font-size:15px;
+  color:rgba(244,239,228,.85);text-decoration:underline;text-underline-offset:4px}
+.ficha-sair:hover{color:#fff}
+.conta-detalhes{background:var(--superficie);border:1px solid var(--linha);
+  border-radius:22px;box-shadow:var(--sombra);padding:36px 38px 32px}
+.conta-detalhes form{display:grid;gap:0}
+.conta-bloco{padding:0 0 28px;margin-bottom:28px;border-bottom:1px solid var(--linha)}
+.conta-bloco h2{font-family:"Fraunces",serif;font-weight:900;letter-spacing:-.02em;
+  font-size:26px;margin:0 0 18px}
+.conta-bloco label{display:grid;gap:8px;font-weight:600;font-size:15px}
+.conta-bloco input{padding:15px 17px;border:1px solid var(--linha);border-radius:12px;
+  background:var(--fundo);color:var(--texto);font:inherit;font-size:16px;width:100%;
+  transition:border-color .15s ease,box-shadow .15s ease}
+.conta-bloco input:focus{outline:none;border-color:#1f6a3d;
+  box-shadow:0 0 0 3px rgba(31,106,61,.25)}
+.conta-bloco .conta-nota{margin:12px 0 18px}
+.conta-salvar-linha{display:flex;align-items:center;justify-content:flex-end;gap:18px;flex-wrap:wrap}
+.conta-salvar-linha .conta-erro{flex:1;min-width:220px}
+.conta-detalhes .botao-salvar{width:auto;padding:15px 44px;font-size:16px;
+  background:#14532d;color:#fff;border:0;border-radius:999px}
+:root[data-tema="escuro"] .conta-detalhes .botao-salvar{background:#1f6a3d}
+@media (prefers-color-scheme:dark){
+  :root:not([data-tema="claro"]) .conta-detalhes .botao-salvar{background:#1f6a3d}}
+@media(max-width:860px){
+  .conta-leitor{grid-template-columns:1fr;gap:18px;margin-top:26px}
+  .ficha-leitor{position:static;padding:28px 24px 26px}
+  .ficha-selo{width:52px;height:52px;font-size:25px;margin-bottom:16px}
+  .conta-detalhes{padding:28px 22px 26px}
+  .conta-detalhes .botao-salvar{width:100%;text-align:center}
+  .conta-salvar-linha{flex-direction:column;align-items:stretch}
+}
 </style>
 </head>
 <body>
@@ -1581,11 +1647,7 @@ html{scroll-padding-top:84px}
 <!-- ===================== CONTA ===================== -->
 <div class="pagina" id="pagina-conta">
   <main class="envoltura respiro">
-    <div class="cabeca-pagina" id="cabeca-conta">
-      <p class="sobrelinha">Conta</p>
-      <h1>Sua <em>conta</em>.</h1>
-      <p>Sua estante salva na conta e o email do seu Kindle guardado.</p>
-    </div>
+    <div class="cabeca-pagina" id="cabeca-conta"></div>
     <div id="conteudo-conta" aria-live="polite"></div>
   </main>
 </div>
@@ -2325,9 +2387,7 @@ async function desenharConta() {
   await garantirSessao();
   const caixa = $("#conteudo-conta");
   const cabeca = $("#cabeca-conta");
-  if (cabeca) cabeca.innerHTML = sessao
-    ? '<p class="sobrelinha">Conta</p><h1>Sua <em>conta</em>.</h1><p>Sua estante salva na conta e o email do seu Kindle guardado.</p>'
-    : "";
+  if (cabeca) cabeca.innerHTML = "";
   if (!sessao) {
     caixa.innerHTML =
       '<div class="conta-palco">' +
@@ -2478,14 +2538,30 @@ async function desenharConta() {
     if (r.ok) perfil = (await r.json())[0] || {};
   } catch {}
   const nome = perfil.nome || (sessao.user.user_metadata || {}).nome || "";
+  const primeiroNome = nome ? nome.split(" ")[0] : "";
+  const totalEstante = lerEstante().length;
   caixa.innerHTML =
-    '<section class="conta-cartao conta-perfil">' +
-    '<p class="sobrelinha-conta">Minha conta</p>' +
-    "<h2>Olá" + (nome ? ", " + escapar(nome.split(" ")[0]) : "") + ".</h2>" +
-    '<p class="conta-nota">' + escapar(sessao.user.email) + " · " +
-      lerEstante().length + " livro(s) na sua estante</p>" +
+    '<div class="conta-leitor">' +
+    '<aside class="ficha-leitor">' +
+    '<div class="ficha-selo" aria-hidden="true">' +
+      escapar((primeiroNome || sessao.user.email || "U").charAt(0).toUpperCase()) + "</div>" +
+    '<p class="ficha-rotulo">Ficha do leitor</p>' +
+    "<h1>Olá" + (primeiroNome ? ", <em>" + escapar(primeiroNome) + "</em>" : "") + ".</h1>" +
+    '<p class="ficha-email">' + escapar(sessao.user.email) + "</p>" +
+    '<dl class="ficha-dados">' +
+    "<div><dt>Na sua estante</dt><dd>" + totalEstante +
+      (totalEstante === 1 ? " livro" : " livros") + "</dd></div>" +
+    "<div><dt>Kindle</dt><dd>" +
+      (perfil.kindle_email ? "ligado" : "ainda não ligado") + "</dd></div>" +
+    "</dl>" +
+    '<div class="ficha-acoes"><a class="ficha-botao" href="#/estante">Minha estante</a>' +
+    '<button class="ficha-sair" id="sair" type="button">Sair da conta</button></div>' +
+    "</aside>" +
+    '<section class="conta-detalhes">' +
     '<form id="form-perfil">' +
-    '<label>Seu nome<input name="nome" value="' + escapar(nome) + '" autocomplete="name" placeholder="Como a gente te chama"></label>' +
+    '<div class="conta-bloco"><h2>Seus dados</h2>' +
+    '<label>Seu nome<input name="nome" value="' + escapar(nome) + '" autocomplete="name" placeholder="Como a gente te chama"></label></div>' +
+    '<div class="conta-bloco"><h2>Seu Kindle</h2>' +
     '<label>Email do seu Kindle<input name="kindle" type="email" value="' +
       escapar(perfil.kindle_email || "") + '" placeholder="seunome@kindle.com" autocomplete="off"></label>' +
     '<p class="conta-nota">É pra esse endereço que o EPUB vai quando você toca em “Enviar pro meu Kindle” num livro.</p>' +
@@ -2504,12 +2580,11 @@ async function desenharConta() {
     'Na mesma página da Amazon, suba até <strong>“Endereço de e-mail do Kindle”</strong> e copie o endereço do seu aparelho.</p></div></li>' +
     '<li><span class="num">3</span><div><strong class="passo-titulo">Cole aqui em cima e salve</strong><p>' +
     'Depois, em qualquer livro, toque em <strong>“Enviar pro meu Kindle”</strong>. Se o envio direto ainda não estiver liberado, baixe o EPUB na página do livro.</p></div></li>' +
-    "</ol></div>" +
-    '<button class="botao-principal botao-salvar" type="submit">Salvar</button>' +
-    '<p class="conta-erro" id="erro-perfil" role="alert"></p></form>' +
-    '<div class="conta-acoes"><a class="botao-secundario" href="#/estante">Minha estante</a>' +
-    '<button class="botao-secundario" id="sair" type="button">Sair</button></div>' +
-    "</section>";
+    "</ol></div></div>" +
+    '<div class="conta-salvar-linha">' +
+    '<p class="conta-erro" id="erro-perfil" role="alert"></p>' +
+    '<button class="botao-principal botao-salvar" type="submit">Salvar</button></div>' +
+    "</form></section></div>";
   $("#form-perfil").addEventListener("submit", async e => {
     e.preventDefault();
     const f = new FormData(e.target);
