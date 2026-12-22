@@ -1437,6 +1437,182 @@ footer nav a:hover{color:#fff;text-decoration:underline;text-underline-offset:5p
   .pais-livros{columns:1}
   .autor-bio{padding:20px}
 }
+
+/* ---------- comunidade: listas, pedidos, novidades ---------- */
+.banner-novos{border-bottom:1px solid var(--linha);background:var(--verde-suave)}
+.banner-novos[hidden]{display:none}
+.banner-novos-inner{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding-block:12px}
+.banner-novos .selo-novos{font-family:"IBM Plex Mono",monospace;font-size:11px;font-weight:500;letter-spacing:.16em;text-transform:uppercase;color:var(--verde);border:1.5px solid var(--verde);border-radius:999px;padding:4px 10px;flex:none}
+.banner-novos p{margin:0;flex:1;min-width:200px;font-size:15px;line-height:1.45}
+.banner-novos .ver-novos{border:0;background:var(--destaque-fundo);color:var(--destaque-texto);font-weight:750;font-size:14.5px;border-radius:999px;padding:10px 18px;min-height:44px;cursor:pointer;transition:background .18s ease,transform .18s ease}
+.banner-novos .ver-novos:hover{background:var(--verde-2);transform:translateY(-1px)}
+.banner-novos .fechar-novos{border:0;background:none;color:var(--texto-suave);font-size:20px;line-height:1;width:44px;height:44px;border-radius:50%;cursor:pointer;flex:none}
+.banner-novos .fechar-novos:hover{color:var(--texto);background:color-mix(in srgb,var(--verde) 12%,transparent)}
+
+.comunidade-chamada-grade{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.comunidade-cartao{display:block;text-decoration:none;color:inherit;border:1px solid var(--linha);border-radius:20px;background:var(--superficie);padding:28px;transition:border-color .18s ease,transform .18s ease,box-shadow .18s ease}
+.comunidade-cartao:hover{border-color:var(--verde);transform:translateY(-2px);box-shadow:var(--sombra)}
+.comunidade-cartao h3{font-size:27px;line-height:1.12;margin:0 0 10px}
+.comunidade-cartao p{margin:0;color:var(--texto-suave);line-height:1.6}
+.comunidade-cartao .ir{display:inline-block;margin-top:16px;font-weight:800;color:var(--verde)}
+
+.comunidade-secao{margin-top:52px}
+.comunidade-secao>h2{font-size:clamp(28px,3.4vw,38px);line-height:1.08;margin:0 0 8px}
+.comunidade-secao>.intro{color:var(--texto-suave);line-height:1.65;margin:0 0 26px;max-width:640px}
+.vazio-comunidade{padding:34px 26px;border:1px dashed var(--linha-forte);border-radius:18px;color:var(--texto-suave);text-align:center;line-height:1.65}
+.vazio-comunidade strong{color:var(--texto);font-family:"Fraunces",serif;font-size:20px;display:block;margin-bottom:6px}
+
+.cartao-form{border:1px solid var(--linha);border-radius:20px;background:var(--superficie);padding:28px}
+.cartao-form h2{font-size:28px;margin:0 0 6px}
+.cartao-form .sub{color:var(--texto-suave);line-height:1.6;margin:0 0 22px}
+.campo-comunidade{display:grid;gap:7px;margin-bottom:18px}
+.campo-comunidade>span{font-weight:750;font-size:14.5px}
+.campo-comunidade .dica{font-weight:400;color:var(--texto-suave);font-size:13.5px}
+.campo-comunidade input,.campo-comunidade textarea{width:100%;border:1.5px solid var(--linha);border-radius:14px;background:var(--fundo);color:var(--texto);font:inherit;font-size:15.5px;line-height:1.5;padding:13px 15px}
+.campo-comunidade textarea{min-height:84px;resize:vertical}
+.campo-comunidade input:focus,.campo-comunidade textarea:focus{outline:none;border-color:var(--verde);box-shadow:0 0 0 4px color-mix(in srgb,var(--verde) 16%,transparent)}
+.visibilidade{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px}
+.visibilidade label{flex:1;min-width:150px}
+.visibilidade input{position:absolute;opacity:0;pointer-events:none}
+.visibilidade .opcao{display:block;border:1.5px solid var(--linha);border-radius:14px;padding:13px 15px;cursor:pointer;transition:border-color .16s ease,background .16s ease}
+.visibilidade .opcao strong{display:block;font-size:15px;margin-bottom:2px}
+.visibilidade .opcao span{font-size:13.5px;color:var(--texto-suave);line-height:1.45}
+.visibilidade input:checked+.opcao{border-color:var(--verde);background:var(--verde-suave)}
+.visibilidade input:focus-visible+.opcao{outline:2px solid var(--verde);outline-offset:2px}
+.aviso-comunidade{font-size:14.5px;line-height:1.55;margin:14px 0 0;color:var(--texto-suave)}
+.aviso-comunidade:empty{display:none}
+.aviso-comunidade.erro{color:var(--erro);font-weight:700}
+.aviso-comunidade.ok{color:var(--verde);font-weight:750}
+.aviso-comunidade a{color:var(--verde);font-weight:800}
+
+.listas-grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:22px}
+.cartao-lista{border:1px solid var(--linha);border-radius:20px;background:var(--superficie);padding:22px;display:flex;flex-direction:column;gap:12px;transition:border-color .18s ease,transform .18s ease,box-shadow .18s ease}
+.cartao-lista:hover{border-color:var(--verde);transform:translateY(-2px);box-shadow:var(--sombra)}
+.cartao-lista .capas{display:flex;align-items:flex-end;min-height:96px}
+.cartao-lista .capas img{width:64px;height:96px;object-fit:cover;border-radius:6px 10px 10px 6px;box-shadow:var(--sombra-capa);border:1px solid var(--linha);background:var(--capa-fundo)}
+.cartao-lista .capas img+img{margin-left:-18px}
+.cartao-lista .capas .sem-livros{border:1px dashed var(--linha-forte);border-radius:12px;color:var(--texto-suave);font-size:13.5px;padding:22px 18px;width:100%;text-align:center}
+.cartao-lista h3{font-size:24px;line-height:1.15;margin:0}
+.cartao-lista h3 a{color:inherit;text-decoration:none}
+.cartao-lista h3 a:hover{color:var(--verde)}
+.cartao-lista .descricao{margin:0;color:var(--texto-suave);line-height:1.6;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.cartao-lista .meta{margin-top:auto;padding-top:12px;border-top:1px solid var(--linha);display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:13.5px;color:var(--texto-suave)}
+.selo-visibilidade{font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;border:1.5px solid var(--linha-forte);border-radius:999px;padding:3px 9px;color:var(--texto-suave)}
+.selo-visibilidade.publica{border-color:var(--verde);color:var(--verde)}
+
+.lista-cabeca{max-width:760px}
+.lista-cabeca h1{font-size:clamp(40px,5vw,62px);font-weight:900;line-height:1.02;margin:0 0 14px}
+.lista-cabeca .descricao{font-size:17px;line-height:1.65;color:var(--texto-suave);margin:0 0 16px;white-space:pre-wrap}
+.lista-meta{display:flex;align-items:center;gap:12px;flex-wrap:wrap;color:var(--texto-suave);font-size:14.5px}
+.lista-acoes{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px}
+.lista-acoes .botao-principal,.lista-acoes .botao-secundario{min-height:46px;padding:11px 22px;font-size:15px}
+.botao-perigo{border:1.5px solid transparent;background:none;color:var(--erro);font-weight:750;font-size:15px;border-radius:999px;padding:11px 18px;min-height:46px;cursor:pointer}
+.botao-perigo:hover{border-color:var(--erro)}
+.item-lista{position:relative}
+.item-lista .remover-livro{position:absolute;top:8px;right:8px;z-index:2;border:1px solid var(--linha);background:var(--superficie);color:var(--texto-suave);font-weight:750;font-size:13px;border-radius:999px;padding:8px 13px;min-height:38px;cursor:pointer;box-shadow:var(--sombra)}
+.item-lista .remover-livro:hover{color:var(--erro);border-color:var(--erro)}
+.livro-fora{border:1px dashed var(--linha-forte);border-radius:16px;padding:22px;color:var(--texto-suave);line-height:1.55}
+.busca-adicionar{margin-top:8px}
+.resultados-adicionar{display:grid;gap:0;margin-top:6px}
+.resultado-adicionar{display:flex;align-items:center;gap:14px;padding:12px 2px;border-top:1px solid var(--linha)}
+.resultado-adicionar img{width:38px;height:57px;object-fit:cover;border-radius:4px 7px 7px 4px;border:1px solid var(--linha);background:var(--capa-fundo);flex:none}
+.resultado-adicionar .info{flex:1;min-width:0}
+.resultado-adicionar .info strong{display:block;line-height:1.3}
+.resultado-adicionar .info span{color:var(--texto-suave);font-size:13.5px}
+.resultado-adicionar button{flex:none;border:1.5px solid var(--verde);background:none;color:var(--verde);font-weight:800;font-size:14px;border-radius:999px;padding:9px 16px;min-height:42px;cursor:pointer;transition:background .16s ease,color .16s ease}
+.resultado-adicionar button:hover:not(:disabled){background:var(--destaque-fundo);color:var(--destaque-texto)}
+.resultado-adicionar button:disabled{border-color:var(--linha);color:var(--texto-suave);cursor:default;opacity:1}
+
+.livro-guardar-linha{display:flex;align-items:center;flex-wrap:wrap;gap:6px 26px;margin-bottom:18px}
+.livro-guardar-linha .guardar-estante{margin-bottom:0}
+.adicionar-lista-btn{display:inline-flex;align-items:center;gap:9px;padding:9px 4px;background:none;border:0;color:var(--texto-suave);font-weight:700;font-size:14.5px;line-height:1;cursor:pointer;transition:color .18s ease}
+.adicionar-lista-btn svg{width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.adicionar-lista-btn span{border-bottom:1.5px solid color-mix(in srgb,currentColor 35%,transparent);padding-bottom:2px}
+.adicionar-lista-btn:hover{color:var(--verde)}
+.acoes-estante .lista-acao{border:0;background:none;color:var(--verde);font-weight:750;font-size:14px;padding:6px 2px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.estante-listas{margin-top:54px;border-top:1px solid var(--linha);padding-top:34px}
+.estante-listas h2{font-size:30px;margin:0 0 8px}
+.estante-listas p{color:var(--texto-suave);line-height:1.6;margin:0 0 18px;max-width:620px}
+.estante-listas .atalhos{display:flex;gap:10px;flex-wrap:wrap}
+.estante-listas .atalho{border:1.5px solid var(--linha-forte);border-radius:999px;padding:9px 16px;font-weight:750;font-size:14.5px;color:var(--texto);text-decoration:none;transition:border-color .16s ease,color .16s ease}
+.estante-listas .atalho:hover{border-color:var(--verde);color:var(--verde)}
+.estante-listas .atalho.nova{border-style:dashed;color:var(--verde)}
+
+.folha-fundo{position:fixed;inset:0;z-index:90;background:rgba(12,29,20,.55);display:grid;place-items:center;padding:18px;animation:entra .18s ease-out}
+.folha{width:min(520px,100%);max-height:min(86vh,760px);overflow:auto;background:var(--superficie);color:var(--texto);border-radius:22px;border:1px solid var(--linha);box-shadow:var(--sombra);padding:26px}
+.folha-cabeca{display:flex;align-items:flex-start;gap:14px;margin-bottom:6px}
+.folha-cabeca h2{font-size:26px;line-height:1.12;margin:0;flex:1}
+.folha-fechar{border:0;background:none;color:var(--texto-suave);font-size:22px;width:44px;height:44px;border-radius:50%;cursor:pointer;flex:none;margin:-8px -8px 0 0}
+.folha-fechar:hover{color:var(--texto);background:var(--verde-suave)}
+.folha .sub{color:var(--texto-suave);line-height:1.6;margin:0 0 18px}
+.folha .convite-acoes{display:flex;gap:12px;flex-wrap:wrap}
+.opcoes-lista{display:grid;gap:10px;margin-bottom:20px}
+.opcao-lista{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:1.5px solid var(--linha);border-radius:14px;background:var(--fundo);color:var(--texto);padding:13px 15px;min-height:56px;cursor:pointer;font:inherit;transition:border-color .16s ease,background .16s ease}
+.opcao-lista:hover{border-color:var(--verde)}
+.opcao-lista .nome-lista{flex:1;min-width:0;font-weight:750;line-height:1.35}
+.opcao-lista .estado{flex:none;font-weight:800;font-size:13.5px;color:var(--verde)}
+.opcao-lista.dentro{border-color:var(--verde);background:var(--verde-suave)}
+.folha .criar-rapida{border-top:1px solid var(--linha);padding-top:20px}
+.folha .criar-rapida h3{font-size:19px;margin:0 0 12px}
+.folha .criar-linha{display:flex;gap:10px;flex-wrap:wrap}
+.folha .criar-linha input[type="text"]{flex:1;min-width:180px;border:1.5px solid var(--linha);border-radius:14px;background:var(--fundo);color:var(--texto);font:inherit;font-size:15.5px;padding:12px 14px}
+.folha .criar-linha input[type="text"]:focus{outline:none;border-color:var(--verde);box-shadow:0 0 0 4px color-mix(in srgb,var(--verde) 16%,transparent)}
+.folha .criar-linha button{border:0;background:var(--destaque-fundo);color:var(--destaque-texto);font-weight:800;border-radius:999px;padding:12px 20px;min-height:48px;cursor:pointer}
+.folha .criar-linha button:hover{background:var(--verde-2)}
+.caixa-privada{display:flex;align-items:center;gap:9px;margin-top:12px;font-size:14.5px;color:var(--texto-suave);cursor:pointer}
+.caixa-privada input{width:19px;height:19px;accent-color:var(--verde)}
+
+.pedidos-grade{display:grid;grid-template-columns:minmax(300px,420px) minmax(0,1fr);gap:44px;align-items:start;margin-top:44px}
+.pedidos-grade .cartao-form{position:sticky;top:96px}
+.ranking-pedidos{display:grid;gap:0}
+.pedido-linha{display:flex;align-items:center;gap:18px;padding:18px 10px;border-top:1px solid var(--linha);border-radius:14px}
+.pedido-linha:first-child{border-top:0}
+.pedido-linha.destaque{background:var(--verde-suave)}
+.pedido-posicao{font-family:"Fraunces",serif;font-weight:900;font-size:26px;color:var(--verde);width:40px;flex:none;text-align:center}
+.pedido-info{flex:1;min-width:0}
+.pedido-info h3{font-size:20px;line-height:1.2;margin:0 0 3px;overflow-wrap:anywhere}
+.pedido-info .autor{color:var(--texto-suave);font-size:14.5px}
+.pedido-info .meta{display:block;color:var(--texto-suave);font-size:13px;margin-top:5px}
+.pedido-info .excluir-pedido{border:0;background:none;color:var(--texto-suave);font-weight:700;font-size:13px;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:4px 0}
+.pedido-info .excluir-pedido:hover{color:var(--erro)}
+.botao-voto{flex:none;display:grid;justify-items:center;gap:1px;border:1.5px solid var(--linha-forte);background:var(--superficie);color:var(--texto);border-radius:16px;padding:9px 16px;min-width:86px;min-height:56px;cursor:pointer;font:inherit;transition:border-color .16s ease,background .16s ease,color .16s ease,transform .16s ease}
+.botao-voto .conta-votos{font-family:"Fraunces",serif;font-weight:900;font-size:20px;line-height:1}
+.botao-voto .rotulo-voto{font-size:12.5px;font-weight:800}
+.botao-voto:hover{border-color:var(--verde);color:var(--verde);transform:translateY(-1px)}
+.botao-voto.votado{background:var(--destaque-fundo);border-color:var(--destaque-fundo);color:var(--destaque-texto)}
+.botao-voto.votado:hover{background:var(--verde-2);color:var(--destaque-texto)}
+.ranking-nota{color:var(--texto-suave);font-size:14px;line-height:1.6;margin:18px 0 0}
+
+.novidades-bloco .linha-novidades{display:flex;align-items:flex-start;gap:18px;flex-wrap:wrap}
+.novidades-bloco .texto-novidades{flex:1;min-width:240px}
+.novidades-bloco p{color:var(--texto-suave);line-height:1.65;margin:0 0 12px}
+.novidades-bloco p strong{color:var(--texto)}
+.interruptor{position:relative;flex:none;width:58px;height:34px;margin-top:4px}
+.interruptor input{position:absolute;inset:0;opacity:0;cursor:pointer;margin:0}
+.interruptor .trilho{position:absolute;inset:0;border-radius:999px;background:var(--linha-forte);transition:background .18s ease;pointer-events:none}
+.interruptor .trilho::after{content:"";position:absolute;top:4px;left:4px;width:26px;height:26px;border-radius:50%;background:var(--superficie);box-shadow:0 2px 8px rgba(12,29,20,.35);transition:transform .18s ease}
+.interruptor input:checked+.trilho{background:var(--verde-2)}
+.interruptor input:checked+.trilho::after{transform:translateX(24px)}
+.interruptor input:focus-visible+.trilho{outline:2px solid var(--verde);outline-offset:3px}
+.novidades-acoes{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:6px}
+
+@media(max-width:900px){
+  .pedidos-grade{grid-template-columns:1fr;gap:36px}
+  .pedidos-grade .cartao-form{position:static}
+  .comunidade-chamada-grade{grid-template-columns:1fr}
+}
+@media(max-width:560px){
+  .listas-grade{grid-template-columns:1fr}
+  .cartao-form{padding:22px}
+  .folha-fundo{place-items:end center;padding:0}
+  .folha{border-radius:22px 22px 0 0;max-height:90vh;padding:22px 20px 28px}
+  .pedido-linha{gap:12px;padding:16px 2px}
+  .pedido-posicao{width:30px;font-size:22px}
+  .botao-voto{min-width:76px;padding:8px 12px}
+  .banner-novos p{min-width:150px}
+  .lista-acoes .botao-principal,.lista-acoes .botao-secundario{flex:1}
+}
+
 </style>
 </head>
 <body>
@@ -1455,6 +1631,8 @@ footer nav a:hover{color:#fff;text-decoration:underline;text-underline-offset:5p
       <a href="#/acervo" data-rota="acervo" data-num="02">Acervo</a>
       <a href="#/colecoes" data-rota="colecoes" data-num="03">Coleções</a>
       <a href="#/estante" data-rota="estante" data-num="04">Estante<span class="contador" id="contador-estante">0</span></a>
+      <a href="#/listas" data-rota="listas" data-num="05">Listas</a>
+      <a href="#/pedidos" data-rota="pedidos" data-num="06">Pedidos</a>
       <a href="#/entrar" data-rota="conta" class="botao-conta" id="link-conta">Entrar</a>
       <a href="#/criar-conta" data-rota="conta" class="botao-conta botao-criar" id="link-criar">Criar conta</a>
       <div class="controle-tema" role="group" aria-label="Tema do site">
@@ -1471,6 +1649,15 @@ footer nav a:hover{color:#fff;text-decoration:underline;text-underline-offset:5p
     </nav>
   </div>
 </header>
+
+<div class="banner-novos" id="banner-novos" hidden>
+  <div class="envoltura banner-novos-inner">
+    <span class="selo-novos">Novidade</span>
+    <p id="texto-novos" role="status"></p>
+    <button type="button" class="ver-novos" id="ver-novos">Ver os novos</button>
+    <button type="button" class="fechar-novos" id="fechar-novos" aria-label="Dispensar aviso de livros novos">×</button>
+  </div>
+</div>
 
 <!-- ===================== LANDING ===================== -->
 <div class="pagina" id="pagina-inicio">
@@ -1556,6 +1743,23 @@ footer nav a:hover{color:#fff;text-decoration:underline;text-underline-offset:5p
         </article>
       </div>
     </section>
+    <section class="secao">
+      <p class="sobrelinha">Comunidade</p>
+      <h2>Quem lê aqui, <em>monta junto</em>.</h2>
+      <div class="comunidade-chamada-grade">
+        <a class="comunidade-cartao" href="#/listas">
+          <h3>Listas de leitura</h3>
+          <p>Monte a sua seleção de clássicos, pública pra compartilhar o link ou privada, só pra você. E espreite as listas que outros leitores já abriram.</p>
+          <span class="ir">Ver as listas ›</span>
+        </a>
+        <a class="comunidade-cartao" href="#/pedidos">
+          <h3>Falta um livro?</h3>
+          <p>Peça o clássico que você não achou no acervo e vote nos pedidos dos outros. Os mais votados ajudam a decidir o que entra depois.</p>
+          <span class="ir">Pedir e votar ›</span>
+        </a>
+      </div>
+    </section>
+
   </div>
 
   <section class="chamada-final">
@@ -1657,6 +1861,27 @@ footer nav a:hover{color:#fff;text-decoration:underline;text-underline-offset:5p
   </main>
 </div>
 
+<!-- ===================== LISTAS ===================== -->
+<div class="pagina" id="pagina-listas">
+  <main class="envoltura respiro">
+    <div id="conteudo-listas" aria-live="polite"></div>
+  </main>
+</div>
+
+<!-- ===================== LISTA ===================== -->
+<div class="pagina" id="pagina-lista">
+  <main class="envoltura respiro">
+    <div id="conteudo-lista" aria-live="polite"></div>
+  </main>
+</div>
+
+<!-- ===================== PEDIDOS ===================== -->
+<div class="pagina" id="pagina-pedidos">
+  <main class="envoltura respiro">
+    <div id="conteudo-pedidos" aria-live="polite"></div>
+  </main>
+</div>
+
 <footer>
   <div class="envoltura linha-rodape">
     <span class="marca-rodape"><em>Un</em>Library</span>
@@ -1667,6 +1892,8 @@ footer nav a:hover{color:#fff;text-decoration:underline;text-underline-offset:5p
       <a href="#/paises">Países</a>
       <a href="#/sobre">Sobre</a>
       <a href="#/estante">Estante</a>
+      <a href="#/listas">Listas</a>
+      <a href="#/pedidos">Pedir um livro</a>
       <a href="#/entrar">Entrar</a>
       <a href="#/criar-conta">Criar conta</a>
       <a href="#/conta">Minha conta</a>
@@ -2082,6 +2309,7 @@ SEL_ORDEM.definirFixas([
   { valor: "ano-asc", rotulo: "Mais antigo", conta: null },
   { valor: "ano-desc", rotulo: "Mais recente", conta: null },
   { valor: "leitura", rotulo: "Leitura curta", conta: null },
+  { valor: "chegada", rotulo: "Chegaram por último", conta: null },
 ], FILTROS.ordenar);
 let AUTORES_CONTAGEM = [];
 function montarSeparadores() {
@@ -2106,6 +2334,8 @@ function ordenarLivros(lista) {
     "ano-asc": (a, b) => (a.ano ?? 9999) - (b.ano ?? 9999),
     "ano-desc": (a, b) => (b.ano ?? -9999) - (a.ano ?? -9999),
     "leitura": (a, b) => (a.tempo_leitura_min ?? 99999) - (b.tempo_leitura_min ?? 99999),
+    "chegada": (a, b) => (b.ordem ?? 0) - (a.ordem ?? 0) ||
+      a.titulo.localeCompare(b.titulo, "pt-BR"),
   }[FILTROS.ordenar] || (() => 0);
   return [...lista].sort(cmp);
 }
@@ -2190,6 +2420,7 @@ function desenharAcervo() {
   const livros = livrosFiltrados();
   const ativos = [FILTROS.genero, FILTROS.subgenero, FILTROS.autor, FILTROS.epoca, FILTROS.termo].filter(Boolean);
   $("#titulo-secao").textContent = FILTROS.termo ? "“" + FILTROS.termo + "”"
+    : FILTROS.ordenar === "chegada" ? "Chegaram por último"
     : ativos.length ? "Livros encontrados" : "A coleção inteira";
   $("#meta-secao").textContent = livros.length + " de " + CATALOGO.length +
     " livros no acervo";
@@ -2209,7 +2440,7 @@ function desenharAcervo() {
       "<p>Tira um filtro ou busca pelo sobrenome do autor, que a gente acha.</p></div>";
     return;
   }
-  if (FILTROS.agrupar === "nenhum" || FILTROS.termo || ["popularidade", "avaliacao"].includes(FILTROS.ordenar)) { enfileirarAcervo([{ livros }]); return; }
+  if (FILTROS.agrupar === "nenhum" || FILTROS.termo || ["popularidade", "avaliacao", "chegada"].includes(FILTROS.ordenar)) { enfileirarAcervo([{ livros }]); return; }
   const chave = { genero: l => l.genero || "Outros", autor: l => l.autor, epoca: epocaDe }[FILTROS.agrupar];
   const grupos = new Map();
   for (const l of livros) { const k = chave(l); if (!grupos.has(k)) grupos.set(k, []); grupos.get(k).push(l); }
@@ -3208,6 +3439,7 @@ SEL_ORDEM.definirFixas([
     { valor: "ano-asc", rotulo: "Mais antigo", conta: null },
     { valor: "ano-desc", rotulo: "Mais recente", conta: null },
     { valor: "leitura", rotulo: "Leitura curta", conta: null },
+  { valor: "chegada", rotulo: "Chegaram por último", conta: null },
   ], "titulo");
   desenharAcervo();
 });
@@ -4135,6 +4367,1038 @@ function traduzErroAuth(err, contexto) {
     return "Não consegui salvar agora. Confere sua internet e toca em Salvar de novo; o que você escreveu continua aqui na tela.";
   return "Algo não saiu como esperado por aqui. Espera um minuto e tenta de novo.";
 }
+
+
+/* ============================================================
+   Comunidade: listas de leitura, pedidos com voto e aviso de
+   livro novo. Dados reais no Supabase (listas, lista_livros,
+   pedidos_livro, votos_pedidos, preferencias), com RLS: lista
+   privada só o dono vê; escrever, só logado e só no que é seu.
+   ============================================================ */
+const OPCOES_ORDEM = [
+  { valor: "popularidade", rotulo: "Mais populares", conta: null },
+  { valor: "avaliacao", rotulo: "Melhor avaliados", conta: null },
+  { valor: "titulo", rotulo: "Título (A–Z)", conta: null },
+  { valor: "autor", rotulo: "Autor (A–Z)", conta: null },
+  { valor: "ano-asc", rotulo: "Mais antigo", conta: null },
+  { valor: "ano-desc", rotulo: "Mais recente", conta: null },
+  { valor: "leitura", rotulo: "Leitura curta", conta: null },
+  { valor: "chegada", rotulo: "Chegaram por último", conta: null },
+];
+const dataCurta = iso => iso
+  ? new Date(iso).toLocaleDateString("pt-BR", { day: "numeric", month: "short", year: "numeric" })
+  : "";
+const livroComunidadePorSlug = slug => CATALOGO.find(l => l.slug === slug);
+function normalizarTituloPedido(titulo) {
+  return semAcento(titulo).replace(/[^a-z0-9]+/g, " ").trim()
+    .replace(/^(o|a|os|as|um|uma|uns|umas)\s+/, "");
+}
+async function lerPublico(caminho) {
+  const r = await fetch(SUPA_URL + "/rest/v1/" + caminho, {
+    headers: { apikey: SUPA_KEY, Authorization: "Bearer " + SUPA_KEY } });
+  if (!r.ok) throw new Error("leitura falhou (" + r.status + ")");
+  return r.json();
+}
+async function lerAutenticado(caminho) {
+  const r = await fetchAutenticado(SUPA_URL + "/rest/v1/" + caminho);
+  if (!r.ok) throw new Error("leitura falhou (" + r.status + ")");
+  return r.json();
+}
+async function escreverBanco(caminho, metodo, corpo, prefer) {
+  const r = await fetchAutenticado(SUPA_URL + "/rest/v1/" + caminho, {
+    method: metodo,
+    headers: { "Content-Type": "application/json",
+      Prefer: prefer || "return=representation" },
+    body: corpo ? JSON.stringify(corpo) : undefined,
+  });
+  const texto = await r.text().catch(() => "");
+  let dados = null;
+  try { dados = texto ? JSON.parse(texto) : null; } catch {}
+  if (!r.ok) {
+    const erro = new Error((dados && dados.message) || "escrita falhou (" + r.status + ")");
+    erro.status = r.status;
+    erro.codigo = (dados && dados.code) || "";
+    throw erro;
+  }
+  return dados;
+}
+/* Nome que aparece como autor da lista: o nome do perfil, sem
+   expor email. Sem nome cadastrado, fica o honesto genérico. */
+let nomeAutorCache = null;
+async function nomeAutorAtual() {
+  if (!sessao) return null;
+  if (nomeAutorCache && nomeAutorCache.id === sessao.user.id) return nomeAutorCache.nome;
+  let nome = "";
+  try {
+    const perfil = (await lerAutenticado(
+      "perfis?select=nome&id=eq." + sessao.user.id))[0];
+    nome = ((perfil && perfil.nome) || "").trim();
+  } catch {}
+  if (!nome) nome = (((sessao.user.user_metadata || {}).nome) || "").trim();
+  nome = nome ? nome.slice(0, 80) : null;
+  nomeAutorCache = { id: sessao.user.id, nome };
+  return nome;
+}
+const conviteEntrarHTML = (texto) =>
+  '<div class="entrar-pra-comentar"><p>' + texto + "</p>" +
+  '<a class="botao-principal" href="#/entrar">Entrar</a>' +
+  '<a class="botao-secundario" href="#/criar-conta">Criar conta</a></div>';
+
+/* ---------- aviso de livro novo no site ---------- */
+const CHAVE_ORDEM_VISTA = "unlibrary-maior-ordem-vista";
+let bannerNovosMostradoPara = 0;
+function maiorOrdemCatalogo() {
+  return CATALOGO.reduce((m, l) => Math.max(m, Number(l.ordem) || 0), 0);
+}
+function marcarOrdemVista() {
+  try { localStorage.setItem(CHAVE_ORDEM_VISTA, String(maiorOrdemCatalogo())); } catch {}
+}
+function verificarLivrosNovos() {
+  if (!CATALOGO.length) return;
+  const maior = maiorOrdemCatalogo();
+  if (!maior) return;
+  let vista = null;
+  try { vista = localStorage.getItem(CHAVE_ORDEM_VISTA); } catch {}
+  if (vista === null) { marcarOrdemVista(); return; }
+  const novos = CATALOGO.filter(l => (Number(l.ordem) || 0) > Number(vista));
+  if (!novos.length || bannerNovosMostradoPara === maior) return;
+  bannerNovosMostradoPara = maior;
+  const banner = $("#banner-novos");
+  if (!banner) return;
+  $("#texto-novos").innerHTML = novos.length === 1
+    ? "<strong>Entrou 1 livro novo</strong> no acervo desde a sua última visita."
+    : "<strong>Entraram " + novos.length + " livros novos</strong> no acervo desde a sua última visita.";
+  banner.hidden = false;
+}
+function irParaLivrosNovos() {
+  marcarOrdemVista();
+  const banner = $("#banner-novos");
+  if (banner) banner.hidden = true;
+  Object.assign(FILTROS, { agrupar: "nenhum", genero: "", subgenero: "",
+    autor: "", epoca: "", termo: "", ordenar: "chegada" });
+  const campo = $("#campo"); if (campo) campo.value = "";
+  const campoAutor = $("#filtro-autor"); if (campoAutor) campoAutor.value = "";
+  document.querySelectorAll("[data-agrupar]").forEach(b =>
+    b.setAttribute("aria-pressed", b.dataset.agrupar === "nenhum" ? "true" : "false"));
+  SEL_ORDEM.definirFixas(OPCOES_ORDEM, "chegada");
+  montarSeparadores();
+  if (location.hash !== "#/acervo") location.hash = "#/acervo";
+  else desenharAcervo();
+}
+(function ligarBannerNovos() {
+  const ver = $("#ver-novos"), fechar = $("#fechar-novos");
+  if (ver) ver.addEventListener("click", irParaLivrosNovos);
+  if (fechar) fechar.addEventListener("click", () => {
+    marcarOrdemVista();
+    $("#banner-novos").hidden = true;
+  });
+})();
+
+/* ---------- listas: cartões e página de listagem ---------- */
+function cartaoListaHTML(lista) {
+  const itens = [...(lista.lista_livros || [])]
+    .sort((a, b) => (a.ordem || 0) - (b.ordem || 0));
+  const livros = itens.map(i => livroComunidadePorSlug(i.slug)).filter(Boolean);
+  const capas = livros.slice(0, 4);
+  const qtd = itens.length;
+  return '<article class="cartao-lista">' +
+    '<a class="capas" href="#/lista/' + escapar(lista.id) + '" tabindex="-1" aria-hidden="true">' +
+      (capas.length
+        ? capas.map(l => capaImg(l, ' loading="lazy"')).join("")
+        : '<span class="sem-livros">ainda sem livros</span>') +
+    "</a>" +
+    "<h3><a href=\"#/lista/" + escapar(lista.id) + '">' + escapar(lista.titulo) + "</a></h3>" +
+    (lista.descricao ? '<p class="descricao">' + escapar(lista.descricao) + "</p>" : "") +
+    '<div class="meta"><span>' + qtd + (qtd === 1 ? " livro" : " livros") +
+    " · por " + escapar(lista.autor_nome || "leitor da UnLibrary") +
+    (lista.criado_em ? " · " + dataCurta(lista.criado_em) : "") + "</span>" +
+    '<span class="selo-visibilidade ' + (lista.publica ? "publica" : "") + '">' +
+    (lista.publica ? "Pública" : "Privada") + "</span></div></article>";
+}
+const CAMPOS_LISTA = "id,user_id,titulo,descricao,publica,autor_nome,criado_em,lista_livros(slug,ordem)";
+async function desenharListas() {
+  const caixa = $("#conteudo-listas");
+  if (!caixa) return;
+  caixa.innerHTML =
+    '<div class="cabeca-pagina"><p class="sobrelinha">Comunidade</p>' +
+    "<h1>Listas de quem <em>lê aqui</em>.</h1>" +
+    "<p>Seleções montadas por leitores da UnLibrary. Abra uma lista, " +
+    "compartilhe o link da sua ou monte uma nova com os clássicos " +
+    "que você quer juntar.</p></div>" +
+    '<div id="listas-corpo"><p class="aviso-comunidade">Carregando as listas…</p></div>';
+  const corpo = $("#listas-corpo");
+  let publicas = [], minhas = [], falhou = false;
+  try {
+    const pedidos = [lerPublico("listas?select=" + CAMPOS_LISTA +
+      "&publica=eq.true&order=criado_em.desc&limit=60")];
+    if (sessao) pedidos.push(lerAutenticado("listas?select=" + CAMPOS_LISTA +
+      "&user_id=eq." + sessao.user.id + "&order=criado_em.desc&limit=100"));
+    const resultados = await Promise.allSettled(pedidos);
+    if (resultados[0].status === "fulfilled") publicas = resultados[0].value;
+    else falhou = true;
+    if (resultados[1] && resultados[1].status === "fulfilled") minhas = resultados[1].value;
+  } catch { falhou = true; }
+  if (rotaAtual !== "listas" || !document.body.contains(corpo)) return;
+  const formCriar = sessao
+    ? '<section class="comunidade-secao"><h2>Suas listas</h2>' +
+      (minhas.length
+        ? '<div class="listas-grade">' + minhas.map(cartaoListaHTML).join("") + "</div>"
+        : '<div class="vazio-comunidade"><strong>Você ainda não tem lista.</strong>' +
+          "Cria a primeira aqui embaixo: vale “pra ler nas férias”, " +
+          "“Machado sem medo”, o que fizer sentido pra você.</div>") +
+      '<form class="cartao-form" id="form-nova-lista" style="margin-top:26px">' +
+      "<h2>Criar uma lista</h2>" +
+      '<p class="sub">Depois de criar, você adiciona os livros na página dela ' +
+      "ou direto da página de cada livro.</p>" +
+      '<label class="campo-comunidade"><span>Título da lista</span>' +
+      '<input name="titulo" required maxlength="120" placeholder="Ex.: Clássicos pra começar sem medo"></label>' +
+      '<label class="campo-comunidade"><span>Descrição <span class="dica">(opcional)</span></span>' +
+      '<textarea name="descricao" maxlength="600" placeholder="Conta pra quem abrir a lista por que esses livros estão juntos."></textarea></label>' +
+      '<div class="visibilidade" role="radiogroup" aria-label="Quem pode ver a lista">' +
+      '<label><input type="radio" name="publica" value="sim" checked>' +
+      '<span class="opcao"><strong>Pública</strong><span>Aparece aqui e qualquer pessoa com o link abre.</span></span></label>' +
+      '<label><input type="radio" name="publica" value="nao">' +
+      '<span class="opcao"><strong>Privada</strong><span>Só você vê, na sua conta.</span></span></label></div>' +
+      '<button class="botao-principal" type="submit" id="criar-lista">Criar lista</button>' +
+      '<p class="aviso-comunidade" id="aviso-nova-lista" role="status" aria-live="polite"></p>' +
+      "</form></section>"
+    : '<section class="comunidade-secao">' +
+      conviteEntrarHTML("<strong>Quer montar a sua lista?</strong> " +
+        "Entra na sua conta pra criar listas públicas ou privadas e " +
+        "guardar os livros do seu jeito. As listas públicas aqui embaixo " +
+        "dá pra abrir sem conta.") + "</section>";
+  corpo.innerHTML = formCriar +
+    '<section class="comunidade-secao"><h2>Listas públicas recentes</h2>' +
+    '<p class="intro">As últimas listas que leitores abriram pra todo mundo, ' +
+    "da mais nova pra mais antiga.</p>" +
+    (falhou
+      ? '<div class="vazio-comunidade"><strong>Não consegui carregar as listas agora.</strong>' +
+        'Confere a conexão e <button type="button" class="botao-link" id="tentar-listas">tenta de novo</button>.</div>'
+      : publicas.length
+        ? '<div class="listas-grade">' + publicas.map(cartaoListaHTML).join("") + "</div>"
+        : '<div class="vazio-comunidade"><strong>Nenhuma lista pública ainda.</strong>' +
+          (sessao
+            ? "A primeira pode ser a sua: cria aqui em cima e deixa pública."
+            : "Quando um leitor abrir a primeira, ela aparece aqui.") +
+          "</div>") +
+    "</section>";
+  const tentar = $("#tentar-listas");
+  if (tentar) tentar.addEventListener("click", desenharListas);
+  const form = $("#form-nova-lista");
+  if (form) form.addEventListener("submit", async e => {
+    e.preventDefault();
+    const f = new FormData(form);
+    const titulo = String(f.get("titulo") || "").trim();
+    const aviso = $("#aviso-nova-lista");
+    const botao = $("#criar-lista");
+    if (!titulo) {
+      aviso.className = "aviso-comunidade erro";
+      aviso.textContent = "Dá um título pra lista antes de criar.";
+      return;
+    }
+    botao.disabled = true; botao.textContent = "Criando…";
+    try {
+      const criada = (await escreverBanco("listas", "POST", {
+        user_id: sessao.user.id,
+        titulo,
+        descricao: String(f.get("descricao") || "").trim() || null,
+        publica: f.get("publica") === "sim",
+        autor_nome: await nomeAutorAtual(),
+      }))[0];
+      location.hash = "#/lista/" + criada.id;
+    } catch {
+      aviso.className = "aviso-comunidade erro";
+      aviso.textContent = "Não consegui criar a lista agora. Confere a conexão e tenta de novo; o que você escreveu continua aqui.";
+      botao.disabled = false; botao.textContent = "Criar lista";
+    }
+  });
+}
+
+/* ---------- página de uma lista ---------- */
+let listaAberta = null;
+let idListaAtual = "";
+async function desenharPaginaLista(id) {
+  const caixa = $("#conteudo-lista");
+  if (!caixa) return;
+  idListaAtual = id || "";
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(idListaAtual)) {
+    caixa.innerHTML = '<div class="aviso"><p class="grande">Essa lista não está aqui.</p>' +
+      '<p>O endereço parece incompleto. <a href="#/listas">Volta pras listas</a> e escolhe outra.</p></div>';
+    return;
+  }
+  caixa.innerHTML = '<p class="aviso-comunidade">Abrindo a lista…</p>';
+  try {
+    const caminho = "listas?select=id,user_id,titulo,descricao,publica,autor_nome,criado_em&id=eq." + idListaAtual;
+    const listas = sessao ? await lerAutenticado(caminho) : await lerPublico(caminho);
+    if (rotaAtual !== "lista" || idListaAtual !== id) return;
+    if (!listas.length) {
+      listaAberta = null;
+      caixa.innerHTML = '<div class="aviso"><p class="grande">Essa lista não está aqui.</p>' +
+        "<p>Ela pode ser privada de outra pessoa ou ter sido excluída pelo dono. " +
+        '<a href="#/listas">Volta pras listas</a> pra ver as que estão abertas.</p></div>';
+      return;
+    }
+    const caminhoItens = "lista_livros?select=slug,ordem&lista_id=eq." +
+      idListaAtual + "&order=ordem.asc,adicionado_em.asc";
+    const itens = sessao ? await lerAutenticado(caminhoItens)
+      : await lerPublico(caminhoItens);
+    if (rotaAtual !== "lista" || idListaAtual !== id) return;
+    listaAberta = { dados: listas[0], itens };
+    desenharListaDoEstado();
+  } catch {
+    if (rotaAtual !== "lista") return;
+    caixa.innerHTML = '<div class="aviso"><p class="grande">Não consegui abrir essa lista agora.</p>' +
+      '<p>Confere a conexão e <button type="button" class="botao-link" id="tentar-lista">tenta de novo</button>.</p></div>';
+    const tentar = $("#tentar-lista");
+    if (tentar) tentar.addEventListener("click", () => desenharPaginaLista(id));
+  }
+}
+function desenharListaDoEstado() {
+  const caixa = $("#conteudo-lista");
+  if (!caixa || !listaAberta) return;
+  const lista = listaAberta.dados;
+  const dono = !!(sessao && sessao.user.id === lista.user_id);
+  document.title = lista.titulo + " · Lista na UnLibrary";
+  caixa.innerHTML =
+    '<p class="migalha"><a href="#/listas">Listas</a> · ' +
+    (lista.publica ? "lista pública" : "lista privada") + "</p>" +
+    '<div class="lista-cabeca">' +
+    "<h1>" + escapar(lista.titulo) + "</h1>" +
+    (lista.descricao ? '<p class="descricao">' + escapar(lista.descricao) + "</p>" : "") +
+    '<div class="lista-meta"><span id="lista-conta-livros"></span>' +
+    "<span>por " + escapar(lista.autor_nome || "leitor da UnLibrary") + "</span>" +
+    (lista.criado_em ? "<span>criada em " + dataCurta(lista.criado_em) + "</span>" : "") +
+    '<span class="selo-visibilidade ' + (lista.publica ? "publica" : "") + '">' +
+    (lista.publica ? "Pública" : "Privada") + "</span></div>" +
+    '<div class="lista-acoes">' +
+    (lista.publica
+      ? '<button type="button" class="botao-principal" id="compartilhar-lista">Copiar link da lista</button>'
+      : '<span class="aviso-comunidade" style="margin:0">Lista privada: só você vê esta página.</span>') +
+    (dono
+      ? '<button type="button" class="botao-secundario" id="editar-lista" aria-expanded="false">Editar lista</button>' +
+        '<button type="button" class="botao-perigo" id="excluir-lista">Excluir lista</button>'
+      : '<a class="botao-secundario" href="#/listas">Montar a minha lista</a>') +
+    "</div>" +
+    '<p class="aviso-comunidade" id="aviso-lista" role="status" aria-live="polite"></p>' +
+    (dono
+      ? '<form class="cartao-form" id="form-editar-lista" hidden style="margin-top:26px">' +
+        "<h2>Editar a lista</h2>" +
+        '<label class="campo-comunidade"><span>Título</span>' +
+        '<input name="titulo" required maxlength="120" value="' + escapar(lista.titulo) + '"></label>' +
+        '<label class="campo-comunidade"><span>Descrição <span class="dica">(opcional)</span></span>' +
+        '<textarea name="descricao" maxlength="600">' + escapar(lista.descricao || "") + "</textarea></label>" +
+        '<div class="visibilidade" role="radiogroup" aria-label="Quem pode ver a lista">' +
+        '<label><input type="radio" name="publica" value="sim"' + (lista.publica ? " checked" : "") + ">" +
+        '<span class="opcao"><strong>Pública</strong><span>Aparece nas listas e qualquer pessoa com o link abre.</span></span></label>' +
+        '<label><input type="radio" name="publica" value="nao"' + (!lista.publica ? " checked" : "") + ">" +
+        '<span class="opcao"><strong>Privada</strong><span>Só você vê, na sua conta.</span></span></label></div>' +
+        '<button class="botao-principal" type="submit" id="salvar-lista">Salvar mudanças</button>' +
+        '<p class="aviso-comunidade" id="aviso-editar-lista" role="status" aria-live="polite"></p></form>'
+      : "") +
+    "</div>" +
+    '<section class="comunidade-secao"><h2>Livros da lista</h2>' +
+    '<div id="grade-lista"></div></section>' +
+    (dono
+      ? '<section class="comunidade-secao busca-adicionar"><h2>Adicionar livros</h2>' +
+        '<p class="intro">Procura pelo título ou pelo autor e toca em Adicionar. ' +
+        "Também dá pra adicionar direto da página de cada livro.</p>" +
+        '<label class="campo-comunidade"><span>Buscar no acervo</span>' +
+        '<input id="busca-adicionar" type="search" autocomplete="off" ' +
+        'placeholder="Dom Casmurro, Machado, Os Maias…"></label>' +
+        '<div class="resultados-adicionar" id="resultados-adicionar"></div>' +
+        '<p class="aviso-comunidade" id="aviso-adicionar" role="status" aria-live="polite"></p></section>'
+      : "");
+  desenharLivrosDaLista();
+  const compartilhar = $("#compartilhar-lista");
+  if (compartilhar) compartilhar.addEventListener("click", async () => {
+    const aviso = $("#aviso-lista");
+    const url = location.origin + location.pathname + "#/lista/" + lista.id;
+    try {
+      await navigator.clipboard.writeText(url);
+      aviso.className = "aviso-comunidade ok";
+      aviso.textContent = "Link copiado. É só colar onde você quiser compartilhar.";
+    } catch {
+      aviso.className = "aviso-comunidade";
+      aviso.innerHTML = "Copia o link daqui: <strong>" + escapar(url) + "</strong>";
+    }
+  });
+  if (!dono) return;
+  const formEditar = $("#form-editar-lista");
+  $("#editar-lista").addEventListener("click", e => {
+    formEditar.hidden = !formEditar.hidden;
+    e.currentTarget.setAttribute("aria-expanded", String(!formEditar.hidden));
+    if (!formEditar.hidden) formEditar.querySelector('[name="titulo"]').focus();
+  });
+  formEditar.addEventListener("submit", async e => {
+    e.preventDefault();
+    const f = new FormData(formEditar);
+    const titulo = String(f.get("titulo") || "").trim();
+    const aviso = $("#aviso-editar-lista");
+    const botao = $("#salvar-lista");
+    if (!titulo) {
+      aviso.className = "aviso-comunidade erro";
+      aviso.textContent = "A lista precisa de um título.";
+      return;
+    }
+    botao.disabled = true; botao.textContent = "Salvando…";
+    try {
+      const atualizada = (await escreverBanco("listas?id=eq." + lista.id, "PATCH", {
+        titulo,
+        descricao: String(f.get("descricao") || "").trim() || null,
+        publica: f.get("publica") === "sim",
+        autor_nome: (await nomeAutorAtual()) || lista.autor_nome,
+        atualizado_em: new Date().toISOString(),
+      }))[0];
+      listaAberta.dados = atualizada;
+      desenharListaDoEstado();
+      const avisoNovo = $("#aviso-lista");
+      if (avisoNovo) {
+        avisoNovo.className = "aviso-comunidade ok";
+        avisoNovo.textContent = "Lista atualizada.";
+      }
+    } catch {
+      aviso.className = "aviso-comunidade erro";
+      aviso.textContent = "Não consegui salvar agora. Confere a conexão e tenta de novo.";
+      botao.disabled = false; botao.textContent = "Salvar mudanças";
+    }
+  });
+  $("#excluir-lista").addEventListener("click", async e => {
+    if (!confirm("Excluir a lista “" + lista.titulo + "”? Os livros continuam no acervo, só a lista some.")) return;
+    e.currentTarget.disabled = true;
+    try {
+      await escreverBanco("listas?id=eq." + lista.id, "DELETE", null, "return=minimal");
+      listaAberta = null;
+      location.hash = "#/listas";
+    } catch {
+      const aviso = $("#aviso-lista");
+      aviso.className = "aviso-comunidade erro";
+      aviso.textContent = "Não consegui excluir agora. Confere a conexão e tenta de novo.";
+      e.currentTarget.disabled = false;
+    }
+  });
+  const busca = $("#busca-adicionar");
+  let relogioBuscaLista = null;
+  busca.addEventListener("input", () => {
+    clearTimeout(relogioBuscaLista);
+    relogioBuscaLista = setTimeout(atualizarResultadosAdicionar, 140);
+  });
+  atualizarResultadosAdicionar();
+}
+function desenharLivrosDaLista() {
+  const grade = $("#grade-lista");
+  if (!grade || !listaAberta) return;
+  const lista = listaAberta.dados;
+  const dono = !!(sessao && sessao.user.id === lista.user_id);
+  const conta = $("#lista-conta-livros");
+  if (conta) conta.textContent = listaAberta.itens.length +
+    (listaAberta.itens.length === 1 ? " livro" : " livros");
+  if (!listaAberta.itens.length) {
+    grade.innerHTML = '<div class="vazio-comunidade"><strong>Nenhum livro nesta lista ainda.</strong>' +
+      (dono
+        ? "Procura um título aqui embaixo e adiciona o primeiro."
+        : "Quando o dono adicionar, os livros aparecem aqui.") + "</div>";
+    return;
+  }
+  grade.innerHTML = '<div class="grade">' + listaAberta.itens.map(item => {
+    const livro = livroComunidadePorSlug(item.slug);
+    const cartao = livro
+      ? livroHTML(livro)
+      : '<div class="livro-fora">Um livro desta lista saiu do acervo atual (' +
+        escapar(item.slug) + ").</div>";
+    return '<div class="item-lista">' + cartao +
+      (dono ? '<button type="button" class="remover-livro" data-remover="' +
+        escapar(item.slug) + '">Tirar</button>' : "") + "</div>";
+  }).join("") + "</div>";
+  grade.querySelectorAll("[data-remover]").forEach(botao =>
+    botao.addEventListener("click", async () => {
+      botao.disabled = true; botao.textContent = "Tirando…";
+      try {
+        await escreverBanco("lista_livros?lista_id=eq." + lista.id +
+          "&slug=eq." + encodeURIComponent(botao.dataset.remover),
+          "DELETE", null, "return=minimal");
+        listaAberta.itens = listaAberta.itens
+          .filter(i => i.slug !== botao.dataset.remover);
+        desenharLivrosDaLista();
+        atualizarResultadosAdicionar();
+      } catch {
+        botao.disabled = false; botao.textContent = "Tirar";
+        const aviso = $("#aviso-lista");
+        if (aviso) {
+          aviso.className = "aviso-comunidade erro";
+          aviso.textContent = "Não consegui tirar o livro agora. Tenta de novo daqui a pouco.";
+        }
+      }
+    }));
+}
+function atualizarResultadosAdicionar() {
+  const caixa = $("#resultados-adicionar");
+  const busca = $("#busca-adicionar");
+  if (!caixa || !busca || !listaAberta) return;
+  const termo = semAcento(busca.value.trim());
+  if (!termo) {
+    caixa.innerHTML = '<p class="aviso-comunidade">Começa a escrever um título ou autor que os livros aparecem aqui.</p>';
+    return;
+  }
+  const palavras = termo.split(/\s+/).filter(Boolean);
+  const achados = CATALOGO.filter(l => {
+    const texto = semAcento(l.titulo + " " + l.autor);
+    return palavras.every(p => texto.includes(p));
+  }).slice(0, 8);
+  if (!achados.length) {
+    caixa.innerHTML = '<p class="aviso-comunidade">Nada com esse nome no acervo. ' +
+      'Se o livro falta mesmo, <a href="#/pedidos">pede ele aqui</a>.</p>';
+    return;
+  }
+  const dentro = new Set(listaAberta.itens.map(i => i.slug));
+  caixa.innerHTML = achados.map(l =>
+    '<div class="resultado-adicionar">' + capaImg(l, ' loading="lazy"') +
+    '<span class="info"><strong>' + escapar(l.titulo) + "</strong><span>" +
+    escapar(l.autor) + (l.ano ? " · " + l.ano : "") + "</span></span>" +
+    (dentro.has(l.slug)
+      ? '<button type="button" disabled>Já está ✓</button>'
+      : '<button type="button" data-adicionar="' + escapar(l.slug) + '">Adicionar</button>') +
+    "</div>").join("");
+  caixa.querySelectorAll("[data-adicionar]").forEach(botao =>
+    botao.addEventListener("click", async () => {
+      botao.disabled = true; botao.textContent = "Adicionando…";
+      try {
+        const ordem = listaAberta.itens.reduce((m, i) => Math.max(m, i.ordem || 0), 0) + 1;
+        await escreverBanco("lista_livros", "POST",
+          { lista_id: listaAberta.dados.id, slug: botao.dataset.adicionar, ordem },
+          "return=minimal");
+        listaAberta.itens.push({ slug: botao.dataset.adicionar, ordem });
+        desenharLivrosDaLista();
+        atualizarResultadosAdicionar();
+      } catch {
+        botao.disabled = false; botao.textContent = "Adicionar";
+        const aviso = $("#aviso-adicionar");
+        if (aviso) {
+          aviso.className = "aviso-comunidade erro";
+          aviso.textContent = "Não consegui adicionar agora. Confere a conexão e tenta de novo.";
+        }
+      }
+    }));
+}
+
+/* ---------- folha "adicionar a uma lista" (livro e estante) ---------- */
+function fecharFolhaListas() {
+  const fundo = $("#folha-listas-fundo");
+  if (fundo) fundo.remove();
+  document.body.style.overflow = "";
+}
+async function abrirFolhaListas(slug) {
+  fecharFolhaListas();
+  const livro = livroComunidadePorSlug(slug);
+  const fundo = document.createElement("div");
+  fundo.className = "folha-fundo";
+  fundo.id = "folha-listas-fundo";
+  fundo.innerHTML =
+    '<div class="folha" role="dialog" aria-modal="true" aria-labelledby="folha-titulo">' +
+    '<div class="folha-cabeca"><h2 id="folha-titulo">Guardar em qual lista?</h2>' +
+    '<button type="button" class="folha-fechar" id="folha-fechar" aria-label="Fechar">×</button></div>' +
+    '<p class="sub">' + (livro ? "<strong>" + escapar(livro.titulo) + "</strong>, de " +
+      escapar(livro.autor) + "." : "Este livro.") + "</p>" +
+    '<div id="folha-corpo"></div></div>';
+  document.body.appendChild(fundo);
+  document.body.style.overflow = "hidden";
+  const corpo = fundo.querySelector("#folha-corpo");
+  fundo.querySelector("#folha-fechar").addEventListener("click", fecharFolhaListas);
+  fundo.addEventListener("click", e => { if (e.target === fundo) fecharFolhaListas(); });
+  fundo.addEventListener("keydown", e => {
+    if (e.key === "Escape") fecharFolhaListas();
+  });
+  fundo.querySelector("#folha-fechar").focus();
+  if (!sessao) {
+    corpo.innerHTML =
+      "<p class=\"sub\">Listas moram na sua conta, pra você abrir de qualquer aparelho. " +
+      "Entra ou cria a conta que a gente guarda o livro na lista que você escolher.</p>" +
+      '<div class="convite-acoes"><a class="botao-principal" href="#/entrar">Entrar</a>' +
+      '<a class="botao-secundario" href="#/criar-conta">Criar conta</a></div>';
+    return;
+  }
+  corpo.innerHTML = '<p class="aviso-comunidade">Carregando suas listas…</p>';
+  let minhas = [], dentro = new Set();
+  try {
+    const [listas, itens] = await Promise.all([
+      lerAutenticado("listas?select=id,titulo,publica&user_id=eq." +
+        sessao.user.id + "&order=criado_em.desc&limit=100"),
+      lerAutenticado("lista_livros?select=lista_id&slug=eq." + encodeURIComponent(slug)),
+    ]);
+    minhas = listas;
+    dentro = new Set(itens.map(i => i.lista_id));
+  } catch {
+    corpo.innerHTML = '<p class="aviso-comunidade erro">Não consegui carregar suas listas agora. ' +
+      'Fecha aqui e tenta de novo daqui a pouco.</p>';
+    return;
+  }
+  if (!document.body.contains(fundo)) return;
+  corpo.innerHTML =
+    (minhas.length
+      ? '<div class="opcoes-lista">' + minhas.map(l =>
+          '<button type="button" class="opcao-lista' + (dentro.has(l.id) ? " dentro" : "") +
+          '" data-lista="' + escapar(l.id) + '" aria-pressed="' + dentro.has(l.id) + '">' +
+          '<span class="nome-lista">' + escapar(l.titulo) + "</span>" +
+          '<span class="selo-visibilidade ' + (l.publica ? "publica" : "") + '">' +
+          (l.publica ? "Pública" : "Privada") + "</span>" +
+          '<span class="estado">' + (dentro.has(l.id) ? "Nesta lista ✓" : "Adicionar") +
+          "</span></button>").join("") + "</div>"
+      : '<p class="sub">Você ainda não tem lista. Cria a primeira aqui embaixo ' +
+        "que o livro já entra nela.</p>") +
+    '<div class="criar-rapida"><h3>Criar uma lista nova</h3>' +
+    '<div class="criar-linha"><input type="text" id="folha-nova-lista" maxlength="120" ' +
+    'placeholder="Nome da lista" aria-label="Nome da lista nova">' +
+    '<button type="button" id="folha-criar">Criar e adicionar</button></div>' +
+    '<label class="caixa-privada"><input type="checkbox" id="folha-privada"> ' +
+    "Lista privada (sem marcar, ela nasce pública e dá pra mudar depois)</label>" +
+    '<p class="aviso-comunidade" id="folha-aviso" role="status" aria-live="polite"></p></div>';
+  const aviso = corpo.querySelector("#folha-aviso");
+  async function alternarNaLista(listaId, botao) {
+    const estava = dentro.has(listaId);
+    botao.disabled = true;
+    try {
+      if (estava) {
+        await escreverBanco("lista_livros?lista_id=eq." + listaId +
+          "&slug=eq." + encodeURIComponent(slug), "DELETE", null, "return=minimal");
+        dentro.delete(listaId);
+      } else {
+        const ultimo = await lerAutenticado("lista_livros?select=ordem&lista_id=eq." +
+          listaId + "&order=ordem.desc&limit=1").catch(() => []);
+        const ordem = ((ultimo[0] && ultimo[0].ordem) || 0) + 1;
+        await escreverBanco("lista_livros", "POST",
+          { lista_id: listaId, slug, ordem }, "return=minimal");
+        dentro.add(listaId);
+      }
+      const agora = dentro.has(listaId);
+      botao.classList.toggle("dentro", agora);
+      botao.setAttribute("aria-pressed", String(agora));
+      botao.querySelector(".estado").textContent = agora ? "Nesta lista ✓" : "Adicionar";
+      aviso.className = "aviso-comunidade ok";
+      aviso.textContent = agora
+        ? "Guardado. Toca de novo no nome da lista se quiser tirar."
+        : "Tirado da lista.";
+      if (rotaAtual === "lista" && listaAberta && listaAberta.dados.id === listaId)
+        desenharPaginaLista(listaId);
+    } catch {
+      aviso.className = "aviso-comunidade erro";
+      aviso.textContent = "Não consegui salvar agora. Confere a conexão e tenta de novo.";
+    } finally { botao.disabled = false; }
+  }
+  corpo.querySelectorAll("[data-lista]").forEach(botao =>
+    botao.addEventListener("click", () => alternarNaLista(botao.dataset.lista, botao)));
+  const criar = corpo.querySelector("#folha-criar");
+  criar.addEventListener("click", async () => {
+    const campo = corpo.querySelector("#folha-nova-lista");
+    const titulo = campo.value.trim();
+    if (!titulo) {
+      aviso.className = "aviso-comunidade erro";
+      aviso.textContent = "Dá um nome pra lista antes de criar.";
+      campo.focus();
+      return;
+    }
+    criar.disabled = true; criar.textContent = "Criando…";
+    try {
+      const criada = (await escreverBanco("listas", "POST", {
+        user_id: sessao.user.id,
+        titulo,
+        descricao: null,
+        publica: !corpo.querySelector("#folha-privada").checked,
+        autor_nome: await nomeAutorAtual(),
+      }))[0];
+      await escreverBanco("lista_livros", "POST",
+        { lista_id: criada.id, slug, ordem: 1 }, "return=minimal");
+      fecharFolhaListas();
+      location.hash = "#/lista/" + criada.id;
+    } catch {
+      aviso.className = "aviso-comunidade erro";
+      aviso.textContent = "Não consegui criar a lista agora. Confere a conexão e tenta de novo.";
+      criar.disabled = false; criar.textContent = "Criar e adicionar";
+    }
+  });
+}
+function injetarBotaoListaLivro(slug) {
+  const guardar = $("#guardar");
+  if (!guardar || $("#adicionar-lista")) return;
+  const linha = document.createElement("div");
+  linha.className = "livro-guardar-linha";
+  guardar.parentNode.insertBefore(linha, guardar);
+  linha.appendChild(guardar);
+  const botao = document.createElement("button");
+  botao.type = "button";
+  botao.id = "adicionar-lista";
+  botao.className = "adicionar-lista-btn";
+  botao.innerHTML =
+    '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/>' +
+    '<path d="M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg><span>Adicionar a uma lista</span>';
+  botao.addEventListener("click", () => abrirFolhaListas(slug));
+  linha.appendChild(botao);
+}
+function injetarBotoesListaEstante() {
+  document.querySelectorAll("[data-tirar]").forEach(tirar => {
+    if (tirar.parentNode.querySelector("[data-add-lista]")) return;
+    const botao = document.createElement("button");
+    botao.type = "button";
+    botao.className = "lista-acao";
+    botao.dataset.addLista = tirar.dataset.tirar;
+    botao.textContent = "+ Lista";
+    botao.setAttribute("aria-label", "Adicionar a uma lista");
+    botao.addEventListener("click", () => abrirFolhaListas(tirar.dataset.tirar));
+    tirar.parentNode.appendChild(botao);
+  });
+}
+async function injetarResumoListasEstante() {
+  const caixa = $("#conteudo-estante");
+  if (!caixa || $("#estante-listas")) return;
+  const secao = document.createElement("section");
+  secao.className = "estante-listas";
+  secao.id = "estante-listas";
+  secao.innerHTML = "<h2>Suas listas</h2>" +
+    '<p>Além da estante, você pode juntar livros em listas: públicas pra ' +
+    "compartilhar o link, ou privadas, só pra você. Use o “+ Lista” em " +
+    "cada livro aqui da estante.</p>" +
+    '<div class="atalhos" id="atalhos-listas-estante"></div>';
+  caixa.appendChild(secao);
+  const atalhos = secao.querySelector("#atalhos-listas-estante");
+  if (!sessao) {
+    atalhos.innerHTML = '<a class="atalho nova" href="#/entrar">Entrar pra criar listas</a>' +
+      '<a class="atalho" href="#/listas">Ver listas públicas</a>' +
+      '<a class="atalho" href="#/pedidos">Pedir um livro que falta</a>';
+    return;
+  }
+  atalhos.innerHTML = '<a class="atalho nova" href="#/listas">+ Nova lista</a>';
+  try {
+    const minhas = await lerAutenticado(
+      "listas?select=id,titulo,publica&user_id=eq." + sessao.user.id +
+      "&order=criado_em.desc&limit=12");
+    if (!document.body.contains(secao)) return;
+    atalhos.innerHTML = minhas.map(l =>
+      '<a class="atalho" href="#/lista/' + escapar(l.id) + '">' + escapar(l.titulo) +
+      (l.publica ? "" : " · privada") + "</a>").join("") +
+      '<a class="atalho nova" href="#/listas">+ Nova lista</a>' +
+      '<a class="atalho" href="#/pedidos">Pedir um livro que falta</a>';
+  } catch {}
+}
+
+/* ---------- pedidos de livro + votação ---------- */
+let pedidosCache = [];
+let meusVotos = new Set();
+async function carregarPedidos() {
+  const [pedidos, votos] = await Promise.all([
+    lerPublico("pedidos_livro?select=id,user_id,titulo,autor,titulo_norm,criado_em" +
+      "&order=criado_em.asc&limit=300"),
+    lerPublico("votos_pedidos?select=pedido_id,user_id&limit=10000"),
+  ]);
+  const contagem = new Map();
+  meusVotos = new Set();
+  for (const v of votos) {
+    contagem.set(v.pedido_id, (contagem.get(v.pedido_id) || 0) + 1);
+    if (sessao && v.user_id === sessao.user.id) meusVotos.add(v.pedido_id);
+  }
+  pedidosCache = pedidos.map(p => ({ ...p, votos: contagem.get(p.id) || 0 }))
+    .sort((a, b) => b.votos - a.votos ||
+      String(a.criado_em).localeCompare(String(b.criado_em)));
+}
+function desenharRankingPedidos(destaqueId) {
+  const caixa = $("#ranking-pedidos");
+  if (!caixa) return;
+  if (!pedidosCache.length) {
+    caixa.innerHTML = '<div class="vazio-comunidade"><strong>Nenhum pedido ainda.</strong>' +
+      (sessao
+        ? "O primeiro pode ser o seu: pede aqui do lado o clássico que você não achou."
+        : "Quando um leitor pedir o primeiro livro, ele aparece aqui pra receber votos.") +
+      "</div>";
+    return;
+  }
+  caixa.innerHTML = '<div class="ranking-pedidos">' + pedidosCache.map((p, i) => {
+    const votado = meusVotos.has(p.id);
+    const meu = !!(sessao && p.user_id === sessao.user.id);
+    return '<article class="pedido-linha' + (p.id === destaqueId ? " destaque" : "") +
+      '" data-pedido="' + escapar(p.id) + '">' +
+      '<span class="pedido-posicao" aria-label="Posição ' + (i + 1) + '">' + (i + 1) + "</span>" +
+      '<div class="pedido-info"><h3>' + escapar(p.titulo) + "</h3>" +
+      '<span class="autor">' + (p.autor ? "de " + escapar(p.autor) : "autor não informado") + "</span>" +
+      '<span class="meta">' + p.votos + (p.votos === 1 ? " voto" : " votos") +
+      " · pedido em " + dataCurta(p.criado_em) + "</span>" +
+      (meu ? '<button type="button" class="excluir-pedido" data-excluir-pedido="' +
+        escapar(p.id) + '">Excluir meu pedido</button>' : "") +
+      "</div>" +
+      '<button type="button" class="botao-voto' + (votado ? " votado" : "") +
+      '" data-votar="' + escapar(p.id) + '" aria-pressed="' + votado + '"' +
+      ' aria-label="' + (votado ? "Retirar seu voto de " : "Votar em ") +
+      escapar(p.titulo) + '">' +
+      '<span class="conta-votos">' + p.votos + "</span>" +
+      '<span class="rotulo-voto">' + (votado ? "Seu voto ✓" : "Votar") + "</span></button>" +
+      "</article>";
+  }).join("") + "</div>" +
+  '<p class="ranking-nota">Um voto por pessoa em cada pedido. Tocou de novo, o voto sai. ' +
+  "O ranking é só a contagem real dos votos, sem número inventado.</p>";
+  caixa.querySelectorAll("[data-votar]").forEach(botao =>
+    botao.addEventListener("click", () => alternarVoto(botao.dataset.votar, botao)));
+  caixa.querySelectorAll("[data-excluir-pedido]").forEach(botao =>
+    botao.addEventListener("click", async () => {
+      const pedido = pedidosCache.find(p => p.id === botao.dataset.excluirPedido);
+      if (!confirm("Excluir o pedido “" + (pedido ? pedido.titulo : "") +
+        "”? Os votos dele somem junto.")) return;
+      botao.disabled = true;
+      try {
+        await escreverBanco("pedidos_livro?id=eq." + botao.dataset.excluirPedido,
+          "DELETE", null, "return=minimal");
+        await carregarPedidos();
+        desenharRankingPedidos();
+      } catch {
+        botao.disabled = false;
+        const aviso = $("#aviso-pedidos");
+        if (aviso) {
+          aviso.className = "aviso-comunidade erro";
+          aviso.textContent = "Não consegui excluir agora. Tenta de novo daqui a pouco.";
+        }
+      }
+    }));
+}
+async function alternarVoto(pedidoId, botao) {
+  if (!sessao) { location.hash = "#/entrar"; return; }
+  const votado = meusVotos.has(pedidoId);
+  botao.disabled = true;
+  try {
+    if (votado) {
+      await escreverBanco("votos_pedidos?pedido_id=eq." + pedidoId +
+        "&user_id=eq." + sessao.user.id, "DELETE", null, "return=minimal");
+    } else {
+      await escreverBanco("votos_pedidos", "POST",
+        { pedido_id: pedidoId, user_id: sessao.user.id },
+        "resolution=ignore-duplicates,return=minimal");
+    }
+    await carregarPedidos();
+    desenharRankingPedidos(pedidoId);
+  } catch {
+    botao.disabled = false;
+    const aviso = $("#aviso-pedidos");
+    if (aviso) {
+      aviso.className = "aviso-comunidade erro";
+      aviso.textContent = "Não consegui registrar o voto agora. Confere a conexão e tenta de novo.";
+    }
+  }
+}
+async function desenharPedidos() {
+  const caixa = $("#conteudo-pedidos");
+  if (!caixa) return;
+  caixa.innerHTML =
+    '<div class="cabeca-pagina"><p class="sobrelinha">Comunidade</p>' +
+    "<h1>Falta um livro? <em>Pede aqui</em>.</h1>" +
+    "<p>Conta qual clássico você procurou e não achou. Os pedidos viram " +
+    "candidatos e quem lê aqui vota nos próximos que quer ver no acervo.</p></div>" +
+    '<div class="pedidos-grade">' +
+    (sessao
+      ? '<form class="cartao-form" id="form-pedido"><h2>Pedir um livro</h2>' +
+        '<p class="sub">Pedir não garante que ele entra: depende de os direitos ' +
+        "permitirem e de existir o texto integral pra editar. O que a gente " +
+        "promete é olhar os mais votados primeiro.</p>" +
+        '<label class="campo-comunidade"><span>Título do livro</span>' +
+        '<input name="titulo" required maxlength="160" placeholder="O título do clássico que você procurou"></label>' +
+        '<label class="campo-comunidade"><span>Autor <span class="dica">(se você souber)</span></span>' +
+        '<input name="autor" maxlength="120" placeholder="Quem escreveu"></label>' +
+        '<button class="botao-principal" type="submit" id="enviar-pedido">Pedir esse livro</button>' +
+        '<p class="aviso-comunidade" id="aviso-pedido-form" role="status" aria-live="polite"></p></form>'
+      : '<div class="cartao-form"><h2>Pedir um livro</h2>' +
+        '<p class="sub">Pra pedir e votar, precisa estar logado: é o que mantém ' +
+        "um voto por pessoa e o ranking honesto.</p>" +
+        '<div class="convite-acoes" style="display:flex;gap:12px;flex-wrap:wrap">' +
+        '<a class="botao-principal" href="#/entrar">Entrar</a>' +
+        '<a class="botao-secundario" href="#/criar-conta">Criar conta</a></div></div>') +
+    '<section><h2 style="font-size:clamp(28px,3.4vw,38px);margin:0 0 8px">Os mais pedidos</h2>' +
+    '<p class="aviso-comunidade" id="aviso-pedidos" role="status" aria-live="polite"></p>' +
+    '<div id="ranking-pedidos"><p class="aviso-comunidade">Carregando os pedidos…</p></div></section>' +
+    "</div>";
+  try {
+    await carregarPedidos();
+    if (rotaAtual === "pedidos") desenharRankingPedidos();
+  } catch {
+    const ranking = $("#ranking-pedidos");
+    if (ranking && rotaAtual === "pedidos") {
+      ranking.innerHTML = '<div class="vazio-comunidade"><strong>Não consegui carregar os pedidos agora.</strong>' +
+        'Confere a conexão e <button type="button" class="botao-link" id="tentar-pedidos">tenta de novo</button>.</div>';
+      const tentar = $("#tentar-pedidos");
+      if (tentar) tentar.addEventListener("click", desenharPedidos);
+    }
+  }
+  const form = $("#form-pedido");
+  if (!form) return;
+  form.addEventListener("submit", async e => {
+    e.preventDefault();
+    const f = new FormData(form);
+    const titulo = String(f.get("titulo") || "").trim();
+    const autor = String(f.get("autor") || "").trim();
+    const aviso = $("#aviso-pedido-form");
+    const botao = $("#enviar-pedido");
+    if (!titulo) {
+      aviso.className = "aviso-comunidade erro";
+      aviso.textContent = "Escreve o título do livro que você quer pedir.";
+      return;
+    }
+    const norm = normalizarTituloPedido(titulo);
+    const jaNoAcervo = CATALOGO.find(l => normalizarTituloPedido(l.titulo) === norm);
+    if (jaNoAcervo) {
+      aviso.className = "aviso-comunidade ok";
+      aviso.innerHTML = "Boa notícia: <strong>" + escapar(jaNoAcervo.titulo) +
+        '</strong> já está no acervo. <a href="#/livro/' + escapar(jaNoAcervo.slug) +
+        '">Abrir o livro ›</a>';
+      return;
+    }
+    botao.disabled = true; botao.textContent = "Pedindo…";
+    try {
+      let existente = pedidosCache.find(p => p.titulo_norm === norm);
+      if (!existente) {
+        try {
+          existente = (await escreverBanco("pedidos_livro", "POST", {
+            user_id: sessao.user.id,
+            titulo,
+            autor: autor || null,
+            titulo_norm: norm,
+          }))[0];
+        } catch (erro) {
+          if (erro.status !== 409 && erro.codigo !== "23505") throw erro;
+          existente = (await lerPublico(
+            "pedidos_livro?select=id,user_id,titulo,autor,titulo_norm,criado_em" +
+            "&titulo_norm=eq." + encodeURIComponent(norm)))[0];
+          if (!existente) throw erro;
+          existente._jaExistia = true;
+        }
+      } else {
+        existente._jaExistia = true;
+      }
+      await escreverBanco("votos_pedidos", "POST",
+        { pedido_id: existente.id, user_id: sessao.user.id },
+        "resolution=ignore-duplicates,return=minimal");
+      await carregarPedidos();
+      desenharRankingPedidos(existente.id);
+      aviso.className = "aviso-comunidade ok";
+      aviso.textContent = existente._jaExistia
+        ? "Esse livro já estava pedido, então somei seu voto no pedido que já existia. Ele está destacado no ranking."
+        : "Pedido feito e seu voto já entrou. Agora é torcer e chamar quem também quer esse livro pra votar.";
+      form.reset();
+      const linha = document.querySelector('[data-pedido="' + existente.id + '"]');
+      if (linha) linha.scrollIntoView({ block: "center", behavior: "smooth" });
+    } catch {
+      aviso.className = "aviso-comunidade erro";
+      aviso.textContent = "Não consegui registrar o pedido agora. Confere a conexão e tenta de novo; o que você escreveu continua aqui.";
+    } finally {
+      botao.disabled = false; botao.textContent = "Pedir esse livro";
+    }
+  });
+}
+
+/* ---------- novidades na página da conta ---------- */
+async function injetarNovidadesConta() {
+  if (!sessao) return;
+  const detalhes = document.querySelector(".conta-detalhes");
+  if (!detalhes || $("#bloco-novidades")) return;
+  const bloco = document.createElement("div");
+  bloco.className = "conta-bloco novidades-bloco";
+  bloco.id = "bloco-novidades";
+  bloco.innerHTML =
+    "<h2>Livros novos</h2>" +
+    '<div class="linha-novidades"><div class="texto-novidades">' +
+    "<p><strong>Na página do site, o aviso já funciona:</strong> quando o acervo " +
+    "cresce, aparece uma faixa discreta no topo contando quantos livros " +
+    "entraram, com atalho pra ver os novos primeiro.</p>" +
+    "<p><strong>Por email, ainda não:</strong> hoje não sai nenhum email automático " +
+    "quando um livro entra. Se você ligar aqui, sua preferência fica salva e, " +
+    "quando o envio existir, só recebe quem pediu. Nada de spam: dá pra " +
+    "desligar neste mesmo lugar quando quiser.</p></div>" +
+    '<label class="interruptor"><input type="checkbox" id="quer-novidades" ' +
+    'role="switch" aria-label="Quero receber aviso de livros novos por email quando o envio existir">' +
+    '<span class="trilho" aria-hidden="true"></span></label></div>' +
+    '<div class="novidades-acoes">' +
+    '<button type="button" class="botao-secundario" id="ver-chegaram">Ver o que chegou por último</button>' +
+    '<span class="aviso-comunidade" id="aviso-novidades" role="status" aria-live="polite" style="margin:0"></span></div>';
+  detalhes.appendChild(bloco);
+  const interruptor = bloco.querySelector("#quer-novidades");
+  const aviso = bloco.querySelector("#aviso-novidades");
+  bloco.querySelector("#ver-chegaram").addEventListener("click", irParaLivrosNovos);
+  try {
+    const pref = (await lerAutenticado(
+      "preferencias?select=quer_novidades&user_id=eq." + sessao.user.id))[0];
+    interruptor.checked = !!(pref && pref.quer_novidades);
+    aviso.textContent = interruptor.checked
+      ? "Ligado: sua preferência está salva."
+      : "Desligado: nenhum aviso por email pra você.";
+  } catch {
+    aviso.textContent = "Não consegui ler sua preferência agora.";
+  }
+  interruptor.addEventListener("change", async () => {
+    const quer = interruptor.checked;
+    interruptor.disabled = true;
+    try {
+      await escreverBanco("preferencias?on_conflict=user_id", "POST", {
+        user_id: sessao.user.id,
+        quer_novidades: quer,
+        atualizado_em: new Date().toISOString(),
+      }, "resolution=merge-duplicates,return=minimal");
+      aviso.className = "aviso-comunidade ok";
+      aviso.textContent = quer
+        ? "Preferência salva. Quando o aviso por email existir, você recebe; o aviso no site já funciona."
+        : "Desligado e salvo. Você não recebe aviso por email.";
+    } catch {
+      interruptor.checked = !quer;
+      aviso.className = "aviso-comunidade erro";
+      aviso.textContent = "Não consegui salvar agora. Confere a conexão e tenta de novo.";
+    } finally { interruptor.disabled = false; }
+  });
+}
+
+/* ---------- rotas da comunidade + ganchos nas páginas existentes ---------- */
+function aplicarRotaComunidade() {
+  const partes = location.hash.replace(/^#\/?/, "").split("/");
+  const rota = partes[0] || "";
+  if (!["listas", "lista", "pedidos"].includes(rota)) return false;
+  rotaAtual = rota;
+  fecharFolhaListas();
+  document.querySelectorAll(".pagina").forEach(p =>
+    p.classList.toggle("ativa", p.id === "pagina-" + rota));
+  document.querySelectorAll("[data-rota]").forEach(a =>
+    a.setAttribute("aria-current",
+      a.dataset.rota === (rota === "lista" ? "listas" : rota) ? "page" : "false"));
+  document.title = (rota === "pedidos" ? "Pedir um livro"
+    : rota === "listas" ? "Listas de leitura" : "Lista") + " · UnLibrary";
+  window.scrollTo({ top: 0 });
+  if (rota === "listas") desenharListas();
+  else if (rota === "lista") desenharPaginaLista(decodeURIComponent(partes[1] || ""));
+  else desenharPedidos();
+  return true;
+}
+window.addEventListener("hashchange", aplicarRotaComunidade);
+
+const desenharLivroSemComunidade = desenharLivro;
+desenharLivro = function (slug) {
+  desenharLivroSemComunidade(slug);
+  injetarBotaoListaLivro(slug);
+};
+const mostrarEstanteSemComunidade = mostrarEstante;
+mostrarEstante = function () {
+  mostrarEstanteSemComunidade();
+  injetarBotoesListaEstante();
+  injetarResumoListasEstante();
+};
+const desenharContaSemComunidade = desenharConta;
+desenharConta = async function () {
+  await desenharContaSemComunidade();
+  injetarNovidadesConta();
+};
+const desenharTudoSemComunidade = desenharTudo;
+let catalogoComunidadePronto = false;
+desenharTudo = function () {
+  desenharTudoSemComunidade();
+  verificarLivrosNovos();
+  if (!catalogoComunidadePronto && CATALOGO.length) {
+    catalogoComunidadePronto = true;
+    if (rotaAtual === "listas") desenharListas();
+    else if (rotaAtual === "lista" && idListaAtual) desenharPaginaLista(idListaAtual);
+    else if (rotaAtual === "estante") {
+      injetarBotoesListaEstante();
+      injetarResumoListasEstante();
+    }
+  }
+};
+queueMicrotask(aplicarRotaComunidade);
 
 aplicarRota();
 carregarCatalogo();
