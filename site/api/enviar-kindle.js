@@ -3,6 +3,9 @@
 // responde sucesso quando um provedor aceita a mensagem com o arquivo.
 //
 // Rotas, nesta ordem, ligadas por variável de ambiente no Vercel:
+// 0. AgentMail AGENTMAIL_API_KEY + AGENTMAIL_INBOX_ID + KINDLE_FROM_EMAIL
+//    + AGENTMAIL_VERIFICADO=true (só depois do OTP confirmado; sem isso
+//    a conta só envia para o email humano e a rota fica desligada)
 // 1. Resend    RESEND_API_KEY + KINDLE_FROM_EMAIL (domínio verificado)
 // 2. Maileroo  MAILEROO_API_KEY + KINDLE_FROM_EMAIL (domínio verificado)
 // 3. turboSMTP TURBOSMTP_CONSUMER_KEY/SECRET + KINDLE_FROM_EMAIL
@@ -16,6 +19,7 @@ const LIMITE_BYTES = 24 * 1024 * 1024;
 
 function rotaAtiva() {
   const from = process.env.KINDLE_FROM_EMAIL;
+  if (process.env.AGENTMAIL_VERIFICADO === "true" && process.env.AGENTMAIL_API_KEY && process.env.AGENTMAIL_INBOX_ID && from) return "agentmail";
   if (process.env.RESEND_API_KEY && from) return "resend";
   if (process.env.MAILEROO_API_KEY && from) return "maileroo";
   if (process.env.TURBOSMTP_CONSUMER_KEY && process.env.TURBOSMTP_CONSUMER_SECRET && from) return "turbosmtp";
@@ -43,6 +47,30 @@ async function baixarEpub(slug, base) {
 
 function corpoTexto(titulo) {
   return `${titulo} — edição da UnLibrary, com a ortografia atualizada. Boa leitura!`;
+}
+
+async function viaAgentMail({ kindleEmail, titulo, bytes, nomeArquivo }) {
+  const inbox = encodeURIComponent(process.env.AGENTMAIL_INBOX_ID);
+  const r = await fetch(`https://api.agentmail.to/v0/inboxes/${inbox}/messages/send`, {
+    method: "POST",
+    headers: {
+      Authorization: "Bearer " + process.env.AGENTMAIL_API_KEY,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      to: [kindleEmail],
+      subject: titulo,
+      text: corpoTexto(titulo),
+      attachments: [{
+        filename: nomeArquivo,
+        content_type: "application/epub+zip",
+        content: bytes.toString("base64"),
+      }],
+    }),
+  });
+  if (!r.ok) throw new Error("agentmail " + r.status + " " + (await r.text()).slice(0, 300));
+  const dados = await r.json().catch(() => ({}));
+  return dados.message_id || dados.id || null;
 }
 
 async function viaResend({ kindleEmail, titulo, bytes, nomeArquivo }) {
@@ -255,7 +283,7 @@ async function viaSmtp({ kindleEmail, titulo, bytes, nomeArquivo }) {
   return fim.slice(0, 120);
 }
 
-const ROTAS = { resend: viaResend, maileroo: viaMaileroo, turbosmtp: viaTurboSmtp, smtp: viaSmtp, mailjet: viaMailjet, graph: viaGraph };
+const ROTAS = { agentmail: viaAgentMail, resend: viaResend, maileroo: viaMaileroo, turbosmtp: viaTurboSmtp, smtp: viaSmtp, mailjet: viaMailjet, graph: viaGraph };
 
 export default async function handler(req, res) {
   const rota = rotaAtiva();
@@ -279,7 +307,7 @@ export default async function handler(req, res) {
     return res.status(200).json({ ok: true, direto: true, rota, id });
   } catch (e) {
     console.error("Falha no envio direto ao Kindle", rota, e.message);
-    const codigo = String(e.message || "").match(/^(resend|maileroo|turbosmtp|smtp|mailjet|graph|token) (\d{3})/);
+    const codigo = String(e.message || "").match(/^(agentmail|resend|maileroo|turbosmtp|smtp|mailjet|graph|token) (\d{3})/);
     return res.status(502).json({
       erro: "O envio ao Kindle não saiu desta vez. Tenta de novo em instantes.",
       rota,
