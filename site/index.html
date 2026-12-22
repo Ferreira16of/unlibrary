@@ -1200,6 +1200,46 @@ footer nav a:hover{color:#fff;text-decoration:underline;text-underline-offset:5p
   .avaliacao-resumo{gap:18px;padding:22px}
 }
 
+
+/* ---------- descoberta: separadores colados nos livros + trecho da busca ---------- */
+.grupo-separador{margin-bottom:46px}
+.grupo-cabeca{margin-bottom:18px}
+.grupo-cabeca .letra{background:var(--verde-suave)}
+.grupo-cabeca .conta{padding:4px 11px;border-radius:999px;background:var(--verde-suave);color:var(--verde);font-weight:600}
+.livro .trecho{display:block;margin-top:9px;padding:10px 12px;border-left:3px solid var(--verde);border-radius:0 10px 10px 0;background:var(--verde-suave);font-size:13px;line-height:1.55;color:var(--texto)}
+.livro .trecho-rotulo{display:block;font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--verde);margin-bottom:3px}
+.livro .trecho mark{background:color-mix(in srgb,var(--ouro) 38%,transparent);color:inherit;padding:0 2px;border-radius:3px;font-weight:750}
+
+/* Filtros na horizontal, em cima, antes dos livros (pedido do Anthony):
+   nada de coluna na esquerda. Barra verde-clara com organizar por,
+   gênero, subgênero, autor, época e ordenar, tudo numa faixa só. */
+.acervo-layout{display:block}
+.acervo-cabeca{padding-bottom:20px}
+.acervo-layout>.barra-busca{margin:22px 0 0}
+.acervo-lateral{position:static;max-height:none;overflow:visible;width:auto;
+  margin:18px 0 32px;padding:18px 20px;border:1px solid var(--linha);
+  border-radius:20px;background:var(--superficie)}
+.separadores{display:flex;flex-wrap:wrap;align-items:flex-end;gap:14px 20px}
+.separadores-topo{flex-direction:column;align-items:flex-start;gap:2px;margin:0}
+.separadores-topo h2{font-size:21px}
+.modos{display:flex;margin:0}
+.modos .aba{padding-inline:18px;white-space:nowrap}
+.filtros-grade{display:flex;flex-wrap:wrap;gap:12px;flex:1 1 100%;order:3}
+.filtro-campo{flex:1 1 168px}
+.filtro-campo[data-campo="autor"]{flex:1.5 1 220px}
+.barra-ordem{display:grid;gap:7px;margin:0}
+.barra-ordem .seletor{min-width:0;width:100%}
+.separadores-rodape{flex:1 1 100%;order:5;margin-top:0;padding-top:12px}
+.livro{contain-intrinsic-size:auto 385px}
+@media(max-width:900px){
+  .acervo-lateral{margin:0 0 26px;padding:16px}
+  .botao-filtros{margin-top:16px}
+  .modos{flex:1 1 100%}
+  .modos .aba{flex:1;padding-inline:8px}
+  .filtro-campo{flex:1 1 44%}
+  .filtro-campo[data-campo="autor"]{flex:1 1 100%}
+}
+@media(max-width:640px){.grupo-separador{margin-bottom:36px}.grupo-cabeca{margin-bottom:14px;gap:10px}.grupo-cabeca .letra{width:36px;height:36px;font-size:17px}}
 </style>
 </head>
 <body>
@@ -1354,16 +1394,13 @@ footer nav a:hover{color:#fff;text-decoration:underline;text-underline-offset:5p
         <div class="filtro-campo" data-campo="subgenero"><span class="rotulo" id="rotulo-subgenero">Subgênero</span><span class="pontos" aria-hidden="true"></span><div class="seletor" id="filtro-subgenero"></div></div>
         <div class="filtro-campo" data-campo="autor"><label for="filtro-autor">Autor</label><span class="pontos" aria-hidden="true"></span><span class="autor-caixa"><input id="filtro-autor" placeholder="qualquer um" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="sugestoes-autor" aria-autocomplete="list"><ul class="sugestoes" id="sugestoes-autor" role="listbox" aria-label="Autores" hidden></ul></span></div>
         <div class="filtro-campo" data-campo="epoca"><span class="rotulo" id="rotulo-epoca">Época</span><span class="pontos" aria-hidden="true"></span><div class="seletor" id="filtro-epoca"></div></div>
+        <div class="filtro-campo barra-ordem" data-campo="ordenar"><span class="rotulo" id="rotulo-ordenar">Ordenar por</span><div class="seletor" id="ordenar"></div></div>
       </div>
       <div class="separadores-rodape"><span id="resumo-filtros"></span>
       <button id="limpar-filtros" type="button">Limpar filtros</button></div>
     </section>
     </aside>
     <div class="acervo-principal">
-    <div class="barra-ordem">
-      <span class="rotulo" id="rotulo-ordenar">Ordenar por</span>
-      <div class="seletor" id="ordenar"></div>
-    </div>
     <div class="estado-linha">
       <h2 id="titulo-secao">A coleção inteira</h2>
       <span class="meta" id="meta-secao"></span>
@@ -1598,6 +1635,24 @@ const estrelasTexto = media => {
 const notaTexto = media => Number(media).toFixed(1).replace(".", ",");
 
 /* ---------- grade de livros ---------- */
+/* Busca por trecho: se o termo casou na citação, na sinopse ou no
+   "indicado para" do catálogo leve, o card mostra o pedaço real do
+   texto com o termo destacado. Nada de trecho inventado. */
+function trechoBusca(l) {
+  const termo = semAcento((FILTROS.termo || "").trim());
+  if (termo.length < 3) return "";
+  for (const [rotulo, texto] of [["Citação", l.citacao], ["Sinopse", l.sinopse], ["Indicado para", l.indicado]]) {
+    if (!texto) continue;
+    const idx = semAcento(texto).indexOf(termo);
+    if (idx < 0) continue;
+    const ini = Math.max(0, idx - 42), fim = Math.min(texto.length, idx + termo.length + 58);
+    return '<span class="trecho"><span class="trecho-rotulo">' + rotulo + "</span>" +
+      (ini ? "…" : "") + escapar(texto.slice(ini, idx)) +
+      "<mark>" + escapar(texto.slice(idx, idx + termo.length)) + "</mark>" +
+      escapar(texto.slice(idx + termo.length, fim)) + (fim < texto.length ? "…" : "") + "</span>";
+  }
+  return "";
+}
 function livroHTML(l) {
   const guardado = naEstante(l.slug) ? '<span class="guardado">★ na estante</span>' : "";
   const pop = popDe(l.slug);
@@ -1605,7 +1660,7 @@ function livroHTML(l) {
   return '<a class="livro" href="#/livro/' + escapar(l.slug) + '" aria-label="Abrir ' + escapar(l.titulo) + '">' +
     '<span class="capa">' + capaImg(l, ' loading="lazy"') + "</span>" +
     '<span class="corpo"><h3>' + escapar(l.titulo) + "</h3>" +
-    '<span class="autores">' + escapar(l.autor) + "</span>" +
+    '<span class="autores">' + escapar(l.autor) + "</span>" + trechoBusca(l) +
     (l.genero ? '<span class="genero-tag">' + escapar(l.genero) + "</span>" : "") +
     '<span class="rodape"><span class="ano-tag">' + (l.ano || "") + "</span>" + nota + guardado + "</span>" +
     "</span></a>";
@@ -1880,7 +1935,9 @@ function pontuarLivro(l, palavras) {
   const campos = [
     [semAcento(l.titulo), 10], [semAcento(l.autor), 9],
     [semAcento((l.genero || "") + " " + (l.subgenero || "")), 6],
+    [semAcento(l.citacao || ""), 8],
     [semAcento((l.palavras_chave || []).join(" ")), 4],
+    [semAcento(l.indicado || ""), 3],
     [semAcento(l.sinopse || ""), 2],
   ];
   let total = 0;
