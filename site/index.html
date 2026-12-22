@@ -1350,6 +1350,17 @@ footer nav a:hover{color:#fff;text-decoration:underline;text-underline-offset:5p
   .filtro-campo[data-campo="autor"]{flex:1 1 100%}
 }
 @media(max-width:640px){.grupo-separador{margin-bottom:36px}.grupo-cabeca{margin-bottom:14px;gap:10px}.grupo-cabeca .letra{width:36px;height:36px;font-size:17px}}
+
+/* capa inteira, sem caixa sobrando: a altura segue a proporção real
+   da capa (local ou externa), sem fundo de letterbox e sem o bloco
+   verde deslocado atrás. Nos cards a caixa da prateleira mantém o
+   alinhamento da grade, mas a capa entra inteira, nunca cortada. */
+.livro-capa::before{display:none}
+.livro-capa img{height:auto;aspect-ratio:auto;background:transparent;object-fit:contain;border:1px solid var(--linha);border-radius:6px}
+.livro .capa img,.na-prateleira .capa-caixa img{width:auto;height:auto;max-width:100%;max-height:100%}
+.hero-capas figure{display:grid;place-items:end center}
+.hero-capas img{width:auto;height:auto;max-width:100%;max-height:100%}
+.sugestao img,.conta-capas img{height:auto;aspect-ratio:auto}
 </style>
 </head>
 <body>
@@ -1568,7 +1579,6 @@ footer nav a:hover{color:#fff;text-decoration:underline;text-underline-offset:5p
   </div>
   <div class="envoltura rodape-credito">
     <span>400 clássicos com a ortografia de hoje, pra baixar em EPUB e PDF ou enviar direto pro seu Kindle.</span>
-    <span><a href="https://openlibrary.org" target="_blank" rel="noopener" aria-label="Open Library">Open Library</a></span>
   </div>
 </footer>
 
@@ -1614,7 +1624,7 @@ function escapar(texto) {
     ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 }
 const semAcento = s => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
-/* Capa externa (Open Library) só exibida via src, sem baixar nem
+/* Capa externa só exibida via src, sem baixar nem
    hospedar, conforme a documentação da Covers API. Livro com capa
    própria não tem capa_externa_url e usa a capa da casa. Se a externa
    falhar, volta pra capa local. */
@@ -2024,50 +2034,60 @@ function grupoHTML(nome, livros) {
     "<h3>" + escapar(nome) + '</h3><span class="conta">' + livros.length +
     (livros.length === 1 ? " livro" : " livros") + "</span></div>" + gradeHTML(livros) + "</section>";
 }
-/* Acervo progressivo: desenha os primeiros cards na hora e despeja o
-   resto conforme a pessoa rola. Nada de montar 400 cards de uma vez
-   travando a pagina, principalmente no celular. */
-let filaCards = [], observadorAcervo = null;
-function despejarCards(quantos) {
-  const lote = filaCards.splice(0, quantos);
-  const porGrade = new Map();
-  for (const [i, l] of lote) {
-    if (!porGrade.has(i)) porGrade.set(i, []);
-    porGrade.get(i).push(livroHTML(l));
+/* Acervo progressivo por seção: cabeçalho e livros entram juntos, em
+   lotes conforme a pessoa rola. Antes todos os cabeçalhos de gênero
+   eram desenhados de uma vez com as grades vazias e só os primeiros
+   60 cards entravam — quem rolava até "Conto" achava um buraco de
+   milhares de pixels até os livros aparecerem. Agora nenhum
+   cabeçalho existe sem os livros dele logo abaixo. */
+let filaSecoes = [], observadorAcervo = null;
+function secaoAcervoHTML(secao) {
+  return (secao.nome
+    ? '<section class="grupo-separador"><div class="grupo-cabeca">' +
+      '<span class="letra" aria-hidden="true">' + escapar(secao.nome.trim().charAt(0).toUpperCase()) + "</span>" +
+      "<h3>" + escapar(secao.nome) + '</h3><span class="conta">' + secao.total +
+      (secao.total === 1 ? " livro" : " livros") + "</span></div>"
+    : "") +
+    gradeHTML(secao.livros) + (secao.nome ? "</section>" : "");
+}
+function despejarSecoes() {
+  const sentinela = $("#sentinela-acervo");
+  if (!sentinela) return;
+  let despejados = 0;
+  const partes = [];
+  while (filaSecoes.length && despejados < 48) {
+    const secao = filaSecoes.shift();
+    partes.push(secaoAcervoHTML(secao));
+    despejados += secao.livros.length;
   }
-  for (const [i, htmls] of porGrade) {
-    const grade = document.querySelector('[data-grade-acervo="' + i + '"]');
-    if (grade) grade.insertAdjacentHTML("beforeend", htmls.join(""));
-  }
-  if (!filaCards.length) {
+  if (partes.length) sentinela.insertAdjacentHTML("beforebegin", partes.join(""));
+  if (!filaSecoes.length) {
     if (observadorAcervo) observadorAcervo.disconnect();
-    const sentinela = $("#sentinela-acervo");
-    if (sentinela) sentinela.remove();
+    sentinela.remove();
+    return;
   }
+  /* Se a sentinela continua perto da tela (página curta, filtro com
+     poucos livros), despeja o próximo lote sem esperar novo scroll. */
+  if (sentinela.getBoundingClientRect().top < window.innerHeight + 900)
+    requestAnimationFrame(despejarSecoes);
 }
 function enfileirarAcervo(secoes) {
   if (observadorAcervo) observadorAcervo.disconnect();
-  $("#conteudo").innerHTML = secoes.map((secao, i) =>
-    (secao.nome
-      ? '<section class="grupo-separador"><div class="grupo-cabeca">' +
-        '<span class="letra" aria-hidden="true">' + escapar(secao.nome.trim().charAt(0).toUpperCase()) + "</span>" +
-        "<h3>" + escapar(secao.nome) + '</h3><span class="conta">' + secao.livros.length +
-        (secao.livros.length === 1 ? " livro" : " livros") + "</span></div>"
-      : "") +
-    '<div class="grade" data-grade-acervo="' + i + '"></div>' +
-    (secao.nome ? "</section>" : "")
-  ).join("") + '<div id="sentinela-acervo" aria-hidden="true"></div>';
-  filaCards = [];
-  secoes.forEach((secao, i) => secao.livros.forEach(l => filaCards.push([i, l])));
-  despejarCards(60);
-  if (filaCards.length && "IntersectionObserver" in window) {
+  filaSecoes = [];
+  for (const secao of secoes)
+    for (let i = 0; i < secao.livros.length; i += 48)
+      filaSecoes.push({ nome: i === 0 ? secao.nome : null, total: secao.livros.length,
+        livros: secao.livros.slice(i, i + 48) });
+  $("#conteudo").innerHTML = '<div id="sentinela-acervo" aria-hidden="true"></div>';
+  despejarSecoes();
+  if (filaSecoes.length && "IntersectionObserver" in window) {
     observadorAcervo = new IntersectionObserver(entradas => {
-      if (entradas.some(e => e.isIntersecting)) despejarCards(60);
+      if (entradas.some(e => e.isIntersecting)) despejarSecoes();
     }, { rootMargin: "900px 0px" });
     const sentinela = $("#sentinela-acervo");
     if (sentinela) observadorAcervo.observe(sentinela);
-  } else if (filaCards.length) {
-    despejarCards(filaCards.length);
+  } else if (filaSecoes.length) {
+    while (filaSecoes.length) despejarSecoes();
   }
 }
 function desenharAcervo() {
@@ -2452,11 +2472,6 @@ function desenharLivro(slug) {
     '<p class="migalha"><a href="#/acervo">Acervo</a> · ' + escapar(l.genero || "Livro") + "</p>" +
     '<div class="livro-topo">' +
       '<figure class="livro-capa">' + capaImg(l) +
-        (l.capa_externa_url
-          ? '<figcaption class="capa-credito">Capa exibida via <a href="' +
-            escapar(l.capa_externa_fonte || "https://openlibrary.org") +
-            '" target="_blank" rel="noopener">Open Library</a></figcaption>'
-          : "") +
       "</figure>" +
       '<div class="livro-cabeca">' +
         '<p class="sobrelinha">' + escapar(l.autor) + (l.ano ? " · " + l.ano : "") + "</p>" +
