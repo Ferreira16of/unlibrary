@@ -889,6 +889,130 @@ main .respiro{padding-bottom:88px}
   .topo nav a{padding:8px 6px;font-size:13px}
   .topo .botao-conta{padding:7px 10px}
 }
+
+/* ============================================================
+   Separadores refeitos: ficha de estante, sem caixa.
+   Abas como separador físico de prateleira + filtros como
+   linhas de sumário com pontilhado, na identidade verde.
+   ============================================================ */
+.separadores{border:0;border-radius:0;background:none;box-shadow:none;padding:0;
+  border-top:3px double var(--texto)}
+.separadores-topo{display:block;margin:0;padding:16px 2px 0}
+.separadores-topo .ficha-num{font-family:"IBM Plex Mono",monospace;font-size:10.5px;
+  letter-spacing:.24em;text-transform:uppercase;color:var(--carimbo);margin:0 0 6px}
+.separadores-topo h2{font-family:"Fraunces",serif;font-weight:900;font-size:27px;
+  letter-spacing:-.02em;line-height:1.05;margin:0}
+.separadores-topo h2 em{font-style:italic;color:var(--carimbo)}
+/* abas-separador encostadas na régua da prateleira */
+.modos{display:flex;gap:5px;margin:20px 0 0;padding:0 2px;
+  border-bottom:2.5px solid var(--texto);align-items:flex-end}
+.modos .aba{flex:1 1 0;min-width:0;background:var(--superficie-2);color:var(--texto-suave);
+  border:1.5px solid var(--linha);border-bottom:0;border-radius:9px 9px 0 0;
+  padding:9px 4px 8px;font-size:13.5px;font-weight:700;letter-spacing:.01em;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  transition:background .15s ease,color .15s ease,padding .15s ease}
+.modos .aba:hover{color:var(--texto);background:var(--fundo-2)}
+.modos .aba[aria-pressed="true"]{background:#14532d;color:#f7f5ec;border-color:#14532d;
+  padding-top:14px}
+:root[data-tema="escuro"] .modos .aba[aria-pressed="true"]{background:#1f6a3d;border-color:#1f6a3d;color:#fff}
+@media (prefers-color-scheme:dark){
+  :root:not([data-tema="claro"]) .modos .aba[aria-pressed="true"]{background:#1f6a3d;border-color:#1f6a3d;color:#fff}}
+/* filtros como sumário: rótulo, pontilhado, valor */
+.filtros-grade{display:block}
+.filtro-campo{display:flex;align-items:baseline;gap:8px;padding:11px 2px;
+  border-bottom:1px solid var(--linha)}
+.filtro-campo label{font-family:"IBM Plex Mono",monospace;font-size:11px;font-weight:500;
+  letter-spacing:.18em;text-transform:uppercase;color:var(--texto-suave);flex:none;
+  display:flex;align-items:center;gap:7px}
+.filtro-campo label::before{content:"";width:7px;height:7px;border-radius:50%;
+  background:transparent;box-shadow:inset 0 0 0 1.5px var(--linha);flex:none;
+  transition:background .15s ease,box-shadow .15s ease}
+.filtro-campo.ativo label{color:var(--carimbo)}
+.filtro-campo.ativo label::before{background:var(--carimbo);box-shadow:none}
+.filtro-campo .pontos{flex:1;min-width:14px;border-bottom:2px dotted var(--linha);
+  transform:translateY(-3px)}
+.filtro-campo select,.filtro-campo input{width:auto;max-width:58%;flex:none;
+  border:0;border-radius:0;background:transparent;padding:2px 20px 2px 0;
+  font-family:"Fraunces",serif;font-size:16.5px;font-weight:700;color:var(--texto);
+  text-align:right;text-overflow:ellipsis;cursor:pointer}
+.filtro-campo input{cursor:text;padding-right:2px}
+.filtro-campo input::placeholder{color:var(--texto-suave);font-style:italic;font-weight:500}
+.filtro-campo select{appearance:none;-webkit-appearance:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='7' viewBox='0 0 11 7'%3E%3Cpath d='M1 1l4.5 4.5L10 1' fill='none' stroke='%2314532d' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right center}
+:root[data-tema="escuro"] .filtro-campo select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='7' viewBox='0 0 11 7'%3E%3Cpath d='M1 1l4.5 4.5L10 1' fill='none' stroke='%2393c9a6' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E")}
+@media (prefers-color-scheme:dark){
+  :root:not([data-tema="claro"]) .filtro-campo select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='7' viewBox='0 0 11 7'%3E%3Cpath d='M1 1l4.5 4.5L10 1' fill='none' stroke='%2393c9a6' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E")}}
+.filtro-campo select:focus,.filtro-campo input:focus{outline:none;color:var(--carimbo)}
+.filtro-campo:has(select:disabled){opacity:.38}
+.filtro-campo:has(select:disabled) select{cursor:default}
+.separadores-rodape{display:flex;align-items:baseline;gap:12px;margin:14px 0 0;
+  padding:0 2px;border:0}
+#resumo-filtros{font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--texto-suave);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#limpar-filtros{margin-left:auto;flex:none;background:none;border:0;padding:2px 0;
+  font-size:13.5px;font-weight:700;color:var(--carimbo);text-decoration:underline;
+  text-underline-offset:4px;text-decoration-thickness:1.5px;visibility:hidden}
+#limpar-filtros.visivel{visibility:visible}
+#limpar-filtros:hover{color:var(--texto)}
+@media(max-width:900px){
+  .separadores{padding:0}
+  .separadores-topo{padding-top:14px}
+  .separadores-topo h2{font-size:24px}
+  .modos{margin-top:16px}
+  .modos .aba{font-size:13px;padding:9px 2px 8px}
+  .modos .aba[aria-pressed="true"]{padding-top:13px}
+  .filtro-campo{padding:10px 2px}
+  .filtro-campo select,.filtro-campo input{font-size:16px;max-width:62%}
+}
+
+/* abas sem truncar na lateral estreita */
+.modos .aba{font-size:12.5px;padding-left:2px;padding-right:2px}
+.modos .aba:last-child{flex:1.45 1 0}
+@media(max-width:900px){.modos .aba{font-size:13.5px}}
+
+/* hierarquia tipográfica: título nunca do tamanho do corpo */
+.tutorial-kindle h3{font-size:26px;font-weight:900;letter-spacing:-.02em;
+  padding-bottom:14px;margin-bottom:20px;border-bottom:2px solid var(--texto)}
+.passos-kindle{gap:22px}
+.passos-kindle li{font-size:15px;line-height:1.65}
+.passos-kindle .passo-titulo{display:block;font-family:"Fraunces",serif;font-weight:700;
+  font-size:19.5px;line-height:1.25;letter-spacing:-.01em;color:var(--texto);margin:1px 0 5px}
+.passos-kindle p{margin:0;color:var(--texto-suave)}
+.passos-kindle .num{font-size:30px;margin-top:-2px}
+.tema h3,.personagem h3{font-size:20px;line-height:1.3;margin:0 0 6px}
+.tema p,.personagem p{font-size:15px;line-height:1.65;color:var(--texto-suave);margin:0}
+.faq summary{font-size:19px;line-height:1.35;padding:6px 0}
+.faq p{font-size:15.5px;line-height:1.7;color:var(--texto-suave)}
+.colecao-cartao h3{font-size:clamp(26px,3vw,34px);line-height:1.12;margin:0 0 10px}
+.colecao-cartao p{font-size:15.5px;line-height:1.65}
+.livro-secao h2{margin:0 0 16px}
+.secao h2{line-height:1.08}
+
+/* scrollbar fina na identidade verde */
+html{scrollbar-width:thin;scrollbar-color:#14532d var(--fundo-2)}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:var(--fundo-2)}
+::-webkit-scrollbar-thumb{background:#14532d;border-radius:99px;
+  border:2.5px solid var(--fundo-2)}
+::-webkit-scrollbar-thumb:hover{background:#1f6a3d}
+:root[data-tema="escuro"]{scrollbar-color:#2e8a52 #101d15}
+:root[data-tema="escuro"] ::-webkit-scrollbar-track{background:#101d15}
+:root[data-tema="escuro"] ::-webkit-scrollbar-thumb{background:#2e8a52;border-color:#101d15}
+@media (prefers-color-scheme:dark){
+  :root:not([data-tema="claro"]){scrollbar-color:#2e8a52 #101d15}
+  :root:not([data-tema="claro"]) ::-webkit-scrollbar-track{background:#101d15}
+  :root:not([data-tema="claro"]) ::-webkit-scrollbar-thumb{background:#2e8a52;border-color:#101d15}}
+
+/* landing desktop: texto e prateleira lado a lado, sem metade vazia */
+@media(min-width:901px){
+  .hero{display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,.98fr);
+    gap:64px;align-items:end;padding:52px 0 0}
+  .hero h1{font-size:clamp(48px,4.6vw,68px);max-width:13ch}
+  .hero .lede{font-size:18px;margin-bottom:26px}
+  .leque{margin-top:0;padding:0 4px}
+  .leque figure{max-width:none}
+}
 </style>
 </head>
 <body>
@@ -978,7 +1102,7 @@ main .respiro{padding-bottom:88px}
         <article class="passo">
           <span class="num">3</span>
           <h3>Monte sua estante</h3>
-          <p>Guarde os livros que quer reler ou ainda não leu. A estante mora no seu navegador e continua lá quando você voltar.</p>
+          <p>Guarde os livros que quer reler ou ainda não leu. Com conta, a estante te acompanha em qualquer aparelho; sem conta, fica neste navegador.</p>
         </article>
       </div>
     </section>
@@ -1041,30 +1165,29 @@ main .respiro{padding-bottom:88px}
     <div id="conteudo" aria-live="polite"></div>
     </div>
     <aside class="acervo-lateral">
-    <section class="separadores" aria-label="Separadores do acervo">
+    <section class="separadores" aria-label="Organizar a prateleira">
       <div class="separadores-topo">
-        <h2>Separadores de <em>prateleira</em></h2>
-        <p class="dica">Como numa biblioteca de verdade: divida por gênero, autor ou época.</p>
+        <p class="ficha-num">Ficha da estante</p>
+        <h2>Como quer a <em>prateleira?</em></h2>
       </div>
-      <div class="modos" role="group" aria-label="Agrupar por">
-        <span class="rotulo">Agrupar</span>
-        <button class="chip" type="button" data-agrupar="genero" aria-pressed="true">Gênero</button>
-        <button class="chip" type="button" data-agrupar="autor" aria-pressed="false">Autor</button>
-        <button class="chip" type="button" data-agrupar="epoca" aria-pressed="false">Época</button>
-        <button class="chip" type="button" data-agrupar="nenhum" aria-pressed="false">Sem separador</button>
+      <div class="modos" role="group" aria-label="Separar os livros por">
+        <button class="aba" type="button" data-agrupar="genero" aria-pressed="true">Gênero</button>
+        <button class="aba" type="button" data-agrupar="autor" aria-pressed="false">Autor</button>
+        <button class="aba" type="button" data-agrupar="epoca" aria-pressed="false">Época</button>
+        <button class="aba" type="button" data-agrupar="nenhum" aria-pressed="false">Tudo junto</button>
       </div>
       <div class="filtros-grade">
-        <div class="filtro-campo"><label for="filtro-genero">Gênero</label><select id="filtro-genero"><option value="">Todos os gêneros</option></select></div>
-        <div class="filtro-campo"><label for="filtro-subgenero">Subgênero</label><select id="filtro-subgenero" disabled><option value="">Todos</option></select></div>
-        <div class="filtro-campo"><label for="filtro-autor">Autor</label><input id="filtro-autor" list="lista-autores" placeholder="Digite um autor…" autocomplete="off"><datalist id="lista-autores"></datalist></div>
-        <div class="filtro-campo"><label for="filtro-epoca">Ano / época</label><select id="filtro-epoca"><option value="">Todas as épocas</option></select></div>
-        <div class="filtro-campo"><label for="ordenar">Ordenar</label><select id="ordenar">
+        <div class="filtro-campo" data-campo="genero"><label for="filtro-genero">Gênero</label><span class="pontos" aria-hidden="true"></span><select id="filtro-genero"><option value="">Todos</option></select></div>
+        <div class="filtro-campo" data-campo="subgenero"><label for="filtro-subgenero">Subgênero</label><span class="pontos" aria-hidden="true"></span><select id="filtro-subgenero" disabled><option value="">Todos</option></select></div>
+        <div class="filtro-campo" data-campo="autor"><label for="filtro-autor">Autor</label><span class="pontos" aria-hidden="true"></span><input id="filtro-autor" list="lista-autores" placeholder="qualquer um" autocomplete="off"><datalist id="lista-autores"></datalist></div>
+        <div class="filtro-campo" data-campo="epoca"><label for="filtro-epoca">Época</label><span class="pontos" aria-hidden="true"></span><select id="filtro-epoca"><option value="">Todas</option></select></div>
+        <div class="filtro-campo" data-campo="ordenar"><label for="ordenar">Ordem</label><span class="pontos" aria-hidden="true"></span><select id="ordenar">
           <option value="titulo">Título (A–Z)</option><option value="autor">Autor (A–Z)</option>
-          <option value="ano-asc">Ano (mais antigo)</option><option value="ano-desc">Ano (mais recente)</option>
-          <option value="leitura">Tempo de leitura</option></select></div>
+          <option value="ano-asc">Mais antigo</option><option value="ano-desc">Mais recente</option>
+          <option value="leitura">Leitura curta</option></select></div>
       </div>
       <div class="separadores-rodape"><span id="resumo-filtros"></span>
-      <button id="limpar-filtros" type="button">Limpar separadores</button></div>
+      <button id="limpar-filtros" type="button">desfazer tudo</button></div>
     </section>
     </aside>
     </div>
@@ -1077,7 +1200,7 @@ main .respiro{padding-bottom:88px}
     <div class="cabeca-pagina">
       <p class="sobrelinha">Estante</p>
       <h1>Sua <em>estante</em>.</h1>
-      <p>Os livros que você guardou, salvos neste navegador. Toque numa capa para abrir o livro de novo.</p>
+      <p>Os livros que você guardou. Com conta, eles te acompanham em qualquer aparelho. Toque numa capa para abrir o livro de novo.</p>
     </div>
     <div class="estado-linha">
       <h2 id="titulo-estante">Guardados</h2>
@@ -1111,7 +1234,7 @@ main .respiro{padding-bottom:88px}
 <footer>
   <div class="envoltura linha-rodape">
     <span class="marca-rodape"><em>Un</em>Library</span>
-    <span>Os clássicos, sem ortografia antiga no caminho · sua estante fica só no seu navegador</span>
+    <span>Os clássicos, sem ortografia antiga no caminho · com conta, sua estante te acompanha em qualquer aparelho</span>
     <nav aria-label="Rodapé">
       <a href="#/">Início</a>
       <a href="#/acervo">Acervo</a>
@@ -1266,16 +1389,16 @@ function opcoesSelect(el, pares, rotuloTodos, valorAtual) {
 }
 function montarSeparadores() {
   if (!CATALOGO.length) return;
-  opcoesSelect($("#filtro-genero"), contarPor(CATALOGO, l => l.genero), "Todos os gêneros", FILTROS.genero);
+  opcoesSelect($("#filtro-genero"), contarPor(CATALOGO, l => l.genero), "Todos", FILTROS.genero);
   const subs = contarPor(CATALOGO.filter(l => !FILTROS.genero || l.genero === FILTROS.genero), l => l.subgenero);
   const selSub = $("#filtro-subgenero");
-  opcoesSelect(selSub, subs, "Todos os subgêneros", FILTROS.subgenero);
+  opcoesSelect(selSub, subs, "Todos", FILTROS.subgenero);
   selSub.disabled = !subs.length;
   $("#lista-autores").innerHTML = contarPor(CATALOGO, l => l.autor)
     .map(([a, n]) => '<option value="' + escapar(a) + '" label="' + n + (n === 1 ? " livro" : " livros") + '">').join("");
   const porEpoca = EPOCAS.map(([, rotulo]) => [rotulo, CATALOGO.filter(l => epocaDe(l) === rotulo).length])
     .filter(([, n]) => n > 0);
-  opcoesSelect($("#filtro-epoca"), porEpoca, "Todas as épocas", FILTROS.epoca);
+  opcoesSelect($("#filtro-epoca"), porEpoca, "Todas", FILTROS.epoca);
 }
 function ordenarLivros(lista) {
   const cmp = {
@@ -1316,9 +1439,12 @@ function desenharAcervo() {
   $("#meta-secao").textContent = livros.length + " de " + CATALOGO.length +
     " clássicos pra ler sem travar";
   $("#resumo-filtros").textContent = ativos.length
-    ? "Separando por: " + ativos.join(" · ") : CATALOGO.length + " livros · " +
-      new Set(CATALOGO.map(l => l.autor)).size + " autores · " +
-      new Set(CATALOGO.map(l => l.genero)).size + " gêneros";
+    ? ativos.join(" · ") : CATALOGO.length + " livros · " +
+      new Set(CATALOGO.map(l => l.autor)).size + " autores";
+  document.querySelectorAll(".filtro-campo").forEach(c =>
+    c.classList.toggle("ativo", !!FILTROS[c.dataset.campo] &&
+      !(c.dataset.campo === "ordenar" && FILTROS.ordenar === "titulo")));
+  $("#limpar-filtros").classList.toggle("visivel", ativos.length > 0);
   if (!CATALOGO.length) {
     $("#conteudo").innerHTML = '<div class="aviso"><p class="grande">Carregando a coleção…</p>' +
       "<p>Um instante, estamos abrindo as prateleiras.</p></div>";
@@ -1862,18 +1988,18 @@ async function desenharConta() {
     '<div class="tutorial-kindle">' +
     '<h3>Ligar seu Kindle em 3 passos</h3>' +
     '<ol class="passos-kindle">' +
-    '<li><span class="num">1</span><div><strong>Autorize nosso endereço na Amazon.</strong> ' +
+    '<li><span class="num">1</span><div><strong class="passo-titulo">Autorize nosso endereço na Amazon</strong><p>' +
     'Abra <a href="https://www.amazon.com.br/hz/mycd/preferences/myx#/home/settings/payment" target="_blank" rel="noopener">as preferências da sua conta Amazon</a>, ' +
     'desça até <strong>“Lista de e-mails aprovados para o envio de documentos pessoais”</strong>, ' +
-    'toque em <strong>“Adicionar um novo endereço de e-mail”</strong> e cole este endereço:</div></li>' +
+    'toque em <strong>“Adicionar um novo endereço de e-mail”</strong> e cole este endereço:</p></div></li>' +
     "</ol>" +
     '<div class="copiar-remetente"><code id="remetente">' + escapar(EMAIL_REMETENTE) + "</code>" +
     '<button id="copiar-remetente" type="button">Copiar endereço</button></div>' +
     '<ol class="passos-kindle">' +
-    '<li><span class="num">2</span><div><strong>Copie o email do seu Kindle.</strong> ' +
-    'Na mesma página da Amazon, suba até <strong>“Endereço de e-mail do Kindle”</strong> e copie o endereço do seu aparelho.</div></li>' +
-    '<li><span class="num">3</span><div><strong>Cole aqui em cima e salve.</strong> ' +
-    'Depois, em qualquer livro, toque em <strong>“Enviar pro meu Kindle”</strong> e ele aparece na biblioteca do aparelho.</div></li>' +
+    '<li><span class="num">2</span><div><strong class="passo-titulo">Copie o email do seu Kindle</strong><p>' +
+    'Na mesma página da Amazon, suba até <strong>“Endereço de e-mail do Kindle”</strong> e copie o endereço do seu aparelho.</p></div></li>' +
+    '<li><span class="num">3</span><div><strong class="passo-titulo">Cole aqui em cima e salve</strong><p>' +
+    'Depois, em qualquer livro, toque em <strong>“Enviar pro meu Kindle”</strong> e ele aparece na biblioteca do aparelho.</p></div></li>' +
     "</ol></div>" +
     '<button class="botao-principal botao-salvar" type="submit">Salvar</button>' +
     '<p class="conta-erro" id="erro-perfil" role="alert"></p></form>' +
