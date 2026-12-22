@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="google-site-verification" content="D_zBtfDTcrhJIURleDHkSQRISozygxSeMiE0jfKStW8" />
-<meta name="unlibrary-versao" content="2026-12-22.3">
+<meta name="unlibrary-versao" content="2026-12-22.4">
 <meta name="google-adsense-account" content="ca-pub-8923037253221093">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>UnLibrary | 400 clássicos em EPUB e PDF, com ortografia atual</title>
@@ -48,7 +48,7 @@
   --texto:#17211a; --texto-suave:#5d685e; --linha:rgba(23,33,26,.14); --linha-forte:rgba(23,33,26,.28);
   --verde:#14532d; --verde-2:#1f6a3d; --verde-fundo:#14532d; --verde-fundo-hover:#1f6a3d; --verde-profundo:#0c2d1b; --verde-suave:#dcead9;
   --destaque:#14532d; --destaque-fundo:#14532d; --destaque-texto:#fffdf7; --carimbo:#14532d;
-  --ouro:#8a5c0d; --erro:#9b2c2c; --erro-fundo:#f7e3dd; --ok-fundo:#e0eddc;
+  --ouro:#8a5c0d; --ouro-fundo:#8a5c0d; --ouro-texto:#ffffff; --ouro-botao:#6b4707; --erro:#9b2c2c; --erro-fundo:#f7e3dd; --ok-fundo:#e0eddc;
   --capa-fundo:#e9dfc9; --sombra:0 18px 38px -24px rgba(18,38,25,.45);
   --sombra-capa:0 16px 30px -16px rgba(18,38,25,.55);
   --raio:16px; --raio-menor:10px; --largura:1280px;
@@ -59,7 +59,7 @@
   --texto:#f1ebdb; --texto-suave:#aeb9aa; --linha:rgba(241,235,219,.15); --linha-forte:rgba(241,235,219,.32);
   --verde:#7fc79a; --verde-2:#2e8a52; --verde-fundo:#256b41; --verde-fundo-hover:#1f5c37; --verde-profundo:#0a2416; --verde-suave:#1d3325;
   --destaque:#8fd3a8; --destaque-fundo:#256b41; --destaque-texto:#ffffff; --carimbo:#8fd3a8;
-  --ouro:#d9a441; --erro:#f0a49a; --erro-fundo:#3a211d; --ok-fundo:#1d3325;
+  --ouro:#d9a441; --ouro-fundo:#d9a441; --ouro-texto:#2a1e05; --ouro-botao:#e8b95c; --erro:#f0a49a; --erro-fundo:#3a211d; --ok-fundo:#1d3325;
   --capa-fundo:#223026; --sombra:0 22px 44px -24px rgba(0,0,0,.75);
   --sombra-capa:0 18px 34px -16px rgba(0,0,0,.8);
   color-scheme:dark;
@@ -70,7 +70,7 @@
     --texto:#f1ebdb; --texto-suave:#aeb9aa; --linha:rgba(241,235,219,.15); --linha-forte:rgba(241,235,219,.32);
     --verde:#7fc79a; --verde-2:#2e8a52; --verde-fundo:#256b41; --verde-fundo-hover:#1f5c37; --verde-profundo:#0a2416; --verde-suave:#1d3325;
     --destaque:#8fd3a8; --destaque-fundo:#256b41; --destaque-texto:#ffffff; --carimbo:#8fd3a8;
-    --ouro:#d9a441; --erro:#f0a49a; --erro-fundo:#3a211d; --ok-fundo:#1d3325;
+    --ouro:#d9a441; --ouro-fundo:#d9a441; --ouro-texto:#2a1e05; --ouro-botao:#e8b95c; --erro:#f0a49a; --erro-fundo:#3a211d; --ok-fundo:#1d3325;
     --capa-fundo:#223026; --sombra:0 22px 44px -24px rgba(0,0,0,.75);
     --sombra-capa:0 18px 34px -16px rgba(0,0,0,.8);
     color-scheme:dark;
@@ -171,24 +171,20 @@ button:disabled{opacity:.58;cursor:wait;transform:none!important;box-shadow:none
   transition:box-shadow .25s ease;
 }
 .topo.rolado{box-shadow:0 18px 36px -28px rgba(10,30,18,.5)}
-.topo-inner{min-height:78px;display:flex;align-items:center;gap:clamp(20px,3vw,40px)}
+.topo-inner{min-height:78px;display:flex;align-items:center;gap:clamp(16px,2vw,28px)}
 .marca{display:inline-flex;align-items:center;gap:12px;text-decoration:none;flex:none;border-radius:14px}
 .marca img{width:40px;height:40px;border-radius:11px;display:block;border:1px solid var(--linha)}
-.marca-texto{display:grid;gap:3px}
+.marca-texto{display:grid;align-items:center}
 .marca .nome{font-family:"Fraunces",serif;font-size:28px;font-weight:900;letter-spacing:-.03em;line-height:1}
 .marca .nome em{font-style:italic;font-weight:700;color:var(--verde)}
-.marca-tag{
-  font-family:"IBM Plex Mono",monospace;font-size:9.5px;font-weight:500;
-  letter-spacing:.16em;text-transform:uppercase;color:var(--texto-suave);white-space:nowrap;
-}
-.topo nav{margin-left:auto;display:flex;align-items:center;gap:12px}
+.topo nav{margin-left:auto;display:flex;align-items:center;gap:10px}
 .nav-grupo{display:flex;align-items:center;gap:2px}
-.nav-grupo+.nav-grupo{padding-left:14px;border-left:1px solid var(--linha)}
+.nav-grupo+.nav-grupo{padding-left:11px;border-left:1px solid var(--linha)}
 .nav-rotulo{display:none}
 .nav-grupo>a{
   display:inline-flex;align-items:center;text-decoration:none;white-space:nowrap;
   font-weight:650;font-size:14.5px;line-height:1;color:var(--texto-suave);
-  padding:10px 9px;border-radius:999px;
+  padding:10px 8px;border-radius:999px;
   transition:color .16s ease,background .16s ease,transform .16s ease,box-shadow .16s ease;
 }
 .nav-grupo>a:hover{color:var(--texto);background:var(--superficie-2);transform:translateY(-1px)}
@@ -205,12 +201,12 @@ button:disabled{opacity:.58;cursor:wait;transform:none!important;box-shadow:none
 }
 .nav-grupo>a[aria-current="page"] .contador{background:rgba(255,255,255,.24);color:#fff}
 .topo-acoes{
-  display:flex;align-items:center;gap:8px;margin-left:2px;
-  padding-left:14px;border-left:1px solid var(--linha);
+  display:flex;align-items:center;gap:7px;margin-left:2px;
+  padding-left:11px;border-left:1px solid var(--linha);
 }
 .topo .botao-conta{
   display:inline-flex;align-items:center;justify-content:center;min-height:42px;
-  padding:10px 15px;border-radius:999px;white-space:nowrap;text-decoration:none;
+  padding:10px 13px;border-radius:999px;white-space:nowrap;text-decoration:none;
   border:1.5px solid var(--linha-forte);background:var(--superficie);color:var(--texto);
   font-weight:750;font-size:14.5px;line-height:1;
   transition:border-color .16s ease,color .16s ease,background .16s ease,transform .16s ease,box-shadow .16s ease;
@@ -223,6 +219,20 @@ button:disabled{opacity:.58;cursor:wait;transform:none!important;box-shadow:none
 .topo .botao-conta.logado:hover,.topo .botao-criar:hover{
   background:var(--verde-fundo-hover);border-color:var(--verde-fundo-hover);color:#fff;
 }
+.topo .botao-apoiar{
+  gap:7px;border-color:color-mix(in srgb,var(--ouro-botao) 62%,transparent);
+  background:color-mix(in srgb,var(--ouro-botao) 10%,var(--superficie));color:var(--ouro-botao);
+}
+.topo .botao-apoiar svg{width:16px;height:16px;flex:none}
+.topo .botao-apoiar:hover{
+  border-color:var(--ouro-botao);color:var(--ouro-botao);
+  background:color-mix(in srgb,var(--ouro-botao) 18%,var(--superficie));
+}
+.topo .botao-apoiar[aria-current="page"]{
+  background:var(--ouro-fundo);border-color:var(--ouro-fundo);color:var(--ouro-texto);
+  box-shadow:0 12px 22px -16px rgba(90,58,5,.75);
+}
+.topo .botao-apoiar[aria-current="page"]:hover{color:var(--ouro-texto)}
 .controle-tema{
   display:inline-flex;gap:2px;padding:3px;border:1px solid var(--linha);
   border-radius:999px;background:var(--superficie);flex:none;
@@ -238,7 +248,6 @@ button:disabled{opacity:.58;cursor:wait;transform:none!important;box-shadow:none
 
 /* telas médias: aperta o respiro antes de virar menu */
 @media(max-width:1180px){
-  .marca-tag{display:none}
   .topo nav{gap:12px}
   .nav-grupo+.nav-grupo{padding-left:12px}
   .nav-grupo>a{padding:10px 9px;font-size:14px}
@@ -2953,7 +2962,6 @@ footer{background:var(--verde-profundo);color:#fffdf7;margin-top:0}
       <img src="/icon-192.png" alt="" width="40" height="40">
       <span class="marca-texto">
         <span class="nome"><em>Un</em>Library</span>
-        <span class="marca-tag">400 clássicos · EPUB e PDF</span>
       </span>
     </a>
     <button type="button" class="botao-menu" id="botao-menu" aria-expanded="false" aria-controls="menu-principal" aria-label="Abrir menu">
@@ -2978,6 +2986,7 @@ footer{background:var(--verde-profundo);color:#fffdf7;margin-top:0}
         <a href="#/pedidos" data-rota="pedidos">Pedidos</a>
       </div>
       <div class="topo-acoes">
+        <a href="#/apoiar" data-rota="apoiar" class="botao-conta botao-apoiar" aria-label="Apoiar a UnLibrary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 12.6 12 20l-7.5-7.4A5 5 0 1 1 12 6.2a5 5 0 1 1 7.5 6.4z"/></svg>Apoiar</a>
         <a href="#/entrar" data-rota="conta" class="botao-conta" id="link-conta">Entrar</a>
         <a href="#/criar-conta" data-rota="conta" class="botao-conta botao-criar" id="link-criar">Criar conta</a>
         <div class="controle-tema" role="group" aria-label="Tema do site">
@@ -12428,7 +12437,7 @@ async function desenharNumeros() {
       p.classList.toggle("ativa", p.id === "pagina-apoiar");
     });
     document.querySelectorAll("[data-rota]").forEach(function (a) {
-      a.setAttribute("aria-current", "false");
+      a.setAttribute("aria-current", a.dataset.rota === "apoiar" ? "page" : "false");
     });
     document.title = "Apoie a UnLibrary · UnLibrary";
     window.scrollTo({ top: 0 });
@@ -13520,15 +13529,21 @@ async function desenharNumeros() {
     }
   } catch (e) {}
 
-  function adiadoRecentemente(versao) {
+  /* "Mais tarde" silencia por periodo, nao por versao: deploy em
+     sequencia nao traz o aviso de volta dentro das 12 horas. */
+  function adiadoRecentemente() {
     try {
       var a = JSON.parse(localStorage.getItem(CHAVE_ADIAR) || "null");
-      return a && a.versao === versao && Date.now() - a.quando < 12 * 3600 * 1000;
+      return !!(a && a.quando && Date.now() - a.quando < 12 * 3600 * 1000);
     } catch (e) { return false; }
   }
 
   function mostrarAviso() {
-    if (aviso || !novaVersao || adiadoRecentemente(novaVersao)) return;
+    if (!novaVersao || adiadoRecentemente()) return;
+    /* um aviso so, sempre: se ja esta aberto, ele passa a apontar
+       pra versao mais recente sem duplicar nem piscar de novo */
+    if (aviso) { aviso.dataset.versao = novaVersao; return; }
+    document.querySelectorAll(".aviso-versao").forEach(function (el) { el.remove(); });
     aviso = document.createElement("div");
     aviso.className = "aviso-versao";
     aviso.setAttribute("role", "status");
@@ -13542,13 +13557,18 @@ async function desenharNumeros() {
     requestAnimationFrame(function () {
       requestAnimationFrame(function () { aviso.classList.add("mostra"); });
     });
+    aviso.dataset.versao = novaVersao;
+    var esteAviso = aviso;
     aviso.querySelector(".depois").addEventListener("click", function () {
       try {
         localStorage.setItem(CHAVE_ADIAR,
-          JSON.stringify({ versao: novaVersao, quando: Date.now() }));
+          JSON.stringify({ quando: Date.now() }));
       } catch (e) {}
-      aviso.classList.remove("mostra");
-      setTimeout(function () { aviso.remove(); aviso = null; }, 500);
+      esteAviso.classList.remove("mostra");
+      setTimeout(function () {
+        esteAviso.remove();
+        if (aviso === esteAviso) aviso = null;
+      }, 500);
     });
     aviso.querySelector(".atualizar").addEventListener("click", atualizar);
   }
@@ -13575,15 +13595,30 @@ async function desenharNumeros() {
         }).then(recarregar, recarregar);
       } else recarregar();
     };
-    if (registroSW && registroSW.waiting) {
-      navigator.serviceWorker.addEventListener("controllerchange",
-        function () { clearTimeout(espera); limparERecarregar(); }, { once: true });
-      registroSW.waiting.postMessage({ tipo: "atualizar-agora" });
-    } else limparERecarregar();
+    /* confere se saiu deploy mais novo ainda e ativa direto o
+       service worker mais recente, sem passar pelos do meio */
+    var ativou = false;
+    var ativar = function () {
+      if (ativou) return;
+      ativou = true;
+      if (registroSW && registroSW.waiting) {
+        navigator.serviceWorker.addEventListener("controllerchange",
+          function () { clearTimeout(espera); limparERecarregar(); }, { once: true });
+        registroSW.waiting.postMessage({ tipo: "atualizar-agora" });
+      } else limparERecarregar();
+    };
+    if (registroSW && registroSW.update) {
+      var teto = setTimeout(ativar, 2500);
+      registroSW.update().then(function () {
+        clearTimeout(teto); ativar();
+      }, function () { clearTimeout(teto); ativar(); });
+    } else ativar();
   }
 
+  /* confere sempre, mesmo com aviso aberto ou adiado: o alvo e
+     sempre a versao mais recente publicada */
   function conferirVersao() {
-    if (novaVersao || document.hidden) return;
+    if (atualizando || document.hidden) return;
     fetch("/versao.json", { cache: "no-store" })
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (dados) {
@@ -13609,14 +13644,18 @@ async function desenharNumeros() {
           if (!worker) return;
           worker.addEventListener("statechange", function () {
             if (worker.state === "installed" && navigator.serviceWorker.controller) {
-              if (!novaVersao) novaVersao = "nova";
-              mostrarAviso();
+              conferirVersao();
+              setTimeout(function () {
+                if (!novaVersao) { novaVersao = "nova"; mostrarAviso(); }
+              }, 1500);
             }
           });
         };
         if (registro.waiting && navigator.serviceWorker.controller) {
-          novaVersao = novaVersao || "nova";
-          mostrarAviso();
+          conferirVersao();
+          setTimeout(function () {
+            if (!novaVersao) { novaVersao = "nova"; mostrarAviso(); }
+          }, 1500);
         }
         registro.addEventListener("updatefound", function () {
           vigiar(registro.installing);
