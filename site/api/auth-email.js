@@ -83,20 +83,39 @@ export default async function handler(req, res) {
   const mensagem = texto.botao && link
     ? `${texto.titulo} ${texto.destaque}\n\n${saudacao}${texto.corpo}\n\n${texto.botao}:\n${link}\n\nSe não foi você que pediu, ignora este email. Nada muda na sua conta.`
     : `${texto.titulo} ${texto.destaque}\n\n${saudacao}${texto.corpo}\n\nCódigo: ${dados.token || ""}\n\nSe não foi você que pediu, ignora este email. Nada muda na sua conta.`;
-  const resposta = await fetch("https://api.emailjs.com/api/v1.0/email/send", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      service_id: process.env.EMAILJS_SERVICE_ID || "service_nrg8xyc",
-      template_id: process.env.EMAILJS_TEMPLATE_ID || "template_iq9fbpr",
-      user_id: process.env.EMAILJS_PUBLIC_KEY,
-      accessToken: process.env.EMAILJS_PRIVATE_KEY,
-      template_params: { to_email: destino, subject: texto.assunto, message: mensagem, message_html: mensagemHtml },
-    }),
-  });
-  if (!resposta.ok) {
-    console.error("EmailJS recusou email de conta", resposta.status, (await resposta.text()).slice(0, 500));
-    return res.status(502).json({ error: { message: "envio falhou" } });
+  // AgentMail primeiro (rota provada do envio ao Kindle); EmailJS de reserva.
+  let enviado = false;
+  if (process.env.AGENTMAIL_API_KEY && process.env.AGENTMAIL_INBOX_ID &&
+      process.env.AGENTMAIL_VERIFICADO === "true") {
+    try {
+      const inbox = encodeURIComponent(process.env.AGENTMAIL_INBOX_ID);
+      const r = await fetch(`https://api.agentmail.to/v0/inboxes/${inbox}/messages/send`, {
+        method: "POST",
+        headers: { Authorization: "Bearer " + process.env.AGENTMAIL_API_KEY,
+          "Content-Type": "application/json" },
+        body: JSON.stringify({ to: [destino], subject: texto.assunto,
+          text: mensagem, html: mensagemHtml }),
+      });
+      enviado = r.ok;
+      if (!r.ok) console.error("AgentMail recusou email de conta", r.status);
+    } catch (e) { console.error("AgentMail falhou no email de conta", e.message); }
+  }
+  if (!enviado) {
+    const resposta = await fetch("https://api.emailjs.com/api/v1.0/email/send", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        service_id: process.env.EMAILJS_SERVICE_ID || "service_nrg8xyc",
+        template_id: process.env.EMAILJS_TEMPLATE_ID || "template_iq9fbpr",
+        user_id: process.env.EMAILJS_PUBLIC_KEY,
+        accessToken: process.env.EMAILJS_PRIVATE_KEY,
+        template_params: { to_email: destino, subject: texto.assunto, message: mensagem, message_html: mensagemHtml },
+      }),
+    });
+    if (!resposta.ok) {
+      console.error("EmailJS recusou email de conta", resposta.status, (await resposta.text()).slice(0, 500));
+      return res.status(502).json({ error: { message: "envio falhou" } });
+    }
   }
   return res.status(200).json({});
 }
