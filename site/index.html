@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="google-site-verification" content="D_zBtfDTcrhJIURleDHkSQRISozygxSeMiE0jfKStW8" />
-<meta name="unlibrary-versao" content="2026-12-22.4">
+<meta name="unlibrary-versao" content="2026-12-22.5">
 <meta name="google-adsense-account" content="ca-pub-8923037253221093">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>UnLibrary | 400 clássicos em EPUB e PDF, com ortografia atual</title>
@@ -2981,7 +2981,6 @@ footer{background:var(--verde-profundo);color:#fffdf7;margin-top:0}
       </div>
       <div class="nav-grupo">
         <span class="nav-rotulo" aria-hidden="true">Comunidade</span>
-        <a href="#/clube" data-rota="clube">Clube</a>
         <a href="#/grupos" data-rota="grupos">Grupos</a>
         <a href="#/pedidos" data-rota="pedidos">Pedidos</a>
       </div>
@@ -3112,11 +3111,6 @@ footer{background:var(--verde-profundo);color:#fffdf7;margin-top:0}
           <h3>Falta um livro?</h3>
           <p>Peça o clássico que você não achou no acervo e vote nos pedidos dos outros. Os mais votados ajudam a decidir o que entra depois.</p>
           <span class="ir">Pedir e votar ›</span>
-        </a>
-        <a class="comunidade-cartao" href="#/clube">
-          <h3>Clube do livro</h3>
-          <p>Um livro por mês, o mesmo pra todo mundo, com conversa protegida de spoiler por capítulo. Entra e lê junto.</p>
-          <span class="ir">Ver o livro do mês ›</span>
         </a>
         <a class="comunidade-cartao" href="#/grupos">
           <h3>Grupos por gênero</h3>
@@ -3254,13 +3248,6 @@ footer{background:var(--verde-profundo);color:#fffdf7;margin-top:0}
   </main>
 </div>
 
-<!-- ===================== CLUBE DO LIVRO ===================== -->
-<div class="pagina" id="pagina-clube">
-  <main class="envoltura respiro">
-    <div id="conteudo-clube" aria-live="polite"></div>
-  </main>
-</div>
-
 <!-- ===================== LEITOR (perfil público) ===================== -->
 <div class="pagina" id="pagina-leitor">
   <main class="envoltura respiro">
@@ -3328,7 +3315,6 @@ footer{background:var(--verde-profundo);color:#fffdf7;margin-top:0}
     <nav class="rodape-org-grupo" aria-label="Comunidade">
       <h2><span class="rodape-org-num">03</span>Comunidade</h2>
       <ul>
-        <li><a href="#/clube">Clube do livro</a></li>
         <li><a href="#/grupos">Grupos de leitura</a></li>
         <li><a href="#/apoiar">Apoiar a UnLibrary</a></li>
       </ul>
@@ -9000,11 +8986,6 @@ const CAMINHOS_PREFETCH = {
   pedidos: () => [
     "pedidos_livro?select=id,user_id,titulo,autor,titulo_norm,criado_em&order=criado_em.asc&limit=300",
     "votos_pedidos?select=pedido_id,user_id&limit=10000"],
-  clube: () => [
-    "clube_participantes?select=user_id,nome,entrou_em&order=entrou_em.asc&limit=500",
-    "clube_mensagens?select=id,user_id,nome,texto,capitulo,criado_em&order=criado_em.asc&limit=200",
-    "clube_topicos?select=id,user_id,nome,titulo,capitulo,texto,criado_em&order=criado_em.desc&limit=100",
-    "clube_topico_respostas?select=id,topico_id,user_id,nome,texto,capitulo,criado_em&order=criado_em.asc&limit=500"],
   grupos: () => [
     "grupos?select=*&order=nome.asc",
     "grupo_membros?select=grupo_id",
@@ -9949,7 +9930,7 @@ async function montarBlocoPush() {
   caixa.innerHTML =
     '<div class="conta-bloco"><h2>Avisos neste aparelho</h2>' +
     '<p class="conta-nota">Livro novo no acervo, autor que você segue publicando, ' +
-    "movimento no clube: o aviso chega na tela do aparelho mesmo com a UnLibrary " +
+    "movimento nos seus grupos: o aviso chega na tela do aparelho mesmo com a UnLibrary " +
     "fechada. Você liga e desliga aqui, quando quiser — sem spam, só o que " +
     "você pediu pra acompanhar.</p>" +
     '<div id="push-estado" aria-live="polite">' + skLinhas(2) + "</div></div>";
@@ -10959,7 +10940,7 @@ function ligarAcoesClube(raiz) {
         return;
       }
       botao.disabled = true; botao.textContent = "Denunciando…";
-      const corpo = { user_id: sessao.user.id, motivo: "denúncia feita na página do clube" };
+      const corpo = { user_id: sessao.user.id, motivo: "denúncia feita na comunidade" };
       corpo[tipo + "_id"] = id;
       try {
         await escreverBanco("clube_denuncias", "POST", corpo, "return=minimal");
@@ -10971,24 +10952,12 @@ function ligarAcoesClube(raiz) {
       }
     }));
 }
+/* O clube do livro saiu do app (decisao do Anthony, 2026-12-22):
+   quem cair em #/clube vai pros grupos, sem tela quebrada. */
 function aplicarRotaClube() {
   const partes = location.hash.replace(/^#\/?/, "").split("/");
-  if (partes[0] !== "clube") {
-    if (clubeRelogio) { clearInterval(clubeRelogio); clubeRelogio = null; }
-    return false;
-  }
-  rotaAtual = "clube";
-  document.querySelectorAll(".pagina").forEach(p =>
-    p.classList.toggle("ativa", p.id === "pagina-clube"));
-  document.querySelectorAll("[data-rota]").forEach(a =>
-    a.setAttribute("aria-current", a.dataset.rota === "clube" ? "page" : "false"));
-  document.title = "Clube do livro · UnLibrary";
-  window.scrollTo({ top: 0 });
-  desenharClube();
-  if (clubeRelogio) clearInterval(clubeRelogio);
-  clubeRelogio = setInterval(() => {
-    if (rotaAtual === "clube" && !document.hidden) carregarClube(false);
-  }, 8000);
+  if (partes[0] !== "clube") return false;
+  location.hash = "#/grupos";
   return true;
 }
 window.addEventListener("hashchange", aplicarRotaClube);
@@ -11009,10 +10978,6 @@ const desenharTudoSemClube = desenharTudo;
 desenharTudo = function () {
   desenharTudoSemClube();
   verificarNovosDeSeguidos();
-  if (rotaAtual === "clube" && CATALOGO.length) {
-    const mes = livroDoMes();
-    if (mes && mes.livro.slug !== clubeLivroSlug) desenharClube();
-  }
 };
 queueMicrotask(aplicarRotaClube);
 
@@ -11262,7 +11227,7 @@ var ROTULOS_STATUS_DENUNCIA = {
   conteudo_apagado: "Conteúdo apagado", resolvida: "Resolvida",
 };
 var ROTULOS_TIPO_DENUNCIA = {
-  comentario: "Comentário", resenha: "Resenha", clube: "Mensagem do clube",
+  comentario: "Comentário", resenha: "Resenha", clube: "Mensagem da comunidade",
 };
 async function desenharModeracao() {
   const caixa = $("#conteudo-moderacao");

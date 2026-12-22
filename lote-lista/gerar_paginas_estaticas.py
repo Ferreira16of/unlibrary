@@ -1047,7 +1047,11 @@ def atualizar_sitemap(caminho, urls_novas):
     estavam (inclusive as da frente do Search Console) e acrescenta as
     que faltarem, com lastmod nas páginas geradas por este script."""
     texto = caminho.read_text(encoding="utf-8") if caminho.exists() else ""
-    existentes = re.findall(r"<loc>([^<]+)</loc>", texto)
+    # rotas que sairam do app nao voltam pro sitemap (clube, 2026-12-22)
+    removidas = {BASE + "/#/clube"}
+    existentes = [u for u in re.findall(r"<loc>([^<]+)</loc>", texto)
+                  if u not in removidas]
+    urls_novas = [u for u in urls_novas if u not in removidas]
     vistos = set(existentes)
     linhas = []
     for loc in existentes:
