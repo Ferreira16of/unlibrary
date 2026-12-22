@@ -759,6 +759,63 @@ button:disabled{opacity:.58;cursor:wait;transform:none!important;box-shadow:none
   .painel-leitura{padding:16px 16px 12px}
 }
 
+/* ---------- hábito de leitura: meta do ano, dias e conquistas ---------- */
+.habito{margin-top:22px;display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.habito-cartao{border:1px solid var(--linha);border-radius:22px;background:var(--superficie);padding:24px}
+.habito-rotulo{font-family:"IBM Plex Mono",monospace;font-size:11px;font-weight:500;letter-spacing:.16em;text-transform:uppercase;color:var(--verde);margin:0 0 16px}
+.habito-meta-corpo{display:flex;gap:20px;align-items:center}
+.habito-anel{flex:none;width:118px;height:118px}
+.habito-anel .trilho{stroke:var(--verde-suave)}
+.habito-anel .feito{stroke:var(--verde);transition:stroke-dashoffset .6s cubic-bezier(.22,1,.36,1)}
+.habito-anel text{font-family:"Fraunces",Georgia,serif;fill:var(--texto)}
+.habito-anel .anel-numero{font-size:27px;font-weight:900}
+.habito-anel .anel-de{font-size:12.5px;fill:var(--texto-suave);font-family:"Archivo",sans-serif}
+.habito-meta-texto{min-width:0}
+.habito-meta-texto h3,.habito-dias h3{font-size:22px;line-height:1.15;margin:0 0 8px}
+.habito-meta-texto p,.habito-dias p{color:var(--texto-suave);font-size:14.5px;line-height:1.6;margin:0}
+.habito-meta-form{display:flex;gap:8px;align-items:center;margin-top:16px;flex-wrap:wrap}
+.habito-meta-form label{font-size:13.5px;font-weight:650;color:var(--texto-suave)}
+.habito-meta-form input{width:76px!important;flex:none;padding:9px 12px;border:1.5px solid var(--linha-forte);border-radius:999px;background:var(--fundo);color:var(--texto);font:inherit;font-weight:700;text-align:center}
+.habito-meta-form input:focus{outline:none;border-color:var(--verde);box-shadow:0 0 0 4px color-mix(in srgb,var(--verde) 16%,transparent)}
+.habito-meta-form button[type="submit"]{border:0;border-radius:999px;background:var(--destaque-fundo);color:var(--destaque-texto);font-weight:750;font-size:14px;padding:10px 20px;transition:background .18s ease,transform .18s ease}
+.habito-meta-form button[type="submit"]:hover{background:var(--verde-2)}
+.habito-meta-form button[type="submit"]:active{transform:scale(.97)}
+.habito-tirar-meta{background:none;border:0;padding:6px 2px;color:var(--texto-suave);font-size:13px;font-weight:650;text-decoration:underline;text-underline-offset:4px}
+.habito-tirar-meta:hover{color:var(--verde)}
+.habito-aviso{margin-top:12px!important;color:var(--verde)!important;font-weight:650;font-size:13.5px!important}
+.habito-dias-numero{display:flex;align-items:baseline;gap:12px;margin-bottom:8px}
+.habito-dias-numero strong{font-family:"Fraunces",Georgia,serif;font-size:52px;font-weight:900;line-height:1}
+.habito-dias-numero span{color:var(--texto-suave);font-size:14.5px}
+.habito-pontos{display:flex;gap:7px;margin:18px 0 6px;flex-wrap:wrap}
+.habito-ponto{width:15px;height:15px;border-radius:50%;border:1.5px solid var(--linha-forte);background:transparent}
+.habito-ponto.leu{background:var(--verde);border-color:var(--verde)}
+.habito-ponto.hoje{box-shadow:0 0 0 3px color-mix(in srgb,var(--verde) 28%,transparent)}
+.habito-pontos-legenda{font-size:12px!important}
+.habito-recorde{margin-top:12px!important;padding-top:12px;border-top:1px solid var(--linha)}
+.habito-recorde strong{color:var(--texto)}
+.habito-conquistas{grid-column:1/-1}
+.habito-conquistas-cabeca{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.habito-conquistas-cabeca .conta{font-family:"IBM Plex Mono",monospace;font-size:12.5px;color:var(--texto-suave)}
+.habito-conquistas-intro{color:var(--texto-suave);font-size:14.5px;line-height:1.6;margin:0 0 6px;max-width:62ch}
+.conquistas-lista{list-style:none;margin:14px 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:6px 34px}
+.conquista{display:flex;gap:14px;padding:13px 0;border-top:1px solid var(--linha);align-items:flex-start}
+.conquista-selo{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:15px;font-weight:900;border:1.5px dashed var(--linha-forte);color:var(--texto-suave);margin-top:1px}
+.conquista.feita .conquista-selo{background:var(--verde);border:1.5px solid var(--verde);color:#fffdf7}
+.conquista-corpo{min-width:0;flex:1}
+.conquista h4{font-family:"Fraunces",Georgia,serif;font-size:17.5px;margin:0 0 3px;line-height:1.2}
+.conquista:not(.feita) h4{color:var(--texto-suave)}
+.conquista p{margin:0;color:var(--texto-suave);font-size:13.5px;line-height:1.55}
+.conquista-barra{height:5px;border-radius:99px;background:var(--verde-suave);margin-top:9px;overflow:hidden}
+.conquista-barra span{display:block;height:100%;border-radius:99px;background:var(--verde);transition:width .5s cubic-bezier(.22,1,.36,1)}
+.conquista-progresso{font-family:"IBM Plex Mono",monospace;font-size:11.5px;color:var(--verde);margin-top:6px!important}
+@media(max-width:820px){.habito{grid-template-columns:1fr}.conquistas-lista{grid-template-columns:1fr}}
+@media(max-width:480px){
+  .habito-cartao{padding:20px}
+  .habito-meta-corpo{gap:16px}
+  .habito-anel{width:102px;height:102px}
+  .habito-dias-numero strong{font-size:44px}
+}
+
 /* ---------- página do livro ---------- */
 .migalha{font-size:13.5px;color:var(--texto-suave);margin:0 0 30px}
 .migalha a{color:var(--verde);font-weight:750;text-decoration:none}
@@ -2340,6 +2397,8 @@ function gravarLeitura(slug, estado, pct, quando) {
     pct: pctValido(pct), atualizado: agora,
   };
   salvarMapaLocal(chaveProgresso, progressos);
+  if (estado === "lido") registrarConclusao(slug, agora);
+  else apagarConclusao(slug);
 }
 function definirEstado(slug, estado) {
   if (!ESTADOS_LEITURA.includes(estado)) return;
@@ -2351,8 +2410,415 @@ function definirEstado(slug, estado) {
 }
 function definirProgresso(slug, pct) {
   const valor = pctValido(pct);
+  if (valor > progressoDe(slug).pct) registrarDiaLeitura();
   gravarLeitura(slug, valor >= 100 ? "lido" : valor > 0 ? "lendo" : "quero-ler", valor);
   enviarLeituraRemota(slug);
+}
+
+/* ---------- hábito de leitura: meta do ano, dias e conquistas ----------
+   Três registros, todos do leitor e de mais ninguém:
+   - meta do ano: quantos livros a pessoa quer ler no ano (se ela quiser);
+   - conclusões: quando um livro vira "lido" (tabela leituras_concluidas,
+     sem tocar no sync da estante);
+   - dias de leitura: dia em que houve leitura de verdade — o progresso
+     avançou no leitor (rolou o capítulo, virou pro próximo) ou o
+     percentual subiu na estante. Só abrir o livro não marca o dia.
+   Sem conta, tudo fica neste navegador; com conta, sobe pras tabelas
+   metas_leitura / leituras_concluidas / dias_leitura (RLS de dono) e
+   volta em qualquer aparelho. Nada aqui cobra: quebrar a sequência não
+   apaga o recorde, e meta é convite, não dívida. */
+const chaveMetaAno = "unlib-meta-ano";
+const chaveConcluidos = "unlib-concluidos";
+const chaveDiasLeitura = "unlib-dias-leitura";
+const diaLocalISO = (data) => {
+  const d = data || new Date();
+  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") +
+    "-" + String(d.getDate()).padStart(2, "0");
+};
+function lerDiasLeitura() {
+  try {
+    const lista = JSON.parse(localStorage.getItem(chaveDiasLeitura));
+    return Array.isArray(lista) ? lista.filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d)) : [];
+  } catch { return []; }
+}
+function lerConcluidos() { return lerMapaLocal(chaveConcluidos); }
+function metaSalva(ano) {
+  const registro = lerMapaLocal(chaveMetaAno)[ano];
+  const meta = registro && Number(registro.meta);
+  return meta >= 1 ? Math.round(meta) : null;
+}
+function usuarioHabito() {
+  try { return (typeof sessao !== "undefined" && sessao && sessao.user) || null; }
+  catch { return null; }
+}
+function enviarHabitoRemoto(tabela, corpo, opcoes) {
+  const usuario = usuarioHabito();
+  if (!usuario || typeof fetchAutenticado !== "function") return;
+  const url = SUPA_URL + "/rest/v1/" + tabela + ((opcoes && opcoes.consulta) || "");
+  fetchAutenticado(url, {
+    method: (opcoes && opcoes.metodo) || "POST",
+    headers: { "Content-Type": "application/json",
+      Prefer: "resolution=merge-duplicates,return=minimal" },
+    body: corpo ? JSON.stringify(corpo) : undefined,
+  }).catch(() => {}); /* sem rede ou tabela fora: o local já guardou */
+}
+function registrarDiaLeitura() {
+  const hoje = diaLocalISO();
+  const dias = lerDiasLeitura();
+  if (dias.includes(hoje)) return;
+  dias.push(hoje);
+  try { localStorage.setItem(chaveDiasLeitura, JSON.stringify(dias.sort())); } catch {}
+  const usuario = usuarioHabito();
+  if (usuario) enviarHabitoRemoto("dias_leitura", { user_id: usuario.id, dia: hoje });
+}
+function registrarConclusao(slug, quando) {
+  if (!slug) return;
+  const concluidos = lerConcluidos();
+  if (concluidos[slug]) return; /* a primeira vez que terminou é a que conta */
+  const instante = new Date(quando || Date.now()).toISOString();
+  concluidos[slug] = instante;
+  salvarMapaLocal(chaveConcluidos, concluidos);
+  const usuario = usuarioHabito();
+  if (usuario) enviarHabitoRemoto("leituras_concluidas",
+    { user_id: usuario.id, slug, concluido_em: instante });
+}
+function apagarConclusao(slug) {
+  const concluidos = lerConcluidos();
+  if (!concluidos[slug]) return;
+  delete concluidos[slug];
+  salvarMapaLocal(chaveConcluidos, concluidos);
+  const usuario = usuarioHabito();
+  if (usuario) enviarHabitoRemoto("leituras_concluidas", null, {
+    metodo: "DELETE",
+    consulta: "?user_id=eq." + usuario.id + "&slug=eq." + encodeURIComponent(slug),
+  });
+}
+function definirMetaAno(meta) {
+  const ano = new Date().getFullYear();
+  const metas = lerMapaLocal(chaveMetaAno);
+  const usuario = usuarioHabito();
+  if (meta == null) {
+    delete metas[ano];
+    salvarMapaLocal(chaveMetaAno, metas);
+    if (usuario) enviarHabitoRemoto("metas_leitura", null, {
+      metodo: "DELETE", consulta: "?user_id=eq." + usuario.id + "&ano=eq." + ano });
+    return;
+  }
+  const valor = Math.max(1, Math.min(1000, Math.round(meta)));
+  metas[ano] = { meta: valor, atualizado: Date.now() };
+  salvarMapaLocal(chaveMetaAno, metas);
+  if (usuario) enviarHabitoRemoto("metas_leitura",
+    { user_id: usuario.id, ano, meta: valor, atualizado_em: new Date().toISOString() });
+}
+/* Lidos no ano: conclusão registrada neste ano. Livro marcado "lido"
+   antes deste registro existir não tem data — ele não entra na conta
+   do ano fingindo uma data que a gente não sabe. */
+function lidosNoAno(ano) {
+  const concluidos = lerConcluidos();
+  return Object.keys(concluidos).filter(slug =>
+    new Date(concluidos[slug]).getFullYear() === ano &&
+    estadoDe(slug) === "lido");
+}
+function sequenciaLeitura() {
+  const dias = [...new Set(lerDiasLeitura())].sort();
+  const conjunto = new Set(dias);
+  const numeroDoDia = iso => {
+    const [a, m, d] = iso.split("-").map(Number);
+    return Math.round(Date.UTC(a, m - 1, d) / 86400000);
+  };
+  let recorde = 0, corrida = 0, anterior = null;
+  dias.forEach(iso => {
+    const n = numeroDoDia(iso);
+    corrida = anterior !== null && n === anterior + 1 ? corrida + 1 : 1;
+    recorde = Math.max(recorde, corrida);
+    anterior = n;
+  });
+  const hoje = diaLocalISO();
+  const ontem = diaLocalISO(new Date(Date.now() - 86400000));
+  let atual = 0;
+  let cursor = conjunto.has(hoje) ? hoje : conjunto.has(ontem) ? ontem : null;
+  while (cursor && conjunto.has(cursor)) {
+    atual++;
+    const [a, m, d] = cursor.split("-").map(Number);
+    cursor = diaLocalISO(new Date(a, m - 1, d - 1));
+  }
+  const ultimo = dias.length ? dias[dias.length - 1] : null;
+  const diasDesdeUltimo = ultimo
+    ? numeroDoDia(hoje) - numeroDoDia(ultimo) : null;
+  return { dias, conjunto, atual, recorde, ultimo, diasDesdeUltimo,
+    leuHoje: conjunto.has(hoje), leuOntem: conjunto.has(ontem) };
+}
+/* Conquistas derivadas do que a pessoa realmente fez: lidos e estante.
+   Nada é concedido por tempo de conta nem por clicar em botão. */
+function conquistasLeitura(livrosEstante) {
+  const lidos = livrosEstante.filter(l => estadoDe(l.slug) === "lido");
+  const concluidos = lerConcluidos();
+  const primeiroLido = lidos.slice().sort((a, b) =>
+    instanteDe(concluidos[a.slug]) - instanteDe(concluidos[b.slug]))[0];
+  const generosLidos = [...new Set(lidos.map(l => l.genero).filter(Boolean))];
+  const temGenero = padrao => lidos.find(l =>
+    padrao.test(semAcento((l.genero || "") + " " + (l.subgenero || ""))));
+  const noAcervo = padrao => CATALOGO.filter(l =>
+    padrao.test(semAcento((l.genero || "") + " " + (l.subgenero || "")))).length;
+  const machado = lidos.find(l => semAcento(l.autor).includes("machado de assis"));
+  const poesia = temGenero(/poesia|poema/);
+  const teatro = temGenero(/teatro|tragedia/);
+  const filosofia = temGenero(/filosofia/);
+  const calhamaco = lidos.filter(l => (tempoLeitura(l) || 0) >= 600)
+    .sort((a, b) => tempoLeitura(b) - tempoLeitura(a))[0];
+  const lista = [
+    { id: "primeira-ultima-pagina", titulo: "Primeira última página",
+      feita: lidos.length >= 1, atual: Math.min(lidos.length, 1), alvo: 1,
+      detalhe: lidos.length
+        ? "Você terminou " + (primeiroLido ? "“" + primeiroLido.titulo + "”" : "um livro") +
+          (lidos.length > 1 ? " e já são " + lidos.length + " livros fechados." : ". O primeiro de muitos, tomara.")
+        : "Terminar o primeiro livro da estante. Sem pressa: ele espera." },
+    { id: "machado", titulo: "Machado, enfim",
+      feita: !!machado, atual: machado ? 1 : 0, alvo: 1,
+      detalhe: machado
+        ? "“" + machado.titulo + "” lido até o fim. Capitu aprova — ou não, ela nunca conta."
+        : "Terminar um Machado de Assis. Tem " +
+          CATALOGO.filter(l => semAcento(l.autor).includes("machado de assis")).length +
+          " dele no acervo, do conto ao romance." },
+    { id: "cinco-generos", titulo: "Cinco mundos",
+      feita: generosLidos.length >= 5,
+      atual: Math.min(generosLidos.length, 5), alvo: 5,
+      detalhe: generosLidos.length
+        ? "Gêneros já lidos: " + generosLidos.join(", ").toLowerCase() + "."
+        : "Ler livros de cinco gêneros diferentes. Romance, fábula, poesia…" },
+    { id: "dez-na-estante", titulo: "Estante com dez",
+      feita: livrosEstante.length >= 10,
+      atual: Math.min(livrosEstante.length, 10), alvo: 10,
+      detalhe: livrosEstante.length >= 10
+        ? livrosEstante.length + " livros guardados. Isso já é uma biblioteca pessoal."
+        : "Guardar dez livros na estante. Faltam " + (10 - livrosEstante.length) + "." },
+    { id: "poesia", titulo: "Verso lido",
+      feita: !!poesia, atual: poesia ? 1 : 0, alvo: 1,
+      detalhe: poesia
+        ? "“" + poesia.titulo + "”, de " + poesia.autor + ", lido inteiro."
+        : "Terminar um livro de poesia. São " + noAcervo(/poesia|poema/) +
+          " no acervo, de soneto a epopeia." },
+    { id: "teatro", titulo: "Cortina fechada",
+      feita: !!teatro, atual: teatro ? 1 : 0, alvo: 1,
+      detalhe: teatro
+        ? "“" + teatro.titulo + "” até a última cena."
+        : "Terminar uma peça de teatro. Tem " + noAcervo(/teatro|tragedia/) +
+          " no acervo, de Shakespeare a Martins Pena." },
+    { id: "filosofia", titulo: "Pensamento longo",
+      feita: !!filosofia, atual: filosofia ? 1 : 0, alvo: 1,
+      detalhe: filosofia
+        ? "“" + filosofia.titulo + "”, de " + filosofia.autor + ", sem pular página."
+        : "Terminar um livro de filosofia. São " + noAcervo(/filosofia/) +
+          " no acervo — Platão é um bom começo." },
+    { id: "calhamaco", titulo: "Calhamaço vencido",
+      feita: !!calhamaco, atual: calhamaco ? 1 : 0, alvo: 1,
+      detalhe: calhamaco
+        ? "“" + calhamaco.titulo + "”: umas " +
+          Math.round(tempoLeitura(calhamaco) / 60) + " horas de leitura, fechadas."
+        : "Terminar um livro de 10 horas ou mais de leitura. " +
+          "Os Miseráveis e Dom Quixote estão te olhando da prateleira." },
+  ];
+  return lista.sort((a, b) => (b.feita - a.feita) || (b.atual / b.alvo - a.atual / a.alvo));
+}
+function habitoHTML(livrosEstante) {
+  const ano = new Date().getFullYear();
+  const meta = metaSalva(ano);
+  const lidos = lidosNoAno(ano).length;
+  const fracao = meta ? Math.min(1, lidos / meta) : 0;
+  const circunferencia = 2 * Math.PI * 52;
+  const anel =
+    '<svg class="habito-anel" viewBox="0 0 120 120" role="img" aria-label="' +
+    (meta ? lidos + " de " + meta + " livros lidos em " + ano
+          : "Sem meta definida para " + ano) + '">' +
+    '<circle class="trilho" cx="60" cy="60" r="52" fill="none" stroke-width="9"/>' +
+    (meta
+      ? '<circle class="feito" cx="60" cy="60" r="52" fill="none" stroke-width="9" ' +
+        'stroke-linecap="round" stroke-dasharray="' + circunferencia.toFixed(1) +
+        '" stroke-dashoffset="' + (circunferencia * (1 - fracao)).toFixed(1) +
+        '" transform="rotate(-90 60 60)"/>'
+      : "") +
+    '<text class="anel-numero" x="60" y="60" text-anchor="middle">' +
+    (meta ? lidos : "—") + "</text>" +
+    '<text class="anel-de" x="60" y="79" text-anchor="middle">' +
+    (meta ? "de " + meta + " em " + ano : "sem meta em " + ano) + "</text></svg>";
+  let textoMeta;
+  if (!meta) {
+    textoMeta = "<h3>Quantos livros cabem no seu " + ano + "?</h3>" +
+      "<p>Se quiser, escolhe um número — 6, 12, 24. É só um fio pra acompanhar, " +
+      "não uma cobrança: dá pra mudar ou tirar quando quiser.</p>";
+  } else if (lidos >= meta) {
+    textoMeta = "<h3>Meta de " + ano + " alcançada.</h3>" +
+      "<p>" + lidos + (lidos === 1 ? " livro lido" : " livros lidos") +
+      " e o ano ainda não acabou. Segue no seu ritmo, sem obrigação de aumentar nada.</p>";
+  } else if (lidos === 0) {
+    textoMeta = "<h3>" + meta + (meta === 1 ? " livro" : " livros") + " em " + ano + ".</h3>" +
+      "<p>Nenhum terminado ainda neste ano — o primeiro é o que abre caminho. " +
+      "Um capítulo hoje já conta como começo.</p>";
+  } else {
+    textoMeta = "<h3>" + lidos + " de " + meta + " em " + ano + ".</h3>" +
+      "<p>Faltam " + (meta - lidos) + " pra fechar a meta, no tempo que der. " +
+      "Livro bom não gosta de pressa.</p>";
+  }
+  const formMeta =
+    '<form class="habito-meta-form" data-habito-meta>' +
+    '<label for="habito-meta-campo">' + (meta ? "Mudar a meta pra" : "Minha meta:") + "</label>" +
+    '<input id="habito-meta-campo" name="meta" type="number" inputmode="numeric" ' +
+    'min="1" max="1000" value="' + (meta || 12) + '" aria-label="Livros que você quer ler em ' + ano + '">' +
+    '<button type="submit">' + (meta ? "Salvar" : "Guardar meta") + "</button>" +
+    (meta ? '<button type="button" class="habito-tirar-meta" data-habito-tirar-meta>Tirar a meta</button>' : "") +
+    "</form>" +
+    '<p class="habito-aviso" data-habito-aviso role="status" hidden></p>';
+  const seq = sequenciaLeitura();
+  let textoDias;
+  if (!seq.dias.length) {
+    textoDias = "Quando você ler aqui no leitor e o progresso avançar, o dia fica " +
+      "marcado aqui. Sem meta de dias e sem punição por pular um.";
+  } else if (seq.leuHoje && seq.atual >= 2) {
+    textoDias = "Você leu hoje. São " + seq.atual +
+      " dias seguidos com um livro aberto — do seu jeito, sem pressa.";
+  } else if (seq.leuHoje) {
+    textoDias = "Você leu hoje. É assim que um hábito nasce: um dia de cada vez.";
+  } else if (seq.leuOntem) {
+    textoDias = "Ontem teve leitura. Hoje, se der, um capítulo mantém o fio — " +
+      "se não der, tudo bem também, o recorde fica guardado.";
+  } else {
+    textoDias = "Faz " + seq.diasDesdeUltimo + " dias da última leitura. " +
+      "O livro continua exatamente onde você parou, sem cobrança nenhuma.";
+  }
+  const pontos = [];
+  for (let i = 13; i >= 0; i--) {
+    const data = new Date(); data.setDate(data.getDate() - i);
+    const iso = diaLocalISO(data);
+    const rotulo = data.toLocaleDateString("pt-BR", { day: "numeric", month: "short" });
+    pontos.push('<span class="habito-ponto' + (seq.conjunto.has(iso) ? " leu" : "") +
+      (i === 0 ? " hoje" : "") + '" title="' + rotulo +
+      (seq.conjunto.has(iso) ? ": leu" : ": sem leitura") + '"></span>');
+  }
+  const cartaoDias =
+    '<article class="habito-cartao habito-dias">' +
+    '<p class="habito-rotulo">Seus dias de leitura</p>' +
+    '<div class="habito-dias-numero"><strong>' + seq.atual + "</strong><span>" +
+    (seq.atual === 1 ? "dia seguido lendo" : "dias seguidos lendo") + "</span></div>" +
+    "<p>" + textoDias + "</p>" +
+    '<div class="habito-pontos" role="img" aria-label="Últimos 14 dias: ' +
+    pontos.filter(p => p.includes("leu")).length + ' com leitura">' + pontos.join("") + "</div>" +
+    '<p class="habito-pontos-legenda">Últimos 14 dias · ponto cheio é dia com leitura, o de hoje vem circulado.</p>' +
+    (seq.recorde > 0
+      ? '<p class="habito-recorde">Seu recorde: <strong>' + seq.recorde +
+        (seq.recorde === 1 ? " dia seguido" : " dias seguidos") +
+        "</strong>. Fica guardado aqui, ninguém tira.</p>"
+      : "") +
+    "</article>";
+  const conquistas = conquistasLeitura(livrosEstante);
+  const feitas = conquistas.filter(c => c.feita).length;
+  const cartaoConquistas =
+    '<article class="habito-cartao habito-conquistas">' +
+    '<div class="habito-conquistas-cabeca"><p class="habito-rotulo" style="margin:0">Conquistas</p>' +
+    '<span class="conta">' + feitas + " de " + conquistas.length + "</span></div>" +
+    '<p class="habito-conquistas-intro">' +
+    (feitas
+      ? "O que você já fez de verdade, sem enfeite. As próximas estão logo abaixo, com o caminho até elas."
+      : "Nada aqui é dado de graça: cada uma nasce de um livro terminado ou guardado. A primeira está perto.") +
+    "</p>" +
+    '<ul class="conquistas-lista">' + conquistas.map(c =>
+      '<li class="conquista' + (c.feita ? " feita" : "") + '">' +
+      '<span class="conquista-selo" aria-hidden="true">' + (c.feita ? "✓" : "·") + "</span>" +
+      '<div class="conquista-corpo"><h4>' + escapar(c.titulo) + "</h4>" +
+      "<p>" + escapar(c.detalhe) + "</p>" +
+      (!c.feita && c.alvo > 1
+        ? '<div class="conquista-barra" role="img" aria-label="' + c.atual + " de " + c.alvo +
+          '"><span style="width:' + Math.round(c.atual / c.alvo * 100) + '%"></span></div>' +
+          '<p class="conquista-progresso">' + c.atual + " de " + c.alvo + "</p>"
+        : "") +
+      "</div></li>").join("") + "</ul></article>";
+  return '<section class="habito" aria-label="Seu ritmo de leitura">' +
+    '<article class="habito-cartao"><p class="habito-rotulo">Meta de leitura · ' + ano + "</p>" +
+    '<div class="habito-meta-corpo">' + anel +
+    '<div class="habito-meta-texto">' + textoMeta + formMeta + "</div></div></article>" +
+    cartaoDias + cartaoConquistas + "</section>";
+}
+let habitoSincronizadoPara = null;
+async function sincronizarHabito() {
+  const usuario = usuarioHabito();
+  if (!usuario || typeof fetchAutenticado !== "function") return false;
+  if (habitoSincronizadoPara === usuario.id) return false;
+  habitoSincronizadoPara = usuario.id;
+  try {
+    const [rMeta, rConcluidos, rDias] = await Promise.all([
+      fetchAutenticado(SUPA_URL + "/rest/v1/metas_leitura?select=ano,meta,atualizado_em"),
+      fetchAutenticado(SUPA_URL + "/rest/v1/leituras_concluidas?select=slug,concluido_em"),
+      fetchAutenticado(SUPA_URL + "/rest/v1/dias_leitura?select=dia"),
+    ]);
+    if (!rMeta.ok && !rConcluidos.ok && !rDias.ok) return false;
+    let mudou = false;
+    if (rMeta.ok) {
+      const metas = lerMapaLocal(chaveMetaAno);
+      (await rMeta.json()).forEach(linha => {
+        const local = metas[linha.ano];
+        if (!local || instanteDe(linha.atualizado_em) >= instanteDe(local.atualizado)) {
+          if (!local || local.meta !== linha.meta) mudou = true;
+          metas[linha.ano] = { meta: linha.meta, atualizado: instanteDe(linha.atualizado_em) };
+        }
+      });
+      salvarMapaLocal(chaveMetaAno, metas);
+      const linhasMeta = Object.keys(metas).map(ano => ({
+        user_id: usuario.id, ano: Number(ano), meta: metas[ano].meta,
+        atualizado_em: new Date(metas[ano].atualizado || Date.now()).toISOString(),
+      }));
+      if (linhasMeta.length) enviarHabitoRemoto("metas_leitura", linhasMeta);
+    }
+    if (rConcluidos.ok) {
+      const concluidos = lerConcluidos();
+      (await rConcluidos.json()).forEach(linha => {
+        if (!concluidos[linha.slug] ||
+            instanteDe(linha.concluido_em) < instanteDe(concluidos[linha.slug])) {
+          concluidos[linha.slug] = linha.concluido_em; mudou = true;
+        }
+      });
+      salvarMapaLocal(chaveConcluidos, concluidos);
+      const linhasConcluidos = Object.keys(concluidos).map(slug => ({
+        user_id: usuario.id, slug, concluido_em: concluidos[slug],
+      }));
+      if (linhasConcluidos.length) enviarHabitoRemoto("leituras_concluidas", linhasConcluidos);
+    }
+    if (rDias.ok) {
+      const dias = new Set(lerDiasLeitura());
+      const antes = dias.size;
+      (await rDias.json()).forEach(linha => dias.add(String(linha.dia).slice(0, 10)));
+      if (dias.size !== antes) mudou = true;
+      try { localStorage.setItem(chaveDiasLeitura, JSON.stringify([...dias].sort())); } catch {}
+      if (dias.size) enviarHabitoRemoto("dias_leitura",
+        [...dias].map(dia => ({ user_id: usuario.id, dia })));
+    }
+    return mudou;
+  } catch { return false; }
+}
+function ligarHabito(raiz, redesenhar) {
+  if (!raiz) return;
+  const form = raiz.querySelector("[data-habito-meta]");
+  if (form) form.addEventListener("submit", evento => {
+    evento.preventDefault();
+    const valor = Number(new FormData(form).get("meta"));
+    const aviso = raiz.querySelector("[data-habito-aviso]");
+    if (!valor || valor < 1) {
+      if (aviso) { aviso.hidden = false; aviso.textContent = "Escolhe um número de livros, pode ser bem pequeno."; }
+      return;
+    }
+    definirMetaAno(valor);
+    redesenhar();
+  });
+  const tirar = raiz.querySelector("[data-habito-tirar-meta]");
+  if (tirar) tirar.addEventListener("click", () => { definirMetaAno(null); redesenhar(); });
+  sincronizarHabito().then(mudou => {
+    if (mudou && document.body.contains(raiz)) redesenhar();
+  });
+}
+function montarHabitoConta() {
+  const caixa = $("#habito-conta");
+  if (!caixa) return;
+  const livros = lerEstante().map(s => CATALOGO.find(l => l.slug === s)).filter(Boolean);
+  caixa.innerHTML = habitoHTML(livros);
+  ligarHabito(caixa, montarHabitoConta);
 }
 
 /* ---------- catálogo: banco com reserva embutida ---------- */
@@ -2946,6 +3412,7 @@ function mostrarEstante() {
         : "Ele aparece aqui neste navegador. Com conta, a estante fica salva e abre em outro aparelho.") +
       "</p>" +
       '<a class="botao-acervo" href="#/acervo">Ver o acervo</a></div></section>' +
+      habitoHTML([]) +
       (comeco.length
         ? '<section class="para-comecar"><p class="rotulo">Pra começar a estante</p>' +
           '<div class="para-comecar-grade">' + comeco.map(l =>
@@ -2957,6 +3424,7 @@ function mostrarEstante() {
         : "");
     document.querySelectorAll("[data-guardar]").forEach(b =>
       b.addEventListener("click", () => { alternarEstante(b.dataset.guardar); mostrarEstante(); }));
+    ligarHabito($("#conteudo-estante"), mostrarEstante);
     return;
   }
   const contagens = { "quero-ler": 0, lendo: 0, lido: 0 };
@@ -3001,6 +3469,7 @@ function mostrarEstante() {
     : "";
   $("#conteudo-estante").innerHTML =
     estatisticasEstanteHTML(livros, contagens) +
+    habitoHTML(livros) +
     '<nav class="abas-estante" aria-label="Filtrar a estante por estado">' +
     abas.map(aba =>
       '<button type="button" class="aba-estante' + (aba.valor === abaEstante ? " ativa" : "") +
@@ -3026,6 +3495,7 @@ function mostrarEstante() {
       : titulo + " voltou pra fila do “quero ler”.";
     mostrarEstante();
   });
+  ligarHabito($("#conteudo-estante"), mostrarEstante);
   if (typeof ligarSelecaoEstante === "function") ligarSelecaoEstante(livros);
   if (typeof desenharResultadoEnvios === "function") desenharResultadoEnvios();
 }
@@ -3662,10 +4132,16 @@ function pctLeitor() {
 }
 function salvarProgressoLeitor() {
   if (!LEITOR.slug || !LEITOR.capitulos.length) return;
+  const anterior = progressoTodo()[LEITOR.slug] || {};
+  const posicao = LEITOR.atual + LEITOR.frac;
   const registro = {
     cap: LEITOR.atual + 1, total: LEITOR.capitulos.length,
-    pct: pctLeitor(), atualizado: new Date().toISOString(),
+    pct: pctLeitor(), atualizado: new Date().toISOString(), pos: posicao,
   };
+  /* Dia de leitura = progresso avancou de verdade (rolou o capitulo ou
+     virou pro proximo). Abrir o livro e fechar nao marca nada. */
+  if (posicao > (Number(anterior.pos) || 0) + 0.001) registrarDiaLeitura();
+  if (registro.pct >= 100) registrarConclusao(LEITOR.slug);
   try {
     const todo = progressoTodo();
     todo[LEITOR.slug] = registro;
@@ -5115,12 +5591,15 @@ async function desenharConta() {
     '<p class="conta-erro" id="erro-perfil" role="alert"></p>' +
     '<button class="botao-principal botao-salvar" type="submit">Salvar</button></div>' +
     "</form>" +
+    '<div class="conta-bloco"><h2>Seu ritmo de leitura</h2>' +
+    '<div id="habito-conta" aria-live="polite"></div></div>' +
     '<div class="conta-bloco historico-bloco"><h2>Envios pro seu Kindle</h2>' +
     '<p class="historico-intro">Tudo que você já mandou daqui pro aparelho, do mais recente pro mais antigo.</p>' +
     '<div id="historico-envios" aria-live="polite">' +
     '<p class="historico-vazio">Carregando seu histórico…</p></div></div>' +
     "</section></div>";
   montarHistoricoEnvios();
+  montarHabitoConta();
   let kindleEmailSalvo = (perfil.kindle_email || "").trim();
   const resumoKindle = $("#kindle-resumo");
   const editorKindle = $("#kindle-editor");
@@ -6316,6 +6795,7 @@ aplicarRota();
 carregarCatalogo();
 desenharContaNav();
 sincronizarEstante();
+sincronizarHabito();
 
 
 async function confirmarEmail() {
