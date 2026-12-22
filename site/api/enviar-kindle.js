@@ -93,5 +93,4 @@ export default async function handler(req, res) {
   }
   // Sem rota de anexo liberada, nada de link disfarçado: declara o bloqueio.
   return res.status(503).json({ erro: "A entrega direta ao Kindle ainda está sendo ligada. Por enquanto, baixa o EPUB aqui na página do livro." });
-});
 }

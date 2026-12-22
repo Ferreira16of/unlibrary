@@ -519,6 +519,8 @@ button:disabled{opacity:.58;cursor:wait;transform:none!important;box-shadow:none
 }
 .livro-acoes{display:flex;flex-wrap:wrap;gap:11px;margin-bottom:16px}
 .livro-nota{font-size:13.5px;color:var(--texto-suave);margin:0 0 26px}
+.envio-status{font-size:14.5px;line-height:1.55;margin:-4px 0 16px;padding:13px 16px;border-radius:14px;border:1px solid var(--linha);background:var(--superficie-2);color:var(--texto)}
+.envio-status[hidden]{display:none}
 .livro-indicacao{display:flex;flex-wrap:wrap;gap:9px;margin:0 0 26px}
 .livro-indicacao .selo{
   padding:8px 13px;border-radius:999px;background:var(--superficie-2);
@@ -1594,6 +1596,7 @@ function desenharLivro(slug) {
             (guardado ? "★ Na sua estante" : "Guardar na estante") + "</button>" +
           '<button class="botao-secundario" id="enviar-kindle" type="button">Enviar pro meu Kindle</button>' +
         "</div>" +
+        '<p class="envio-status" id="envio-status" role="status" aria-live="polite" hidden></p>' +
         '<p class="livro-nota">EPUB para Kindle e leitores digitais · PDF para ler ou imprimir</p>' +
         ((l.nivel || l.idade)
           ? '<p class="livro-indicacao">' +
@@ -1619,23 +1622,31 @@ function desenharLivro(slug) {
   });
   $("#enviar-kindle").addEventListener("click", async e => {
     const botao = e.target;
+    const status = $("#envio-status");
+    const mostrar = texto => { status.textContent = texto; status.hidden = false; };
     if (!sessao) { location.hash = "#/conta"; return; }
     botao.disabled = true; botao.textContent = "Enviando…";
     try {
       const r = await fetch(SUPA_URL + "/rest/v1/perfis?select=*&id=eq." + sessao.user.id, {
         headers: { apikey: SUPA_KEY, Authorization: "Bearer " + sessao.access_token } });
       const perfil = r.ok ? (await r.json())[0] : null;
+      if (!perfil || !perfil.kindle_email) {
+        mostrar("Falta o email do seu Kindle na sua conta. Cadastra ele em Minha conta que a gente manda direto pra lá.");
+        return;
+      }
       const envio = await fetch("/api/enviar-kindle", {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ slug: l.slug, titulo: l.titulo,
-          kindleEmail: perfil ? perfil.kindle_email : null,
+          kindleEmail: perfil.kindle_email,
           emailPessoal: sessao.user.email }),
       });
       const dados = await envio.json().catch(() => ({}));
-      botao.textContent = envio.ok ? ("Enviado pro seu Kindle ✓") : (dados.erro || "Não consegui enviar desta vez. Tenta de novo daqui a pouquinho.");
-      botao.disabled = false;
+      if (envio.ok && dados.direto) mostrar("Enviado pro seu Kindle ✓ Ele aparece na sua biblioteca em alguns minutos.");
+      else mostrar(dados.erro || "O servidor de envio respondeu com erro (" + envio.status + "). Baixa o EPUB aqui na página por enquanto.");
     } catch {
-      botao.disabled = false; botao.textContent = "Não consegui enviar desta vez";
+      mostrar("Não consegui falar com o servidor de envio agora. Confere sua conexão e tenta de novo, ou baixa o EPUB aqui na página.");
+    } finally {
+      botao.disabled = false; botao.textContent = "Enviar pro meu Kindle";
     }
   });
   window.scrollTo({ top: 0 });
