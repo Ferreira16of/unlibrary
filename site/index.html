@@ -2036,6 +2036,180 @@ footer nav a:hover{color:#fff;text-decoration:underline;text-underline-offset:5p
 }
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
+
+/* busca-compartilhar-v1: "você quis dizer", busca por voz e
+   link curto + QR do livro. Identidade verde da casa. */
+
+/* ---------- botão de microfone nas buscas ---------- */
+.bc-voz{
+  flex:none;width:46px;height:46px;display:grid;place-items:center;border-radius:999px;
+  border:1.5px solid var(--linha-forte);background:transparent;color:var(--verde);
+  transition:background .18s ease,color .18s ease,border-color .18s ease,transform .18s ease;
+}
+.bc-voz svg{width:20px;height:20px;display:block}
+.bc-voz:hover{border-color:var(--verde);background:var(--verde-suave)}
+.bc-voz:active{transform:scale(.96)}
+.bc-voz.ouvindo{background:var(--destaque-fundo);border-color:var(--destaque-fundo);color:var(--destaque-texto)}
+.bc-voz.ouvindo svg{animation:bc-pulso 1.15s ease-in-out infinite}
+@keyframes bc-pulso{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.55;transform:scale(.9)}}
+.bc-voz-status{
+  display:flex;align-items:flex-start;gap:9px;margin:11px 4px 0;max-width:600px;
+  font-size:14px;line-height:1.5;color:var(--texto-suave);
+}
+.bc-voz-status[hidden]{display:none}
+.bc-voz-status .bc-ponto{
+  flex:none;width:9px;height:9px;margin-top:6px;border-radius:50%;background:var(--ouro);
+}
+.bc-voz-status.ouvindo{color:var(--texto);font-weight:600}
+.bc-voz-status.ouvindo .bc-ponto{background:var(--verde-2);animation:bc-pulso 1.15s ease-in-out infinite}
+.bc-voz-status.erro{color:var(--erro)}
+.bc-voz-status .bc-ouvido{font-family:"Fraunces",Georgia,serif;font-style:italic;font-weight:700;color:var(--verde)}
+.bc-voz-nota{margin:10px 4px 0;max-width:600px;font-size:12.5px;line-height:1.5;color:var(--texto-suave)}
+@media (max-width:640px){
+  .bc-voz{width:42px;height:42px}
+  .hero-busca input,.barra-busca input{padding-inline:12px}
+  .hero-busca button,.barra-busca .ir{padding-inline:17px}
+}
+
+/* ---------- estado vazio da busca: "você quis dizer…?" ---------- */
+.bc-vazio{
+  max-width:860px;margin:8px auto 0;padding:clamp(30px,4.5vw,52px);
+  border:1.5px dashed var(--linha-forte);border-radius:26px;background:var(--superficie);
+  animation:entra .3s ease-out;
+}
+.bc-vazio .sobrelinha{margin-bottom:12px}
+.bc-vazio-titulo{
+  font-size:clamp(30px,4.4vw,46px);font-weight:900;line-height:1.05;margin:0 0 14px;
+  overflow-wrap:break-word;
+}
+.bc-vazio-texto{color:var(--texto-suave);font-size:16.5px;line-height:1.65;margin:0;max-width:58ch}
+.bc-quis-dizer{
+  font-family:"Fraunces",Georgia,serif;font-style:italic;font-weight:700;
+  font-size:clamp(21px,2.6vw,27px);color:var(--verde);margin:34px 0 6px;
+}
+.bc-sugestoes{border-top:1px solid var(--linha);margin-top:10px}
+.bc-sugestao{
+  display:flex;align-items:center;gap:18px;padding:16px 6px;text-decoration:none;
+  border-bottom:1px solid var(--linha);border-radius:4px;
+  transition:background .16s ease,padding-left .16s ease;
+}
+.bc-sugestao:hover{background:color-mix(in srgb,var(--verde) 6%,transparent);padding-left:12px}
+.bc-sugestao img{
+  width:52px;height:78px;flex:none;object-fit:cover;display:block;
+  border-radius:4px 8px 8px 4px;border:1px solid var(--linha);
+  background:var(--capa-fundo);box-shadow:var(--sombra-capa);
+}
+.bc-sugestao .bc-info{flex:1;min-width:0}
+.bc-sugestao .bc-info strong{
+  display:block;font-family:"Fraunces",Georgia,serif;font-size:21px;font-weight:800;
+  line-height:1.15;letter-spacing:-.01em;
+}
+.bc-sugestao .bc-info span{display:block;margin-top:4px;color:var(--texto-suave);font-size:14px;line-height:1.45}
+.bc-sugestao .bc-seta{flex:none;color:var(--verde);font-size:22px;line-height:1}
+.bc-termos{display:flex;flex-wrap:wrap;gap:9px;margin-top:20px}
+.bc-termo{
+  display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:999px;
+  border:1.5px solid var(--linha-forte);background:transparent;color:var(--texto);
+  font-weight:700;font-size:14.5px;line-height:1.2;text-align:left;
+  transition:border-color .16s ease,color .16s ease,background .16s ease,transform .16s ease;
+}
+.bc-termo:hover{border-color:var(--verde);color:var(--verde);background:var(--verde-suave);transform:translateY(-1px)}
+.bc-termo small{
+  font-family:"IBM Plex Mono",monospace;font-size:10.5px;font-weight:500;
+  letter-spacing:.12em;text-transform:uppercase;color:var(--texto-suave);
+}
+.bc-vazio-acoes{display:flex;flex-wrap:wrap;gap:11px;margin-top:34px}
+.bc-vazio .bc-destaques{margin-top:34px}
+.bc-vazio .bc-destaques .rotulo{
+  font-family:"IBM Plex Mono",monospace;font-size:11.5px;font-weight:500;
+  letter-spacing:.16em;text-transform:uppercase;color:var(--verde);margin:0 0 4px;
+}
+@media (max-width:640px){
+  .bc-vazio{padding:28px 22px;border-radius:22px}
+  .bc-sugestao{gap:14px;padding:14px 2px}
+  .bc-sugestao img{width:44px;height:66px}
+  .bc-sugestao .bc-info strong{font-size:18.5px}
+  .bc-vazio-acoes .botao-principal,.bc-vazio-acoes .botao-secundario{flex:1 1 100%}
+}
+
+/* ---------- compartilhar o livro: link curto + QR ---------- */
+.bc-compartilhar-btn{
+  display:inline-flex;align-items:center;gap:9px;margin:0 26px 18px 0;padding:9px 4px;
+  background:none;border:0;color:var(--texto-suave);font-weight:700;font-size:14.5px;line-height:1;
+  transition:color .18s ease;
+}
+.bc-compartilhar-btn svg{
+  width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-width:2;
+  stroke-linecap:round;stroke-linejoin:round;transition:transform .18s ease;
+}
+.bc-compartilhar-btn span{border-bottom:1.5px solid color-mix(in srgb,currentColor 35%,transparent);padding-bottom:2px}
+.bc-compartilhar-btn:hover{color:var(--verde)}
+.bc-compartilhar-btn:hover svg{transform:translateY(-1px)}
+.bc-compartilhar-btn[aria-expanded="true"]{color:var(--verde)}
+.bc-compartilhar{
+  max-width:680px;margin:-4px 0 26px;padding:26px 28px;border-radius:22px;
+  border:1px solid color-mix(in srgb,var(--verde) 26%,var(--linha));
+  background:color-mix(in srgb,var(--verde) 6%,var(--superficie));
+  animation:entra .3s ease-out;
+}
+.bc-compartilhar[hidden]{display:none}
+.bc-comp-topo{display:flex;align-items:flex-start;gap:18px}
+.bc-comp-topo h3{font-size:26px;line-height:1.1;margin:0 0 7px}
+.bc-comp-topo p{margin:0;color:var(--texto-suave);font-size:14.5px;line-height:1.55;max-width:46ch}
+.bc-comp-fechar{
+  margin-left:auto;flex:none;width:38px;height:38px;display:grid;place-items:center;
+  border-radius:999px;border:1.5px solid var(--linha-forte);background:transparent;
+  color:var(--texto-suave);font-size:19px;line-height:1;
+  transition:border-color .16s ease,color .16s ease;
+}
+.bc-comp-fechar:hover{border-color:var(--verde);color:var(--verde)}
+.bc-comp-grade{
+  display:grid;grid-template-columns:196px minmax(0,1fr);gap:28px;align-items:start;margin-top:24px;
+}
+.bc-qr-caixa{
+  padding:14px;border-radius:18px;background:#fffdf7;border:1px solid var(--linha);
+  text-align:center;
+}
+.bc-qr-caixa canvas{width:100%;height:auto;display:block}
+.bc-qr-caixa span{
+  display:block;margin-top:10px;font-family:"IBM Plex Mono",monospace;font-size:10.5px;
+  letter-spacing:.14em;text-transform:uppercase;color:#5d685e;
+}
+.bc-comp-acoes{min-width:0}
+.bc-comp-acoes .bc-rotulo{
+  display:block;font-family:"IBM Plex Mono",monospace;font-size:11px;font-weight:500;
+  letter-spacing:.16em;text-transform:uppercase;color:var(--verde);margin:0 0 9px;
+}
+.bc-link-linha{display:flex;gap:8px}
+.bc-link-linha input{
+  flex:1;min-width:0;padding:13px 15px;border-radius:14px;border:1.5px solid var(--linha-forte);
+  background:var(--superficie);color:var(--texto);font:inherit;font-size:14.5px;
+  font-family:"IBM Plex Mono",monospace;
+}
+.bc-link-linha input:focus{outline:none;border-color:var(--verde);box-shadow:0 0 0 4px color-mix(in srgb,var(--verde) 16%,transparent)}
+.bc-copiar{
+  flex:none;padding:13px 20px;border-radius:14px;border:1.5px solid transparent;
+  background:var(--destaque-fundo);color:var(--destaque-texto);font-weight:750;font-size:14.5px;
+  transition:background .18s ease,transform .18s ease;
+}
+.bc-copiar:hover{background:var(--verde-2)}
+.bc-copiar:active{transform:scale(.97)}
+.bc-comp-status{min-height:22px;margin:10px 2px 0;font-size:14px;font-weight:650;color:var(--verde)}
+.bc-comp-botoes{display:flex;flex-wrap:wrap;gap:9px;margin-top:14px}
+.bc-comp-botoes .botao-secundario{min-height:46px;padding:11px 20px;font-size:14.5px}
+@media (max-width:640px){
+  .bc-compartilhar{padding:22px 20px}
+  .bc-comp-grade{grid-template-columns:1fr;gap:20px}
+  .bc-qr-caixa{max-width:230px;margin-inline:auto;width:100%}
+  .bc-link-linha{flex-direction:column}
+  .bc-copiar{width:100%}
+  .bc-comp-botoes .botao-secundario{flex:1 1 100%}
+}
+@media (prefers-reduced-motion:reduce){
+  .bc-voz.ouvindo svg,.bc-voz-status.ouvindo .bc-ponto{animation:none}
+  .bc-sugestao,.bc-termo{transition:none}
+}
+
 </style>
 </head>
 <body>
@@ -3292,8 +3466,7 @@ function desenharAcervo() {
   }
   if (!livros.length) {
     if (FILTROS.termo) registrarBuscaSemResultado(FILTROS.termo);
-    $("#conteudo").innerHTML = '<div class="aviso"><p class="grande">Nada por aqui com esses filtros.</p>' +
-      "<p>Tira um filtro ou busca pelo sobrenome do autor, que a gente acha.</p></div>";
+    $("#conteudo").innerHTML = vazioBuscaHTML();
     return;
   }
   if (FILTROS.agrupar === "nenhum" || FILTROS.termo || ["popularidade", "avaliacao", "chegada"].includes(FILTROS.ordenar)) { enfileirarAcervo([{ livros }]); return; }
@@ -3347,6 +3520,687 @@ function pontuarLivro(l, palavras) {
   return total;
 }
 function buscar(termo) { FILTROS.termo = termo || ""; desenharAcervo(); }
+
+/* ============================================================
+   busca-compartilhar-v1
+   22) "Você quis dizer…?" no estado vazio da busca
+   23) Busca por voz (Web Speech API, pt-BR) na home e no acervo
+   25) Link curto /l/<slug> + QR code próprio + compartilhar
+   ============================================================ */
+
+/* ---------- 22) sugestões reais quando a busca não acha nada ---------- */
+const bcCacheTokens = new Map();
+function bcTokens(texto) {
+  let tokens = bcCacheTokens.get(texto);
+  if (!tokens) {
+    tokens = semAcento(texto).split(/[^a-z0-9]+/).filter(t => t.length >= 2);
+    if (bcCacheTokens.size > 4000) bcCacheTokens.clear();
+    bcCacheTokens.set(texto, tokens);
+  }
+  return tokens;
+}
+function bcCompacto(texto) { return semAcento(texto).replace(/[^a-z0-9]/g, ""); }
+function bcEdicao(a, b) {
+  if (a === b) return 0;
+  if (!a.length) return b.length;
+  if (!b.length) return a.length;
+  let anterior = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    const atual = [i];
+    for (let j = 1; j <= b.length; j++) {
+      atual[j] = Math.min(anterior[j] + 1, atual[j - 1] + 1,
+        anterior[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    }
+    anterior = atual;
+  }
+  return anterior[b.length];
+}
+/* 0..1: quanto uma palavra digitada parece com uma palavra do catálogo */
+const bcCacheParecido = new Map();
+function bcParecido(palavra, token) {
+  if (!palavra || !token) return 0;
+  if (palavra === token) return 1;
+  const chave = palavra + "|" + token;
+  const guardado = bcCacheParecido.get(chave);
+  if (guardado !== undefined) return guardado;
+  const maior = Math.max(palavra.length, token.length);
+  /* tamanhos muito diferentes nao passam do corte: nem calcula */
+  if (Math.abs(palavra.length - token.length) / maior > 0.62 &&
+      !token.startsWith(palavra) && !palavra.startsWith(token)) {
+    bcCacheParecido.set(chave, 0);
+    return 0;
+  }
+  let nota = 1 - bcEdicao(palavra, token) / maior;
+  if (token.startsWith(palavra) || palavra.startsWith(token))
+    nota = Math.max(nota, 0.86 - Math.abs(palavra.length - token.length) * 0.04);
+  let prefixo = 0;
+  while (prefixo < Math.min(palavra.length, token.length) &&
+         palavra[prefixo] === token[prefixo]) prefixo++;
+  if (prefixo >= 4) nota = Math.max(nota, 0.55 + prefixo * 0.05);
+  nota = Math.max(0, Math.min(1, nota));
+  if (bcCacheParecido.size > 20000) bcCacheParecido.clear();
+  bcCacheParecido.set(chave, nota);
+  return nota;
+}
+function bcNotaCampo(palavras, texto, peso) {
+  const tokens = bcTokens(texto);
+  if (!tokens.length) return 0;
+  /* dois olhares: quanto da busca aparece no campo e quanto do campo
+     aparece na busca ("quixote cervantes xyz" acha Dom Quixote) */
+  let somaBusca = 0, somaCampo = 0, melhorGeral = 0;
+  for (const p of palavras) {
+    let melhor = 0;
+    for (const t of tokens) melhor = Math.max(melhor, bcParecido(p, t));
+    somaBusca += melhor; melhorGeral = Math.max(melhorGeral, melhor);
+  }
+  for (const t of tokens) {
+    let melhor = 0;
+    for (const p of palavras) melhor = Math.max(melhor, bcParecido(p, t));
+    somaCampo += melhor;
+  }
+  const nota = Math.max(somaBusca / palavras.length,
+    melhorGeral >= 0.8 ? (somaCampo / tokens.length) * 0.92 : 0);
+  return nota * peso;
+}
+/* Só sugere livro que existe no catálogo, ordenado por proximidade
+   de título, autor e gênero. Nada de chute: abaixo do corte, cala. */
+function bcSugestoesLivros(termo) {
+  const palavras = bcTokens(termo);
+  if (!palavras.length || !CATALOGO.length) return [];
+  const compacto = bcCompacto(termo);
+  return CATALOGO.map(l => {
+    let nota = Math.max(
+      bcNotaCampo(palavras, l.titulo, 1),
+      bcNotaCampo(palavras, l.autor, 0.94),
+      bcNotaCampo(palavras, (l.genero || "") + " " + (l.subgenero || ""), 0.78));
+    /* "domcasmurro" colado, sem espaço, também reconhece */
+    if (compacto.length >= 5) {
+      nota = Math.max(nota,
+        bcParecido(compacto, bcCompacto(l.titulo)),
+        bcParecido(compacto, bcCompacto(l.autor)) * 0.94);
+    }
+    return [nota, l];
+  }).filter(([nota]) => nota >= 0.52)
+    .sort((a, b) => b[0] - a[0] ||
+      (a[1].ordem ?? 9999) - (b[1].ordem ?? 9999))
+    .slice(0, 4).map(([, l]) => l);
+}
+function bcSugestoesTermos(termo) {
+  const palavras = bcTokens(termo);
+  if (!palavras.length || !CATALOGO.length) return [];
+  const candidatos = new Map();
+  for (const l of CATALOGO) {
+    for (const [tipo, nome] of [["autor", l.autor], ["gênero", l.genero],
+                                ["gênero", l.subgenero]])
+      if (nome && !candidatos.has(semAcento(nome)))
+        candidatos.set(semAcento(nome), [tipo, nome]);
+  }
+  /* nota centrada no candidato: "machado assis casmurro xyz" ainda
+     reconhece o autor, mesmo com palavra sobrando na busca */
+  const notaCandidato = nome => {
+    const tokens = bcTokens(nome);
+    if (!tokens.length) return 0;
+    const melhores = tokens.map(t =>
+      Math.max(...palavras.map(p => bcParecido(p, t))));
+    if (Math.max(...melhores) < 0.8) return 0;
+    return melhores.reduce((a, b) => a + b, 0) / tokens.length;
+  };
+  return [...candidatos.values()].map(([tipo, nome]) =>
+      [notaCandidato(nome), tipo, nome])
+    .filter(([nota, , nome]) => nota >= 0.6 && semAcento(nome) !== semAcento(termo.trim()))
+    .sort((a, b) => b[0] - a[0] || a[2].localeCompare(b[2], "pt-BR"))
+    .slice(0, 3);
+}
+function bcLimparBuscaEFiltros() {
+  Object.assign(FILTROS, { genero: "", subgenero: "", autor: "", epoca: "", termo: "" });
+  const campo = $("#campo"); if (campo) campo.value = "";
+  const campoHero = $("#campo-hero"); if (campoHero) campoHero.value = "";
+  const filtroAutor = $("#filtro-autor"); if (filtroAutor) filtroAutor.value = "";
+  desenharAcervo();
+}
+function bcSugestaoHTML(l) {
+  return '<a class="bc-sugestao" href="#/livro/' + escapar(l.slug) + '">' +
+    capaImg(l, ' loading="lazy"') +
+    '<span class="bc-info"><strong>' + escapar(l.titulo) + "</strong><span>" +
+    escapar(l.autor) + (l.genero ? " · " + escapar(l.genero) : "") +
+    (l.ano ? " · " + l.ano : "") + "</span></span>" +
+    '<span class="bc-seta" aria-hidden="true">›</span></a>';
+}
+function vazioBuscaHTML() {
+  const termo = (FILTROS.termo || "").trim();
+  const temFiltro = !!(FILTROS.genero || FILTROS.subgenero || FILTROS.autor || FILTROS.epoca);
+  if (!termo) {
+    return '<section class="bc-vazio"><p class="sobrelinha">Acervo</p>' +
+      '<h2 class="bc-vazio-titulo">Nenhum livro com <em>esses filtros</em>.</h2>' +
+      '<p class="bc-vazio-texto">A combinação ficou apertada demais e não sobrou livro nenhum. ' +
+      "Tira um filtro ou volta pra coleção inteira, que tem clássico pra todo gosto.</p>" +
+      '<div class="bc-vazio-acoes">' +
+      '<button type="button" class="botao-principal" data-bc-limpar>Limpar busca e filtros</button>' +
+      '<a class="botao-secundario" href="#/acervo" data-bc-limpar>Ver a coleção inteira</a>' +
+      "</div></section>";
+  }
+  const livros = bcSugestoesLivros(termo);
+  const termos = bcSugestoesTermos(termo);
+  let html = '<section class="bc-vazio"><p class="sobrelinha">Busca sem resultado</p>' +
+    '<h2 class="bc-vazio-titulo">Não achei “' + escapar(termo) + '” <em>na estante</em>.</h2>';
+  if (livros.length || termos.length) {
+    html += '<p class="bc-vazio-texto">Pode ser uma letra trocada, um nome colado no outro ' +
+      (temFiltro ? "ou um filtro escondendo o livro. " : "ou o título lembrado pela metade. ") +
+      "Olha o que tem de mais parecido aqui na coleção:</p>" +
+      '<p class="bc-quis-dizer">Você quis dizer…?</p>';
+    if (livros.length)
+      html += '<div class="bc-sugestoes">' + livros.map(bcSugestaoHTML).join("") + "</div>";
+    if (termos.length)
+      html += '<div class="bc-termos">' + termos.map(([, tipo, nome]) =>
+        '<button type="button" class="bc-termo" data-bc-termo="' + escapar(nome) + '">' +
+        "<small>" + escapar(tipo) + "</small>" + escapar(nome) + "</button>").join("") + "</div>";
+  } else {
+    html += '<p class="bc-vazio-texto">Esse ainda não entrou na coleção — ou entrou com outro nome. ' +
+      "Confere a grafia, tenta só pelo sobrenome do autor, ou pede o livro que a gente coloca na fila.</p>";
+    const destaques = CATALOGO.filter(l => l.destaque).slice(0, 3);
+    if (destaques.length)
+      html += '<div class="bc-destaques"><p class="rotulo">Pra não sair de mãos vazias</p>' +
+        '<div class="bc-sugestoes">' + destaques.map(bcSugestaoHTML).join("") + "</div></div>";
+  }
+  html += '<div class="bc-vazio-acoes">' +
+    '<a class="botao-principal" href="#/pedidos">Pedir esse livro</a>' +
+    '<button type="button" class="botao-secundario" data-bc-limpar>Limpar e ver tudo</button>' +
+    "</div></section>";
+  return html;
+}
+document.addEventListener("click", e => {
+  const limpar = e.target.closest("[data-bc-limpar]");
+  if (limpar) { bcLimparBuscaEFiltros(); return; }
+  const chip = e.target.closest("[data-bc-termo]");
+  if (chip) {
+    const nome = chip.dataset.bcTermo;
+    Object.assign(FILTROS, { genero: "", subgenero: "", autor: "", epoca: "" });
+    const filtroAutor = $("#filtro-autor"); if (filtroAutor) filtroAutor.value = "";
+    const campo = $("#campo"); if (campo) campo.value = nome;
+    buscar(nome);
+    const barra = $(".barra-busca");
+    if (barra) barra.scrollIntoView({ block: "center",
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  }
+});
+
+/* ---------- 23) busca por voz em qualquer aparelho com microfone ---------- */
+(function montarBuscaPorVoz() {
+  const Reconhecimento = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const suportado = !!Reconhecimento && window.isSecureContext;
+  const alvos = [
+    { form: "#form-busca-hero", campo: "#campo-hero", caixa: ".hero-busca",
+      enviar: texto => irParaBusca(texto) },
+    { form: "#form-busca", campo: "#campo", caixa: ".barra-busca",
+      enviar: texto => buscar(texto) },
+  ];
+  let ativa = null; /* {rec, botao, status, parar} da escuta em andamento */
+  const ICONE_MIC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" ' +
+    'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+    '<rect x="9" y="2.5" width="6" height="11" rx="3"/>' +
+    '<path d="M5.5 11.5a6.5 6.5 0 0 0 13 0"/><path d="M12 18v3.5"/></svg>';
+  for (const alvo of alvos) {
+    const form = $(alvo.form), campo = $(alvo.campo), caixa = $(alvo.caixa);
+    if (!form || !campo || !caixa || form.querySelector(".bc-voz")) continue;
+    if (!suportado) {
+      /* fallback honesto: sem botão quebrado, só o aviso curto */
+      if (!caixa.querySelector(".bc-voz-nota")) {
+        const nota = document.createElement("p");
+        nota.className = "bc-voz-nota";
+        nota.textContent = "Neste navegador, a busca por voz não está disponível. " +
+          "Pode digitar sem medo: a busca entende até com uma letra errada.";
+        caixa.appendChild(nota);
+      }
+      continue;
+    }
+    const botao = document.createElement("button");
+    botao.type = "button";
+    botao.className = "bc-voz";
+    botao.innerHTML = ICONE_MIC;
+    botao.setAttribute("aria-label", "Buscar falando o nome do livro ou do autor");
+    botao.setAttribute("aria-pressed", "false");
+    botao.title = "Buscar falando";
+    const enviarBtn = form.querySelector('button[type="submit"]');
+    form.insertBefore(botao, enviarBtn || null);
+    const status = document.createElement("p");
+    status.className = "bc-voz-status";
+    status.setAttribute("role", "status");
+    status.setAttribute("aria-live", "polite");
+    status.hidden = true;
+    caixa.appendChild(status);
+    const mostrar = (html, classe) => {
+      status.className = "bc-voz-status" + (classe ? " " + classe : "");
+      status.innerHTML = '<span class="bc-ponto" aria-hidden="true"></span><span>' + html + "</span>";
+      status.hidden = false;
+    };
+    const encerrar = () => {
+      botao.classList.remove("ouvindo");
+      botao.setAttribute("aria-pressed", "false");
+      botao.setAttribute("aria-label", "Buscar falando o nome do livro ou do autor");
+      if (ativa && ativa.botao === botao) ativa = null;
+    };
+    botao.addEventListener("click", () => {
+      if (ativa && ativa.botao === botao) { ativa.rec.stop(); return; }
+      if (ativa) { try { ativa.rec.stop(); } catch {} }
+      let rec;
+      try { rec = new Reconhecimento(); } catch {
+        mostrar("Não consegui abrir o microfone neste aparelho. Digita aqui que a busca acha do mesmo jeito.", "erro");
+        return;
+      }
+      rec.lang = "pt-BR";
+      rec.interimResults = true;
+      rec.continuous = false;
+      rec.maxAlternatives = 1;
+      let textoFinal = "", deuErro = false;
+      ativa = { rec, botao };
+      botao.classList.add("ouvindo");
+      botao.setAttribute("aria-pressed", "true");
+      botao.setAttribute("aria-label", "Parar de ouvir");
+      mostrar("Ouvindo… fala o nome do livro ou do autor. Toca no microfone pra parar.", "ouvindo");
+      rec.onresult = evento => {
+        let parcial = "";
+        for (const resultado of evento.results) {
+          const fala = resultado[0] ? resultado[0].transcript : "";
+          if (resultado.isFinal) textoFinal += fala; else parcial += fala;
+        }
+        const ouvido = (textoFinal + parcial).trim();
+        if (ouvido) {
+          campo.value = ouvido;
+          mostrar('Ouvindo… <span class="bc-ouvido">“' + escapar(ouvido) + '”</span>', "ouvindo");
+        }
+      };
+      rec.onerror = evento => {
+        deuErro = true;
+        const tipo = evento && evento.error;
+        if (tipo === "aborted") { status.hidden = true; return; }
+        if (tipo === "not-allowed" || tipo === "service-not-allowed")
+          mostrar("O navegador não liberou o microfone. Confere a permissão do site nas configurações " +
+            "e tenta de novo — ou digita aqui mesmo, que funciona igual.", "erro");
+        else if (tipo === "no-speech")
+          mostrar("Não ouvi nada dessa vez. Toca no microfone e fala pertinho do aparelho.", "erro");
+        else if (tipo === "network")
+          mostrar("A busca por voz precisa de internet pra entender a fala, e a conexão falhou. " +
+            "Digita aqui que a busca resolve.", "erro");
+        else if (tipo === "audio-capture")
+          mostrar("Não achei um microfone neste aparelho. Digita o nome do livro que a busca acha.", "erro");
+        else
+          mostrar("A busca por voz tropeçou agora. Tenta de novo ou digita aqui mesmo.", "erro");
+      };
+      rec.onend = () => {
+        encerrar();
+        const texto = (textoFinal || campo.value || "").trim();
+        if (!deuErro && textoFinal.trim()) {
+          campo.value = texto;
+          status.hidden = true;
+          alvo.enviar(texto);
+        } else if (!deuErro && !textoFinal.trim()) {
+          mostrar("Não ouvi nada dessa vez. Toca no microfone e fala pertinho do aparelho.", "erro");
+        }
+      };
+      try { rec.start(); } catch {
+        encerrar();
+        mostrar("Não consegui abrir o microfone agora. Digita aqui que a busca acha do mesmo jeito.", "erro");
+      }
+    });
+  }
+})();
+
+/* ---------- 25) QR code próprio (byte mode, correção M, versões 1–6) ----------
+   Gerador escrito pra casa, sem biblioteca e sem CDN: monta a matriz,
+   calcula Reed–Solomon em GF(256), escolhe a máscara de menor custo
+   e desenha no canvas. Cobre com folga a URL curta mais longa. */
+const BC_QR_TABELA_M = [null,
+  { total: 26, eccBloco: 10, blocos: 1, alinhamento: [] },
+  { total: 44, eccBloco: 16, blocos: 1, alinhamento: [6, 18] },
+  { total: 70, eccBloco: 26, blocos: 1, alinhamento: [6, 22] },
+  { total: 100, eccBloco: 18, blocos: 2, alinhamento: [6, 26] },
+  { total: 134, eccBloco: 24, blocos: 2, alinhamento: [6, 30] },
+  { total: 172, eccBloco: 16, blocos: 4, alinhamento: [6, 34] },
+];
+const BC_GF_EXP = new Array(512), BC_GF_LOG = new Array(256);
+(function () {
+  let x = 1;
+  for (let i = 0; i < 255; i++) {
+    BC_GF_EXP[i] = x; BC_GF_LOG[x] = i;
+    x <<= 1; if (x & 0x100) x ^= 0x11d;
+  }
+  for (let i = 255; i < 512; i++) BC_GF_EXP[i] = BC_GF_EXP[i - 255];
+})();
+const bcGfMul = (a, b) => (a && b) ? BC_GF_EXP[BC_GF_LOG[a] + BC_GF_LOG[b]] : 0;
+function bcRsDivisor(grau) {
+  const resultado = new Array(grau).fill(0);
+  resultado[grau - 1] = 1;
+  let raiz = 1;
+  for (let i = 0; i < grau; i++) {
+    for (let j = 0; j < resultado.length; j++) {
+      resultado[j] = bcGfMul(resultado[j], raiz);
+      if (j + 1 < resultado.length) resultado[j] ^= resultado[j + 1];
+    }
+    raiz = bcGfMul(raiz, 0x02);
+  }
+  return resultado;
+}
+function bcRsResto(dados, divisor) {
+  const resto = new Array(divisor.length).fill(0);
+  for (const byte of dados) {
+    const fator = byte ^ resto.shift();
+    resto.push(0);
+    divisor.forEach((coef, i) => { resto[i] ^= bcGfMul(coef, fator); });
+  }
+  return resto;
+}
+function bcQrCodewords(texto, versao) {
+  const info = BC_QR_TABELA_M[versao];
+  const dadosTotal = info.total - info.eccBloco * info.blocos;
+  const bytes = [...new TextEncoder().encode(texto)];
+  const bits = [];
+  const empurrar = (valor, largura) => {
+    for (let i = largura - 1; i >= 0; i--) bits.push((valor >>> i) & 1);
+  };
+  empurrar(0b0100, 4);            /* modo byte */
+  empurrar(bytes.length, 8);      /* contagem (versões 1–9) */
+  bytes.forEach(b => empurrar(b, 8));
+  const capacidade = dadosTotal * 8;
+  empurrar(0, Math.min(4, capacidade - bits.length));
+  while (bits.length % 8) bits.push(0);
+  const dados = [];
+  for (let i = 0; i < bits.length; i += 8)
+    dados.push(bits.slice(i, i + 8).reduce((v, bit) => (v << 1) | bit, 0));
+  for (let i = 0; dados.length < dadosTotal; i++)
+    dados.push(i % 2 ? 0x11 : 0xec);
+  /* reparte em blocos, calcula a correção de cada um e intercala */
+  const divisor = bcRsDivisor(info.eccBloco);
+  const curto = Math.floor(dadosTotal / info.blocos);
+  const longos = dadosTotal % info.blocos;
+  const blocos = [];
+  let pos = 0;
+  for (let i = 0; i < info.blocos; i++) {
+    const tamanho = curto + (i >= info.blocos - longos ? 1 : 0);
+    const bloco = dados.slice(pos, pos + tamanho); pos += tamanho;
+    blocos.push([bloco, bcRsResto(bloco, divisor)]);
+  }
+  const saida = [];
+  for (let i = 0; i < curto + 1; i++)
+    for (const [bloco] of blocos) if (i < bloco.length) saida.push(bloco[i]);
+  for (let i = 0; i < info.eccBloco; i++)
+    for (const [, ecc] of blocos) saida.push(ecc[i]);
+  return saida;
+}
+function bcQrMatriz(texto) {
+  const bytes = new TextEncoder().encode(texto).length;
+  let versao = 0;
+  for (let v = 1; v <= 6; v++) {
+    const info = BC_QR_TABELA_M[v];
+    const dadosTotal = info.total - info.eccBloco * info.blocos;
+    if (4 + 8 + bytes * 8 <= dadosTotal * 8) { versao = v; break; }
+  }
+  if (!versao) return null;
+  const tamanho = versao * 4 + 17;
+  const codewords = bcQrCodewords(texto, versao);
+  const bits = [];
+  codewords.forEach(b => { for (let i = 7; i >= 0; i--) bits.push((b >>> i) & 1); });
+  for (let i = 0; i < (versao === 1 ? 0 : 7); i++) bits.push(0); /* bits de resto */
+  const base = Array.from({ length: tamanho }, () => new Array(tamanho).fill(null));
+  const por = (x, y, valor) => { if (x >= 0 && x < tamanho && y >= 0 && y < tamanho) base[y][x] = valor; };
+  /* padrões de localização + separadores */
+  for (const [cx, cy] of [[3, 3], [tamanho - 4, 3], [3, tamanho - 4]])
+    for (let dy = -4; dy <= 4; dy++) for (let dx = -4; dx <= 4; dx++) {
+      const d = Math.max(Math.abs(dx), Math.abs(dy));
+      por(cx + dx, cy + dy, d !== 2 && d !== 4);
+    }
+  /* alinhamento */
+  const centros = BC_QR_TABELA_M[versao].alinhamento;
+  for (const cy of centros) for (const cx of centros) {
+    if (base[cy][cx] !== null) continue;
+    for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++)
+      por(cx + dx, cy + dy, Math.max(Math.abs(dx), Math.abs(dy)) !== 1);
+  }
+  /* sincronismo */
+  for (let i = 0; i < tamanho; i++) {
+    if (base[6][i] === null) base[6][i] = i % 2 === 0;
+    if (base[i][6] === null) base[i][6] = i % 2 === 0;
+  }
+  /* reserva do formato + módulo escuro fixo */
+  for (let i = 0; i < 9; i++) {
+    if (base[8][i] === null) base[8][i] = false;
+    if (base[i][8] === null) base[i][8] = false;
+  }
+  for (let i = 0; i < 8; i++) {
+    if (base[8][tamanho - 1 - i] === null) base[8][tamanho - 1 - i] = false;
+    if (base[tamanho - 1 - i][8] === null) base[tamanho - 1 - i][8] = false;
+  }
+  base[tamanho - 8][8] = true;
+  const MASCARAS = [
+    (x, y) => (x + y) % 2 === 0,
+    (x, y) => y % 2 === 0,
+    x => x % 3 === 0,
+    (x, y) => (x + y) % 3 === 0,
+    (x, y) => (Math.floor(y / 2) + Math.floor(x / 3)) % 2 === 0,
+    (x, y) => (x * y) % 2 + (x * y) % 3 === 0,
+    (x, y) => ((x * y) % 2 + (x * y) % 3) % 2 === 0,
+    (x, y) => ((x + y) % 2 + (x * y) % 3) % 2 === 0,
+  ];
+  const montar = mascara => {
+    const m = base.map(linha => [...linha]);
+    let i = 0;
+    for (let direita = tamanho - 1; direita >= 1; direita -= 2) {
+      if (direita === 6) direita = 5;
+      for (let vert = 0; vert < tamanho; vert++)
+        for (let j = 0; j < 2; j++) {
+          const x = direita - j;
+          const y = ((direita + 1) & 2) === 0 ? tamanho - 1 - vert : vert;
+          if (m[y][x] === null) {
+            let bit = i < bits.length ? bits[i++] === 1 : false;
+            if (MASCARAS[mascara](x, y)) bit = !bit;
+            m[y][x] = bit;
+          }
+        }
+    }
+    /* formato: nível M (00) + máscara, BCH e máscara fixa */
+    const dadosFmt = mascara;
+    let resto = dadosFmt;
+    for (let k = 0; k < 10; k++) resto = (resto << 1) ^ ((resto >>> 9) * 0x537);
+    const fmt = ((dadosFmt << 10) | resto) ^ 0x5412;
+    const bitFmt = k => ((fmt >>> k) & 1) === 1;
+    for (let k = 0; k <= 5; k++) m[k][8] = bitFmt(k);
+    m[7][8] = bitFmt(6); m[8][8] = bitFmt(7); m[8][7] = bitFmt(8);
+    for (let k = 9; k < 15; k++) m[8][14 - k] = bitFmt(k);
+    for (let k = 0; k < 8; k++) m[8][tamanho - 1 - k] = bitFmt(k);
+    for (let k = 8; k < 15; k++) m[tamanho - 15 + k][8] = bitFmt(k);
+    m[tamanho - 8][8] = true;
+    return m;
+  };
+  const custo = m => {
+    let total = 0, escuros = 0;
+    const linhas = [...m, ...m[0].map((_, x) => m.map(linha => linha[x]))];
+    for (const linha of linhas) {
+      let corrida = 1;
+      for (let i = 1; i <= linha.length; i++) {
+        if (i < linha.length && linha[i] === linha[i - 1]) corrida++;
+        else { if (corrida >= 5) total += 3 + (corrida - 5); corrida = 1; }
+      }
+      const textoLinha = linha.map(v => v ? "1" : "0").join("");
+      for (const padrao of ["10111010000", "00001011101"])
+        for (let i = textoLinha.indexOf(padrao); i >= 0; i = textoLinha.indexOf(padrao, i + 1))
+          total += 40;
+    }
+    for (let y = 0; y < tamanho - 1; y++) for (let x = 0; x < tamanho - 1; x++)
+      if (m[y][x] === m[y][x + 1] && m[y][x] === m[y + 1][x] && m[y][x] === m[y + 1][x + 1])
+        total += 3;
+    m.forEach(linha => linha.forEach(v => { if (v) escuros++; }));
+    const pct = escuros * 100 / (tamanho * tamanho);
+    total += Math.floor(Math.abs(pct - 50) / 5) * 10;
+    return total;
+  };
+  let melhor = null, menorCusto = Infinity;
+  for (let mascara = 0; mascara < 8; mascara++) {
+    const m = montar(mascara), c = custo(m);
+    if (c < menorCusto) { menorCusto = c; melhor = m; }
+  }
+  return melhor;
+}
+function bcDesenharQr(canvas, texto, lado) {
+  const matriz = bcQrMatriz(texto);
+  if (!matriz) return false;
+  const modulos = matriz.length + 8; /* zona de silêncio de 4 módulos */
+  const escala = Math.max(1, Math.floor(lado / modulos));
+  canvas.width = canvas.height = escala * modulos;
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = "#fffdf7";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = "#0c2d1b";
+  matriz.forEach((linha, y) => linha.forEach((escuro, x) => {
+    if (escuro) ctx.fillRect((x + 4) * escala, (y + 4) * escala, escala, escala);
+  }));
+  return true;
+}
+
+/* ---------- 25) compartilhar: link curto, copiar, QR, nativo ---------- */
+const bcLinkCurto = slug => "https://unlib.vercel.app/l/" + slug;
+function bcBaixarQr(livro, url) {
+  const canvas = document.createElement("canvas");
+  canvas.width = 1080; canvas.height = 1400;
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = "#f6f1e6"; ctx.fillRect(0, 0, 1080, 1400);
+  ctx.fillStyle = "#0c2d1b"; ctx.fillRect(0, 0, 1080, 14);
+  ctx.textAlign = "center";
+  ctx.fillStyle = "#14532d";
+  ctx.font = "600 30px 'IBM Plex Mono', monospace";
+  ctx.fillText("U N L I B R A R Y", 540, 96);
+  const qr = document.createElement("canvas");
+  bcDesenharQr(qr, url, 760);
+  ctx.fillStyle = "#fffdf7";
+  ctx.beginPath(); ctx.roundRect(140, 140, 800, 800, 36); ctx.fill();
+  ctx.drawImage(qr, 540 - qr.width / 2, 540 - qr.height / 2);
+  ctx.fillStyle = "#17211a";
+  const quebrar = (texto, fonte, larguraMax) => {
+    ctx.font = fonte;
+    const linhas = []; let atual = "";
+    for (const palavra of texto.split(/\s+/)) {
+      const tentativa = atual ? atual + " " + palavra : palavra;
+      if (ctx.measureText(tentativa).width > larguraMax && atual) {
+        linhas.push(atual); atual = palavra;
+      } else atual = tentativa;
+    }
+    if (atual) linhas.push(atual);
+    return linhas.slice(0, 3);
+  };
+  let y = 1030;
+  ctx.font = "italic 700 58px Fraunces, Georgia, serif";
+  for (const linha of quebrar(livro.titulo, ctx.font, 880)) { ctx.fillText(linha, 540, y); y += 66; }
+  ctx.fillStyle = "#5d685e";
+  ctx.font = "500 36px Archivo, sans-serif";
+  ctx.fillText(livro.autor, 540, y + 8);
+  ctx.fillStyle = "#14532d";
+  ctx.font = "500 31px 'IBM Plex Mono', monospace";
+  ctx.fillText(url.replace("https://", ""), 540, 1348);
+  canvas.toBlob(blob => {
+    if (!blob) return;
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "unlibrary-" + livro.slug + "-qr.png";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  }, "image/png");
+}
+let bcCompAberto = null; /* sobrevive ao redesenho da pagina do livro */
+function montarCompartilhar(livro) {
+  const guardar = $("#guardar");
+  if (!guardar || $("#bc-compartilhar-btn")) return;
+  const url = bcLinkCurto(livro.slug);
+  const botao = document.createElement("button");
+  botao.type = "button";
+  botao.id = "bc-compartilhar-btn";
+  botao.className = "bc-compartilhar-btn";
+  botao.setAttribute("aria-expanded", "false");
+  botao.setAttribute("aria-controls", "bc-compartilhar");
+  botao.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' +
+    '<circle cx="6" cy="12" r="2.6"/><circle cx="17.5" cy="5.5" r="2.6"/><circle cx="17.5" cy="18.5" r="2.6"/>' +
+    '<path d="m8.4 10.8 6.7-4M8.4 13.2l6.7 4"/></svg><span>Compartilhar</span>';
+  guardar.after(botao);
+  const painel = document.createElement("div");
+  painel.id = "bc-compartilhar";
+  painel.className = "bc-compartilhar";
+  painel.hidden = true;
+  painel.innerHTML =
+    '<div class="bc-comp-topo"><div><h3 tabindex="-1">Compartilhar este livro</h3>' +
+    "<p>Link curto pra mandar no WhatsApp, colar num post ou imprimir o QR e deixar na mesa.</p></div>" +
+    '<button type="button" class="bc-comp-fechar" aria-label="Fechar compartilhar">×</button></div>' +
+    '<div class="bc-comp-grade">' +
+      '<div class="bc-qr-caixa"><canvas role="img" aria-label="QR code que abre ' +
+        escapar(livro.titulo) + ' na UnLibrary"></canvas><span>Aponta a câmera</span></div>' +
+      '<div class="bc-comp-acoes">' +
+        '<span class="bc-rotulo" id="bc-rotulo-link">Link curto</span>' +
+        '<div class="bc-link-linha"><input readonly aria-labelledby="bc-rotulo-link" value="' +
+          escapar(url) + '"><button type="button" class="bc-copiar">Copiar link</button></div>' +
+        '<p class="bc-comp-status" role="status" aria-live="polite"></p>' +
+        '<div class="bc-comp-botoes">' +
+          (navigator.share
+            ? '<button type="button" class="botao-secundario bc-nativo">Compartilhar…</button>' : "") +
+          '<button type="button" class="botao-secundario bc-baixar">Baixar QR em imagem</button>' +
+        "</div>" +
+      "</div>" +
+    "</div>";
+  botao.after(painel);
+  if (bcCompAberto === livro.slug) {
+    painel.hidden = false;
+    botao.setAttribute("aria-expanded", "true");
+  }
+  const canvas = painel.querySelector("canvas");
+  bcDesenharQr(canvas, url, 560);
+  const status = painel.querySelector(".bc-comp-status");
+  const entrada = painel.querySelector("input");
+  const fechar = () => {
+    bcCompAberto = null;
+    painel.hidden = true;
+    botao.setAttribute("aria-expanded", "false");
+    botao.focus();
+  };
+  botao.addEventListener("click", () => {
+    const abrir = painel.hidden;
+    bcCompAberto = abrir ? livro.slug : null;
+    painel.hidden = !abrir;
+    botao.setAttribute("aria-expanded", String(abrir));
+    if (abrir) painel.querySelector("h3").focus();
+  });
+  painel.querySelector(".bc-comp-fechar").addEventListener("click", fechar);
+  painel.addEventListener("keydown", e => { if (e.key === "Escape") fechar(); });
+  painel.querySelector(".bc-copiar").addEventListener("click", async e => {
+    const copiarBtn = e.currentTarget;
+    try {
+      await navigator.clipboard.writeText(url);
+      status.textContent = "Link copiado. É só colar onde você quiser.";
+    } catch {
+      entrada.focus(); entrada.select();
+      let ok = false;
+      try { ok = document.execCommand("copy"); } catch {}
+      status.textContent = ok
+        ? "Link copiado. É só colar onde você quiser."
+        : "Seleciona o link aqui em cima e copia com o teclado.";
+    }
+    copiarBtn.textContent = "Copiado ✓";
+    setTimeout(() => { copiarBtn.textContent = "Copiar link"; }, 2200);
+  });
+  painel.querySelector(".bc-baixar").addEventListener("click", () => {
+    bcBaixarQr(livro, url);
+    status.textContent = "Imagem do QR a caminho dos seus downloads.";
+  });
+  const nativo = painel.querySelector(".bc-nativo");
+  if (nativo) nativo.addEventListener("click", async () => {
+    try {
+      await navigator.share({
+        title: livro.titulo + " · UnLibrary",
+        text: "“" + livro.titulo + "”, de " + livro.autor +
+          " — clássico com a ortografia de hoje, pra baixar em EPUB e PDF ou mandar pro Kindle:",
+        url,
+      });
+    } catch (erro) {
+      if (!erro || erro.name !== "AbortError")
+        status.textContent = "Não abriu o compartilhamento agora. Copia o link aqui em cima que resolve.";
+    }
+  });
+}
+
 const anoEstante = l => l.ano ? " · " + (l.ano < 0 ? Math.abs(l.ano) + " a.C." : l.ano) : "";
 let abaEstante = "todos";
 let mensagemEstante = "";
@@ -3771,6 +4625,7 @@ function desenharLivro(slug) {
     a.addEventListener("click", () =>
       registrarEvento(l.slug, a.textContent.includes("PDF") ? "download_pdf" : "download_epub")));
   montarAvaliacoes(l);
+  montarCompartilhar(l);
   $("#guardar").addEventListener("click", e => {
     const agora = alternarEstante(l.slug);
     if (agora) registrarEvento(l.slug, "estante");
