@@ -15,14 +15,14 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="UnLibrary">
 <meta property="og:locale" content="pt_BR">
-<meta property="og:title" content="UnLibrary — os clássicos, sem ortografia antiga no caminho">
+<meta property="og:title" content="UnLibrary — Machado, Lobato e Poe com a ortografia de hoje">
 <meta property="og:description" content="Machado, Eça, Grimm, Poe e muito mais: clássicos modernizados pra baixar em EPUB e PDF ou ler no Kindle.">
 <meta property="og:url" content="https://unlib.vercel.app/">
 <meta property="og:image" content="https://unlib.vercel.app/compartilhar.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="UnLibrary — os clássicos, sem ortografia antiga no caminho">
+<meta name="twitter:title" content="UnLibrary — Machado, Lobato e Poe com a ortografia de hoje">
 <meta name="twitter:description" content="Clássicos modernizados pra baixar em EPUB e PDF ou ler no Kindle.">
 <meta name="twitter:image" content="https://unlib.vercel.app/compartilhar.jpg">
 
@@ -1310,7 +1310,7 @@ html{scroll-padding-top:84px}
         <article class="passo">
           <span class="num">3</span>
           <h3>Monte sua estante</h3>
-          <p>Guarde os livros que quer reler ou ainda não leu. Com conta, a estante te acompanha em qualquer aparelho; sem conta, fica neste navegador.</p>
+          <p>Guarde os livros que quer reler ou ainda não leu. Com conta, a estante fica salva e abre em outro aparelho; sem conta, fica neste navegador.</p>
         </article>
       </div>
     </section>
@@ -1438,7 +1438,7 @@ html{scroll-padding-top:84px}
 <footer>
   <div class="envoltura linha-rodape">
     <span class="marca-rodape"><em>Un</em>Library</span>
-    <span>Os clássicos, sem ortografia antiga no caminho · com conta, sua estante te acompanha em qualquer aparelho</span>
+    <span>Machado, Lobato e Poe com a ortografia de hoje, em EPUB e PDF · com conta, sua estante fica salva</span>
     <nav aria-label="Rodapé">
       <a href="#/">Início</a>
       <a href="#/acervo">Acervo</a>
@@ -1936,7 +1936,7 @@ function aplicarRota() {
   document.querySelectorAll("[data-rota]").forEach(a =>
     a.setAttribute("aria-current", a.dataset.rota === rotaAtual ? "page" : "false"));
   if (rotaAtual === "conta") document.title = (sessao ? "Minha conta" : abaContaInicial === "criar" ? "Criar conta" : "Entrar") + " · UnLibrary";
-  else if (rotaAtual !== "livro") document.title = "UnLibrary — os clássicos, sem ortografia antiga no caminho";
+  else if (rotaAtual !== "livro") document.title = "UnLibrary — Machado, Lobato e Poe com a ortografia de hoje";
   if (rotaAtual === "estante") mostrarEstante();
   if (rotaAtual === "livro") desenharLivro(decodeURIComponent(partes[1] || ""));
   if (rotaAtual === "conta") desenharConta();
