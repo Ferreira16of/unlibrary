@@ -20,7 +20,7 @@ function rotaAtiva() {
   if (process.env.MAILEROO_API_KEY && from) return "maileroo";
   if (process.env.TURBOSMTP_CONSUMER_KEY && process.env.TURBOSMTP_CONSUMER_SECRET && from) return "turbosmtp";
   if (process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS && from) return "smtp";
-  if (process.env.MAILJET_API_KEY && process.env.MAILJET_SECRET_KEY && from) return "mailjet";
+  if (process.env.KINDLE_MAILJET_ATIVO === "true" && process.env.MAILJET_API_KEY && process.env.MAILJET_SECRET_KEY && from) return "mailjet";
   if (process.env.MS_CLIENT_ID && process.env.MS_REFRESH_TOKEN) return "graph";
   return null;
 }
