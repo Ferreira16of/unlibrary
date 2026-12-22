@@ -42,11 +42,34 @@ async function baixarEpub(slug, base) {
   if (bytes.length > LIMITE_BYTES) {
     return { erro: { status: 413, erro: "Esse EPUB é grande demais pro envio direto ao Kindle. Baixa ele aqui na página do livro." } };
   }
-  return { bytes, nomeArquivo: `${slug}-modernizado.epub` };
+  return { bytes };
 }
 
-function corpoTexto(titulo) {
-  return `${titulo} — edição da UnLibrary, com a ortografia atualizada. Boa leitura!`;
+// Nome do anexo no Kindle: "Dom Casmurro - UnLibrary.epub". Titulo real
+// com acentos; so saem os caracteres que nome de arquivo nao aceita.
+function nomeArquivoKindle(titulo, slug) {
+  const limpo = String(titulo || "")
+    .replace(/[\\/:*?"<>|\u0000-\u001f\u007f]/g, " ")
+    .replace(/\s+/g, " ").trim().replace(/[. ]+$/, "");
+  const base = (limpo || slug || "livro").slice(0, 120).trim().replace(/[. ]+$/, "");
+  return `${base || "livro"} - UnLibrary.epub`;
+}
+
+// O titulo que vale e o do catalogo da casa, nao o que o cliente manda:
+// assim ninguem renomeia o anexo nem o assunto por fora.
+async function tituloDoCatalogo(slug, base) {
+  try {
+    const r = await fetch(`${base}/catalogo-leve.json`);
+    if (!r.ok) return null;
+    const lista = await r.json();
+    const livro = Array.isArray(lista) ? lista.find(x => x && x.slug === slug) : null;
+    return livro && livro.titulo ? String(livro.titulo) : null;
+  } catch { return null; }
+}
+
+function corpoTexto(titulo, nomeArquivo) {
+  return `${titulo} — edição da UnLibrary, com a ortografia atualizada. ` +
+    `O arquivo vai anexado como "${nomeArquivo}". Boa leitura!`;
 }
 
 async function viaAgentMail({ kindleEmail, titulo, bytes, nomeArquivo }) {
@@ -60,7 +83,7 @@ async function viaAgentMail({ kindleEmail, titulo, bytes, nomeArquivo }) {
     body: JSON.stringify({
       to: [kindleEmail],
       subject: titulo,
-      text: corpoTexto(titulo),
+      text: corpoTexto(titulo, nomeArquivo),
       attachments: [{
         filename: nomeArquivo,
         content_type: "application/epub+zip",
@@ -85,7 +108,7 @@ async function viaResend({ kindleEmail, titulo, bytes, nomeArquivo }) {
       from: `${REMETENTE_NOME} <${process.env.KINDLE_FROM_EMAIL}>`,
       to: [kindleEmail],
       subject: titulo,
-      text: corpoTexto(titulo),
+      text: corpoTexto(titulo, nomeArquivo),
       attachments: [{ filename: nomeArquivo, content: bytes.toString("base64"), content_type: "application/epub+zip" }],
     }),
   });
@@ -101,7 +124,7 @@ async function viaMaileroo({ kindleEmail, titulo, bytes, nomeArquivo }) {
       from: { address: process.env.KINDLE_FROM_EMAIL, display_name: REMETENTE_NOME },
       to: [{ address: kindleEmail }],
       subject: titulo,
-      plain: corpoTexto(titulo),
+      plain: corpoTexto(titulo, nomeArquivo),
       attachments: [{ file_name: nomeArquivo, content_type: "application/epub+zip", content: bytes.toString("base64") }],
     }),
   });
@@ -122,7 +145,7 @@ async function viaTurboSmtp({ kindleEmail, titulo, bytes, nomeArquivo }) {
       from: `${REMETENTE_NOME} <${process.env.KINDLE_FROM_EMAIL}>`,
       to: kindleEmail,
       subject: titulo,
-      content: corpoTexto(titulo),
+      content: corpoTexto(titulo, nomeArquivo),
       attachments: [{ name: nomeArquivo, type: "application/epub+zip", content: bytes.toString("base64") }],
     }),
   });
@@ -140,7 +163,7 @@ async function viaMailjet({ kindleEmail, titulo, bytes, nomeArquivo }) {
         From: { Email: process.env.KINDLE_FROM_EMAIL, Name: REMETENTE_NOME },
         To: [{ Email: kindleEmail }],
         Subject: titulo,
-        TextPart: corpoTexto(titulo),
+        TextPart: corpoTexto(titulo, nomeArquivo),
         Attachments: [{
           ContentType: "application/epub+zip",
           Filename: nomeArquivo,
@@ -180,7 +203,7 @@ async function viaGraph({ kindleEmail, titulo, bytes, nomeArquivo }) {
     body: JSON.stringify({
       message: {
         subject: titulo,
-        body: { contentType: "Text", content: corpoTexto(titulo) },
+        body: { contentType: "Text", content: corpoTexto(titulo, nomeArquivo) },
         toRecipients: [{ emailAddress: { address: kindleEmail } }],
         attachments: [{
           "@odata.type": "#microsoft.graph.fileAttachment",
@@ -266,12 +289,12 @@ async function viaSmtp({ kindleEmail, titulo, bytes, nomeArquivo }) {
     'Content-Type: text/plain; charset="UTF-8"',
     "Content-Transfer-Encoding: 8bit",
     "",
-    corpoTexto(titulo),
+    corpoTexto(titulo, nomeArquivo),
     "",
     `--${fronteira}`,
-    `Content-Type: application/epub+zip; name="${nomeArquivo}"`,
+    `Content-Type: application/epub+zip; name*=UTF-8''${encodeURIComponent(nomeArquivo)}`,
     "Content-Transfer-Encoding: base64",
-    `Content-Disposition: attachment; filename="${nomeArquivo}"`,
+    `Content-Disposition: attachment; filename*=UTF-8''${encodeURIComponent(nomeArquivo)}`,
     "",
     anexo,
     `--${fronteira}--`,
@@ -292,26 +315,37 @@ export default async function handler(req, res) {
   }
   if (req.method !== "POST") return res.status(405).json({ erro: "Esse caminho não aceita esse tipo de pedido." });
   const { slug, titulo, kindleEmail } = req.body || {};
-  if (!slug) return res.status(400).json({ erro: "Não recebi qual livro enviar. Abre o livro e tenta de novo." });
+  if (!slug || !/^[a-z0-9-]+$/i.test(slug)) return res.status(400).json({ erro: "Não recebi qual livro enviar. Abre o livro e tenta de novo." });
   if (!rota) {
     return res.status(503).json({ erro: "A entrega direta ao Kindle ainda está sendo ligada. Por enquanto, baixa o EPUB aqui na página do livro." });
   }
   const kindleValido = kindleEmail && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(kindleEmail);
   if (!kindleValido) return res.status(400).json({ erro: "Falta o email do seu Kindle na conta. Cadastra ele lá que a gente manda direto." });
   const base = `https://${req.headers.host}`;
-  const nome = titulo || slug;
+  const nome = (await tituloDoCatalogo(slug, base)) ||
+    String(titulo || slug).replace(/\s+/g, " ").trim().slice(0, 160) || slug;
+  const nomeArquivo = nomeArquivoKindle(nome, slug);
   try {
     const epub = await baixarEpub(slug, base);
     if (epub.erro) return res.status(epub.erro.status).json({ erro: epub.erro.erro });
-    const id = await ROTAS[rota]({ kindleEmail, titulo: nome, bytes: epub.bytes, nomeArquivo: epub.nomeArquivo });
+    const id = await ROTAS[rota]({ kindleEmail, titulo: nome, bytes: epub.bytes, nomeArquivo });
     return res.status(200).json({ ok: true, direto: true, rota, id });
   } catch (e) {
     console.error("Falha no envio direto ao Kindle", rota, e.message);
     const codigo = String(e.message || "").match(/^(agentmail|resend|maileroo|turbosmtp|smtp|mailjet|graph|token) (\d{3})/);
+    const provedorStatus = codigo ? Number(codigo[2]) : null;
+    const limite = provedorStatus === 429 ||
+      /rate.?limit|quota|too many|limite/i.test(String(e.message || ""));
+    if (limite) {
+      return res.status(429).json({
+        erro: "Bateu no limite de envios de hoje (100 por dia pra todo mundo junto). Tenta de novo amanhã, ou baixa o EPUB aqui na página.",
+        rota, limite: true, provedorStatus,
+      });
+    }
     return res.status(502).json({
       erro: "O envio ao Kindle não saiu desta vez. Tenta de novo em instantes.",
       rota,
-      provedorStatus: codigo ? Number(codigo[2]) : null,
+      provedorStatus,
     });
   }
 }

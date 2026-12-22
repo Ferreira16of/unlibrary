@@ -520,6 +520,134 @@ button:disabled{opacity:.58;cursor:wait;transform:none!important;box-shadow:none
 }
 .sugestao .guardar:hover{background:var(--verde);color:#fff}
 
+/* ---------- estante: selecionar e enviar varios pro Kindle ---------- */
+.estante-ferramentas{
+  display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;
+  margin-top:34px;padding:20px 22px;border:1px solid var(--linha);border-radius:18px;
+  background:var(--superficie);
+}
+.ferramentas-texto{margin:0;color:var(--texto-suave);line-height:1.55;max-width:52ch}
+.ferramentas-texto strong{color:var(--texto);font-family:"Fraunces",serif;font-size:18px}
+.botao-selecionar{
+  display:inline-flex;align-items:center;gap:9px;min-height:50px;padding:13px 24px;
+  border-radius:999px;border:1.5px solid var(--verde);background:transparent;color:var(--verde);
+  font-weight:800;font-size:15px;white-space:nowrap;
+  transition:background .18s ease,color .18s ease,transform .18s ease;
+}
+.botao-selecionar svg{width:18px;height:18px;flex:none}
+.botao-selecionar:hover{background:var(--verde);color:#fff;transform:translateY(-1px)}
+.na-prateleira{position:relative}
+.selecao-caixa{
+  position:absolute;top:12px;left:12px;z-index:3;display:grid;place-items:center;
+  width:44px;height:44px;cursor:pointer;
+}
+.selecao-caixa input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
+.selecao-marca{
+  display:grid;place-items:center;width:30px;height:30px;border-radius:50%;
+  border:2px solid var(--linha-forte);background:color-mix(in srgb,var(--superficie) 88%,transparent);
+  color:transparent;transition:background .16s ease,border-color .16s ease,color .16s ease,transform .16s ease;
+}
+.selecao-marca svg{width:16px;height:16px}
+.selecao-caixa:hover .selecao-marca{border-color:var(--verde);transform:scale(1.06)}
+.selecao-caixa input:checked + .selecao-marca{background:var(--verde);border-color:var(--verde);color:#fff}
+.selecao-caixa input:focus-visible + .selecao-marca{outline:3px solid color-mix(in srgb,var(--verde) 55%,transparent);outline-offset:3px}
+.na-prateleira.selecionavel{cursor:pointer}
+.na-prateleira.selecionavel .acoes-estante{display:none}
+.na-prateleira.selecionavel .capa-caixa{transition:border-color .18s ease,box-shadow .18s ease}
+.na-prateleira.selecionavel:not(.selecionado) .capa-caixa img{opacity:.78}
+.na-prateleira.selecionado .capa-caixa{
+  border-color:var(--verde);
+  box-shadow:0 0 0 2px var(--verde),0 18px 34px -20px rgba(12,45,27,.75);
+}
+.selecionando .prateleira{padding-bottom:132px}
+.barra-selecao{
+  position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));z-index:50;
+  transform:translateX(-50%);width:min(920px,calc(100% - 28px));
+  display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+  padding:14px 16px;border-radius:20px;background:var(--verde-profundo);color:#fffdf7;
+  box-shadow:0 26px 50px -18px rgba(6,26,15,.65);animation:barra-sobe .28s cubic-bezier(.22,1,.36,1);
+}
+@keyframes barra-sobe{from{opacity:0;transform:translate(-50%,10px)}to{opacity:1;transform:translate(-50%,0)}}
+.barra-conta{margin:0;font-weight:750;line-height:1.35;flex:1 1 170px;min-width:0}
+.barra-conta small{display:block;font-weight:550;color:rgba(255,253,247,.72);font-size:12.5px;margin-top:2px}
+.barra-aviso{flex:1 1 100%;margin:0;color:#f3d9a4;font-size:13.5px;line-height:1.5}
+.barra-aviso[hidden]{display:none}
+.botao-barra{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;
+  padding:12px 20px;border-radius:999px;border:1.5px solid rgba(255,253,247,.35);
+  background:transparent;color:#fffdf7;font-weight:750;font-size:14.5px;white-space:nowrap;
+  transition:background .16s ease,border-color .16s ease,transform .16s ease;
+}
+.botao-barra:hover{border-color:rgba(255,253,247,.8);transform:translateY(-1px)}
+.botao-barra.enviar{border-color:#fffdf7;background:#fffdf7;color:var(--verde-profundo);font-weight:850}
+.botao-barra.enviar:hover{background:var(--verde-suave)}
+.botao-barra:disabled{opacity:.45;cursor:not-allowed}
+.envios-resultado{
+  margin-top:30px;padding:24px;border:1px solid var(--linha);border-radius:20px;background:var(--superficie);
+}
+.envios-resultado h2{font-size:24px;margin:0 0 6px}
+.envios-resultado .envios-intro{color:var(--texto-suave);margin:0 0 18px;line-height:1.6}
+.envios-resultado .envios-intro a{color:var(--verde);font-weight:750}
+.envios-lista{list-style:none;margin:0;padding:0;display:grid}
+.envios-lista li{display:flex;align-items:center;gap:14px;padding:13px 2px;border-top:1px solid var(--linha);min-width:0}
+.envios-lista li:first-child{border-top:0}
+.envio-selo{
+  display:grid;place-items:center;flex:none;width:34px;height:34px;border-radius:50%;
+  font-family:"Fraunces",serif;font-weight:900;font-size:16px;
+  background:var(--superficie-2);color:var(--texto-suave);
+}
+.envio-selo.ok{background:var(--ok-fundo);color:var(--verde)}
+.envio-selo.erro{background:var(--erro-fundo);color:var(--erro)}
+.envio-selo.enviando{background:var(--verde-suave);color:var(--verde)}
+.envio-selo.enviando::after{
+  content:"";width:9px;height:9px;border-radius:50%;background:var(--verde-2);
+  animation:envio-pulsa 1s ease-in-out infinite;
+}
+@keyframes envio-pulsa{0%,100%{transform:scale(.7);opacity:.55}50%{transform:scale(1.15);opacity:1}}
+.envio-corpo-lista{flex:1;min-width:0}
+.envio-corpo-lista strong{display:block;line-height:1.35;overflow-wrap:anywhere}
+.envio-corpo-lista span{display:block;color:var(--texto-suave);font-size:13.5px;line-height:1.5;margin-top:2px}
+.envios-resumo{margin:16px 0 0;padding-top:16px;border-top:1px solid var(--linha);line-height:1.6;color:var(--texto-suave)}
+.envios-resumo strong{color:var(--texto)}
+
+/* ---------- conta: historico de envios ao Kindle ---------- */
+.historico-bloco{border-bottom:0;margin:34px 0 0;padding-bottom:0}
+.historico-bloco h2{margin-bottom:8px}
+.historico-intro{color:var(--texto-suave);line-height:1.65;margin:0 0 20px;max-width:56ch}
+.historico-vazio{
+  margin:0;padding:22px;border:1.5px dashed var(--linha-forte);border-radius:16px;
+  color:var(--texto-suave);line-height:1.65;background:var(--superficie-2);
+}
+.historico-lista{list-style:none;margin:0;padding:0;display:grid}
+.historico-lista li{display:flex;align-items:center;gap:14px;padding:14px 2px;border-top:1px solid var(--linha);min-width:0}
+.historico-lista li:first-child{border-top:0}
+.historico-selo{
+  display:grid;place-items:center;flex:none;width:34px;height:34px;border-radius:50%;
+  font-family:"Fraunces",serif;font-weight:900;font-size:16px;
+}
+.historico-selo.ok{background:var(--ok-fundo);color:var(--verde)}
+.historico-selo.falhou{background:var(--erro-fundo);color:var(--erro)}
+.historico-corpo{flex:1;min-width:0}
+.historico-corpo strong{display:block;line-height:1.35;overflow-wrap:anywhere}
+.historico-corpo span{display:block;color:var(--texto-suave);font-size:13.5px;margin-top:2px}
+.historico-status{
+  flex:none;padding:6px 12px;border-radius:999px;
+  font-family:"IBM Plex Mono",monospace;font-size:11.5px;letter-spacing:.04em;
+}
+.historico-status.ok{background:var(--verde-suave);color:var(--verde)}
+.historico-status.falhou{background:var(--erro-fundo);color:var(--erro)}
+.historico-nota{color:var(--texto-suave);font-size:13.5px;margin:14px 0 0}
+@media(max-width:640px){
+  .estante-ferramentas{padding:18px}
+  .botao-selecionar{width:100%;justify-content:center;white-space:normal;text-align:center}
+  .barra-selecao{gap:10px;padding:14px}
+  .barra-conta{flex:1 1 100%}
+  .botao-barra{flex:1 1 auto;padding-inline:14px}
+  .botao-barra.enviar{flex:1 1 100%;order:-1;min-height:52px}
+  .envios-resultado{padding:20px 18px}
+  .historico-status{display:none}
+}
+
 /* ---------- página do livro ---------- */
 .migalha{font-size:13.5px;color:var(--texto-suave);margin:0 0 30px}
 .migalha a{color:var(--verde);font-weight:750;text-decoration:none}
@@ -1775,7 +1903,17 @@ function pontuarLivro(l, palavras) {
 function buscar(termo) { FILTROS.termo = termo || ""; desenharAcervo(); }
 const anoEstante = l => l.ano ? " · " + (l.ano < 0 ? Math.abs(l.ano) + " a.C." : l.ano) : "";
 function livroNaPrateleiraHTML(l) {
-  return '<article class="na-prateleira">' +
+  const selecionando = selecaoEstante.ativa;
+  const marcado = selecionando && selecaoEstante.slugs.has(l.slug);
+  return '<article class="na-prateleira' + (selecionando ? " selecionavel" : "") +
+    (marcado ? " selecionado" : "") + '" data-cartao="' + escapar(l.slug) + '">' +
+    (selecionando
+      ? '<label class="selecao-caixa"><input type="checkbox" data-selecionar="' + escapar(l.slug) + '"' +
+        (marcado ? " checked" : "") + ' aria-label="Selecionar ' + escapar(l.titulo) + ' pra enviar ao Kindle">' +
+        '<span class="selecao-marca" aria-hidden="true">' +
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5 9.5 17.5 19.5 6.5"/></svg>' +
+        "</span></label>"
+      : "") +
     '<a class="capa-link" href="#/livro/' + escapar(l.slug) + '" aria-label="Abrir ' + escapar(l.titulo) + '">' +
     '<span class="capa-caixa">' + capaImg(l, ' loading="lazy"') + "</span></a>" +
     '<span class="tabua" aria-hidden="true"></span>' +
@@ -1825,11 +1963,30 @@ function mostrarEstante() {
       b.addEventListener("click", () => { alternarEstante(b.dataset.guardar); mostrarEstante(); }));
     return;
   }
-  $("#conteudo-estante").innerHTML =
+  const ferramentas = livros.length >= 2
+    ? (selecaoEstante.ativa
+      ? '<div class="barra-selecao" role="region" aria-label="Enviar selecionados pro Kindle">' +
+        '<p class="barra-conta" id="barra-conta" role="status"></p>' +
+        '<button type="button" class="botao-barra enviar" id="enviar-selecionados">Enviar pro Kindle</button>' +
+        '<button type="button" class="botao-barra" id="selecionar-todos">Selecionar todos</button>' +
+        '<button type="button" class="botao-barra" id="cancelar-selecao">Cancelar</button>' +
+        '<p class="barra-aviso" id="barra-aviso" hidden></p></div>'
+      : '<div class="estante-ferramentas">' +
+        '<p class="ferramentas-texto"><strong>Vai encher o Kindle?</strong> ' +
+        "Seleciona vários livros da estante e manda tudo de uma vez, um arquivo por livro.</p>" +
+        '<button type="button" class="botao-selecionar" id="modo-selecionar">' +
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v11"/><path d="m7 10 5 5 5-5"/><path d="M4 19h16"/></svg>' +
+        "Selecionar pra enviar</button></div>")
+    : "";
+  $("#conteudo-estante").innerHTML = ferramentas +
+    '<div id="resultado-envios" aria-live="polite"></div>' +
     '<section class="prateleira"><div class="prateleira-grade">' +
     livros.map(livroNaPrateleiraHTML).join("") + "</div></section>";
+  $("#conteudo-estante").classList.toggle("selecionando", selecaoEstante.ativa);
   document.querySelectorAll("[data-tirar]").forEach(b =>
     b.addEventListener("click", () => { alternarEstante(b.dataset.tirar); mostrarEstante(); }));
+  ligarSelecaoEstante(livros);
+  desenharResultadoEnvios();
 }
 
 /* ---------- página própria do livro ---------- */
@@ -2012,6 +2169,7 @@ function desenharLivro(slug) {
           emailPessoal: sessao.user.email }),
       });
       const dados = await envio.json().catch(() => ({}));
+      registrarEnvioKindle(l.slug, l.titulo, envio.ok && dados.direto ? "enviado" : "falhou");
       if (envio.ok && dados.direto) { registrarEvento(l.slug, "kindle"); mostrar("A caminho do seu Kindle",
         "<strong>" + escapar(l.titulo) + "</strong> foi enviado e aparece na sua biblioteca em alguns minutos. " +
         "Se não chegar, confere se <strong>unlibrary@agentmail.to</strong> está na lista de remetentes aprovados da sua conta Amazon.", "sucesso"); }
@@ -2019,6 +2177,7 @@ function desenharLivro(slug) {
         escapar(dados.erro || "O servidor de envio respondeu com erro (" + envio.status + ").") +
         " Baixa o arquivo aqui na página por enquanto.", "erro");
     } catch {
+      registrarEnvioKindle(l.slug, l.titulo, "falhou");
       mostrar("Não consegui falar com o servidor", "Confere sua conexão e tenta de novo. Se preferir, baixa o arquivo aqui na página.", "erro");
     } finally {
       botao.disabled = false; botao.querySelector("span").textContent = "Enviar pro meu Kindle";
@@ -2385,6 +2544,246 @@ async function fetchAutenticado(url, opcoes) {
   if (r.status === 401 && sessao && await renovarSessao()) r = await montar();
   return r;
 }
+/* ---------- Kindle: envio em lote e histórico ---------- */
+const selecaoEstante = { ativa: false, slugs: new Set(), enviando: false, itens: [], info: "", resumo: "" };
+const LIMITE_ENVIOS_DIA = 100;
+
+function registrarEnvioKindle(slug, titulo, status) {
+  if (!sessao) return;
+  try {
+    fetchAutenticado(SUPA_URL + "/rest/v1/envios_kindle", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Prefer: "return=minimal" },
+      body: JSON.stringify({ user_id: sessao.user.id, slug, titulo, status }),
+    }).catch(() => {});
+  } catch {}
+}
+
+async function enviarUmKindle(livro, kindleEmail) {
+  try {
+    const r = await fetch("/api/enviar-kindle", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ slug: livro.slug, titulo: livro.titulo,
+        kindleEmail, emailPessoal: sessao ? sessao.user.email : undefined }),
+    });
+    const dados = await r.json().catch(() => ({}));
+    if (r.ok && dados.direto) return { ok: true };
+    const limite = r.status === 429 || dados.limite === true || dados.provedorStatus === 429;
+    return { ok: false, limite,
+      erro: dados.erro || "O servidor de envio respondeu com erro (" + r.status + ")." };
+  } catch {
+    return { ok: false, erro: "Não consegui falar com o servidor. Confere sua conexão e tenta de novo." };
+  }
+}
+
+function desenharResultadoEnvios() {
+  const caixa = $("#resultado-envios");
+  if (!caixa) return;
+  if (!selecaoEstante.itens.length && !selecaoEstante.info) { caixa.innerHTML = ""; return; }
+  const selos = { ok: "✓", erro: "!", parado: "–", fila: "·", enviando: "" };
+  const textos = {
+    fila: "Na fila…",
+    enviando: "Enviando agora…",
+    ok: "Enviado. Aparece na biblioteca do Kindle em alguns minutos.",
+    parado: "Não foi enviado desta vez.",
+  };
+  caixa.innerHTML =
+    '<section class="envios-resultado"><h2>Envio pro Kindle</h2>' +
+    (selecaoEstante.info ? '<p class="envios-intro">' + selecaoEstante.info + "</p>" : "") +
+    (selecaoEstante.itens.length
+      ? '<ul class="envios-lista">' + selecaoEstante.itens.map(item =>
+          '<li><span class="envio-selo ' + item.estado + '" aria-hidden="true">' + selos[item.estado] + "</span>" +
+          '<div class="envio-corpo-lista"><strong>' + escapar(item.titulo) + "</strong>" +
+          "<span>" + escapar(item.estado === "erro" ? item.motivo : textos[item.estado]) + "</span></div></li>"
+        ).join("") + "</ul>"
+      : "") +
+    (selecaoEstante.resumo ? '<p class="envios-resumo">' + selecaoEstante.resumo + "</p>" : "") +
+    "</section>";
+}
+
+function atualizarBarraSelecao(totalLivros) {
+  const conta = $("#barra-conta");
+  if (!conta) return;
+  const n = selecaoEstante.slugs.size;
+  conta.innerHTML = (n === 0 ? "Nenhum livro selecionado" :
+      n === 1 ? "1 livro selecionado" : n + " livros selecionados") +
+    "<small>Um arquivo por livro, direto pro seu Kindle.</small>";
+  const enviar = $("#enviar-selecionados");
+  enviar.disabled = selecaoEstante.enviando || n === 0 || n > LIMITE_ENVIOS_DIA;
+  enviar.textContent = selecaoEstante.enviando ? "Enviando…" :
+    n > 1 ? "Enviar " + n + " pro Kindle" : "Enviar pro Kindle";
+  const todos = $("#selecionar-todos");
+  todos.textContent = n === totalLivros ? "Limpar seleção" : "Selecionar todos";
+  todos.disabled = selecaoEstante.enviando;
+  $("#cancelar-selecao").disabled = selecaoEstante.enviando;
+  const aviso = $("#barra-aviso");
+  if (n > LIMITE_ENVIOS_DIA) {
+    aviso.textContent = "São " + n + " livros, e o limite é de " + LIMITE_ENVIOS_DIA +
+      " envios por dia pra todo mundo junto. Desmarca alguns e manda o resto amanhã.";
+    aviso.hidden = false;
+  } else if (n >= 20) {
+    aviso.textContent = "Seleção grande: são " + n + " envios de uma vez, e o limite é de " +
+      LIMITE_ENVIOS_DIA + " por dia pra todo mundo junto. Se bater no limite, eu paro e te mostro o que faltou.";
+    aviso.hidden = false;
+  } else aviso.hidden = true;
+}
+
+function ligarSelecaoEstante(livros) {
+  const entrar = $("#modo-selecionar");
+  if (entrar) entrar.addEventListener("click", () => {
+    selecaoEstante.ativa = true;
+    mostrarEstante();
+  });
+  if (!selecaoEstante.ativa) return;
+  const marcar = (slug, ligado) => {
+    if (ligado) selecaoEstante.slugs.add(slug); else selecaoEstante.slugs.delete(slug);
+    const cartao = document.querySelector('[data-cartao="' + slug + '"]');
+    if (cartao) {
+      cartao.classList.toggle("selecionado", ligado);
+      const caixa = cartao.querySelector("[data-selecionar]");
+      if (caixa) caixa.checked = ligado;
+    }
+    atualizarBarraSelecao(livros.length);
+  };
+  document.querySelectorAll("[data-selecionar]").forEach(caixa =>
+    caixa.addEventListener("change", () => marcar(caixa.dataset.selecionar, caixa.checked)));
+  document.querySelectorAll(".na-prateleira.selecionavel").forEach(cartao =>
+    cartao.addEventListener("click", e => {
+      if (selecaoEstante.enviando) return;
+      if (e.target.closest(".selecao-caixa")) return;
+      e.preventDefault();
+      const slug = cartao.dataset.cartao;
+      marcar(slug, !selecaoEstante.slugs.has(slug));
+    }));
+  $("#selecionar-todos").addEventListener("click", () => {
+    const todos = selecaoEstante.slugs.size === livros.length;
+    livros.forEach(l => {
+      if (todos) selecaoEstante.slugs.delete(l.slug); else selecaoEstante.slugs.add(l.slug);
+    });
+    document.querySelectorAll("[data-cartao]").forEach(cartao => {
+      const ligado = selecaoEstante.slugs.has(cartao.dataset.cartao);
+      cartao.classList.toggle("selecionado", ligado);
+      const caixa = cartao.querySelector("[data-selecionar]");
+      if (caixa) caixa.checked = ligado;
+    });
+    atualizarBarraSelecao(livros.length);
+  });
+  $("#cancelar-selecao").addEventListener("click", () => {
+    selecaoEstante.ativa = false;
+    selecaoEstante.slugs.clear();
+    mostrarEstante();
+  });
+  $("#enviar-selecionados").addEventListener("click", () => enviarSelecionadosKindle(livros));
+  atualizarBarraSelecao(livros.length);
+}
+
+async function enviarSelecionadosKindle(livros) {
+  const escolhidos = livros.filter(l => selecaoEstante.slugs.has(l.slug));
+  if (!escolhidos.length || selecaoEstante.enviando) return;
+  selecaoEstante.itens = [];
+  selecaoEstante.resumo = "";
+  if (!sessao) {
+    selecaoEstante.info = 'Pra mandar pro Kindle, primeiro <a href="#/conta">entra na sua conta</a> ' +
+      "e conecta o email do seu aparelho. A seleção fica guardada aqui na estante.";
+    desenharResultadoEnvios();
+    $("#resultado-envios").scrollIntoView({ behavior: "smooth", block: "start" });
+    return;
+  }
+  let perfil = null;
+  try {
+    const r = await fetchAutenticado(SUPA_URL + "/rest/v1/perfis?select=kindle_email&id=eq." + sessao.user.id);
+    if (r.ok) perfil = (await r.json())[0] || null;
+  } catch {}
+  if (!perfil || !(perfil.kindle_email || "").trim()) {
+    selecaoEstante.info = 'Falta conectar seu Kindle: cadastra o email do aparelho em ' +
+      '<a href="#/conta">Minha conta</a> que a gente manda os livros direto pra lá.';
+    desenharResultadoEnvios();
+    $("#resultado-envios").scrollIntoView({ behavior: "smooth", block: "start" });
+    return;
+  }
+  selecaoEstante.info = "Mandando um por um pra <strong>" + escapar(perfil.kindle_email.trim()) +
+    "</strong>. Pode deixar esta página aberta até terminar.";
+  selecaoEstante.itens = escolhidos.map(l => ({ slug: l.slug, titulo: l.titulo, estado: "fila", motivo: "" }));
+  selecaoEstante.enviando = true;
+  atualizarBarraSelecao(livros.length);
+  desenharResultadoEnvios();
+  $("#resultado-envios").scrollIntoView({ behavior: "smooth", block: "start" });
+  let enviados = 0, parouNoLimite = false;
+  for (const item of selecaoEstante.itens) {
+    if (parouNoLimite) { item.estado = "parado"; continue; }
+    item.estado = "enviando";
+    desenharResultadoEnvios();
+    const livro = escolhidos.find(l => l.slug === item.slug);
+    const resultado = await enviarUmKindle(livro, perfil.kindle_email.trim());
+    registrarEnvioKindle(item.slug, item.titulo, resultado.ok ? "enviado" : "falhou");
+    if (resultado.ok) {
+      item.estado = "ok";
+      enviados++;
+      registrarEvento(item.slug, "kindle");
+      selecaoEstante.slugs.delete(item.slug);
+      const cartao = document.querySelector('[data-cartao="' + item.slug + '"]');
+      if (cartao) {
+        cartao.classList.remove("selecionado");
+        const caixa = cartao.querySelector("[data-selecionar]");
+        if (caixa) caixa.checked = false;
+      }
+    } else {
+      item.estado = "erro";
+      item.motivo = resultado.erro;
+      if (resultado.limite) parouNoLimite = true;
+    }
+    desenharResultadoEnvios();
+    atualizarBarraSelecao(livros.length);
+  }
+  selecaoEstante.enviando = false;
+  const total = selecaoEstante.itens.length;
+  selecaoEstante.resumo = enviados === total
+    ? "<strong>Pronto: " + (total === 1 ? "o livro foi" : "os " + total + " livros foram") +
+      " pro seu Kindle.</strong> Se algum não aparecer, confere se <strong>unlibrary@agentmail.to</strong> " +
+      "está na lista de remetentes aprovados da sua conta Amazon."
+    : "<strong>" + enviados + " de " + total + (total === 1 ? " livro chegou" : " livros chegaram") +
+      " ao Kindle.</strong> " + (parouNoLimite
+        ? "O limite de envios de hoje acabou no meio do caminho; os que faltaram continuam selecionados pra você tentar amanhã."
+        : "Os que não saíram continuam selecionados: confere o motivo de cada um e toca em enviar de novo.");
+  desenharResultadoEnvios();
+  atualizarBarraSelecao(livros.length);
+}
+
+async function montarHistoricoEnvios() {
+  const caixa = $("#historico-envios");
+  if (!caixa || !sessao) return;
+  try {
+    const r = await fetchAutenticado(SUPA_URL +
+      "/rest/v1/envios_kindle?select=slug,titulo,status,criado_em&order=criado_em.desc&limit=30");
+    if (!r.ok) throw new Error("historico " + r.status);
+    const lista = await r.json();
+    if (!document.body.contains(caixa)) return;
+    if (!Array.isArray(lista) || !lista.length) {
+      caixa.innerHTML = '<p class="historico-vazio">Nenhum envio ainda. Quando você mandar um livro ' +
+        "pro Kindle, ele aparece aqui com a data, pra você saber o que já foi.</p>";
+      return;
+    }
+    caixa.innerHTML = '<ul class="historico-lista">' + lista.map(envio => {
+      const data = new Date(envio.criado_em);
+      const quando = isNaN(data) ? "" :
+        data.toLocaleDateString("pt-BR", { day: "numeric", month: "short", year: "numeric" }) +
+        " · " + data.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+      const ok = envio.status === "enviado";
+      return '<li><span class="historico-selo ' + (ok ? "ok" : "falhou") + '" aria-hidden="true">' +
+        (ok ? "✓" : "!") + '</span><div class="historico-corpo"><strong>' + escapar(envio.titulo) +
+        "</strong><span>" + escapar(quando) + '</span></div>' +
+        '<span class="historico-status ' + (ok ? "ok" : "falhou") + '">' +
+        (ok ? "Enviado" : "Não saiu") + "</span></li>";
+    }).join("") + "</ul>" +
+      (lista.length === 30 ? '<p class="historico-nota">Mostrando os 30 envios mais recentes.</p>' : "");
+  } catch {
+    if (document.body.contains(caixa)) {
+      caixa.innerHTML = '<p class="historico-vazio">Não consegui carregar seu histórico agora. ' +
+        "Recarrega a página daqui a pouco que ele volta.</p>";
+    }
+  }
+}
+
 async function authFetch(caminho, corpo, metodo) {
   let r;
   try {
@@ -2682,7 +3081,13 @@ async function desenharConta() {
     '<div class="conta-salvar-linha">' +
     '<p class="conta-erro" id="erro-perfil" role="alert"></p>' +
     '<button class="botao-principal botao-salvar" type="submit">Salvar</button></div>' +
-    "</form></section></div>";
+    "</form>" +
+    '<div class="conta-bloco historico-bloco"><h2>Envios pro seu Kindle</h2>' +
+    '<p class="historico-intro">Tudo que você já mandou daqui pro aparelho, do mais recente pro mais antigo.</p>' +
+    '<div id="historico-envios" aria-live="polite">' +
+    '<p class="historico-vazio">Carregando seu histórico…</p></div></div>' +
+    "</section></div>";
+  montarHistoricoEnvios();
   let kindleEmailSalvo = (perfil.kindle_email || "").trim();
   const resumoKindle = $("#kindle-resumo");
   const editorKindle = $("#kindle-editor");
