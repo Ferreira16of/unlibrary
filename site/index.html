@@ -2749,6 +2749,7 @@ footer nav a:hover{color:#fff;text-decoration:underline;text-underline-offset:5p
       <a href="#/colecoes">Coleções</a>
       <a href="#/paises">Países</a>
       <a href="#/sobre">Sobre</a>
+      <a href="#/apoiar">Apoiar a UnLibrary</a>
       <a href="#/estante">Estante</a>
       <a href="#/listas">Listas</a>
       <a href="#/pedidos">Pedir um livro</a>
@@ -9920,6 +9921,494 @@ async function desenharNumeros() {
   window.addEventListener("hashchange", desenharAutorSemana);
   desenharAutorSemana();
   sincronizarPresenca();
+})();
+</script>
+<!-- ===================== APOIAR (Pix) ===================== -->
+<style>
+/* Apoio voluntário por Pix — mesma identidade: papel, verde profundo, Fraunces. */
+#pagina-apoiar h1{font-size:clamp(40px,5vw,62px);font-weight:900;line-height:1.02;margin:0}
+.apoiar-grade{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:56px;align-items:start;margin-top:40px}
+.apoiar-texto p{font-size:17px;line-height:1.78;margin:0 0 18px;max-width:62ch}
+.apoiar-texto p strong{color:var(--verde)}
+.apoiar-valores{display:flex;flex-wrap:wrap;gap:10px;margin:26px 0 10px}
+.apoiar-valores button{
+  font:inherit;font-weight:700;font-size:15px;cursor:pointer;
+  padding:10px 18px;border-radius:999px;border:1.5px solid var(--linha-forte);
+  background:transparent;color:var(--texto);
+  transition:border-color .18s ease,color .18s ease,background .18s ease,transform .18s ease;
+}
+.apoiar-valores button:hover{border-color:var(--verde);color:var(--verde);transform:translateY(-1px)}
+.apoiar-valores button[aria-pressed="true"]{background:var(--destaque-fundo);border-color:var(--destaque-fundo);color:var(--destaque-texto)}
+.apoiar-dica{font-size:14.5px;color:var(--texto-suave);line-height:1.6;margin:0;min-height:1.6em}
+.apoiar-cartao{
+  position:relative;background:var(--superficie);border:1.5px solid var(--linha-forte);
+  border-radius:var(--raio);box-shadow:var(--sombra);padding:28px 26px 24px;
+}
+.apoiar-cartao::before{
+  content:"";position:absolute;inset:7px;border:1px dashed var(--linha);
+  border-radius:calc(var(--raio) - 6px);pointer-events:none;
+}
+.apoiar-selo{
+  position:absolute;top:-16px;right:18px;transform:rotate(6deg);
+  font-family:"IBM Plex Mono",monospace;font-size:10.5px;font-weight:500;
+  letter-spacing:.14em;text-transform:uppercase;
+  color:var(--verde);border:1.5px solid var(--verde);border-radius:999px;
+  padding:5px 12px;background:var(--fundo);
+}
+.apoiar-qr{
+  background:#fffdf7;border-radius:12px;padding:16px;margin:2px auto 18px;
+  width:min(272px,100%);box-sizing:border-box;
+}
+.apoiar-qr svg{display:block;width:100%;height:auto}
+.apoiar-quem{font-size:14.5px;line-height:1.6;color:var(--texto-suave);margin:0 0 4px;text-align:center}
+.apoiar-quem strong{display:block;font-family:"Fraunces",Georgia,serif;font-size:19px;color:var(--texto);letter-spacing:-.01em}
+.apoiar-confere{font-size:13px;line-height:1.55;color:var(--texto-suave);margin:0 0 18px;text-align:center}
+.apoiar-acoes{display:grid;gap:10px}
+.apoiar-acoes .botao-principal,.apoiar-acoes .botao-secundario{width:100%;box-sizing:border-box;cursor:pointer;font:inherit;font-weight:700}
+.apoiar-codigo{
+  width:100%;box-sizing:border-box;margin-top:14px;resize:none;
+  font-family:"IBM Plex Mono",monospace;font-size:11.5px;line-height:1.55;
+  color:var(--texto-suave);background:var(--superficie-2);
+  border:1px solid var(--linha);border-radius:10px;padding:10px 12px;
+  word-break:break-all;
+}
+.apoiar-retorno{font-size:14px;font-weight:700;color:var(--verde);text-align:center;margin:12px 0 0;min-height:1.4em}
+.apoiar-chave-linha{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  border-top:1px dashed var(--linha-forte);margin-top:18px;padding-top:16px;
+  font-size:14.5px;color:var(--texto-suave);
+}
+.apoiar-chave-linha code{font-family:"IBM Plex Mono",monospace;font-size:15px;color:var(--texto);font-weight:500}
+.apoiar-chave-linha .botao-link{font:inherit;font-size:14.5px;cursor:pointer}
+.sobre-apoio{
+  margin-top:44px;border:1.5px solid var(--linha-forte);border-radius:var(--raio);
+  background:var(--superficie);padding:26px 28px;max-width:72ch;
+}
+.sobre-apoio h2{margin-top:0}
+.sobre-apoio p{margin-bottom:16px}
+@media(max-width:900px){
+  .apoiar-grade{grid-template-columns:1fr;gap:36px}
+  .apoiar-cartao{max-width:420px}
+}
+@media(max-width:480px){
+  .apoiar-cartao{padding:24px 18px 20px}
+  .sobre-apoio{padding:22px 20px}
+}
+</style>
+<script>
+/* ---------- apoio voluntário por Pix (#/apoiar) ----------
+   Payload BR Code estático gerado aqui mesmo (EMV + CRC16-CCITT),
+   valor livre: quem apoia digita o valor no app do banco.
+   QR desenhado no cliente, sem CDN. */
+(function () {
+  if (window.__unlibApoiar) return;
+  window.__unlibApoiar = true;
+
+  var CHAVE_PIX = "50020044828"; /* CPF do responsável, publicado a pedido dele */
+  var NOME_RECEBEDOR = "ANTHONY FERREIRA AZEVEDO"; /* 24 de até 25 caracteres */
+  var CIDADE_RECEBEDOR = "MOGI DAS CRUZES"; /* 15 de até 15 caracteres */
+  var NOME_EXIBICAO = "Anthony Ferreira Azevedo";
+  var URL_APOIO = "https://unlib.vercel.app/#/apoiar";
+
+  function campo(id, valor) {
+    return id + String(valor.length).padStart(2, "0") + valor;
+  }
+  function crc16(texto) {
+    var crc = 0xFFFF;
+    for (var i = 0; i < texto.length; i++) {
+      crc ^= texto.charCodeAt(i) << 8;
+      for (var j = 0; j < 8; j++)
+        crc = (crc & 0x8000) ? ((crc << 1) ^ 0x1021) & 0xFFFF : (crc << 1) & 0xFFFF;
+    }
+    return crc.toString(16).toUpperCase().padStart(4, "0");
+  }
+  function payloadPix() {
+    var conta = campo("00", "br.gov.bcb.pix") + campo("01", CHAVE_PIX);
+    var semCrc =
+      campo("00", "01") +          /* formato do payload */
+      campo("26", conta) +         /* conta Pix: GUI + chave */
+      campo("52", "0000") +        /* categoria do recebedor */
+      campo("53", "986") +         /* moeda: real */
+      campo("58", "BR") +          /* país */
+      campo("59", NOME_RECEBEDOR) +
+      campo("60", CIDADE_RECEBEDOR) +
+      campo("62", campo("05", "UNLIBRARY")); /* txid: aparece no extrato */
+    return semCrc + "6304" + crc16(semCrc + "6304");
+  }
+  var PAYLOAD = payloadPix();
+
+  /* ---- QR Code próprio: modo byte, correção M, versões 1–10 ---- */
+  function matrizQR(texto) {
+    var dados = new TextEncoder().encode(texto);
+    var TABELA = [null,
+      [10,[[1,16]]],[16,[[1,28]]],[26,[[1,44]]],[18,[[2,32]]],[24,[[2,43]]],
+      [16,[[4,27]]],[18,[[4,31]]],[22,[[2,38],[2,39]]],[22,[[3,36],[2,37]]],
+      [26,[[4,43],[1,44]]]];
+    var ALINHA = [null,[],[6,18],[6,22],[6,26],[6,30],[6,34],
+      [6,22,38],[6,24,42],[6,26,46],[6,28,50]];
+    var versao = 0, totalDados = 0, v, cap;
+    for (v = 1; v <= 10; v++) {
+      cap = TABELA[v][1].reduce(function (s, g) { return s + g[0]*g[1]; }, 0);
+      if (4 + (v < 10 ? 8 : 16) + dados.length*8 <= cap*8) {
+        versao = v; totalDados = cap; break;
+      }
+    }
+    if (!versao) return null;
+    var tam = versao*4 + 17;
+
+    var EXP = new Uint8Array(512), LOG = new Uint8Array(256), i, x = 1;
+    for (i = 0; i < 255; i++) {
+      EXP[i] = x; LOG[x] = i;
+      x <<= 1; if (x & 0x100) x ^= 0x11D;
+    }
+    for (i = 255; i < 512; i++) EXP[i] = EXP[i-255];
+    function mul(a, b) { return a && b ? EXP[LOG[a] + LOG[b]] : 0; }
+
+    var bits = [];
+    function por(valor, n) { for (var k = n-1; k >= 0; k--) bits.push((valor >> k) & 1); }
+    por(0b0100, 4); por(dados.length, versao < 10 ? 8 : 16);
+    dados.forEach(function (b) { por(b, 8); });
+    por(0, Math.min(4, totalDados*8 - bits.length));
+    while (bits.length % 8) bits.push(0);
+    var codewords = [];
+    for (i = 0; i < bits.length; i += 8)
+      codewords.push(bits.slice(i, i+8).reduce(function (s, b) { return (s<<1)|b; }, 0));
+    for (var p = 0; codewords.length < totalDados; p++)
+      codewords.push(p % 2 ? 0x11 : 0xEC);
+
+    var ecPorBloco = TABELA[versao][0], grupos = TABELA[versao][1];
+    var gerador = [1];
+    for (i = 0; i < ecPorBloco; i++) {
+      var prox = new Array(gerador.length + 1).fill(0);
+      gerador.forEach(function (coef, j) {
+        prox[j] ^= coef;
+        prox[j+1] ^= mul(coef, EXP[i]);
+      });
+      gerador = prox;
+    }
+    var blocos = [], pos = 0;
+    grupos.forEach(function (grupo) {
+      for (var n = 0; n < grupo[0]; n++) {
+        var bloco = codewords.slice(pos, pos + grupo[1]); pos += grupo[1];
+        var resto = new Array(ecPorBloco).fill(0);
+        bloco.forEach(function (cw) {
+          var fator = cw ^ resto.shift(); resto.push(0);
+          if (fator) gerador.slice(1).forEach(function (coef, j) {
+            resto[j] ^= mul(coef, fator);
+          });
+        });
+        blocos.push({ dados: bloco, ec: resto });
+      }
+    });
+    var finais = [];
+    var maior = Math.max.apply(null, blocos.map(function (b) { return b.dados.length; }));
+    for (i = 0; i < maior; i++)
+      blocos.forEach(function (b) { if (i < b.dados.length) finais.push(b.dados[i]); });
+    for (i = 0; i < ecPorBloco; i++)
+      blocos.forEach(function (b) { finais.push(b.ec[i]); });
+
+    var base = Array.from({length: tam}, function () { return new Array(tam).fill(null); });
+    function porMod(mx, my, valor) {
+      if (mx >= 0 && mx < tam && my >= 0 && my < tam) base[my][mx] = valor;
+    }
+    function buscador(cx, cy) {
+      for (var dy = -4; dy <= 4; dy++) for (var dx = -4; dx <= 4; dx++) {
+        var d = Math.max(Math.abs(dx), Math.abs(dy));
+        porMod(cx+dx, cy+dy, d !== 2 && d !== 4);
+      }
+    }
+    buscador(3,3); buscador(tam-4,3); buscador(3,tam-4);
+    for (i = 8; i < tam-8; i++) {
+      if (base[6][i] === null) base[6][i] = i % 2 === 0;
+      if (base[i][6] === null) base[i][6] = i % 2 === 0;
+    }
+    ALINHA[versao].forEach(function (cy) {
+      ALINHA[versao].forEach(function (cx) {
+        if ((cx === 6 && cy === 6) || (cx === 6 && cy === tam-7) ||
+            (cx === tam-7 && cy === 6)) return;
+        for (var dy = -2; dy <= 2; dy++) for (var dx = -2; dx <= 2; dx++)
+          base[cy+dy][cx+dx] = Math.max(Math.abs(dx), Math.abs(dy)) !== 1;
+      });
+    });
+    base[tam-8][8] = true;
+    for (i = 0; i < 9; i++) {
+      if (base[8][i] === null) base[8][i] = false;
+      if (base[i][8] === null) base[i][8] = false;
+    }
+    for (i = 0; i < 8; i++) {
+      if (base[8][tam-1-i] === null) base[8][tam-1-i] = false;
+      if (base[tam-1-i][8] === null) base[tam-1-i][8] = false;
+    }
+    if (versao >= 7) {
+      var restoV = versao;
+      for (i = 0; i < 12; i++) restoV = (restoV << 1) ^ ((restoV >> 11) * 0x1F25);
+      var infoV = (versao << 12) | (restoV & 0xFFF);
+      for (i = 0; i < 18; i++) {
+        var bitV = ((infoV >> i) & 1) === 1;
+        base[Math.floor(i/3)][tam-11 + i%3] = bitV;
+        base[tam-11 + i%3][Math.floor(i/3)] = bitV;
+      }
+    }
+
+    function colocar(mascara) {
+      var m = base.map(function (l) { return l.slice(); });
+      var bit = 0, total = finais.length * 8;
+      for (var direita = tam-1; direita >= 1; direita -= 2) {
+        if (direita === 6) direita = 5;
+        for (var vert = 0; vert < tam; vert++)
+          for (var j = 0; j < 2; j++) {
+            var mx = direita - j;
+            var sobe = ((direita + 1) & 2) === 0;
+            var my = sobe ? tam-1-vert : vert;
+            if (base[my][mx] !== null) continue;
+            var valor = bit < total ? (finais[bit >> 3] >> (7 - (bit & 7))) & 1 : 0;
+            bit++;
+            var inverte = [
+              (mx+my)%2===0, my%2===0, mx%3===0, (mx+my)%3===0,
+              (Math.floor(my/2)+Math.floor(mx/3))%2===0,
+              (mx*my)%2 + (mx*my)%3 === 0,
+              ((mx*my)%2 + (mx*my)%3) % 2 === 0,
+              ((mx+my)%2 + (mx*my)%3) % 2 === 0
+            ][mascara];
+            m[my][mx] = (valor === 1) !== inverte;
+          }
+      }
+      var restoF = mascara; /* nível M = 00, então dados do formato = máscara */
+      for (var k = 0; k < 10; k++) restoF = (restoF << 1) ^ ((restoF >> 9) * 0x537);
+      var fmt = ((mascara << 10) | (restoF & 0x3FF)) ^ 0x5412;
+      function bitF(n) { return ((fmt >> n) & 1) === 1; }
+      for (k = 0; k <= 5; k++) m[k][8] = bitF(k);
+      m[7][8] = bitF(6); m[8][8] = bitF(7); m[8][7] = bitF(8);
+      for (k = 9; k < 15; k++) m[8][14-k] = bitF(k);
+      for (k = 0; k < 8; k++) m[8][tam-1-k] = bitF(k);
+      for (k = 8; k < 15; k++) m[tam-15+k][8] = bitF(k);
+      m[tam-8][8] = true;
+      return m;
+    }
+
+    function penalidade(m) {
+      var p = 0;
+      function linha(get) {
+        var corrida = 1, anterior = get(0);
+        for (var k = 1; k < tam; k++) {
+          if (get(k) === anterior) corrida++;
+          else { if (corrida >= 5) p += corrida - 2; corrida = 1; anterior = get(k); }
+        }
+        if (corrida >= 5) p += corrida - 2;
+      }
+      var y, xx, k;
+      for (y = 0; y < tam; y++) (function (yy) { linha(function (j) { return m[yy][j]; }); })(y);
+      for (xx = 0; xx < tam; xx++) (function (xxx) { linha(function (j) { return m[j][xxx]; }); })(xx);
+      for (y = 0; y < tam-1; y++) for (xx = 0; xx < tam-1; xx++)
+        if (m[y][xx] === m[y][xx+1] && m[y][xx] === m[y+1][xx] && m[y][xx] === m[y+1][xx+1]) p += 3;
+      var padrao = [true,false,true,true,true,false,true,false,false,false,false];
+      var padraoInv = padrao.slice().reverse();
+      function casa(get, ini) {
+        return padrao.every(function (val, n) { return get(ini+n) === val; }) ||
+               padraoInv.every(function (val, n) { return get(ini+n) === val; });
+      }
+      for (y = 0; y < tam; y++)
+        for (k = 0; k + 11 <= tam; k++)
+          if (casa((function (yy) { return function (j) { return m[yy][j]; }; })(y), k)) p += 40;
+      for (xx = 0; xx < tam; xx++)
+        for (k = 0; k + 11 <= tam; k++)
+          if (casa((function (xxx) { return function (j) { return m[j][xxx]; }; })(xx), k)) p += 40;
+      var escuros = 0;
+      m.forEach(function (l) { l.forEach(function (val) { if (val) escuros++; }); });
+      p += Math.floor(Math.abs(escuros*100/(tam*tam) - 50) / 5) * 10;
+      return p;
+    }
+
+    var melhor = null, menorP = Infinity;
+    for (var mascara = 0; mascara < 8; mascara++) {
+      var m = colocar(mascara), p = penalidade(m);
+      if (p < menorP) { menorP = p; melhor = m; }
+    }
+    return melhor;
+  }
+
+  function svgQR() {
+    var m = matrizQR(PAYLOAD);
+    if (!m) return "";
+    var tam = m.length, margem = 4, total = tam + margem*2, caminho = "";
+    for (var y = 0; y < tam; y++)
+      for (var x = 0; x < tam; x++)
+        if (m[y][x]) caminho += "M" + (x+margem) + " " + (y+margem) + "h1v1h-1z";
+    return '<svg viewBox="0 0 ' + total + " " + total + '" role="img" ' +
+      'aria-label="QR code do Pix da UnLibrary" xmlns="http://www.w3.org/2000/svg">' +
+      '<rect width="' + total + '" height="' + total + '" fill="#fffdf7"/>' +
+      '<path d="' + caminho + '" fill="#0c2d1b"/></svg>';
+  }
+
+  function chaveFormatada() {
+    return CHAVE_PIX.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, "$1.$2.$3-$4");
+  }
+
+  function montarPagina() {
+    if (document.getElementById("pagina-apoiar")) return;
+    var pagina = document.createElement("div");
+    pagina.className = "pagina";
+    pagina.id = "pagina-apoiar";
+    pagina.innerHTML =
+      '<main class="envoltura respiro">' +
+        '<p class="sobrelinha">Apoio voluntário</p>' +
+        "<h1>Ajuda a manter a <em>estante de pé</em>.</h1>" +
+        '<div class="apoiar-grade">' +
+          '<div class="apoiar-texto">' +
+            "<p>A UnLibrary é gratuita pra todo mundo e vai continuar sendo: " +
+            "nenhum livro aqui fica atrás de pagamento, nem pra quem apoia, nem pra quem não apoia. " +
+            "Não tem recompensa, selo ou vantagem em troca — é apoio mesmo.</p>" +
+            "<p>O que esse apoio paga é o trabalho de manter o acervo no ar: " +
+            "revisar as edições, corrigir o que escapa, preparar livro novo e cuidar do site " +
+            "pra ele continuar abrindo rápido no seu celular e no seu Kindle.</p>" +
+            "<p>Se algum clássico daqui te pegou de jeito e couber no bolso, " +
+            "<strong>qualquer valor ajuda</strong>. O QR code não tem valor fixo: " +
+            "você digita quanto quer no app do seu banco, na hora de confirmar.</p>" +
+            '<div class="apoiar-valores" role="group" aria-label="Sugestões de valor">' +
+              '<button type="button" data-valor="5" aria-pressed="false">R$ 5</button>' +
+              '<button type="button" data-valor="10" aria-pressed="false">R$ 10</button>' +
+              '<button type="button" data-valor="20" aria-pressed="false">R$ 20</button>' +
+              '<button type="button" data-valor="" aria-pressed="false">Outro valor</button>' +
+            "</div>" +
+            '<p class="apoiar-dica" id="apoiar-dica">As sugestões são só um ponto de partida — ' +
+            "o valor é você quem escolhe no banco.</p>" +
+          "</div>" +
+          '<section class="apoiar-cartao" aria-label="Pix da UnLibrary">' +
+            '<span class="apoiar-selo">Obrigado</span>' +
+            '<div class="apoiar-qr">' + svgQR() + "</div>" +
+            '<p class="apoiar-quem">Quem recebe<strong>' + NOME_EXIBICAO + "</strong></p>" +
+            '<p class="apoiar-confere">Confere esse nome na tela do seu banco ' +
+            "antes de confirmar o Pix.</p>" +
+            '<div class="apoiar-acoes">' +
+              '<button class="botao-principal" id="apoiar-copiar-codigo" type="button">' +
+              "Copiar Pix copia e cola</button>" +
+              '<button class="botao-secundario" id="apoiar-compartilhar" type="button">' +
+              "Compartilhar esta página</button>" +
+            "</div>" +
+            '<textarea class="apoiar-codigo" id="apoiar-codigo" rows="4" readonly ' +
+            'aria-label="Código Pix copia e cola">' + PAYLOAD + "</textarea>" +
+            '<p class="apoiar-retorno" id="apoiar-retorno" aria-live="polite"></p>' +
+            '<div class="apoiar-chave-linha">' +
+              "<span>Prefere a chave direta? É o CPF<br><code>" + chaveFormatada() + "</code></span>" +
+              '<button class="botao-link" id="apoiar-copiar-chave" type="button">Copiar chave</button>' +
+            "</div>" +
+          "</section>" +
+        "</div>" +
+      "</main>";
+    var rodape = document.querySelector("footer");
+    rodape.parentNode.insertBefore(pagina, rodape);
+    ligarBotoes(pagina);
+  }
+
+  function avisar(texto) {
+    var retorno = document.getElementById("apoiar-retorno");
+    if (retorno) retorno.textContent = texto;
+  }
+
+  function copiar(texto, mensagemOk, botao) {
+    function feito() {
+      avisar(mensagemOk);
+      if (botao) {
+        var original = botao.textContent;
+        botao.textContent = "Copiado ✓";
+        setTimeout(function () { botao.textContent = original; }, 2200);
+      }
+    }
+    function falhou() {
+      avisar("Não consegui copiar sozinho — seleciona o código aqui em cima e copia na mão.");
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(texto).then(feito, function () {
+        if (!copiarNaMao(texto)) falhou(); else feito();
+      });
+    } else if (copiarNaMao(texto)) feito();
+    else falhou();
+  }
+  function copiarNaMao(texto) {
+    var area = document.createElement("textarea");
+    area.value = texto;
+    area.style.position = "fixed";
+    area.style.opacity = "0";
+    document.body.appendChild(area);
+    area.select();
+    var ok = false;
+    try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+    area.remove();
+    return ok;
+  }
+
+  function ligarBotoes(pagina) {
+    pagina.querySelector("#apoiar-copiar-codigo").addEventListener("click", function () {
+      copiar(PAYLOAD, "Código copiado. É só colar no Pix copia e cola do seu banco.", this);
+    });
+    pagina.querySelector("#apoiar-copiar-chave").addEventListener("click", function () {
+      copiar(CHAVE_PIX, "Chave copiada: é o CPF de " + NOME_EXIBICAO + ".", this);
+    });
+    pagina.querySelector("#apoiar-compartilhar").addEventListener("click", function () {
+      var botao = this;
+      if (navigator.share) {
+        navigator.share({
+          title: "Apoie a UnLibrary",
+          text: "A UnLibrary mantém clássicos gratuitos com a ortografia de hoje. " +
+                "Se quiser apoiar o projeto com um Pix de qualquer valor, é por aqui:",
+          url: URL_APOIO
+        }).then(function () {
+          avisar("Valeu por espalhar a palavra.");
+        }, function () { /* pessoa fechou a folha de compartilhar: nada a fazer */ });
+      } else {
+        copiar(URL_APOIO, "Link da página de apoio copiado, pronto pra colar onde quiser.", botao);
+      }
+    });
+    var dica = pagina.querySelector("#apoiar-dica");
+    pagina.querySelectorAll(".apoiar-valores button").forEach(function (botao) {
+      botao.addEventListener("click", function () {
+        pagina.querySelectorAll(".apoiar-valores button").forEach(function (outro) {
+          outro.setAttribute("aria-pressed", outro === botao ? "true" : "false");
+        });
+        dica.textContent = botao.dataset.valor
+          ? "Boa: R$ " + botao.dataset.valor + " já ajuda. É só digitar esse valor " +
+            "no app do banco depois de ler o QR ou colar o código."
+          : "Do seu jeito: o QR não trava valor nenhum, você digita quanto quiser no banco.";
+      });
+    });
+  }
+
+  function aplicarRotaApoiar() {
+    var rota = location.hash.replace(/^#\/?/, "").split("/")[0];
+    if (rota !== "apoiar") return;
+    montarPagina();
+    try { rotaAtual = "apoiar"; } catch (e) { /* roteador principal ainda não carregou */ }
+    document.querySelectorAll(".pagina").forEach(function (p) {
+      p.classList.toggle("ativa", p.id === "pagina-apoiar");
+    });
+    document.querySelectorAll("[data-rota]").forEach(function (a) {
+      a.setAttribute("aria-current", "false");
+    });
+    document.title = "Apoie a UnLibrary · UnLibrary";
+    window.scrollTo({ top: 0 });
+  }
+  window.addEventListener("hashchange", aplicarRotaApoiar);
+
+  /* chamada discreta no fim da página Sobre, sem mexer no texto dela */
+  if (typeof desenharSobre === "function") {
+    var desenharSobreOriginal = desenharSobre;
+    desenharSobre = function (caixa) {
+      desenharSobreOriginal(caixa);
+      if (!caixa || caixa.querySelector(".sobre-apoio")) return;
+      var bloco = document.createElement("div");
+      bloco.className = "sobre-apoio";
+      bloco.innerHTML =
+        "<h2>Quem mantém isso no ar</h2>" +
+        "<p>A UnLibrary é um projeto independente, mantido por " + NOME_EXIBICAO + ". " +
+        "Os livros são gratuitos pra todo mundo e continuam assim. " +
+        "Se o acervo já te serviu bem e você quiser ajudar a manter a estante de pé, " +
+        "dá pra apoiar com um Pix de qualquer valor — sem recompensa, só apoio mesmo.</p>" +
+        '<a class="botao-secundario" href="#/apoiar">Apoiar a UnLibrary</a>';
+      caixa.appendChild(bloco);
+    };
+  }
+
+  aplicarRotaApoiar();
 })();
 </script>
 <script>
