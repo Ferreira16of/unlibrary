@@ -521,20 +521,8 @@ button:disabled{opacity:.58;cursor:wait;transform:none!important;box-shadow:none
 }
 .livro-acoes{display:flex;flex-wrap:wrap;gap:11px;margin-bottom:16px}
 .livro-nota{font-size:13.5px;color:var(--texto-suave);margin:0 0 26px}
-.envio-status{display:flex;gap:14px;align-items:flex-start;margin:-2px 0 18px;padding:16px 18px;border-radius:16px;border:1px solid var(--linha);background:var(--superficie-2);color:var(--texto);animation:entra .35s cubic-bezier(.22,1,.36,1) both}
+.envio-status{font-size:14.5px;line-height:1.55;margin:-4px 0 16px;padding:13px 16px;border-radius:14px;border:1px solid var(--linha);background:var(--superficie-2);color:var(--texto)}
 .envio-status[hidden]{display:none}
-.envio-status .envio-icone{flex:0 0 auto;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--verde-suave);color:var(--verde)}
-.envio-status .envio-icone svg{width:19px;height:19px;display:block}
-.envio-status .envio-corpo{min-width:0;padding-top:1px}
-.envio-status .envio-titulo{font-family:"Fraunces",Georgia,serif;font-size:19px;font-weight:700;line-height:1.25;margin:0 0 3px}
-.envio-status .envio-texto{font-size:14px;line-height:1.55;color:var(--texto-suave);margin:0}
-.envio-status .envio-texto strong{color:var(--texto);font-weight:650}
-.envio-status .envio-texto a{color:var(--verde);font-weight:650}
-.envio-status.sucesso{border-color:color-mix(in srgb,var(--verde) 45%,transparent);background:var(--ok-fundo)}
-.envio-status.sucesso .envio-icone{background:var(--destaque-fundo);color:var(--destaque-texto)}
-.envio-status.erro{border-color:color-mix(in srgb,var(--erro) 45%,transparent);background:var(--erro-fundo)}
-.envio-status.erro .envio-icone{background:transparent;color:var(--erro);border:1.5px solid currentColor}
-@media(max-width:560px){.envio-status{padding:14px 15px;gap:12px}.envio-status .envio-icone{width:34px;height:34px}.envio-status .envio-titulo{font-size:17.5px}}
 .livro-indicacao{display:flex;flex-wrap:wrap;gap:9px;margin:0 0 26px}
 .livro-indicacao .selo{
   padding:8px 13px;border-radius:999px;background:var(--superficie-2);
@@ -574,18 +562,10 @@ button:disabled{opacity:.58;cursor:wait;transform:none!important;box-shadow:none
 }
 .faq[open] summary::after{transform:rotate(45deg);background:var(--verde);color:#fff}
 .faq p{color:var(--texto-suave);line-height:1.72;max-width:72ch;margin:0;padding:0 48px 24px 0}
-.ficha{
-  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
-  gap:36px 48px;margin:0;padding:38px 40px;
-  background:var(--superficie);border-radius:20px;
-}
-.ficha>div{min-width:0}
-.ficha dt{
-  font-family:"IBM Plex Mono",monospace;font-size:11px;font-weight:500;
-  letter-spacing:.16em;text-transform:uppercase;color:var(--verde);margin-bottom:9px;
-}
-.ficha dd{margin:0;font-size:16.5px;font-weight:600;line-height:1.5;overflow-wrap:break-word}
-.ficha .ficha-larga dd{font-weight:500;max-width:34ch}
+.ficha{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin:0;border-top:1px solid var(--linha)}
+.ficha>div{padding:22px 24px 22px 0;border-bottom:1px solid var(--linha);min-width:0}
+.ficha dt{font-size:11.5px;font-weight:750;letter-spacing:.1em;text-transform:uppercase;color:var(--texto-suave);margin-bottom:7px}
+.ficha dd{margin:0;font-size:16px;line-height:1.5;overflow-wrap:break-word}
 
 /* ---------- conta ---------- */
 .conta-palco{
@@ -819,6 +799,8 @@ footer nav a:hover{color:#fff;text-decoration:underline;text-underline-offset:5p
   color:rgba(255,253,247,.58);font-size:13px;
 }
 .rodape-credito a{color:rgba(255,253,247,.82);font-weight:650}
+.rodape-credito span{min-width:0}
+.rodape-credito span:first-child{flex:1 1 260px}
 
 /* ---------- tablet ---------- */
 @media(max-width:1080px){
@@ -929,8 +911,7 @@ footer nav a:hover{color:#fff;text-decoration:underline;text-underline-offset:5p
   .livro-secao{padding-block:42px}
   .faq summary{font-size:17.5px;padding-right:44px}
   .faq p{padding-right:0}
-  .ficha{grid-template-columns:1fr 1fr;gap:28px 22px;padding:28px 24px}
-  .ficha .ficha-larga{grid-column:span 2}
+  .ficha{grid-template-columns:1fr 1fr}
   .conta-palco{border-radius:22px}
   .conta-vitrine,.conta-formulario{padding:30px 24px}
   .conta-vitrine h2{font-size:34px;margin-bottom:18px;max-width:none}
@@ -957,8 +938,7 @@ footer nav a:hover{color:#fff;text-decoration:underline;text-underline-offset:5p
   .filtro-campo[data-campo="autor"]{grid-column:auto}
   .modos{grid-template-columns:repeat(2,1fr)}
   .livro-acoes{grid-template-columns:1fr}
-  .ficha{gap:24px 18px;padding:24px 20px;border-radius:16px}
-  .ficha dd{font-size:15px}
+  .ficha{grid-template-columns:1fr}
   .conta-abas button{font-size:14.5px}
 }
 
@@ -1178,8 +1158,8 @@ footer nav a:hover{color:#fff;text-decoration:underline;text-underline-offset:5p
     </nav>
   </div>
   <div class="envoltura rodape-credito">
-    <span>400 clássicos com a ortografia atualizada.</span>
-    <span>Capas exibidas via <a href="https://openlibrary.org" target="_blank" rel="noopener">Open Library</a></span>
+    <span>400 clássicos com a ortografia de hoje, pra baixar em EPUB e PDF ou enviar direto pro seu Kindle.</span>
+    <span><a href="https://openlibrary.org" target="_blank" rel="noopener" aria-label="Open Library">Open Library</a></span>
   </div>
 </footer>
 
@@ -1646,8 +1626,7 @@ function desenharLivro(slug) {
     ["Indicado para", l.indicado], ["Tempo de leitura", tempoTexto(tempoLeitura(l))],
     ["Edição", "Ortografia atual, vocabulário atualizado"],
   ].filter(([, v]) => v).map(([k, v]) =>
-    '<div' + (k === "Indicado para" ? ' class="ficha-larga"' : "") + "><dt>" +
-    escapar(k) + "</dt><dd>" + escapar(v) + "</dd></div>").join("");
+    "<div><dt>" + escapar(k) + "</dt><dd>" + escapar(v) + "</dd></div>").join("");
   caixa.innerHTML =
     '<p class="migalha"><a href="#/acervo">Acervo</a> · ' + escapar(l.genero || "Livro") + "</p>" +
     '<div class="livro-topo">' +
@@ -1670,7 +1649,7 @@ function desenharLivro(slug) {
             (guardado ? "★ Na sua estante" : "Guardar na estante") + "</button>" +
           '<button class="botao-secundario" id="enviar-kindle" type="button">Enviar pro meu Kindle</button>' +
         "</div>" +
-        '<div class="envio-status" id="envio-status" role="status" aria-live="polite" hidden></div>' +
+        '<p class="envio-status" id="envio-status" role="status" aria-live="polite" hidden></p>' +
         '<p class="livro-nota">EPUB para Kindle e leitores digitais · PDF para ler ou imprimir</p>' +
         ((l.nivel || l.idade)
           ? '<p class="livro-indicacao">' +
@@ -1697,18 +1676,7 @@ function desenharLivro(slug) {
   $("#enviar-kindle").addEventListener("click", async e => {
     const botao = e.target;
     const status = $("#envio-status");
-    const ICONES_ENVIO = {
-      sucesso: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5 9.5 17.5 19.5 6.5"/></svg>',
-      erro: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 6v8"/><path d="M12 17.6v.4"/></svg>',
-      info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="m4 7 8 6 8-6"/></svg>',
-    };
-    const mostrar = (titulo, texto, tipo) => {
-      status.className = "envio-status " + (tipo || "info");
-      status.innerHTML = '<span class="envio-icone" aria-hidden="true">' + ICONES_ENVIO[tipo || "info"] + "</span>" +
-        '<div class="envio-corpo"><p class="envio-titulo">' + titulo + '</p>' +
-        '<p class="envio-texto">' + texto + "</p></div>";
-      status.hidden = false;
-    };
+    const mostrar = texto => { status.textContent = texto; status.hidden = false; };
     if (!sessao) { location.hash = "#/conta"; return; }
     botao.disabled = true; botao.textContent = "Enviando…";
     try {
@@ -1716,7 +1684,7 @@ function desenharLivro(slug) {
         headers: { apikey: SUPA_KEY, Authorization: "Bearer " + sessao.access_token } });
       const perfil = r.ok ? (await r.json())[0] : null;
       if (!perfil || !perfil.kindle_email) {
-        mostrar("Falta o email do seu Kindle", 'Cadastra ele em <a href="#/conta">Minha conta</a> que a gente manda o livro direto pra lá.', "info");
+        mostrar("Falta o email do seu Kindle na sua conta. Cadastra ele em Minha conta que a gente manda direto pra lá.");
         return;
       }
       const envio = await fetch("/api/enviar-kindle", {
@@ -1726,14 +1694,10 @@ function desenharLivro(slug) {
           emailPessoal: sessao.user.email }),
       });
       const dados = await envio.json().catch(() => ({}));
-      if (envio.ok && dados.direto) mostrar("A caminho do seu Kindle",
-        "<strong>" + escapar(l.titulo) + "</strong> foi enviado e aparece na sua biblioteca em alguns minutos. " +
-        "Se não chegar, confere se <strong>unlibrary@agentmail.to</strong> está na lista de remetentes aprovados da sua conta Amazon.", "sucesso");
-      else mostrar("O envio não saiu desta vez",
-        escapar(dados.erro || "O servidor de envio respondeu com erro (" + envio.status + ").") +
-        " Baixa o arquivo aqui na página por enquanto.", "erro");
+      if (envio.ok && dados.direto) mostrar("Enviado pro seu Kindle ✓ Ele aparece na sua biblioteca em alguns minutos.");
+      else mostrar(dados.erro || "O servidor de envio respondeu com erro (" + envio.status + "). Baixa o EPUB aqui na página por enquanto.");
     } catch {
-      mostrar("Não consegui falar com o servidor", "Confere sua conexão e tenta de novo. Se preferir, baixa o arquivo aqui na página.", "erro");
+      mostrar("Não consegui falar com o servidor de envio agora. Confere sua conexão e tenta de novo, ou baixa o EPUB aqui na página.");
     } finally {
       botao.disabled = false; botao.textContent = "Enviar pro meu Kindle";
     }
