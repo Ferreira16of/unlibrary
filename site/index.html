@@ -11003,6 +11003,31 @@ async function desenharNumeros() {
 .apoiar-valores button:hover{border-color:var(--verde);color:var(--verde);transform:translateY(-1px)}
 .apoiar-valores button[aria-pressed="true"]{background:var(--destaque-fundo);border-color:var(--destaque-fundo);color:var(--destaque-texto)}
 .apoiar-dica{font-size:14.5px;color:var(--texto-suave);line-height:1.6;margin:0;min-height:1.6em}
+/* pix-valor-travavel v1 */
+.apoiar-escolha-titulo{font-weight:800;font-size:16px;margin:28px 0 4px;color:var(--texto)}
+.apoiar-escolha-sub{font-size:14.5px;color:var(--texto-suave);line-height:1.6;margin:0}
+.apoiar-valores{margin-top:16px}
+.apoiar-outro-valor{margin:18px 0 12px;max-width:340px}
+.apoiar-outro-valor label{display:block;font-weight:700;font-size:14.5px;margin:0 0 8px;color:var(--texto)}
+.apoiar-campo-valor{
+  display:flex;align-items:center;gap:8px;box-sizing:border-box;
+  background:var(--superficie);border:1.5px solid var(--linha-forte);
+  border-radius:12px;padding:0 14px;transition:border-color .18s ease,box-shadow .18s ease;
+}
+.apoiar-campo-valor:focus-within{border-color:var(--verde);box-shadow:0 0 0 3px var(--destaque-fundo)}
+.apoiar-campo-valor.erro{border-color:#b3261e;box-shadow:0 0 0 3px rgba(179,38,30,.14)}
+.apoiar-campo-valor span{font-weight:800;color:var(--verde);font-size:16px}
+.apoiar-campo-valor input{
+  flex:1;min-width:0;border:0;outline:0;background:transparent;color:var(--texto);
+  font:inherit;font-size:16px;font-weight:700;padding:13px 0;
+}
+.apoiar-campo-valor input::placeholder{color:var(--texto-suave);font-weight:500}
+.apoiar-valor-erro{font-size:14px;line-height:1.55;color:#b3261e;font-weight:600;margin:8px 0 0;min-height:1.55em}
+.apoiar-valor-atual{
+  text-align:center;font-size:14.5px;line-height:1.55;color:var(--texto-suave);
+  margin:0 0 16px;padding:10px 12px;border:1px dashed var(--linha-forte);border-radius:10px;
+}
+.apoiar-valor-atual strong{color:var(--verde);font-size:16px}
 .apoiar-cartao{
   position:relative;background:var(--superficie);border:1.5px solid var(--linha-forte);
   border-radius:var(--raio);box-shadow:var(--sombra);padding:28px 26px 24px;
@@ -11085,20 +11110,25 @@ async function desenharNumeros() {
     }
     return crc.toString(16).toUpperCase().padStart(4, "0");
   }
-  function payloadPix() {
+  /* valorCentavos: inteiro (ex.: 2000 = R$ 20,00) trava o valor no campo 54;
+     null/0 gera o payload sem valor fixo, igual ao original. */
+  function payloadPix(valorCentavos) {
     var conta = campo("00", "br.gov.bcb.pix") + campo("01", CHAVE_PIX);
     var semCrc =
       campo("00", "01") +          /* formato do payload */
       campo("26", conta) +         /* conta Pix: GUI + chave */
       campo("52", "0000") +        /* categoria do recebedor */
       campo("53", "986") +         /* moeda: real */
+      (valorCentavos ? campo("54", (valorCentavos / 100).toFixed(2)) : "") +
       campo("58", "BR") +          /* país */
       campo("59", NOME_RECEBEDOR) +
       campo("60", CIDADE_RECEBEDOR) +
       campo("62", campo("05", "UNLIBRARY")); /* txid: aparece no extrato */
     return semCrc + "6304" + crc16(semCrc + "6304");
   }
-  var PAYLOAD = payloadPix();
+  var PAYLOAD_SEM_VALOR = payloadPix(null);
+  var payloadAtual = PAYLOAD_SEM_VALOR;   /* o que o QR/copia-e-cola mostram agora */
+  var valorAtualCentavos = null;          /* null = sem valor fixo */
 
   /* ---- QR Code próprio: modo byte, correção M, versões 1–10 ---- */
   function matrizQR(texto) {
@@ -11290,15 +11320,15 @@ async function desenharNumeros() {
     return melhor;
   }
 
-  function svgQR() {
-    var m = matrizQR(PAYLOAD);
+  function svgQR(payload, rotulo) {
+    var m = matrizQR(payload);
     if (!m) return "";
     var tam = m.length, margem = 4, total = tam + margem*2, caminho = "";
     for (var y = 0; y < tam; y++)
       for (var x = 0; x < tam; x++)
         if (m[y][x]) caminho += "M" + (x+margem) + " " + (y+margem) + "h1v1h-1z";
     return '<svg viewBox="0 0 ' + total + " " + total + '" role="img" ' +
-      'aria-label="QR code do Pix da UnLibrary" xmlns="http://www.w3.org/2000/svg">' +
+      'aria-label="' + rotulo + '" xmlns="http://www.w3.org/2000/svg">' +
       '<rect width="' + total + '" height="' + total + '" fill="#fffdf7"/>' +
       '<path d="' + caminho + '" fill="#0c2d1b"/></svg>';
   }
@@ -11315,30 +11345,51 @@ async function desenharNumeros() {
     pagina.innerHTML =
       '<main class="envoltura respiro">' +
         '<p class="sobrelinha">Apoio voluntário</p>' +
-        "<h1>Ajuda a manter a <em>estante de pé</em>.</h1>" +
+        "<h1>Você mantém a <em>estante de pé</em>.</h1>" +
         '<div class="apoiar-grade">' +
           '<div class="apoiar-texto">' +
-            "<p>A UnLibrary é gratuita pra todo mundo e vai continuar sendo: " +
-            "nenhum livro aqui fica atrás de pagamento, nem pra quem apoia, nem pra quem não apoia. " +
-            "Não tem recompensa, selo ou vantagem em troca — é apoio mesmo.</p>" +
-            "<p>O que esse apoio paga é o trabalho de manter o acervo no ar: " +
-            "revisar as edições, corrigir o que escapa, preparar livro novo e cuidar do site " +
-            "pra ele continuar abrindo rápido no seu celular e no seu Kindle.</p>" +
-            "<p>Se algum clássico daqui te pegou de jeito e couber no bolso, " +
-            "<strong>qualquer valor ajuda</strong>. O QR code não tem valor fixo: " +
-            "você digita quanto quer no app do seu banco, na hora de confirmar.</p>" +
-            '<div class="apoiar-valores" role="group" aria-label="Sugestões de valor">' +
-              '<button type="button" data-valor="5" aria-pressed="false">R$ 5</button>' +
-              '<button type="button" data-valor="10" aria-pressed="false">R$ 10</button>' +
-              '<button type="button" data-valor="20" aria-pressed="false">R$ 20</button>' +
-              '<button type="button" data-valor="" aria-pressed="false">Outro valor</button>' +
+            "<p>Tem livro aqui que atravessou séculos pra chegar até você — " +
+            "com a ortografia de hoje, pronto pra ler no celular ou no Kindle, sem pagar nada. " +
+            "Ele continua aqui, aberto pra todo mundo, porque <strong>leitor apoia leitor</strong>.</p>" +
+            "<p>Seu Pix vira trabalho de verdade: <strong>livro novo entrando no acervo</strong>, " +
+            "edição revisada, correção do que escapa e um site que abre rápido na hora que " +
+            "você quer ler. E o que você ajuda a construir fica gratuito pra todo mundo — " +
+            "inclusive pra quem hoje não pode pagar por um livro. Seu apoio vira leitura " +
+            "na mão de outra pessoa também.</p>" +
+            "<p>Se algum clássico daqui já te pegou de jeito, esse é o seu momento de " +
+            "entrar pra história: escolhe um valor aqui embaixo — ou digita o seu — e ele " +
+            "<strong>já vai travado no QR e no copia e cola</strong>. No banco, é só conferir " +
+            "o nome e confirmar. Em menos de um minuto, você é parte de quem mantém " +
+            "esses clássicos vivos.</p>" +
+            '<p class="apoiar-escolha-titulo">Quanto você quer colocar nessa história?</p>' +
+            '<p class="apoiar-escolha-sub">Tocando num valor, o QR code e o copia e cola ' +
+            "nascem prontos com ele. Prefere decidir na hora de confirmar? " +
+            "Deixa em “sem valor fixo”.</p>" +
+            '<div class="apoiar-valores" role="group" aria-label="Valor do Pix">' +
+              '<button type="button" data-valor="" aria-pressed="true">Sem valor fixo</button>' +
+              '<button type="button" data-valor="500" aria-pressed="false">R$ 5</button>' +
+              '<button type="button" data-valor="1000" aria-pressed="false">R$ 10</button>' +
+              '<button type="button" data-valor="2000" aria-pressed="false">R$ 20</button>' +
+              '<button type="button" data-valor="5000" aria-pressed="false">R$ 50</button>' +
             "</div>" +
-            '<p class="apoiar-dica" id="apoiar-dica">As sugestões são só um ponto de partida — ' +
-            "o valor é você quem escolhe no banco.</p>" +
+            '<div class="apoiar-outro-valor">' +
+              '<label for="apoiar-valor-livre">Ou digita outro valor</label>' +
+              '<div class="apoiar-campo-valor" id="apoiar-campo-valor">' +
+                "<span aria-hidden=\"true\">R$</span>" +
+                '<input id="apoiar-valor-livre" type="text" inputmode="decimal" ' +
+                'autocomplete="off" placeholder="0,00" aria-describedby="apoiar-valor-erro">' +
+              "</div>" +
+              '<p class="apoiar-valor-erro" id="apoiar-valor-erro" aria-live="polite"></p>' +
+            "</div>" +
+            '<p class="apoiar-dica" id="apoiar-dica">Sem valor fixo: você decide ' +
+            "o valor na hora de confirmar no banco.</p>" +
           "</div>" +
           '<section class="apoiar-cartao" aria-label="Pix da UnLibrary">' +
             '<span class="apoiar-selo">Obrigado</span>' +
-            '<div class="apoiar-qr">' + svgQR() + "</div>" +
+            '<div class="apoiar-qr" id="apoiar-qr">' +
+              svgQR(PAYLOAD_SEM_VALOR, "QR code do Pix da UnLibrary, sem valor fixo") + "</div>" +
+            '<p class="apoiar-valor-atual" id="apoiar-valor-atual" aria-live="polite">' +
+              "<strong>Sem valor fixo</strong><br>Você digita o valor no app do seu banco.</p>" +
             '<p class="apoiar-quem">Quem recebe<strong>' + NOME_EXIBICAO + "</strong></p>" +
             '<p class="apoiar-confere">Confere esse nome na tela do seu banco ' +
             "antes de confirmar o Pix.</p>" +
@@ -11349,7 +11400,7 @@ async function desenharNumeros() {
               "Compartilhar esta página</button>" +
             "</div>" +
             '<textarea class="apoiar-codigo" id="apoiar-codigo" rows="4" readonly ' +
-            'aria-label="Código Pix copia e cola">' + PAYLOAD + "</textarea>" +
+            'aria-label="Código Pix copia e cola">' + PAYLOAD_SEM_VALOR + "</textarea>" +
             '<p class="apoiar-retorno" id="apoiar-retorno" aria-live="polite"></p>' +
             '<div class="apoiar-chave-linha">' +
               "<span>Prefere a chave direta? É o CPF<br><code>" + chaveFormatada() + "</code></span>" +
@@ -11400,9 +11451,122 @@ async function desenharNumeros() {
     return ok;
   }
 
+  var VALOR_MIN_CENTAVOS = 100;        /* R$ 1,00 */
+  var VALOR_MAX_CENTAVOS = 1000000;    /* R$ 10.000,00 */
+
+  function formatarReais(centavos) {
+    var reais = Math.floor(centavos / 100), cent = centavos % 100;
+    var inteiro = String(reais).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+    return "R$ " + inteiro + "," + String(cent).padStart(2, "0");
+  }
+
+  /* Aceita o que a pessoa digitar em pt-BR: "20", "20,5", "20,50",
+     "1.234,56" e também "20.50". Devolve centavos, ou null se não der
+     pra entender; texto vazio devolve 0 (sem valor). */
+  function lerValorDigitado(texto) {
+    var t = String(texto).replace(/R\$/gi, "").replace(/\s/g, "");
+    if (!t) return 0;
+    if (!/^[\d.,]+$/.test(t)) return null;
+    var inteiro, fracao = "";
+    if (t.indexOf(",") >= 0) {
+      var partes = t.split(",");
+      if (partes.length !== 2) return null;
+      inteiro = partes[0].replace(/\./g, "");
+      fracao = partes[1];
+    } else if (t.indexOf(".") >= 0) {
+      var pedacos = t.split(".");
+      var ultimo = pedacos[pedacos.length - 1];
+      if (pedacos.length === 2 && ultimo.length >= 1 && ultimo.length <= 2) {
+        inteiro = pedacos[0]; fracao = ultimo;      /* "20.50" */
+      } else {
+        inteiro = pedacos.join("");                 /* "1.234" = milhar */
+      }
+    } else {
+      inteiro = t;
+    }
+    if (!/^\d+$/.test(inteiro || "0") || !/^\d{0,2}$/.test(fracao)) return null;
+    return parseInt(inteiro || "0", 10) * 100 +
+           parseInt((fracao + "00").slice(0, 2), 10);
+  }
+
   function ligarBotoes(pagina) {
+    var dica = pagina.querySelector("#apoiar-dica");
+    var entrada = pagina.querySelector("#apoiar-valor-livre");
+    var campoValor = pagina.querySelector("#apoiar-campo-valor");
+    var erroValor = pagina.querySelector("#apoiar-valor-erro");
+    var botoesValor = pagina.querySelectorAll(".apoiar-valores button");
+
+    function mostrarErro(mensagem) {
+      erroValor.textContent = mensagem || "";
+      campoValor.classList.toggle("erro", !!mensagem);
+      entrada.setAttribute("aria-invalid", mensagem ? "true" : "false");
+    }
+
+    /* Refaz QR + copia-e-cola pro valor dado (null = sem valor fixo). */
+    function aplicarValor(centavos, botaoAtivo) {
+      valorAtualCentavos = centavos;
+      payloadAtual = payloadPix(centavos);
+      var rotulo = centavos
+        ? "QR code do Pix da UnLibrary no valor de " + formatarReais(centavos)
+        : "QR code do Pix da UnLibrary, sem valor fixo";
+      pagina.querySelector("#apoiar-qr").innerHTML = svgQR(payloadAtual, rotulo);
+      pagina.querySelector("#apoiar-codigo").value = payloadAtual;
+      pagina.querySelector("#apoiar-valor-atual").innerHTML = centavos
+        ? "<strong>" + formatarReais(centavos) + " travado no QR</strong><br>" +
+          "No banco o valor já vem preenchido, é só conferir e confirmar."
+        : "<strong>Sem valor fixo</strong><br>Você digita o valor no app do seu banco.";
+      botoesValor.forEach(function (outro) {
+        outro.setAttribute("aria-pressed", outro === botaoAtivo ? "true" : "false");
+      });
+      dica.textContent = centavos
+        ? "Pronto: " + formatarReais(centavos) + " já está no QR e no copia e cola. " +
+          "Obrigado por fazer parte disso."
+        : "Sem valor fixo: você decide o valor na hora de confirmar no banco.";
+    }
+
+    botoesValor.forEach(function (botao) {
+      botao.addEventListener("click", function () {
+        mostrarErro("");
+        entrada.value = "";
+        aplicarValor(botao.dataset.valor ? parseInt(botao.dataset.valor, 10) : null, botao);
+      });
+    });
+
+    entrada.addEventListener("input", function () {
+      var centavos = lerValorDigitado(entrada.value);
+      if (centavos === 0) {                 /* apagou tudo: volta ao sem valor */
+        mostrarErro("");
+        aplicarValor(null, botoesValor[0]);
+      } else if (centavos === null) {
+        mostrarErro("Não entendi esse valor — digita só números, tipo 20 ou 20,50. " +
+                    "Enquanto isso o QR ficou sem valor fixo.");
+        aplicarValor(null, null);
+      } else if (centavos < VALOR_MIN_CENTAVOS) {
+        mostrarErro("Pra travar no QR o valor mínimo é " + formatarReais(VALOR_MIN_CENTAVOS) +
+                    ". Quer mandar menos? Usa o QR sem valor fixo e digita no banco.");
+        aplicarValor(null, null);
+      } else if (centavos > VALOR_MAX_CENTAVOS) {
+        mostrarErro("Passou de " + formatarReais(VALOR_MAX_CENTAVOS) +
+                    ", que é o teto pra travar aqui. Confere se não entrou um zero a mais — " +
+                    "o QR ficou sem valor fixo.");
+        aplicarValor(null, null);
+      } else {
+        mostrarErro("");
+        aplicarValor(centavos, null);
+      }
+    });
+    entrada.addEventListener("blur", function () {
+      if (valorAtualCentavos && lerValorDigitado(entrada.value) === valorAtualCentavos)
+        entrada.value = formatarReais(valorAtualCentavos).replace("R$ ", "");
+    });
+
     pagina.querySelector("#apoiar-copiar-codigo").addEventListener("click", function () {
-      copiar(PAYLOAD, "Código copiado. É só colar no Pix copia e cola do seu banco.", this);
+      copiar(payloadAtual,
+        valorAtualCentavos
+          ? "Código de " + formatarReais(valorAtualCentavos) +
+            " copiado. É só colar no Pix copia e cola do seu banco."
+          : "Código copiado. É só colar no Pix copia e cola do seu banco.",
+        this);
     });
     pagina.querySelector("#apoiar-copiar-chave").addEventListener("click", function () {
       copiar(CHAVE_PIX, "Chave copiada: é o CPF de " + NOME_EXIBICAO + ".", this);
@@ -11413,7 +11577,10 @@ async function desenharNumeros() {
         navigator.share({
           title: "Apoie a UnLibrary",
           text: "A UnLibrary mantém clássicos gratuitos com a ortografia de hoje. " +
-                "Se quiser apoiar o projeto com um Pix de qualquer valor, é por aqui:",
+                (valorAtualCentavos
+                  ? "Se quiser apoiar o projeto com um Pix de " +
+                    formatarReais(valorAtualCentavos) + ", é por aqui:"
+                  : "Se quiser apoiar o projeto com um Pix de qualquer valor, é por aqui:"),
           url: URL_APOIO
         }).then(function () {
           avisar("Valeu por espalhar a palavra.");
@@ -11421,18 +11588,6 @@ async function desenharNumeros() {
       } else {
         copiar(URL_APOIO, "Link da página de apoio copiado, pronto pra colar onde quiser.", botao);
       }
-    });
-    var dica = pagina.querySelector("#apoiar-dica");
-    pagina.querySelectorAll(".apoiar-valores button").forEach(function (botao) {
-      botao.addEventListener("click", function () {
-        pagina.querySelectorAll(".apoiar-valores button").forEach(function (outro) {
-          outro.setAttribute("aria-pressed", outro === botao ? "true" : "false");
-        });
-        dica.textContent = botao.dataset.valor
-          ? "Boa: R$ " + botao.dataset.valor + " já ajuda. É só digitar esse valor " +
-            "no app do banco depois de ler o QR ou colar o código."
-          : "Do seu jeito: o QR não trava valor nenhum, você digita quanto quiser no banco.";
-      });
     });
   }
 
@@ -11462,10 +11617,11 @@ async function desenharNumeros() {
       bloco.className = "sobre-apoio";
       bloco.innerHTML =
         "<h2>Quem mantém isso no ar</h2>" +
-        "<p>A UnLibrary é um projeto independente, mantido por " + NOME_EXIBICAO + ". " +
-        "Os livros são gratuitos pra todo mundo e continuam assim. " +
-        "Se o acervo já te serviu bem e você quiser ajudar a manter a estante de pé, " +
-        "dá pra apoiar com um Pix de qualquer valor — sem recompensa, só apoio mesmo.</p>" +
+        "<p>A UnLibrary é um projeto independente, mantido por " + NOME_EXIBICAO + " " +
+        "e por quem lê aqui. Cada apoio vira livro novo no acervo, edição revisada e " +
+        "clássicos gratuitos pra todo mundo — inclusive pra quem não pode pagar. " +
+        "Se algum livro daqui já te pegou de jeito, vem fazer parte de quem mantém " +
+        "essa estante de pé.</p>" +
         '<a class="botao-secundario" href="#/apoiar">Apoiar a UnLibrary</a>';
       caixa.appendChild(bloco);
     };
