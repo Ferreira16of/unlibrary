@@ -568,6 +568,211 @@ a.livro{text-decoration:none;color:inherit}
 .reenvio-linha button{background:none;border:0;padding:6px 2px;font:inherit;font-weight:600;color:var(--texto);text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--destaque);white-space:nowrap}
 .reenvio-linha button:hover{color:var(--destaque)}
 @media(max-width:560px){.carta{padding:26px 18px 22px}.reenvio-linha{font-size:13.5px;gap:10px}}
+
+/* ============================================================
+   Redesenho 2026-12-21 — sala de leitura
+   Referências (ScreenRove, estrutura apenas): Medium
+   (medium-marketing-home, 2026-10-22) hierarquia editorial;
+   Craft (craft-marketing-home, 2026-10-21) papel quente;
+   Gamma (gamma-product-gammas, 2026-10-22) grade de biblioteca;
+   Jitter (jitter-signup, 2026-10-21) auth focada.
+   Identidade própria: verde de sala de leitura, papel, dourado.
+   ============================================================ */
+:root{
+  --fundo:#f6f1e7; --fundo-2:#efe7d7; --superficie:#fffdf7; --superficie-2:#f0e8d8;
+  --texto:#1a241e; --texto-suave:#5c665c; --linha:rgba(26,36,30,.16);
+  --destaque:#96690f; --destaque-fundo:#123524; --destaque-texto:#f7efdb;
+  --verde:#123524; --verde-2:#0d2a1c; --creme:#f7efdb; --dourado:#d9a441;
+  --capa-fundo:linear-gradient(160deg,#efe6cf,#e3d5b2);
+  --sombra:0 24px 48px -28px rgba(18,53,36,.45);
+  --raio:14px;
+}
+:root[data-tema="escuro"]{
+  --fundo:#0c120e; --fundo-2:#101812; --superficie:#141d16; --superficie-2:#1b261e;
+  --texto:#eee7d6; --texto-suave:#a9b19e; --linha:rgba(238,231,214,.16);
+  --destaque:#d9a441; --destaque-fundo:#d9a441; --destaque-texto:#1c1503;
+  --verde:#0d2a1c; --verde-2:#081c12;
+  --capa-fundo:linear-gradient(160deg,#22301f,#131c15);
+  --sombra:0 28px 56px -28px rgba(0,0,0,.85);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-tema="claro"]){
+    --fundo:#0c120e; --fundo-2:#101812; --superficie:#141d16; --superficie-2:#1b261e;
+    --texto:#eee7d6; --texto-suave:#a9b19e; --linha:rgba(238,231,214,.16);
+    --destaque:#d9a441; --destaque-fundo:#d9a441; --destaque-texto:#1c1503;
+    --verde:#0d2a1c; --verde-2:#081c12;
+    --capa-fundo:linear-gradient(160deg,#22301f,#131c15);
+    --sombra:0 28px 56px -28px rgba(0,0,0,.85);
+  }
+}
+.envoltura{max-width:1240px}
+::selection{background:var(--dourado);color:#1c1503}
+
+/* topo: faixa verde de sala de leitura */
+.topo{background:var(--verde);border-bottom:3px solid var(--dourado);backdrop-filter:none;color:var(--creme)}
+.topo-inner{height:62px;gap:16px}
+.marca .nome{color:var(--creme);font-size:25px}
+.marca .nome em{color:var(--dourado)}
+.marca img{border-radius:8px;box-shadow:0 0 0 1px rgba(247,239,219,.25)}
+.topo nav a{color:rgba(247,239,219,.78);padding:8px 12px}
+.topo nav a:hover{color:var(--creme)}
+.topo nav a[aria-current="page"]{color:var(--creme);background:rgba(247,239,219,.14)}
+.topo .botao-conta{border-color:rgba(247,239,219,.4);color:var(--creme)}
+.topo .botao-criar{background:var(--dourado);color:#1c1503;border-color:transparent}
+.topo .botao-criar:hover{color:#1c1503}
+.contador{background:var(--dourado);color:#1c1503}
+.botao-tema{border-color:rgba(247,239,219,.4);color:rgba(247,239,219,.85)}
+.botao-tema:hover{color:var(--creme);border-color:var(--creme)}
+@media(max-width:640px){
+  .marca .nome{display:block;font-size:20px}
+  .topo nav a[data-rota="inicio"]{display:none}
+  .topo nav a{padding:8px 6px;font-size:13px}
+  .topo .botao-conta{padding:7px 10px}
+  .marca .nome{font-size:18px}
+  .marca{gap:6px}
+  .botao-tema{padding:7px 8px}
+}
+
+/* hero compacto: promessa, busca, um caminho */
+.hero{min-height:0;padding:64px 0 76px;grid-template-columns:1.08fr .92fr;gap:56px}
+.hero h1{font-size:clamp(44px,5.6vw,72px);line-height:1.02;max-width:11ch}
+.hero .lede{font-size:18.5px;max-width:46ch;margin-bottom:28px}
+.hero-busca{margin-top:0;max-width:560px}
+.hero-busca form{border-radius:16px;padding:6px;border-color:var(--linha)}
+.hero-busca button{border-radius:11px;padding:12px 26px}
+.hero-acoes{margin-top:22px;gap:18px}
+.hero-acoes .botao-principal{padding:14px 28px}
+.hero-acoes .link-quieto{font-weight:600;text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--destaque)}
+.hero-meta{margin:26px 0 0;font-family:"IBM Plex Mono",monospace;font-size:13px;color:var(--texto-suave)}
+.hero-meta strong{color:var(--destaque);font-weight:600}
+.leque{height:min(500px,64vw);min-height:340px}
+.leque figure{background:none;border:0;box-shadow:none;padding:0;width:50%}
+.leque img{width:100%;height:100%;object-fit:cover;border-radius:6px;box-shadow:0 30px 54px -22px rgba(18,53,36,.6),inset 4px 0 10px rgba(0,0,0,.18)}
+.leque .c1{left:2%;top:7%;transform:rotate(-6deg)}
+.leque .c2{left:26%;top:0;transform:rotate(1.5deg)}
+.leque .c3{right:0;top:8%;transform:rotate(7deg)}
+.leque figcaption{bottom:-30px}
+@media(max-width:900px){.hero{grid-template-columns:minmax(0,1fr);padding:44px 0 56px;gap:44px}.leque{max-width:460px}}
+@media(max-width:560px){.hero h1{font-size:42px}.hero-acoes .botao-principal{width:100%;text-align:center}}
+
+/* faixa de autores: faixa verde */
+.faixa-autores{background:var(--verde);color:rgba(247,239,219,.85);border:0;padding:16px 0}
+.faixa-autores b,.faixa-autores .ponto{color:var(--dourado)}
+
+/* secoes: linhas editoriais, sem grade de cartoes iguais */
+.secao{padding:76px 0}
+.secao h2{font-size:clamp(32px,4.4vw,50px)}
+.passos{gap:0;margin-top:44px;border-top:1px solid var(--linha)}
+.passo{background:none;border:0;border-bottom:1px solid var(--linha);border-radius:0;padding:26px 28px 26px 0;display:grid;grid-template-columns:64px 1fr;column-gap:18px;align-items:baseline}
+.passo:hover{transform:none}
+.passo .num{font-size:34px;margin:0;grid-row:span 2}
+.passo h3{margin:0 0 6px}
+@media(min-width:821px){.passos{grid-template-columns:repeat(3,1fr);gap:36px;border-top:0}
+.passo{border-top:2px solid var(--texto);border-bottom:0;padding:22px 0 0;display:block}
+.passo .num{margin-bottom:14px}}
+.colecao-grade{margin-top:44px}
+.colecao-cartao{background:var(--verde);color:var(--creme);border:0;border-radius:20px;padding:38px 36px}
+.colecao-cartao h3{color:var(--creme)}
+.colecao-cartao h3 span{color:var(--dourado)}
+.colecao-cartao p{color:rgba(247,239,219,.82)}
+.colecao-cartao:last-child{background:var(--superficie);color:var(--texto);border:1px solid var(--linha)}
+.colecao-cartao:last-child h3{color:var(--texto)}
+.colecao-cartao:last-child p{color:var(--texto-suave)}
+.chamada-final{padding:88px 0;background:var(--fundo-2)}
+.prateleira-inicial{margin-top:44px}
+.prateleira-inicial .grade{grid-template-columns:repeat(6,1fr)}
+@media(max-width:980px){.prateleira-inicial .grade{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:560px){.prateleira-inicial .grade{grid-template-columns:repeat(2,1fr)}}
+
+/* cabeca de pagina compacta */
+.cabeca-pagina{padding:36px 0 2px}
+#pagina-acervo .cabeca-pagina{display:flex;align-items:baseline;gap:22px;flex-wrap:wrap}
+#pagina-acervo .cabeca-pagina .sobrelinha{width:100%;margin-bottom:6px}
+#pagina-acervo .cabeca-pagina h1{margin:0}
+.separadores-topo .dica{display:none}
+.cabeca-pagina h1{font-size:clamp(36px,4.6vw,54px)}
+.cabeca-pagina p{font-size:16.5px}
+
+/* acervo: busca e separadores enxutos, livros cedo */
+.barra-busca{margin-top:28px;border-radius:16px;padding:6px}
+.barra-busca .ir{border-radius:11px}
+.sugestoes{margin-top:12px}
+.separadores{margin-top:22px;border:0;border-block:1px solid var(--linha);border-radius:0;background:none;box-shadow:none;padding:20px 0 18px}
+.separadores-topo{margin-bottom:14px}
+.separadores-topo h2{font-size:22px}
+.modos{margin-bottom:14px}
+.chip{padding:7px 16px;font-size:14px}
+.filtros-grade{gap:10px}
+.filtro-campo select,.filtro-campo input{padding:10px 12px;border-radius:10px;background:var(--superficie);font-size:14.5px}
+.separadores-rodape{margin-top:14px;padding-top:12px}
+.estado-linha{margin:36px 0 20px}
+.estado-linha h2{font-size:clamp(26px,3.4vw,36px)}
+.grupo-separador{margin-bottom:48px}
+.grupo-cabeca{border-bottom:1px solid var(--linha);padding-bottom:8px;margin-bottom:20px}
+.grupo-cabeca .letra{font-size:26px}
+.grupo-cabeca h3{font-size:clamp(22px,2.8vw,30px)}
+
+/* cards: capa manda, sem caixa */
+.grade{grid-template-columns:repeat(auto-fill,minmax(196px,1fr));gap:30px 22px}
+@media(max-width:560px){.grade{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:24px 14px}}
+.livro{background:none;border:0;border-radius:0;overflow:visible}
+.livro:hover{transform:none;box-shadow:none;border-color:transparent}
+.livro .capa{padding:0;background:none;border-radius:6px;box-shadow:0 18px 34px -18px rgba(18,53,36,.55);transition:transform .18s ease,box-shadow .18s ease}
+.livro:hover .capa{transform:translateY(-5px);box-shadow:0 26px 42px -18px rgba(18,53,36,.6)}
+.livro .capa img{width:100%;height:100%;object-fit:cover;box-shadow:none;border-radius:6px}
+.livro .corpo{padding:13px 2px 0;gap:2px}
+.livro h3{font-size:17.5px}
+.livro .autores{font-size:14px}
+.livro .genero-tag{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase}
+.livro .rodape{padding-top:8px}
+
+/* livro: ficha editorial */
+.migalha{margin-top:28px;font-family:"IBM Plex Mono",monospace;font-size:12.5px;letter-spacing:.08em;text-transform:uppercase}
+.livro-topo{grid-template-columns:320px 1fr;gap:52px;margin-bottom:64px}
+.livro-capa{position:sticky;top:92px}
+.livro-capa img{border-radius:8px;box-shadow:0 34px 60px -26px rgba(18,53,36,.65)}
+.livro-cabeca .sobrelinha{font-family:"IBM Plex Mono",monospace;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--destaque);margin:0 0 12px}
+.livro-cabeca h1{font-family:"Fraunces",serif;font-weight:900;letter-spacing:-.025em;font-size:clamp(40px,5vw,62px);line-height:1.02;margin:0 0 14px}
+.citacao{font-family:"Fraunces",serif;font-size:1.45rem;border-left:3px solid var(--dourado)}
+.livro-acoes{gap:10px}
+.livro-acoes .botao-principal,.livro-acoes .botao-secundario{padding:13px 24px;font-size:15px}
+.pra-quem{background:var(--superficie);border:1px solid var(--linha);border-left:3px solid var(--dourado);border-radius:0 14px 14px 0}
+.livro-secao{max-width:780px;margin-bottom:52px}
+.livro-secao h2{font-family:"Fraunces",serif;font-weight:900;letter-spacing:-.02em;font-size:30px;border-top:2px solid var(--texto);padding-top:18px}
+.livro-secao p{font-size:1.08rem}
+.temas,.personagens{gap:0}
+.tema,.personagem{border:0;border-top:1px solid var(--linha);border-radius:0;background:none;padding:18px 22px 18px 0}
+.tema h3,.personagem h3{font-family:"Fraunces",serif;font-size:19px}
+.faq summary{font-family:"Fraunces",serif;font-size:18px}
+.ficha{gap:18px 28px}
+@media(max-width:720px){.livro-topo{grid-template-columns:1fr;gap:26px}.livro-capa{position:static;max-width:230px}.livro-cabeca h1{font-size:40px}}
+
+/* conta: vitrine verde, formulario focado */
+.conta-palco{border-radius:22px;max-width:1060px;margin-top:28px}
+.conta-vitrine{background:var(--verde);color:var(--creme);border-right:0}
+.conta-vitrine .sobrelinha{color:var(--dourado)}
+.conta-vitrine h2{color:var(--creme)}
+.conta-vitrine h2 em{color:var(--dourado)}
+.conta-vitrine ul{color:rgba(247,239,219,.85)}
+.conta-vitrine li::before{color:var(--dourado)}
+.conta-capas img{border-radius:5px}
+.conta-formulario{background:var(--superficie)}
+.conta-painel h2{font-weight:900}
+.conta-painel input{border-radius:11px;background:var(--fundo)}
+.conta-cartao{border-radius:18px;max-width:760px;margin-top:28px}
+.conta-cartao h2{font-family:"Fraunces",serif;font-weight:900;font-size:32px}
+.tutorial-kindle{border:1px solid var(--linha);border-radius:14px;background:var(--fundo)}
+.carta{background:var(--verde);border-color:transparent}
+.carta p{color:rgba(247,239,219,.85)}
+.carta .destino{color:var(--creme)}
+.carta::before,.carta::after{border-bottom-color:rgba(247,239,219,.25);background:rgba(247,239,219,.06)}
+
+/* rodape verde */
+footer{background:var(--verde-2);color:rgba(247,239,219,.75);border-top:3px solid var(--dourado);padding:44px 0 52px;margin-top:0}
+footer .marca-rodape{color:var(--creme)}
+footer .marca-rodape em{color:var(--dourado)}
+footer nav a:hover{color:var(--creme)}
+main .respiro{padding-bottom:88px}
 </style>
 </head>
 <body>
@@ -600,11 +805,6 @@ a.livro{text-decoration:none;color:inherit}
         <p class="sobrelinha">Biblioteca digital</p>
         <h1>Livros que atravessaram <em>séculos</em>, a uma busca de distância.</h1>
         <p class="lede">Machado de Assis, Eça de Queiroz, Camões, Lima Barreto. A UnLibrary reúne clássicos em português de hoje num acervo só, cada livro com sua página, sua história e a sua estante pessoal do lado.</p>
-        <div class="hero-acoes">
-          <a class="botao-principal" href="#/acervo">Entrar no acervo</a>
-          <a class="botao-secundario" href="#/criar-conta">Criar conta grátis</a>
-          <a class="botao-secundario" href="#/estante">Minha estante</a>
-        </div>
         <div class="hero-busca">
           <form id="form-busca-hero" role="search">
             <label for="campo-hero" style="position:absolute;left:-9999px">Buscar por título ou autor</label>
@@ -618,6 +818,11 @@ a.livro{text-decoration:none;color:inherit}
             <button type="button" data-termo="Lima Barreto">Lima Barreto</button>
           </div>
         </div>
+        <div class="hero-acoes">
+          <a class="botao-principal" href="#/acervo">Entrar no acervo</a>
+          <a class="link-quieto" href="#/criar-conta">Criar conta grátis</a>
+        </div>
+        <p class="hero-meta"><strong id="contador-hero">—</strong> clássicos em português de hoje · EPUB, PDF e Kindle</p>
       </div>
       <div class="leque" aria-hidden="true">
         <figure class="c1"><img src="/edicoes/memorias-postumas-de-bras-cubas-capa.jpg" alt="" loading="eager"></figure>
@@ -633,6 +838,12 @@ a.livro{text-decoration:none;color:inherit}
   </div>
 
   <div class="envoltura">
+    <section class="secao" style="padding-bottom:0">
+      <p class="sobrelinha">Pra começar</p>
+      <h2>Seis portas de <em>entrada</em>.</h2>
+      <div class="prateleira-inicial" id="prateleira-inicial"></div>
+    </section>
+
     <section class="secao">
       <p class="sobrelinha">Como funciona</p>
       <h2>Da busca à leitura em <em>três movimentos</em>.</h2>
@@ -865,10 +1076,13 @@ function alternarEstante(slug) {
 
 /* ---------- catálogo: banco com reserva embutida ---------- */
 async function carregarCatalogo() {
-  try {
-    const r = await fetch("/catalogo.json", { cache: "no-cache" });
-    if (r.ok) CATALOGO = await r.json();
-  } catch {}
+  for (let tentativa = 0; tentativa < 3 && !CATALOGO.length; tentativa++) {
+    try {
+      const r = await fetch("/catalogo.json", { cache: "no-cache" });
+      if (r.ok) CATALOGO = await r.json();
+    } catch {}
+    if (!CATALOGO.length) await new Promise(res => setTimeout(res, 800 * (tentativa + 1)));
+  }
   desenharTudo();
   try {
     const controle = new AbortController();
@@ -880,8 +1094,12 @@ async function carregarCatalogo() {
     clearTimeout(relogio);
     if (r.ok) {
       const dados = await r.json();
-      if (Array.isArray(dados) && dados.length >= CATALOGO.length) {
-        CATALOGO = dados;
+      if (Array.isArray(dados) && dados.length) {
+        // União das duas fontes: nenhum livro some se uma delas
+        // estiver atrasada em relação à outra.
+        const porSlug = new Map(CATALOGO.map(l => [l.slug, l]));
+        for (const l of dados) porSlug.set(l.slug, { ...porSlug.get(l.slug), ...l });
+        CATALOGO = [...porSlug.values()];
         desenharTudo();
       }
     }
@@ -979,6 +1197,11 @@ function desenharAcervo() {
     ? "Separando por: " + ativos.join(" · ") : CATALOGO.length + " livros · " +
       new Set(CATALOGO.map(l => l.autor)).size + " autores · " +
       new Set(CATALOGO.map(l => l.genero)).size + " gêneros";
+  if (!CATALOGO.length) {
+    $("#conteudo").innerHTML = '<div class="aviso"><p class="grande">Carregando a coleção…</p>' +
+      "<p>Um instante, estamos abrindo as prateleiras.</p></div>";
+    return;
+  }
   if (!livros.length) {
     $("#conteudo").innerHTML = '<div class="aviso"><p class="grande">Nada por aqui com esses filtros.</p>' +
       "<p>Tira um filtro ou busca pelo sobrenome do autor, que a gente acha.</p></div>";
@@ -1214,6 +1437,16 @@ function desenharAutores() {
   }
   const contador = $("#contador-colecao");
   if (contador) contador.textContent = CATALOGO.length;
+  const hero = $("#contador-hero");
+  if (hero) hero.textContent = CATALOGO.length;
+  const totalConta = $("#conta-total");
+  if (totalConta) totalConta.textContent = CATALOGO.length;
+  const prateleira = $("#prateleira-inicial");
+  if (prateleira && CATALOGO.length) {
+    const escolhidos = ["dom-casmurro","memorias-postumas-de-bras-cubas","os-maias","iracema","o-cortico","triste-fim-de-policarpo-quaresma"]
+      .map(slug => CATALOGO.find(l => l.slug === slug)).filter(Boolean);
+    prateleira.innerHTML = gradeHTML(escolhidos.length ? escolhidos : CATALOGO.slice(0, 6));
+  }
 }
 function desenharTudo() {
   desenharAutores();
@@ -1311,9 +1544,7 @@ async function desenharConta() {
   const cabeca = $("#cabeca-conta");
   if (cabeca) cabeca.innerHTML = sessao
     ? '<p class="sobrelinha">Conta</p><h1>Sua <em>conta</em>.</h1><p>Estante em qualquer aparelho e EPUB direto no seu Kindle.</p>'
-    : abaContaInicial === "criar"
-      ? '<p class="sobrelinha">Criar conta</p><h1>Um minuto e a <em>estante é sua</em>.</h1><p>Conta grátis pra guardar livros e mandar EPUB pro seu Kindle.</p>'
-      : '<p class="sobrelinha">Entrar</p><h1>Bem-vindo <em>de volta</em>.</h1><p>Entre pra continuar de onde parou, na sua estante.</p>';
+    : "";
   if (!sessao) {
     caixa.innerHTML =
       '<div class="conta-palco">' +
@@ -1321,7 +1552,7 @@ async function desenharConta() {
       '<h2>Os clássicos, <em>na sua estante</em>.</h2>' +
       '<ul><li>Estante sincronizada em qualquer aparelho</li>' +
       '<li>EPUB direto no seu Kindle, com um toque</li>' +
-      '<li>' + CATALOGO.length + ' clássicos em português de hoje</li></ul>' +
+      '<li><span id="conta-total">' + (CATALOGO.length || "—") + '</span> clássicos em português de hoje</li></ul>' +
       '<div class="conta-capas" aria-hidden="true">' +
       '<img src="/edicoes/memorias-postumas-de-bras-cubas-capa.jpg" alt="">' +
       '<img src="/edicoes/dom-casmurro-capa.jpg" alt="">' +
