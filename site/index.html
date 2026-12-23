@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="google-site-verification" content="D_zBtfDTcrhJIURleDHkSQRISozygxSeMiE0jfKStW8" />
-<meta name="unlibrary-versao" content="2026-12-23.22">
+<meta name="unlibrary-versao" content="2026-12-23.23">
 <meta name="google-adsense-account" content="ca-pub-8923037253221093">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>UnLibrary | 400 clássicos em EPUB e PDF, com ortografia atual</title>
@@ -484,8 +484,8 @@ button:disabled{opacity:.58;cursor:wait;transform:none!important;box-shadow:none
 .seletor.aberto .seta{transform:rotate(180deg)}
 .seletor-botao:disabled{opacity:.45;cursor:not-allowed}
 .autor-caixa{position:relative;display:block;min-width:0}
-.autor-caixa input{padding:12px 14px;outline:none}
-.autor-caixa input::placeholder{color:var(--texto-suave)}
+.autor-caixa input{padding:12px 14px;outline:none;font-weight:650}
+.autor-caixa input::placeholder{color:var(--texto);opacity:1}
 .seletor-lista,.autor-caixa .sugestoes{
   position:absolute;left:0;right:0;top:calc(100% + 8px);z-index:70;
   max-height:min(340px,58vh);overflow-y:auto;margin:0;padding:6px;list-style:none;
@@ -3805,7 +3805,7 @@ input:autofill:focus,textarea:autofill:focus,select:autofill:focus{
       <div class="filtros-grade">
         <div class="filtro-campo" data-campo="genero"><span class="rotulo" id="rotulo-genero">Gênero</span><span class="pontos" aria-hidden="true"></span><div class="seletor" id="filtro-genero"></div></div>
         <div class="filtro-campo" data-campo="subgenero"><span class="rotulo" id="rotulo-subgenero">Subgênero</span><span class="pontos" aria-hidden="true"></span><div class="seletor" id="filtro-subgenero"></div></div>
-        <div class="filtro-campo" data-campo="autor"><label for="filtro-autor">Autor</label><span class="pontos" aria-hidden="true"></span><span class="autor-caixa"><input id="filtro-autor" placeholder="Qualquer um" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="sugestoes-autor" aria-autocomplete="list"><ul class="sugestoes" id="sugestoes-autor" role="listbox" aria-label="Autores" hidden></ul></span></div>
+        <div class="filtro-campo" data-campo="autor"><label for="filtro-autor">Autor</label><span class="pontos" aria-hidden="true"></span><span class="autor-caixa"><input id="filtro-autor" placeholder="Todos os autores" autocomplete="off" role="combobox" aria-label="Autor: Todos os autores" aria-expanded="false" aria-controls="sugestoes-autor" aria-autocomplete="list"><ul class="sugestoes" id="sugestoes-autor" role="listbox" aria-label="Opções de autor" hidden></ul></span></div>
         <div class="filtro-campo" data-campo="epoca"><span class="rotulo" id="rotulo-epoca">Época</span><span class="pontos" aria-hidden="true"></span><div class="seletor" id="filtro-epoca"></div></div>
         <div class="filtro-campo barra-ordem" data-campo="ordenar"><span class="rotulo" id="rotulo-ordenar">Ordenar por</span><div class="seletor" id="ordenar"></div></div>
       </div>
@@ -4697,6 +4697,10 @@ function gradeHTML(livros) {
   return '<div class="grade">' + livros.map(livroHTML).join("") + "</div>";
 }
 const FILTROS = { agrupar: "genero", genero: "", subgenero: "", autor: "", epoca: "", ordenar: "titulo", termo: "" };
+/* rotulo do filtro desligado, sempre por extenso e profissional:
+   botao, lista, resumo e aria-label leem daqui, nunca soltos */
+const ROTULOS_TODOS = { genero: "Todos os gêneros", subgenero: "Todos os subgêneros",
+  autor: "Todos os autores", epoca: "Todas as épocas" };
 const EPOCAS = [
   ["antiguidade", "Antiguidade (antes de 500)", a => a < 500],
   ["idade-media", "Idade Média (500–1499)", a => a >= 500 && a < 1500],
@@ -4753,7 +4757,7 @@ function criarSeletor(id, rotuloId, aoMudar) {
   function desenhar() {
     /* valor ativo fora das opcoes (contagem zerada pelos outros
        filtros) continua aparecendo no botao: nada de mostrar
-       "Todos" com filtro ligado por baixo. */
+       "Todos os gêneros" com filtro ligado por baixo. */
     const atual = estado.opcoes.find(o => o.valor === estado.valor) ||
       (estado.valor ? { rotulo: rotuloFiltro(estado.valor) } : estado.opcoes[0]);
     botao.querySelector(".valor").textContent = atual ? atual.rotulo : "";
@@ -4832,7 +4836,7 @@ const SEL_GENERO = criarSeletor("filtro-genero", "rotulo-genero",
     FILTROS.genero = v;
     /* subgenero depende do genero: trocou pra um genero que nao
        tem o subgenero escolhido, ele limpa sozinho; se o novo
-       genero tambem tem esse subgenero (ou voltou pra "Todos"),
+       genero tambem tem esse subgenero (ou voltou pra "Todos os gêneros"),
        a escolha continua valendo. */
     if (FILTROS.subgenero && v &&
         !CATALOGO.some(l => l.genero === v && l.subgenero === FILTROS.subgenero &&
@@ -4846,9 +4850,9 @@ const SEL_EPOCA = criarSeletor("filtro-epoca", "rotulo-epoca",
   v => { FILTROS.epoca = v; desenharAcervo(); });
 const SEL_ORDEM = criarSeletor("ordenar", "rotulo-ordenar",
   v => { FILTROS.ordenar = v; desenharAcervo(); });
-SEL_GENERO.definir([], "Todos", "", false, null);
-SEL_SUB.definir([], "Todos", "", true, null);
-SEL_EPOCA.definir([], "Todas", "", false, null);
+SEL_GENERO.definir([], ROTULOS_TODOS.genero, "", false, null);
+SEL_SUB.definir([], ROTULOS_TODOS.subgenero, "", true, null);
+SEL_EPOCA.definir([], ROTULOS_TODOS.epoca, "", false, null);
 SEL_ORDEM.definirFixas([
   { valor: "popularidade", rotulo: "Mais populares", conta: null },
   { valor: "avaliacao", rotulo: "Melhor avaliados", conta: null },
@@ -4911,18 +4915,18 @@ function montarSeparadores() {
       ? livros.filter(l => l.subgenero === FILTROS.subgenero).length : 0;
     return [genero, comSub || livros.length];
   }).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "pt-BR"));
-  SEL_GENERO.definir(generos, "Todos", FILTROS.genero, false,
+  SEL_GENERO.definir(generos, ROTULOS_TODOS.genero, FILTROS.genero, false,
     base("genero").length);
   const baseSub = base("subgenero");
   const subs = contarPor(baseSub, l => l.subgenero);
-  SEL_SUB.definir(subs, "Todos", FILTROS.subgenero,
+  SEL_SUB.definir(subs, ROTULOS_TODOS.subgenero, FILTROS.subgenero,
     !subs.length && !FILTROS.subgenero, baseSub.length);
   AUTORES_CONTAGEM = contarPor(base("autor"), l => l.autor);
   const baseEpoca = base("epoca");
   const porEpoca = EPOCAS.map(([, rotulo]) =>
     [rotulo, baseEpoca.filter(l => epocaDe(l) === rotulo).length])
     .filter(([, n]) => n > 0);
-  SEL_EPOCA.definir(porEpoca, "Todas", FILTROS.epoca, false, baseEpoca.length);
+  SEL_EPOCA.definir(porEpoca, ROTULOS_TODOS.epoca, FILTROS.epoca, false, baseEpoca.length);
 }
 function ordenarLivros(lista) {
   const cmp = {
@@ -5022,9 +5026,19 @@ function desenharAcervo() {
     : ativos.length ? "Livros encontrados" : "A coleção inteira";
   $("#meta-secao").textContent = livros.length + " de " + CATALOGO.length +
     " livros no acervo";
-  $("#resumo-filtros").textContent = ativos.length
-    ? ativos.map(rotuloFiltro).join(" · ") : CATALOGO.length + " livros · " +
+  const resumoAtivos = [
+    FILTROS.genero && "Gênero: " + rotuloFiltro(FILTROS.genero),
+    FILTROS.subgenero && "Subgênero: " + rotuloFiltro(FILTROS.subgenero),
+    FILTROS.autor && "Autor: " + rotuloFiltro(FILTROS.autor),
+    FILTROS.epoca && "Época: " + rotuloFiltro(FILTROS.epoca),
+    FILTROS.termo && "Busca: “" + FILTROS.termo + "”",
+  ].filter(Boolean);
+  $("#resumo-filtros").textContent = resumoAtivos.length
+    ? resumoAtivos.join(" · ") : CATALOGO.length + " livros · " +
       new Set(CATALOGO.map(l => l.autor)).size + " autores";
+  const campoAutorResumo = $("#filtro-autor");
+  if (campoAutorResumo) campoAutorResumo.setAttribute("aria-label",
+    "Autor: " + (FILTROS.autor ? rotuloFiltro(FILTROS.autor) : ROTULOS_TODOS.autor));
   document.querySelectorAll(".filtro-campo").forEach(c =>
     c.classList.toggle("ativo", !!FILTROS[c.dataset.campo] &&
       !(c.dataset.campo === "ordenar" && FILTROS.ordenar === "titulo")));
@@ -9096,8 +9110,15 @@ document.querySelectorAll("[data-agrupar]").forEach(b => b.addEventListener("cli
     const termo = semAcento(campo.value.trim());
     const achados = AUTORES_CONTAGEM
       .filter(([a]) => !termo || semAcento(a).includes(termo)).slice(0, 8);
-    if (!achados.length) { fechar(); return; }
-    caixa.innerHTML = achados.map(([a, n]) =>
+    const totalAutores = AUTORES_CONTAGEM.reduce((soma, [, n]) => soma + n, 0);
+    if (!achados.length && !totalAutores) { fechar(); return; }
+    const opcaoTodos = totalAutores
+      ? '<li role="presentation"><button type="button" role="option" tabindex="-1" class="seletor-opcao" ' +
+        'aria-selected="' + (!campo.value.trim()) + '" data-autor="">' +
+        '<span class="marca" aria-hidden="true">✓</span><span class="nome">' + ROTULOS_TODOS.autor + "</span>" +
+        '<span class="conta">' + totalAutores + (totalAutores === 1 ? " livro" : " livros") + "</span></button></li>"
+      : "";
+    caixa.innerHTML = opcaoTodos + achados.map(([a, n]) =>
       '<li role="presentation"><button type="button" role="option" tabindex="-1" class="seletor-opcao" ' +
       'aria-selected="' + (a === campo.value.trim()) + '" data-autor="' + escapar(a) + '">' +
       '<span class="marca" aria-hidden="true">✓</span><span class="nome">' + escapar(rotuloFiltro(a)) + "</span>" +
@@ -9147,9 +9168,9 @@ document.querySelectorAll("[data-agrupar]").forEach(b => b.addEventListener("cli
 $("#limpar-filtros").addEventListener("click", () => {
   Object.assign(FILTROS, { genero: "", subgenero: "", autor: "", epoca: "", termo: "", ordenar: "titulo" });
   $("#campo").value = ""; $("#filtro-autor").value = "";
-  SEL_GENERO.definir([], "Todos", "", false, null);
-SEL_SUB.definir([], "Todos", "", true, null);
-SEL_EPOCA.definir([], "Todas", "", false, null);
+  SEL_GENERO.definir([], ROTULOS_TODOS.genero, "", false, null);
+SEL_SUB.definir([], ROTULOS_TODOS.subgenero, "", true, null);
+SEL_EPOCA.definir([], ROTULOS_TODOS.epoca, "", false, null);
 SEL_ORDEM.definirFixas([
     { valor: "popularidade", rotulo: "Mais populares", conta: null },
   { valor: "avaliacao", rotulo: "Melhor avaliados", conta: null },
