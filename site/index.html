@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="google-site-verification" content="D_zBtfDTcrhJIURleDHkSQRISozygxSeMiE0jfKStW8" />
-<meta name="unlibrary-versao" content="2026-12-23.16">
+<meta name="unlibrary-versao" content="2026-12-23.17">
 <meta name="google-adsense-account" content="ca-pub-8923037253221093">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>UnLibrary | 400 clássicos em EPUB e PDF, com ortografia atual</title>
@@ -366,7 +366,7 @@ button:disabled{opacity:.58;cursor:wait;transform:none!important;box-shadow:none
 .colecao-cartao{border-top:3px solid var(--verde);padding-top:24px}
 .colecao-cartao:last-child{border-top-color:var(--ouro)}
 .colecao-cartao h3{font-size:clamp(26px,3vw,36px);line-height:1.12;margin:0 0 12px}
-.colecao-cartao p{color:var(--texto-suave);font-size:16.5px;line-height:1.68;margin:0;max-width:52ch}
+.colecao-cartao p{color:var(--texto-suave);font-size:17px;line-height:1.7;margin:0;max-width:60ch}
 .chamada-final{background:var(--verde-profundo);color:#fffdf7;padding:clamp(64px,8vw,96px) 0}
 .chamada-final .envoltura{display:flex;align-items:center;justify-content:space-between;gap:36px;flex-wrap:wrap}
 .chamada-final h2{font-size:clamp(38px,5vw,64px);font-weight:900;line-height:1;margin:0;max-width:13ch}
@@ -1577,8 +1577,10 @@ footer{background:var(--verde-profundo);color:#fffdf7;margin-top:0}
 /* ---------- descoberta: coleções, livro do dia, autor, países, sobre ---------- */
 .autor-link{display:inline-block;padding-block:6px;margin-block:-6px;color:inherit;text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--verde) 45%,transparent);text-underline-offset:3px}
 .autor-link:hover{color:var(--verde)}
-.dia{display:grid;grid-template-columns:230px minmax(0,1fr);gap:clamp(28px,5vw,56px);align-items:center;
+.dia{display:grid;grid-template-columns:264px minmax(0,1fr) 292px;gap:clamp(28px,3.5vw,48px);align-items:stretch;
   padding:clamp(28px,4vw,44px);border-radius:24px;background:var(--verde-profundo);color:#fffdf7}
+.dia-capa{align-self:center}
+.dia-texto{display:flex;flex-direction:column;justify-content:center;min-width:0}
 .dia-capa img{width:100%;height:auto;display:block;border-radius:6px;border:1px solid rgba(255,253,247,.25);
   box-shadow:0 30px 50px -24px rgba(0,0,0,.7);transition:transform .3s cubic-bezier(.22,1,.36,1)}
 .dia-capa a:hover img{transform:translateY(-6px) rotate(-1deg)}
@@ -1588,21 +1590,79 @@ footer{background:var(--verde-profundo);color:#fffdf7;margin-top:0}
 .dia-autor .autor-link:hover{color:#a8dcb8}
 .dia-citacao{margin:0 0 16px;padding-left:18px;border-left:3px solid #a8dcb8;
   font-family:"Fraunces",Georgia,serif;font-style:italic;font-size:clamp(19px,2.2vw,24px);line-height:1.4}
-.dia-porque{margin:0 0 24px;line-height:1.65;color:rgba(255,253,247,.88);max-width:58ch}
+.dia-sinopse{margin:0 0 16px;line-height:1.68;color:rgba(255,253,247,.9);font-size:16.5px;max-width:56ch}
+.dia-porque{margin:0 0 26px;line-height:1.65;color:rgba(255,253,247,.88);max-width:56ch}
+.dia-porque strong{color:#a8dcb8}
+.dia-acoes{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
 .dia .botao-principal{background:#fffdf7;color:#0c2d1b}
 .dia .botao-principal:hover{background:#a8dcb8;color:#0c2d1b}
-.dia-nota{margin:14px 0 0;font-size:13.5px;color:rgba(255,253,247,.62)}
+.dia .botao-secundario{color:#fffdf7;border-color:rgba(255,253,247,.45);cursor:pointer;font-family:inherit}
+.dia .botao-secundario:hover{border-color:#a8dcb8;color:#a8dcb8}
+.dia .guardar-estante{color:rgba(255,253,247,.85);margin:0;padding:12px 6px;min-height:48px}
+.dia .guardar-estante:hover{color:#a8dcb8}
+.dia .guardar-estante.guardado{color:#a8dcb8}
+.dia .guardar-estante.guardado svg{fill:#a8dcb8;stroke:#a8dcb8}
+.dia-status{margin:14px 0 0;font-size:14.5px;line-height:1.55;color:rgba(255,253,247,.85);max-width:56ch}
+.dia-status:empty{display:none}
+.dia-status a{color:#a8dcb8;font-weight:750}
+.dia-nota{margin:16px 0 0;font-size:13.5px;color:rgba(255,253,247,.72)}
+.dia-lateral{border-left:1px solid rgba(255,253,247,.18);padding-left:clamp(24px,2.6vw,36px);
+  display:flex;flex-direction:column;justify-content:center;min-width:0}
+.dia-lateral h3{font-family:"IBM Plex Mono",monospace;font-size:11.5px;font-weight:500;
+  letter-spacing:.18em;text-transform:uppercase;color:#a8dcb8;margin:0 0 14px}
+.dia-ficha{margin:0 0 26px;display:grid;gap:0}
+.dia-ficha div{display:flex;justify-content:space-between;align-items:baseline;gap:18px;
+  padding:9px 0;border-bottom:1px solid rgba(255,253,247,.14)}
+.dia-ficha div:first-child{padding-top:0}
+.dia-ficha dt{color:rgba(255,253,247,.72);font-size:13.5px;flex:none}
+.dia-ficha dd{margin:0;font-weight:700;text-align:right;font-size:14.5px}
+.dia-proximos{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.dia-proximos a{display:flex;align-items:center;gap:14px;padding:8px 10px;margin-inline:-10px;
+  border-radius:14px;text-decoration:none;color:#fffdf7;transition:background .18s ease}
+.dia-proximos a:hover{background:rgba(255,253,247,.08)}
+.dia-proximos img{width:42px;height:auto;aspect-ratio:2/3;object-fit:contain;flex:none;display:block;
+  border-radius:4px;border:1px solid rgba(255,253,247,.25);background:rgba(255,253,247,.08)}
+.dia-proximos .quando{display:block;font-family:"IBM Plex Mono",monospace;font-size:10.5px;
+  letter-spacing:.14em;text-transform:uppercase;color:#a8dcb8;margin-bottom:3px}
+.dia-proximos strong{display:block;font-family:"Fraunces",Georgia,serif;font-size:17px;line-height:1.15;letter-spacing:-.01em}
+.dia-proximos .quem{display:block;color:rgba(255,253,247,.72);font-size:13px;margin-top:2px}
+.dia-proximos .seta{margin-left:auto;color:#a8dcb8;font-weight:800;flex:none}
+.dia-esqueleto-capa{aspect-ratio:2/3;border-radius:6px;background:rgba(255,253,247,.1);position:relative;overflow:hidden}
+.dia-esqueleto-linha{height:15px;border-radius:99px;background:rgba(255,253,247,.12);margin-top:16px;position:relative;overflow:hidden}
+.dia-esqueleto-linha.grande{height:40px;margin-top:20px}
+.dia-esqueleto-linha.curta{width:55%}
+.dia-esqueleto-capa::after,.dia-esqueleto-linha::after{content:"";position:absolute;inset:0;
+  background:linear-gradient(100deg,transparent 30%,rgba(168,220,184,.22) 50%,transparent 70%);
+  background-size:220% 100%;animation:brilho 1.4s ease-in-out infinite}
+@media(max-width:1080px){
+  .dia{grid-template-columns:220px minmax(0,1fr)}
+  .dia-lateral{grid-column:1/-1;border-left:0;border-top:1px solid rgba(255,253,247,.18);
+    padding:26px 0 0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 44px}
+  .dia-ficha{margin-bottom:0}
+}
+@media(max-width:760px){
+  .dia-lateral{grid-template-columns:1fr}
+  .dia-ficha{margin-bottom:24px}
+  .dia-acoes .botao-principal,.dia-acoes .botao-secundario{flex:1 1 100%}
+  .dia .guardar-estante{margin-inline:auto}
+}
 .colecoes-grade{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:36px}
-.colecao-item{display:flex;gap:20px;align-items:center;padding:20px;border:1px solid var(--linha);
+.colecao-item{display:flex;gap:22px;align-items:center;padding:22px;border:1px solid var(--linha);
   border-radius:20px;background:var(--superficie);text-decoration:none;color:var(--texto);
   transition:border-color .2s ease,transform .2s ease}
 .colecao-item:hover{border-color:color-mix(in srgb,var(--verde) 50%,transparent);transform:translateY(-2px)}
 .colecao-capas{display:flex;flex:none;padding-left:14px}
-.colecao-capas img{width:62px;height:auto;aspect-ratio:2/3;object-fit:contain;display:block;border-radius:4px;
+.colecao-capas img{width:80px;height:auto;aspect-ratio:2/3;object-fit:contain;display:block;border-radius:4px;
   border:1px solid var(--linha);box-shadow:var(--sombra-capa);margin-left:-14px;background:var(--capa-fundo)}
 .colecao-capas img:nth-child(2){transform:rotate(2deg) translateY(3px)}
 .colecao-capas img:nth-child(3){transform:rotate(-2deg)}
-.colecao-item-texto{display:grid;gap:6px;min-width:0;font-size:14.5px;line-height:1.55;color:var(--texto-suave)}
+.colecao-item-texto{display:grid;gap:6px;min-width:0;flex:1;font-size:14.5px;line-height:1.55;color:var(--texto-suave)}
+.colecao-comeca{font-size:13.5px}
+.colecao-comeca strong{color:var(--verde);font-weight:750}
+.colecao-seta{flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:50%;
+  border:1.5px solid var(--linha-forte);color:var(--verde);font-weight:800;font-size:18px;
+  transition:background .18s ease,color .18s ease,border-color .18s ease}
+.colecao-item:hover .colecao-seta{background:var(--destaque-fundo);border-color:var(--destaque-fundo);color:var(--destaque-texto)}
 .colecao-item-topo{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
 .colecao-item-topo strong{font-family:"Fraunces",Georgia,serif;font-size:23px;color:var(--texto);letter-spacing:-.02em}
 .colecao-conta{padding:3px 10px;border-radius:999px;background:var(--verde-suave);color:var(--verde);
@@ -1644,7 +1704,8 @@ footer{background:var(--verde-profundo);color:#fffdf7;margin-top:0}
   .dia-capa{width:min(210px,58vw);margin-inline:auto}
   .colecoes-grade{grid-template-columns:1fr}
   .colecao-item{padding:16px;gap:14px}
-  .colecao-capas img{width:50px}
+  .colecao-capas img{width:48px}
+  .colecao-seta{display:none}
   .pais-nome{min-width:104px;font-size:19px}
   .pais-livros{columns:1}
   .autor-bio{padding:20px}
@@ -1653,7 +1714,8 @@ footer{background:var(--verde-profundo);color:#fffdf7;margin-top:0}
 
 /* ---------- trilhas de leitura ---------- */
 .trilhas-grade{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:36px}
-.trilha-cartao{display:grid;gap:12px;padding:24px;border:1px solid var(--linha);border-radius:20px;
+.trilha-cartao{display:grid;gap:14px;padding:24px;border:1px solid var(--linha);border-radius:20px;
+  grid-template-rows:auto auto 1fr auto auto;
   background:var(--superficie);text-decoration:none;color:var(--texto);
   transition:border-color .2s ease,transform .2s ease}
 .trilha-cartao:hover{border-color:color-mix(in srgb,var(--verde) 55%,transparent);transform:translateY(-2px)}
@@ -1662,11 +1724,9 @@ footer{background:var(--verde-profundo);color:#fffdf7;margin-top:0}
 .trilha-conta{padding:4px 11px;border-radius:999px;background:var(--verde-suave);color:var(--verde);
   font-family:"IBM Plex Mono",monospace;font-size:11.5px;font-weight:600;white-space:nowrap}
 .trilha-cartao p{margin:0;color:var(--texto-suave);font-size:15px;line-height:1.6}
-.trilha-capas{display:flex;padding-left:14px}
-.trilha-capas img{width:56px;height:auto;aspect-ratio:2/3;object-fit:contain;display:block;border-radius:4px;
-  border:1px solid var(--linha);box-shadow:var(--sombra-capa);margin-left:-14px;background:var(--capa-fundo)}
-.trilha-capas img:nth-child(2){transform:rotate(2deg) translateY(3px)}
-.trilha-capas img:nth-child(3){transform:rotate(-2deg)}
+.trilha-capas{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+.trilha-capas img{width:100%;height:auto;aspect-ratio:2/3;object-fit:contain;display:block;border-radius:5px;
+  border:1px solid var(--linha);box-shadow:var(--sombra-capa);background:var(--capa-fundo)}
 .trilha-segmentos{display:flex;gap:6px}
 .trilha-segmentos i{flex:1;height:9px;border-radius:99px;background:var(--superficie-2);border:1px solid var(--linha)}
 .trilha-segmentos i.lido{background:var(--destaque-fundo);border-color:var(--destaque-fundo)}
@@ -1716,13 +1776,14 @@ footer{background:var(--verde-profundo);color:#fffdf7;margin-top:0}
 .trilha-abrir{font-weight:750;font-size:14.5px;color:var(--verde);text-decoration:none}
 .trilha-abrir:hover{text-decoration:underline;text-underline-offset:4px}
 .trilhas-esqueleto{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:36px}
-.trilhas-esqueleto .bloco{height:230px;border-radius:20px;border:1px solid var(--linha);
+.trilhas-esqueleto .bloco{height:300px;border-radius:20px;border:1px solid var(--linha);
   background:var(--superficie-2);position:relative;overflow:hidden}
 .trilhas-esqueleto .bloco::after{content:"";position:absolute;inset:0;
   background:linear-gradient(100deg,transparent 30%,color-mix(in srgb,var(--verde-suave) 55%,transparent) 50%,transparent 70%);
   background-size:220% 100%;animation:brilho 1.4s ease-in-out infinite}
 @media(max-width:820px){
   .trilhas-grade,.trilhas-esqueleto{grid-template-columns:1fr}
+  .trilha-capas{grid-template-columns:repeat(3,minmax(0,1fr))}
   .trilha-passo{grid-template-columns:44px 84px minmax(0,1fr);gap:14px;padding:24px 0}
   .trilha-passo .num{font-size:32px}
   .trilha-passo .capa img{width:84px}
@@ -1780,7 +1841,7 @@ footer{background:var(--verde-profundo);color:#fffdf7;margin-top:0}
 .citacao-cartao::before{content:"«";position:absolute;top:-38px;right:18px;
   font-family:"Fraunces",Georgia,serif;font-weight:900;font-size:220px;line-height:1;
   color:var(--verde-suave);pointer-events:none}
-.citacao-grade{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 168px;
+.citacao-grade{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 198px;
   grid-template-areas:"texto capa" "acoes acoes";column-gap:clamp(26px,4vw,52px);align-items:center}
 .citacao-texto{grid-area:texto;min-width:0}
 .citacao-acoes-wrap{grid-area:acoes}
@@ -1788,8 +1849,8 @@ footer{background:var(--verde-profundo);color:#fffdf7;margin-top:0}
   letter-spacing:.18em;text-transform:uppercase;color:var(--verde);margin:0 0 18px}
 .citacao-frase{margin:0;font-family:"Fraunces",Georgia,serif;font-style:italic;font-weight:500;
   font-size:clamp(28px,3.8vw,48px);line-height:1.22;letter-spacing:-.015em;
-  color:var(--texto);text-wrap:balance;max-width:26ch}
-.citacao-frase.longa{font-size:clamp(23px,2.9vw,34px);max-width:30ch}
+  color:var(--texto);text-wrap:balance;max-width:32ch}
+.citacao-frase.longa{font-size:clamp(23px,2.9vw,34px);max-width:36ch}
 .citacao-fonte{margin:22px 0 0;padding-top:18px;border-top:3px solid var(--ouro);
   display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 12px}
 .citacao-fonte strong{font-family:"Fraunces",Georgia,serif;font-size:21px;letter-spacing:-.02em}
@@ -1838,11 +1899,11 @@ footer{background:var(--verde-profundo);color:#fffdf7;margin-top:0}
 .banner-novos .fechar-novos:hover{color:var(--texto);background:color-mix(in srgb,var(--verde) 12%,transparent)}
 
 .comunidade-chamada-grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:22px}
-.comunidade-cartao{display:block;text-decoration:none;color:inherit;border:1px solid var(--linha);border-radius:20px;background:var(--superficie);padding:28px;transition:border-color .18s ease,transform .18s ease,box-shadow .18s ease}
+.comunidade-cartao{display:flex;flex-direction:column;text-decoration:none;color:inherit;border:1px solid var(--linha);border-radius:20px;background:var(--superficie);padding:28px;transition:border-color .18s ease,transform .18s ease,box-shadow .18s ease}
 .comunidade-cartao:hover{border-color:var(--verde);transform:translateY(-2px);box-shadow:var(--sombra)}
 .comunidade-cartao h3{font-size:27px;line-height:1.12;margin:0 0 10px}
 .comunidade-cartao p{margin:0;color:var(--texto-suave);line-height:1.6}
-.comunidade-cartao .ir{display:inline-block;margin-top:16px;font-weight:800;color:var(--verde)}
+.comunidade-cartao .ir{display:inline-block;margin-top:auto;padding-top:16px;font-weight:800;color:var(--verde)}
 
 .comunidade-secao{margin-top:52px}
 .comunidade-secao>h2{font-size:clamp(28px,3.4vw,38px);line-height:1.08;margin:0 0 8px}
@@ -3490,7 +3551,7 @@ input:autofill:focus,textarea:autofill:focus,select:autofill:focus{
     </section>
 
     <section class="secao" aria-label="Livro do dia e coleções da casa">
-      <div class="dia" id="livro-do-dia" aria-live="polite"></div>
+      <div class="dia" id="livro-do-dia" aria-live="polite" aria-busy="true"><div class="dia-capa" aria-hidden="true"><div class="dia-esqueleto-capa"></div></div><div class="dia-texto" aria-hidden="true"><div class="dia-esqueleto-linha curta"></div><div class="dia-esqueleto-linha grande"></div><div class="dia-esqueleto-linha"></div><div class="dia-esqueleto-linha"></div><div class="dia-esqueleto-linha curta"></div></div><div class="dia-lateral" aria-hidden="true"><div><div class="dia-esqueleto-linha curta"></div><div class="dia-esqueleto-linha"></div><div class="dia-esqueleto-linha"></div><div class="dia-esqueleto-linha"></div></div></div></div>
       <p class="sobrelinha" style="margin-top:56px">Coleções da casa</p>
       <h2>Prateleiras <em>montadas à mão</em>.</h2>
       <p class="intro">Recortes do acervo pra entrar sem encarar os 400 de uma vez: o Machado inteiro, o terror clássico, os contos de fadas sem açúcar.</p>
@@ -6234,10 +6295,13 @@ function capasColecao(colecao, quantas) {
 }
 function cartaoColecao(c) {
   const livros = c.livros.map(livroPorSlug).filter(Boolean);
+  const comeca = livros.slice(0, 3).map(l => l.titulo).join(" · ");
   return '<a class="colecao-item" href="#/colecao/' + c.id + '">' + capasColecao(c) +
     '<span class="colecao-item-texto"><span class="colecao-item-topo"><strong>' + escapar(c.titulo) +
     '</strong><span class="colecao-conta">' + livros.length + " livros</span></span>" +
-    "<span>" + escapar(c.descricao) + "</span></span></a>";
+    "<span>" + escapar(c.descricao) + "</span>" +
+    (comeca ? '<span class="colecao-comeca"><strong>Começa por:</strong> ' + escapar(comeca) + "</span>" : "") +
+    '</span><span class="colecao-seta" aria-hidden="true">›</span></a>';
 }
 /* Livro do dia: determinístico pela data de São Paulo — o mesmo livro
    o dia todo, pra todo mundo; amanhã muda. Sai dos destaques da casa. */
@@ -6249,9 +6313,27 @@ function livroDoDia() {
     year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(new Date());
   const pega = t => Number(partes.find(p => p.type === t).value);
   const dias = Math.floor(Date.UTC(pega("year"), pega("month") - 1, pega("day")) / 86400000);
-  return { livro: destaques[dias % destaques.length],
-    data: new Date(Date.UTC(pega("year"), pega("month") - 1, pega("day")))
+  const base = Date.UTC(pega("year"), pega("month") - 1, pega("day"));
+  const proximos = [1, 2, 3].map(i => ({
+    livro: destaques[(dias + i) % destaques.length],
+    quando: i === 1 ? "Amanhã" : new Date(base + i * 86400000)
+      .toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "short", timeZone: "UTC" })
+      .replace(".", ""),
+  }));
+  return { livro: destaques[dias % destaques.length], proximos,
+    data: new Date(base)
       .toLocaleDateString("pt-BR", { day: "numeric", month: "long", timeZone: "UTC" }) };
+}
+/* Sinopse do catalogo leve vem cortada: fecha na ultima frase inteira
+   pra nao terminar no meio da palavra no cartao. */
+function sinopseCurta(texto) {
+  const t = String(texto || "").trim();
+  if (!t) return "";
+  let fim = -1;
+  for (const m of t.matchAll(/[.!?…](?=\s|$)/g)) fim = m.index;
+  if (fim >= 60) return t.slice(0, fim + 1);
+  const corte = t.lastIndexOf(" ", 175);
+  return (corte > 60 ? t.slice(0, corte) : t) + "…";
 }
 function desenharLivroDoDia() {
   const caixa = $("#livro-do-dia");
@@ -6259,17 +6341,89 @@ function desenharLivroDoDia() {
   const dia = livroDoDia();
   if (!dia) return;
   const l = dia.livro;
+  const guardado = naEstante(l.slug);
+  const ano = l.ano ? (l.ano < 0 ? Math.abs(l.ano) + " a.C." : l.ano) : "";
+  const ficha = [
+    ["Gênero", l.genero], ["Publicação original", ano],
+    ["Nível de leitura", l.nivel], ["Idade sugerida", l.idade],
+    ["Edição", "Ortografia atual"],
+  ].filter(([, v]) => v).map(([k, v]) =>
+    "<div><dt>" + escapar(k) + "</dt><dd>" + escapar(v) + "</dd></div>").join("");
+  const proximos = (dia.proximos || []).map(p =>
+    '<li><a href="#/livro/' + escapar(p.livro.slug) + '">' +
+    capaImg(p.livro, ' loading="lazy"') +
+    '<span><span class="quando">' + escapar(p.quando) + "</span>" +
+    "<strong>" + escapar(p.livro.titulo) + "</strong>" +
+    '<span class="quem">' + escapar(p.livro.autor) + "</span></span>" +
+    '<span class="seta" aria-hidden="true">›</span></a></li>').join("");
+  caixa.setAttribute("aria-busy", "false");
   caixa.innerHTML =
     '<div class="dia-capa"><a href="#/livro/' + escapar(l.slug) + '" aria-label="Abrir ' + escapar(l.titulo) + '">' +
       capaImg(l, ' loading="lazy"') + "</a></div>" +
     '<div class="dia-texto"><p class="sobrelinha">Livro do dia · ' + dia.data + "</p>" +
     "<h2>" + escapar(l.titulo) + "</h2>" +
-    '<p class="dia-autor">' + linkAutor(l.autor) + (l.ano ? " · " + l.ano : "") +
+    '<p class="dia-autor">' + linkAutor(l.autor) + (ano ? " · " + ano : "") +
       (l.genero ? " · " + escapar(l.genero) : "") + "</p>" +
     (l.citacao ? '<blockquote class="dia-citacao">' + escapar(l.citacao) + "</blockquote>" : "") +
+    (l.sinopse ? '<p class="dia-sinopse">' + escapar(sinopseCurta(l.sinopse)) + "</p>" : "") +
     (l.indicado ? '<p class="dia-porque"><strong>Por que ler:</strong> ' + escapar(motivoLeitura(l.indicado)) + "</p>" : "") +
-    '<a class="botao-principal" href="#/livro/' + escapar(l.slug) + '">Abrir o livro de hoje</a>' +
-    '<p class="dia-nota">Um destaque da casa por dia, o mesmo pra todo mundo. Amanhã tem outro.</p></div>';
+    '<div class="dia-acoes">' +
+      '<button type="button" class="botao-principal" id="dia-kindle">Enviar pro meu Kindle</button>' +
+      '<a class="botao-secundario" href="#/ler/' + escapar(l.slug) + '">Ler aqui</a>' +
+      '<button type="button" class="guardar-estante' + (guardado ? " guardado" : "") +
+        '" id="dia-guardar" aria-pressed="' + (guardado ? "true" : "false") + '">' +
+        '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h12V21l-6-4.2L6 21z"/></svg>' +
+        "<span>" + (guardado ? "Na sua estante" : "Guardar na estante") + "</span></button>" +
+    "</div>" +
+    '<p class="dia-status" id="dia-status" role="status" aria-live="polite"></p>' +
+    '<p class="dia-nota">Um destaque da casa por dia, o mesmo pra todo mundo. ' +
+      '<a href="#/livro/' + escapar(l.slug) + '">Ver a página completa do livro ›</a></p></div>' +
+    '<div class="dia-lateral"><div><h3>Na ficha</h3><dl class="dia-ficha">' + ficha + "</dl></div>" +
+    (proximos ? '<div><h3>Nos próximos dias</h3><ul class="dia-proximos">' + proximos + "</ul></div>" : "") +
+    "</div>";
+  const status = caixa.querySelector("#dia-status");
+  caixa.querySelector("#dia-guardar").addEventListener("click", e => {
+    const agora = alternarEstante(l.slug);
+    if (agora) registrarEvento(l.slug, "estante");
+    e.currentTarget.classList.toggle("guardado", agora);
+    e.currentTarget.setAttribute("aria-pressed", agora ? "true" : "false");
+    e.currentTarget.querySelector("span").textContent = agora ? "Na sua estante" : "Guardar na estante";
+    status.textContent = agora
+      ? "Guardado na sua estante. Fica lá pra quando você quiser começar."
+      : "Tirado da estante.";
+  });
+  caixa.querySelector("#dia-kindle").addEventListener("click", async e => {
+    const botao = e.currentTarget;
+    if (!sessao) { location.hash = "#/conta"; return; }
+    botao.disabled = true;
+    const rotulo = botao.textContent;
+    botao.textContent = "Enviando…";
+    try {
+      const r = await fetchAutenticado(SUPA_URL + "/rest/v1/perfis?select=kindle_email&id=eq." + sessao.user.id);
+      const perfil = r.ok ? (await r.json())[0] : null;
+      if (!perfil || !(perfil.kindle_email || "").trim()) {
+        status.innerHTML = 'Falta o email do seu Kindle: cadastra em <a href="#/conta">Minha conta</a> ' +
+          "que a gente manda o livro direto pra lá.";
+        return;
+      }
+      const resultado = await enviarUmKindle(l, perfil.kindle_email.trim());
+      registrarEnvioKindle(l.slug, l.titulo, resultado.ok ? "enviado" : "falhou");
+      if (resultado.ok) {
+        registrarEvento(l.slug, "kindle");
+        status.innerHTML = "<strong>" + escapar(l.titulo) + "</strong> foi enviado e aparece na sua " +
+          "biblioteca em alguns minutos. Se não chegar, confere se " +
+          "<strong>unlibrary@agentmail.to</strong> está entre os remetentes aprovados da sua conta Amazon.";
+      } else {
+        status.textContent = resultado.erro +
+          " Enquanto isso, dá pra ler aqui no navegador ou baixar o arquivo na página do livro.";
+      }
+    } catch {
+      status.textContent = "Não consegui falar com o servidor agora. Confere a conexão e tenta de novo.";
+    } finally {
+      botao.disabled = false;
+      botao.textContent = rotulo;
+    }
+  });
 }
 
 /* ---------- frase do dia: citação real, cartão compartilhável ----------
@@ -6632,7 +6786,7 @@ function progressoTextoTrilha(trilha) {
   return r.total + " passos · na ordem";
 }
 function cartaoTrilha(trilha) {
-  const capas = trilha.passos.slice(0, 3).map(passo => {
+  const capas = trilha.passos.slice(0, 6).map(passo => {
     const l = livroPorSlug(passo.slug);
     return l ? capaImg(l, ' loading="lazy"') : "";
   }).join("");
