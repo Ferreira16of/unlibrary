@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="google-site-verification" content="D_zBtfDTcrhJIURleDHkSQRISozygxSeMiE0jfKStW8" />
-<meta name="unlibrary-versao" content="2026-12-23.5">
+<meta name="unlibrary-versao" content="2026-12-23.6">
 <meta name="google-adsense-account" content="ca-pub-8923037253221093">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>UnLibrary | 400 clássicos em EPUB e PDF, com ortografia atual</title>
@@ -2374,6 +2374,108 @@ footer{background:var(--verde-profundo);color:#fffdf7;margin-top:0}
   .painel-recusa,.fila-vazia{padding:28px 22px}
   .buscas-lista .quando{display:none}
 }
+
+/* ---------- painel admin único (só Anthony) ----------
+   Ficha de biblioteca virada painel: papel, verde profundo, Fraunces
+   nos números grandes, mono nos rótulos — a mesma casa, outra sala. */
+.admin-topo{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;flex-wrap:wrap;margin-bottom:26px}
+.admin-topo .painel-cabeca{margin-bottom:0}
+.admin-atualizado{font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--texto-suave);margin:0 0 8px;text-align:right}
+.admin-atualizado strong{color:var(--verde);font-weight:600}
+.admin-nav{position:sticky;top:76px;z-index:20;display:flex;gap:8px;overflow-x:auto;padding:10px 2px;margin:0 -2px 30px;scrollbar-width:none;background:color-mix(in srgb,var(--fundo) 88%,transparent);backdrop-filter:blur(10px)}
+.admin-nav::-webkit-scrollbar{display:none}
+.admin-nav a{flex:none;border:1.5px solid var(--linha-forte);border-radius:999px;padding:9px 16px;font-weight:750;font-size:14px;text-decoration:none;background:var(--superficie)}
+.admin-nav a:hover{border-color:var(--verde);color:var(--verde)}
+.admin-nav a .alerta{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 5px;margin-left:7px;border-radius:99px;background:var(--erro);color:var(--fundo);font-size:12px;font-weight:800;vertical-align:2px}
+.admin-secao{margin:0 0 52px;scroll-margin-top:150px}
+.admin-secao-cabeca{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap;margin:0 0 6px}
+.admin-secao-cabeca .num{font-family:"IBM Plex Mono",monospace;font-size:12px;letter-spacing:.16em;color:var(--verde)}
+.admin-secao h2{font-size:clamp(28px,3.6vw,40px);font-weight:900;line-height:1.05;margin:0}
+.admin-secao .explica{color:var(--texto-suave);margin:0 0 20px;max-width:68ch;line-height:1.65}
+.admin-fichas{display:grid;grid-template-columns:repeat(auto-fill,minmax(196px,1fr));gap:14px;margin:0 0 18px}
+.admin-ficha{border:1.5px solid var(--linha);border-radius:18px;background:var(--superficie);padding:20px;position:relative;overflow:hidden}
+.admin-ficha::before{content:"";position:absolute;inset:0 auto 0 0;width:5px;background:var(--verde-fundo)}
+.admin-ficha.ouro::before{background:var(--ouro-fundo)}
+.admin-ficha.erro::before{background:var(--erro)}
+.admin-ficha .rotulo{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--verde);margin:0 0 8px}
+.admin-ficha.ouro .rotulo{color:var(--ouro)}
+.admin-ficha.erro .rotulo{color:var(--erro)}
+.admin-ficha .valor{font-family:"Fraunces",Georgia,serif;font-size:42px;font-weight:900;line-height:1;margin:0}
+.admin-ficha .valor small{font-size:19px;font-weight:700;color:var(--texto-suave)}
+.admin-ficha .nota{color:var(--texto-suave);font-size:13.5px;margin:9px 0 0;line-height:1.55}
+.admin-grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr));gap:16px}
+.admin-cartao{border:1.5px solid var(--linha);border-radius:20px;background:var(--superficie);padding:24px;min-width:0}
+.admin-cartao h3{font-size:23px;font-weight:850;margin:0 0 4px}
+.admin-cartao .sub{color:var(--texto-suave);font-size:14px;margin:0 0 16px;line-height:1.55}
+.admin-ranking{list-style:none;margin:0;padding:0}
+.admin-ranking li{padding:11px 0;border-top:1px solid var(--linha)}
+.admin-ranking li:first-child{border-top:0;padding-top:2px}
+.admin-ranking .linha{display:flex;align-items:baseline;gap:10px}
+.admin-ranking .pos{font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--verde);flex:none;width:22px}
+.admin-ranking .nome{font-weight:750;min-width:0;overflow-wrap:anywhere}
+.admin-ranking .nome a{text-decoration:none}
+.admin-ranking .nome a:hover{color:var(--verde);text-decoration:underline;text-underline-offset:3px}
+.admin-ranking .detalhe{display:block;font-weight:500;color:var(--texto-suave);font-size:13px;margin-top:1px}
+.admin-ranking .qtd{margin-left:auto;font-family:"IBM Plex Mono",monospace;font-weight:600;color:var(--verde);white-space:nowrap}
+.admin-barra{height:7px;border-radius:99px;background:var(--superficie-2);margin:8px 0 0 32px;overflow:hidden}
+.admin-barra i{display:block;height:100%;border-radius:99px;background:var(--verde-fundo);min-width:3px}
+.admin-barra.ouro i{background:var(--ouro-fundo)}
+.admin-vazio{color:var(--texto-suave);line-height:1.65;margin:0}
+.admin-vazio strong{color:var(--texto)}
+.admin-grafico{border:1.5px solid var(--linha);border-radius:20px;background:var(--superficie);padding:24px}
+.admin-grafico h3{font-size:23px;font-weight:850;margin:0 0 4px}
+.admin-legenda{display:flex;gap:18px;flex-wrap:wrap;font-size:13.5px;color:var(--texto-suave);margin:0 0 18px}
+.admin-legenda span{display:inline-flex;align-items:center;gap:7px}
+.admin-legenda i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.admin-colunas{display:flex;align-items:flex-end;gap:3px;height:190px;border-bottom:2px solid var(--linha-forte);padding-top:8px}
+.admin-coluna{flex:1;min-width:0;display:flex;align-items:flex-end;gap:1px;height:100%}
+.admin-coluna i{display:block;flex:1;border-radius:3px 3px 0 0;min-height:0}
+.admin-coluna .v{background:var(--verde-fundo)}
+.admin-coluna .a{background:var(--ouro-fundo)}
+.admin-eixo{display:flex;justify-content:space-between;font-family:"IBM Plex Mono",monospace;font-size:11.5px;color:var(--texto-suave);margin-top:9px}
+.admin-tabela-rolagem{overflow-x:auto;border:1.5px solid var(--linha);border-radius:18px;background:var(--superficie)}
+.admin-tabela{border-collapse:collapse;width:100%;min-width:560px;font-size:14.5px}
+.admin-tabela th,.admin-tabela td{padding:12px 14px;text-align:right;border-top:1px solid var(--linha);white-space:nowrap}
+.admin-tabela thead th{border-top:0;font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--texto-suave);font-weight:600}
+.admin-tabela th:first-child,.admin-tabela td:first-child{text-align:left;white-space:normal;overflow-wrap:anywhere}
+.admin-lista-simples{list-style:none;margin:0;padding:0}
+.admin-lista-simples li{display:flex;align-items:baseline;gap:12px;padding:12px 2px;border-top:1px solid var(--linha)}
+.admin-lista-simples li:first-child{border-top:0}
+.admin-lista-simples .principal{font-weight:750;overflow-wrap:anywhere;min-width:0}
+.admin-lista-simples .secundario{color:var(--texto-suave);font-size:13.5px}
+.admin-lista-simples .fim{margin-left:auto;font-family:"IBM Plex Mono",monospace;font-size:13px;color:var(--verde);white-space:nowrap;text-align:right}
+.admin-selo{display:inline-block;font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;border:1.5px solid var(--verde);color:var(--verde);border-radius:6px;padding:2px 7px;vertical-align:2px}
+.admin-selo.ruim{border-color:var(--erro);color:var(--erro)}
+.admin-selo.neutro{border-color:var(--linha-forte);color:var(--texto-suave)}
+.admin-comentario{padding:16px 0;border-top:1px solid var(--linha)}
+.admin-comentario:first-of-type{border-top:0;padding-top:2px}
+.admin-comentario .quem{font-weight:800;font-size:14.5px;margin:0 0 3px}
+.admin-comentario .quem span{color:var(--texto-suave);font-weight:600}
+.admin-comentario .texto{margin:0;line-height:1.65;overflow-wrap:anywhere;white-space:pre-wrap}
+.admin-comentario .acoes{margin-top:10px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.admin-apagar{min-height:40px;border-radius:999px;padding:8px 17px;font-weight:750;font-size:13.5px;border:1.5px solid color-mix(in srgb,var(--erro) 45%,transparent);background:none;color:var(--erro)}
+.admin-apagar:hover,.admin-apagar.confirmando{background:var(--erro);border-color:var(--erro);color:#fffdf7}
+.admin-apagar:disabled{opacity:.55;cursor:wait}
+.admin-rodape{color:var(--texto-suave);font-size:14px;line-height:1.75;max-width:72ch;border-top:1px solid var(--linha);padding-top:22px}
+.admin-rodape strong{color:var(--texto)}
+.admin-sk-fichas{display:grid;grid-template-columns:repeat(auto-fill,minmax(196px,1fr));gap:14px;margin-bottom:18px}
+.admin-sk-ficha{height:132px;border-radius:18px}
+.admin-sk-cartao{height:280px;border-radius:20px}
+@media(max-width:760px){
+  .admin-nav{top:64px}
+  .admin-fichas,.admin-sk-fichas{grid-template-columns:1fr 1fr}
+  .admin-ficha{padding:16px}
+  .admin-ficha .valor{font-size:33px}
+  .admin-cartao,.admin-grafico{padding:19px}
+  .admin-colunas{height:150px;gap:2px}
+  .admin-atualizado{text-align:left}
+  .admin-secao{scroll-margin-top:132px}
+}
+@media(max-width:420px){
+  .admin-fichas,.admin-sk-fichas{grid-template-columns:1fr 1fr;gap:10px}
+  .admin-ficha .valor{font-size:29px}
+}
+
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
 
@@ -3454,17 +3556,14 @@ footer{background:var(--verde-profundo);color:#fffdf7;margin-top:0}
 
 
 
-<!-- ===================== MODERAÇÃO (só Anthony) ===================== -->
-<div class="pagina" id="pagina-moderacao">
+<!-- ===================== PAINEL ADMIN (só Anthony) =====================
+     Página única dos bastidores: visão geral, crescimento, livros,
+     comunidade, audiência, moderação e saúde. Fora do sitemap, sem
+     metas do Google (ajustarMetasGoogle tira do DOM nesta rota) e com
+     a trava de verdade no banco (painel_admin confere o email do JWT). -->
+<div class="pagina" id="pagina-admin">
   <main class="envoltura respiro">
-    <div id="conteudo-moderacao" aria-live="polite"></div>
-  </main>
-</div>
-
-<!-- ===================== NÚMEROS (só Anthony) ===================== -->
-<div class="pagina" id="pagina-numeros">
-  <main class="envoltura respiro">
-    <div id="conteudo-numeros" aria-live="polite"></div>
+    <div id="conteudo-admin" aria-live="polite"></div>
   </main>
 </div>
 
@@ -8306,7 +8405,7 @@ document.addEventListener("input", evento => {
    números e voltam exatamente como estavam ao sair delas. */
 let metasGoogleGuardadas = null;
 function ajustarMetasGoogle(rota) {
-  const admin = rota === "moderacao" || rota === "numeros";
+  const admin = rota === "admin" || rota === "moderacao" || rota === "numeros";
   if (admin) {
     if (!metasGoogleGuardadas) {
       metasGoogleGuardadas = [...document.querySelectorAll(
@@ -8332,7 +8431,8 @@ function aplicarRota() {
   else if (rotaAtual === "conta") abaContaInicial = null;
   if (["entrar", "criar-conta"].includes(rotaAtual)) rotaAtual = "conta";
   if (rotaAtual === "confirmar") rotaAtual = "conta";
-  if (!["inicio", "acervo", "estante", "livro", "ler", "conta", "moderacao", "numeros", ...ROTAS_DESCOBERTA].includes(rotaAtual)) rotaAtual = "inicio";
+  if (rotaAtual === "moderacao" || rotaAtual === "numeros") rotaAtual = "admin";
+  if (!["inicio", "acervo", "estante", "livro", "ler", "conta", "admin", ...ROTAS_DESCOBERTA].includes(rotaAtual)) rotaAtual = "inicio";
   ajustarMetasGoogle(rotaAtual);
   document.querySelectorAll(".pagina").forEach(p =>
     p.classList.toggle("ativa", p.id === "pagina-" + (ROTAS_DESCOBERTA.includes(rotaAtual) ? "descoberta" : rotaAtual)));
@@ -8348,8 +8448,7 @@ function aplicarRota() {
   if (rotaAtual === "ler") desenharLeitor(decodeURIComponent(partes[1] || ""));
   if (rotaAtual === "conta") desenharConta();
   if (ROTAS_DESCOBERTA.includes(rotaAtual)) desenharDescoberta(partes);
-  if (rotaAtual === "moderacao") desenharModeracao();
-  if (rotaAtual === "numeros") desenharNumeros();
+  if (rotaAtual === "admin") desenharAdmin();
   if (rotaOriginal === "confirmar") confirmarEmail();
 }
 window.addEventListener("hashchange", aplicarRota);
@@ -11713,7 +11812,7 @@ function definirMeta(titulo, descricao, imagem, tipo) {
 
 
 
-/* ---------- moderação e números: só a conta do Anthony ----------
+/* ---------- painel admin único: só a conta do Anthony ----------
    A trava de verdade mora no banco: as policies de `denuncias` e
    `buscas_sem_resultado`, a policy de apagar comentário alheio e a
    função `numeros_unlibrary` conferem o email do JWT
@@ -11757,8 +11856,7 @@ function rodapeOrgAtualizar() {
   nav.setAttribute("data-rodape-bastidores", "");
   nav.innerHTML = '<h2><span class="rodape-org-num">05</span>Bastidores</h2>' +
     "<ul>" +
-    '<li><a href="#/moderacao" data-so-anthony>Moderação</a></li>' +
-    '<li><a href="#/numeros" data-so-anthony>Números</a></li>' +
+    '<li><a href="#/admin" data-so-anthony>Painel da casa</a></li>' +
     "</ul>";
   linha.appendChild(nav);
 }
@@ -11869,16 +11967,15 @@ var ROTULOS_STATUS_DENUNCIA = {
 var ROTULOS_TIPO_DENUNCIA = {
   comentario: "Comentário", resenha: "Resenha", clube: "Mensagem da comunidade",
 };
-async function desenharModeracao() {
-  const caixa = $("#conteudo-moderacao");
+async function desenharModeracao(caixaAlvo) {
+  const caixa = caixaAlvo || $("#conteudo-admin-moderacao");
   if (!caixa) return;
-  document.title = "Moderação · UnLibrary";
-  await garantirSessao();
-  atualizarLinksAnthony();
-  if (!ehAnthony()) { caixa.innerHTML = recusaPainelHTML("A fila de denúncias"); return; }
-  caixa.innerHTML = '<div class="painel-cabeca"><p class="sobrelinha">Bastidores · só você</p>' +
-    "<h1>Fila de <em>denúncias</em>.</h1>" +
-    '<p class="lede">O que os leitores apontaram, com o conteúdo do lado pra você decidir sem caçar pela página do livro.</p></div>' +
+  if (!caixaAlvo) {
+    await garantirSessao();
+    atualizarLinksAnthony();
+    if (!ehAnthony()) { caixa.innerHTML = recusaPainelHTML("A fila de denúncias"); return; }
+  }
+  caixa.innerHTML =
     '<div id="aviso-moderacao" role="status" aria-live="polite">' + skLinhas(3) + '</div>' +
     '<div id="fila-denuncias"></div>';
   let denuncias = [];
@@ -12039,7 +12136,10 @@ function registrarBuscaSemResultado(termo) {
   }, 1200);
 }
 
-/* ----- painel de números ----- */
+/* ----- painel admin único: visão geral, crescimento, livros,
+   audiência, moderação e saúde numa página só (#/admin).
+   Os dados vêm da função painel_admin no banco, que confere o email
+   do JWT e recusa qualquer outra conta sem devolver nada. ----- */
 var periodoNumeros = "30d";
 var PERIODOS_NUMEROS = [["hoje", "Hoje"], ["7d", "7 dias"], ["30d", "30 dias"], ["tudo", "Desde o começo"]];
 function janelaPeriodoNumeros() {
@@ -12052,28 +12152,94 @@ function janelaPeriodoNumeros() {
   const dias = periodoNumeros === "7d" ? 7 : 30;
   return { desde: new Date(agora.getTime() - dias * 86400000).toISOString(), ate: null };
 }
-async function desenharNumeros() {
-  const caixa = $("#conteudo-numeros");
+const adminNum = v => Number(v || 0).toLocaleString("pt-BR");
+function adminFicha(rotulo, valor, nota, classe) {
+  return '<div class="admin-ficha' + (classe ? " " + classe : "") + '"><p class="rotulo">' +
+    rotulo + '</p><p class="valor">' + valor + "</p>" +
+    (nota ? '<p class="nota">' + nota + "</p>" : "") + "</div>";
+}
+function adminRanking(itens, opcoes) {
+  const o = opcoes || {};
+  if (!itens || !itens.length)
+    return '<p class="admin-vazio">' + (o.vazio || "Nada por aqui ainda.") + "</p>";
+  const maior = Math.max(...itens.map(i => Number(i.qtd || 0)), 1);
+  return '<ol class="admin-ranking">' + itens.map((i, idx) => {
+    const nome = i.slug
+      ? '<a href="#/livro/' + escapar(i.slug) + '">' + escapar(i.titulo || i.nome) + "</a>"
+      : escapar(i.titulo || i.nome || "");
+    const detalhe = o.detalhe ? o.detalhe(i) : (i.autor ? escapar(i.autor) : "");
+    const pct = Math.max(2, Math.round(Number(i.qtd || 0) / maior * 100));
+    return "<li><div class=\"linha\"><span class=\"pos\">" + (idx + 1) + '</span>' +
+      '<span class="nome">' + nome +
+      (detalhe ? '<span class="detalhe">' + detalhe + "</span>" : "") + "</span>" +
+      '<span class="qtd">' + (o.valor ? o.valor(i) : adminNum(i.qtd)) + "</span></div>" +
+      '<div class="admin-barra' + (o.ouro ? " ouro" : "") + '" aria-hidden="true"><i style="width:' +
+      pct + '%"></i></div></li>';
+  }).join("") + "</ol>";
+}
+function adminCartao(titulo, sub, corpo) {
+  return '<article class="admin-cartao"><h3>' + titulo + "</h3>" +
+    (sub ? '<p class="sub">' + sub + "</p>" : "") + corpo + "</article>";
+}
+function adminSecao(id, numero, titulo, explica, corpo) {
+  return '<section class="admin-secao" id="admin-' + id + '">' +
+    '<div class="admin-secao-cabeca"><span class="num">' + numero + "</span><h2>" +
+    titulo + "</h2></div>" +
+    (explica ? '<p class="explica">' + explica + "</p>" : "") + corpo + "</section>";
+}
+function adminGraficoSerie(serie, campoA, campoB, rotuloA, rotuloB, titulo, sub) {
+  if (!serie || !serie.length) return "";
+  const maior = Math.max(...serie.map(d => Math.max(Number(d[campoA] || 0), Number(d[campoB] || 0))), 1);
+  const fmtDia = iso => {
+    const p = String(iso).slice(0, 10).split("-");
+    return p.length === 3 ? p[2] + "/" + p[1] : iso;
+  };
+  const colunas = serie.map(d => {
+    const a = Number(d[campoA] || 0), b = Number(d[campoB] || 0);
+    const tituloCol = fmtDia(d.dia || d.semana) + " · " + rotuloA + ": " + adminNum(a) +
+      " · " + rotuloB + ": " + adminNum(b);
+    return '<div class="admin-coluna" title="' + escapar(tituloCol) + '">' +
+      '<i class="v" style="height:' + Math.round(a / maior * 100) + '%"></i>' +
+      '<i class="a" style="height:' + Math.round(b / maior * 100) + '%"></i></div>';
+  }).join("");
+  return '<div class="admin-grafico"><h3>' + titulo + '</h3><p class="sub" style="color:var(--texto-suave);font-size:14px;margin:0 0 12px">' +
+    sub + '</p><p class="admin-legenda">' +
+    '<span><i style="background:var(--verde-fundo)"></i>' + rotuloA + "</span>" +
+    '<span><i style="background:var(--ouro-fundo)"></i>' + rotuloB + "</span>" +
+    "<span>pico: " + adminNum(maior) + " num dia</span></p>" +
+    '<div class="admin-colunas" role="img" aria-label="' + escapar(titulo + ": " + rotuloA +
+      " e " + rotuloB + " por dia, pico de " + adminNum(maior)) + '">' + colunas + "</div>" +
+    '<div class="admin-eixo"><span>' + fmtDia(serie[0].dia || serie[0].semana) + "</span><span>" +
+    fmtDia(serie[serie.length - 1].dia || serie[serie.length - 1].semana) + "</span></div></div>";
+}
+async function desenharAdmin() {
+  const caixa = $("#conteudo-admin");
   if (!caixa) return;
-  document.title = "Números · UnLibrary";
+  document.title = "Painel · UnLibrary";
   await garantirSessao();
   atualizarLinksAnthony();
-  if (!ehAnthony()) { caixa.innerHTML = recusaPainelHTML("O painel de números"); return; }
-  caixa.innerHTML = '<div class="painel-cabeca"><p class="sobrelinha">Bastidores · só você</p>' +
-    "<h1>Os <em>números</em> da casa.</h1>" +
-    '<p class="lede">Contagem do que os leitores fizeram de verdade, direto das tabelas do banco. Nada estimado, nada arredondado pra parecer bonito.</p></div>' +
+  if (!ehAnthony()) { caixa.innerHTML = recusaPainelHTML("O painel da casa"); return; }
+  caixa.innerHTML =
+    '<div class="admin-topo"><div class="painel-cabeca"><p class="sobrelinha">Bastidores · só você</p>' +
+    "<h1>A casa, <em>numa página só</em>.</h1>" +
+    '<p class="lede">Leitores, livros, envios, audiência, moderação e saúde do site — ' +
+    "contado direto das tabelas, sem estimativa enfeitada.</p></div>" +
+    '<p class="admin-atualizado" id="admin-atualizado">contando…</p></div>' +
     '<div class="painel-abas" role="group" aria-label="Período">' +
     PERIODOS_NUMEROS.map(([valor, rotulo]) =>
       '<button type="button" data-periodo-numeros="' + valor + '" aria-pressed="' +
       (periodoNumeros === valor) + '">' + rotulo + "</button>").join("") + "</div>" +
-    '<p class="painel-aviso" id="aviso-numeros" role="status" aria-live="polite">Contando…</p>' +
-    '<div id="corpo-numeros"></div>';
+    '<p class="painel-aviso" id="aviso-admin" role="status" aria-live="polite"></p>' +
+    '<div id="corpo-admin" aria-busy="true">' +
+    '<div class="admin-sk-fichas">' + '<div class="sk admin-sk-ficha"></div>'.repeat(8) + "</div>" +
+    '<div class="admin-grade"><div class="sk admin-sk-cartao"></div>' +
+    '<div class="sk admin-sk-cartao"></div></div></div>';
   caixa.querySelectorAll("[data-periodo-numeros]").forEach(b =>
-    b.addEventListener("click", () => { periodoNumeros = b.dataset.periodoNumeros; desenharNumeros(); }));
+    b.addEventListener("click", () => { periodoNumeros = b.dataset.periodoNumeros; desenharAdmin(); }));
   let dados = null;
   try {
     const janela = janelaPeriodoNumeros();
-    const r = await fetchAutenticado(SUPA_URL + "/rest/v1/rpc/numeros_unlibrary", {
+    const r = await fetchAutenticado(SUPA_URL + "/rest/v1/rpc/painel_admin", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ desde: janela.desde, ate: janela.ate }),
@@ -12081,80 +12247,401 @@ async function desenharNumeros() {
     if (!r.ok) throw new Error("falha " + r.status);
     dados = await r.json();
   } catch {
-    const aviso = $("#aviso-numeros");
+    const aviso = $("#aviso-admin");
     if (aviso) { aviso.className = "painel-aviso erro"; aviso.textContent = "Não consegui contar agora. Recarrega a página daqui a pouco."; }
+    const corpo = $("#corpo-admin");
+    if (corpo) corpo.innerHTML = "";
     return;
   }
   const t = dados.totais || {};
-  const num = v => Number(v || 0).toLocaleString("pt-BR");
-  const ficha = (rotulo, valor, nota) =>
-    '<div class="numero-ficha"><p class="rotulo">' + rotulo + '</p><p class="valor">' +
-    valor + "</p>" + (nota ? '<p class="nota">' + nota + "</p>" : "") + "</div>";
-  const fichas = '<div class="numeros-fichas">' +
-    ficha("Aberturas de livro", num(t.aberturas)) +
-    ficha("Downloads EPUB", num(t.downloads_epub)) +
-    ficha("Downloads PDF", num(t.downloads_pdf)) +
-    ficha("Envios ao Kindle", num(t.envios_kindle),
-      Number(t.envios_falhou) ? num(t.envios_falhou) + " tentativa(s) não saiu(íram)." : "Nenhuma tentativa falhou no período.") +
-    ficha("Guardados na estante", num(t.guardados_no_periodo),
-      num(t.guardados_atuais) + " guardado(s) no total, contando quem já tinha guardado antes.") +
-    ficha("Avaliações", num(t.avaliacoes),
-      t.avaliacao_media != null ? "Média de " + notaTexto(t.avaliacao_media) + " de 5." : "Nenhuma nota no período.") +
-    ficha("Comentários", num(t.comentarios)) +
-    ficha("Buscas sem resultado", num(t.buscas_sem_resultado),
-      "O que o leitor procurou e a casa não tinha. Lista logo abaixo.") +
-    ficha("Denúncias abertas", num(t.denuncias_abertas),
-      Number(t.denuncias_abertas) ? 'Esperando em <a href="#/moderacao">Moderação</a>.' : "Fila limpa.") +
-    ficha("Contas criadas", num(t.contas), "Total de contas, sem recorte de período.") +
-    ficha("Livros no acervo", num(t.livros_no_acervo)) +
-    "</div>";
-  const porLivro = Array.isArray(dados.por_livro) ? dados.por_livro : [];
-  const tabela = '<section class="numeros-secao"><h2>Livro a livro</h2>' +
-    '<p class="explica">Só entra livro que teve algum movimento no período, do mais mexido pro menos. Guardados atuais é a foto de agora, sem recorte.</p>' +
-    (porLivro.length
-      ? '<div class="tabela-rolagem"><table class="tabela-numeros"><thead><tr>' +
-        "<th>Livro</th><th>Aberturas</th><th>EPUB</th><th>PDF</th><th>Kindle</th>" +
-        "<th>Guardados</th><th>Notas</th><th>Média</th><th>Comentários</th></tr></thead><tbody>" +
-        porLivro.map(l =>
-          '<tr><td><a href="#/livro/' + escapar(l.slug) + '">' + escapar(l.titulo) + "</a></td>" +
-          "<td>" + num(l.aberturas) + "</td><td>" + num(l.downloads_epub) + "</td><td>" +
-          num(l.downloads_pdf) + "</td><td>" + num(l.envios_kindle) + "</td><td>" +
-          num(l.guardados_atuais) + "</td><td>" + num(l.avaliacoes) + "</td><td>" +
-          (l.avaliacao_media != null ? notaTexto(l.avaliacao_media) : "—") + "</td><td>" +
-          num(l.comentarios) + "</td></tr>").join("") +
-        "</tbody></table></div>"
-      : '<div class="fila-vazia"><p class="grande">Nenhum livro se mexeu no período.</p>' +
-        "<p>Troca o período ali em cima ou espera o próximo leitor.</p></div>") +
-    "</section>";
-  const buscas = Array.isArray(dados.buscas) ? dados.buscas : [];
-  const listaBuscas = '<section class="numeros-secao"><h2>Procuraram e não acharam</h2>' +
-    '<p class="explica">Cada termo aqui é uma busca que voltou vazia. É a fila mais honesta de pedidos que existe: gente querendo ler e a casa sem o livro.</p>' +
-    (buscas.length
-      ? '<ul class="buscas-lista">' + buscas.map(b =>
-          '<li><span class="termo">“' + escapar(b.termo) + '”</span>' +
-          '<span class="quando">última vez em ' + dataCurtaTexto(b.ultima) + "</span>" +
-          '<span class="vezes">' + num(b.vezes) + (Number(b.vezes) === 1 ? " vez" : " vezes") +
-          "</span></li>").join("") + "</ul>"
-      : '<div class="fila-vazia"><p class="grande">Nenhuma busca vazia no período.</p>' +
-        "<p>Ou o acervo deu conta, ou ninguém procurou fora dele.</p></div>") +
-    "</section>";
-  const desde = dados.dados_desde || {};
-  const rodape = '<p class="numeros-rodape">De onde vem cada número: aberturas, downloads e guardados saem dos eventos registrados desde ' +
-    dataCurtaTexto(desde.eventos) + "; envios ao Kindle, dos registros de envio" +
-    (desde.envios_kindle ? " desde " + dataCurtaTexto(desde.envios_kindle) : " (nenhum envio registrado ainda)") +
-    "; notas e comentários, das tabelas deles" +
-    (desde.avaliacoes || desde.comentarios
-      ? " (primeira nota em " + dataCurtaTexto(desde.avaliacoes) +
-        ", primeiro comentário em " + dataCurtaTexto(desde.comentarios) + ")"
-      : " (nenhuma nota nem comentário ainda)") +
-    ". Busca sem resultado só começou a ser registrada com esta página, em 22 de dezembro de 2026" +
-    (desde.buscas_sem_resultado ? "; a primeira caiu em " + dataCurtaTexto(desde.buscas_sem_resultado) : "") +
-    " — antes disso, busca vazia não deixava rastro. Contagem feita em " +
-    dataHoraTextoPainel(dados.gerado_em) + ".</p>";
-  const aviso = $("#aviso-numeros");
-  if (aviso) aviso.textContent = "";
-  $("#corpo-numeros").innerHTML = fichas + tabela + listaBuscas + rodape;
+  const aud = dados.audiencia || {};
+  const saude = dados.saude || {};
+  const desdeDados = dados.dados_desde || {};
+  const atualizado = $("#admin-atualizado");
+  if (atualizado) atualizado.innerHTML = "contado em <strong>" +
+    escapar(dataHoraTextoPainel(dados.gerado_em)) + "</strong><br>período: " +
+    escapar((PERIODOS_NUMEROS.find(p => p[0] === periodoNumeros) || [])[1] || "");
+
+  const nav = '<nav class="admin-nav" aria-label="Seções do painel">' +
+    [["visao", "Visão geral"], ["crescimento", "Crescimento"], ["livros", "Livros"],
+     ["comunidade", "Comunidade"], ["audiencia", "Audiência"],
+     ["moderacao", "Moderação" + (Number(t.denuncias_abertas)
+        ? ' <span class="alerta">' + adminNum(t.denuncias_abertas) + "</span>" : "")],
+     ["saude", "Saúde do site"]]
+      .map(([id, rotulo]) => '<a href="#admin-' + id + '" data-admin-ir="' + id + '">' + rotulo + "</a>").join("") +
+    "</nav>";
+
+  const visao = adminSecao("visao", "01", "Visão <em>geral</em>",
+    "O retrato do período escolhido. Contas e acervo são o total da casa; o resto segue o período das abas ali em cima.",
+    '<div class="admin-fichas">' +
+    adminFicha("Contas", adminNum(t.contas),
+      adminNum(t.contas_confirmadas) + " confirmadas · " + adminNum(t.contas_periodo) +
+      " nova(s) no período · " + adminNum(t.entraram_7d) + " entraram nos últimos 7 dias") +
+    adminFicha("Visitas (audiência)", adminNum(t.visitas),
+      aud.desde ? "contagem agregada desde " + dataCurtaTexto(aud.desde) + ", sem identificar ninguém"
+        : "começa a contar com esta versão do site") +
+    adminFicha("Aberturas de livro", adminNum(t.aberturas),
+      Number(t.lendo_agora) ? adminNum(t.lendo_agora) + " pessoa(s) lendo agora" : "ninguém no leitor neste instante") +
+    adminFicha("Downloads", adminNum(Number(t.downloads_epub || 0) + Number(t.downloads_pdf || 0)),
+      adminNum(t.downloads_epub) + " EPUB · " + adminNum(t.downloads_pdf) + " PDF", "ouro") +
+    adminFicha("Envios ao Kindle", adminNum(t.envios_kindle),
+      Number(t.envios_falhou) ? adminNum(t.envios_falhou) + " tentativa(s) não saiu(íram)"
+        : "nenhuma tentativa falhou no período") +
+    adminFicha("Comentários", adminNum(t.comentarios),
+      adminNum(t.comentarios_total) + " no total desde o começo") +
+    adminFicha("Avaliações", adminNum(t.avaliacoes),
+      t.avaliacao_media != null ? "média de " + notaTexto(t.avaliacao_media) + " de 5" : "nenhuma nota no período", "ouro") +
+    adminFicha("Livros no acervo", adminNum(t.livros),
+      adminNum(t.autores) + " autores · " + adminNum(t.generos) + " gêneros · " +
+      adminNum(t.destaques) + " em destaque") +
+    adminFicha("Guardados na estante", adminNum(t.guardados_periodo),
+      adminNum(t.guardados_atuais) + " guardados no total hoje") +
+    adminFicha("Listas de leitura", adminNum(t.listas),
+      adminNum(t.listas_publicas) + " públicas · " + adminNum(t.livros_em_listas) + " livros nelas") +
+    adminFicha("Grupos", adminNum(t.grupos),
+      adminNum(t.grupo_membros) + " membros · " + adminNum(t.grupo_mensagens) + " mensagens") +
+    adminFicha("Pedidos de livro", adminNum(t.pedidos),
+      adminNum(t.votos_pedidos) + " voto(s) nesses pedidos") +
+    adminFicha("Buscas sem resultado", adminNum(t.buscas_sem_resultado),
+      "o que procuraram e a casa não tinha — lista na seção Livros") +
+    adminFicha("Denúncias abertas", adminNum(t.denuncias_abertas),
+      Number(t.denuncias_abertas) ? "esperando na seção Moderação, aqui embaixo" : "fila limpa",
+      Number(t.denuncias_abertas) ? "erro" : "") +
+    adminFicha("Com Kindle cadastrado", adminNum(t.com_kindle),
+      adminNum(t.push) + " aparelho(s) com aviso push ligado") +
+    adminFicha("Leituras concluídas", adminNum(t.leituras_concluidas),
+      adminNum(t.progressos) + " leituras em andamento · " + adminNum(t.grifos) +
+      " grifos · " + adminNum(t.notas) + " notas") +
+    "</div>");
+
+  const crescimento = adminSecao("crescimento", "02", "Como a casa <em>cresce</em>",
+    "Últimos 30 dias e últimas 12 semanas, sempre — independente do período das abas. Dia sem barra é dia sem registro, não erro de conta.",
+    '<div class="admin-grade" style="grid-template-columns:1fr">' +
+    adminGraficoSerie(dados.serie_diaria, "visitas", "aberturas", "visitas", "aberturas de livro",
+      "Dia a dia (30 dias)", "Visitas são a audiência agregada nova; aberturas vêm dos eventos de livro.") +
+    adminGraficoSerie(dados.serie_semanal, "contas", "envios", "contas novas", "envios ao Kindle",
+      "Semana a semana (12 semanas)", "Conta nova e livro chegando no Kindle: os dois sinais de que a casa anda.") +
+    "</div>" +
+    '<div class="admin-tabela-rolagem" style="margin-top:16px"><table class="admin-tabela">' +
+    "<thead><tr><th>Semana de</th><th>Contas novas</th><th>Aberturas</th><th>Envios Kindle</th><th>Visitas</th></tr></thead><tbody>" +
+    (dados.serie_semanal || []).slice().reverse().map(s =>
+      "<tr><td>" + dataCurtaTexto(s.semana) + "</td><td>" + adminNum(s.contas) + "</td><td>" +
+      adminNum(s.aberturas) + "</td><td>" + adminNum(s.envios) + "</td><td>" +
+      adminNum(s.visitas) + "</td></tr>").join("") +
+    "</tbody></table></div>");
+
+  const livrosSecao = adminSecao("livros", "03", "Livros, autores e <em>gêneros</em>",
+    "Rankings do período. Autor e gênero em alta somam todos os eventos dos livros deles (abertura, download, Kindle, estante).",
+    '<div class="admin-grade">' +
+    adminCartao("Mais abertos", "Página do livro aberta no período.",
+      adminRanking(dados.top_aberturas, { vazio: "Nenhuma abertura registrada no período ainda." })) +
+    adminCartao("Mais baixados", "EPUB + PDF somados.",
+      adminRanking(dados.top_downloads, { ouro: true,
+        detalhe: i => escapar(i.autor) + " · " + adminNum(i.epub) + " EPUB, " + adminNum(i.pdf) + " PDF",
+        vazio: "Nenhum download no período ainda." })) +
+    adminCartao("Mais enviados ao Kindle", "Envios que saíram de verdade.",
+      adminRanking(dados.top_kindle, { vazio: "Nenhum envio ao Kindle no período ainda." })) +
+    adminCartao("Melhor avaliados", "Média das estrelas no período; empate desempata por quantidade de notas.",
+      adminRanking(dados.top_avaliados, { ouro: true,
+        valor: i => notaTexto(i.media) + " ★ · " + adminNum(i.qtd),
+        vazio: "Nenhuma avaliação no período ainda." })) +
+    adminCartao("Mais comentados", "Conversa puxa conversa.",
+      adminRanking(dados.top_comentados, { vazio: "Nenhum comentário no período ainda." })) +
+    adminCartao("Mais guardados", "Foto de agora das estantes, sem recorte de período.",
+      adminRanking(dados.top_guardados, { vazio: "Ninguém guardou livro ainda." })) +
+    adminCartao("Autores em alta", "Eventos somados de todos os livros do autor.",
+      adminRanking(dados.autores_em_alta, {
+        detalhe: i => adminNum(i.livros) + (Number(i.livros) === 1 ? " livro mexido" : " livros mexidos"),
+        vazio: "Sem movimento de autor no período ainda." })) +
+    adminCartao("Gêneros em alta", "Eventos somados por gênero do acervo.",
+      adminRanking(dados.generos_em_alta, {
+        detalhe: i => adminNum(i.livros) + (Number(i.livros) === 1 ? " livro mexido" : " livros mexidos"),
+        vazio: "Sem movimento de gênero no período ainda." })) +
+    adminCartao("Procuraram e não acharam", "Busca que voltou vazia é pedido disfarçado: gente querendo ler o que a casa não tem.",
+      (dados.buscas && dados.buscas.length)
+        ? '<ul class="admin-lista-simples">' + dados.buscas.map(b =>
+            '<li><span class="principal">“' + escapar(b.termo) + '”</span>' +
+            '<span class="secundario">última em ' + dataCurtaTexto(b.ultima) + "</span>" +
+            '<span class="fim">' + adminNum(b.vezes) + (Number(b.vezes) === 1 ? " vez" : " vezes") +
+            "</span></li>").join("") + "</ul>"
+        : '<p class="admin-vazio">Nenhuma busca vazia no período. Ou o acervo deu conta, ou ninguém procurou fora dele.</p>') +
+    adminCartao("Pedidos mais votados", "O que os leitores pediram pra entrar no acervo.",
+      (dados.pedidos_top && dados.pedidos_top.length)
+        ? '<ul class="admin-lista-simples">' + dados.pedidos_top.map(p =>
+            '<li><span class="principal">' + escapar(p.titulo) +
+            (p.autor ? ' <span class="secundario">· ' + escapar(p.autor) + "</span>" : "") + "</span>" +
+            '<span class="fim">' + adminNum(p.votos) + (Number(p.votos) === 1 ? " voto" : " votos") +
+            "</span></li>").join("") + "</ul>"
+        : '<p class="admin-vazio">Nenhum pedido ainda.</p>') +
+    "</div>");
+
+  const comunidade = adminSecao("comunidade", "04", "Quem está <em>na casa</em>",
+    "Contas recentes, conversa recente e os grupos. Email de conta só aparece aqui, pra você.",
+    '<div class="admin-grade">' +
+    adminCartao("Contas mais recentes", "Da mais nova pra mais antiga.",
+      (dados.contas_recentes && dados.contas_recentes.length)
+        ? '<ul class="admin-lista-simples">' + dados.contas_recentes.map(c =>
+            '<li><span class="principal">' + escapar(c.email) + " " +
+            (c.confirmado ? '<span class="admin-selo">confirmada</span>'
+              : '<span class="admin-selo ruim">sem confirmar</span>') + "</span>" +
+            '<span class="fim">' + dataCurtaTexto(c.created_at) +
+            (c.last_sign_in_at ? "<br>entrou " + dataCurtaTexto(c.last_sign_in_at) : "") +
+            "</span></li>").join("") + "</ul>"
+        : '<p class="admin-vazio">Nenhuma conta ainda.</p>') +
+    adminCartao("Envios ao Kindle recentes", "Só título e resultado — o email do Kindle de ninguém aparece aqui.",
+      (dados.envios_recentes && dados.envios_recentes.length)
+        ? '<ul class="admin-lista-simples">' + dados.envios_recentes.map(e =>
+            '<li><span class="principal">' + escapar(e.titulo || e.slug) + " " +
+            (e.status === "enviado" ? '<span class="admin-selo">enviado</span>'
+              : '<span class="admin-selo ruim">' + escapar(e.status) + "</span>") + "</span>" +
+            '<span class="fim">' + dataHoraTextoPainel(e.criado_em) + "</span></li>").join("") + "</ul>"
+        : '<p class="admin-vazio">Nenhum envio registrado ainda.</p>') +
+    adminCartao("Grupos de leitura", "Membros e mensagens de cada grupo.",
+      (dados.grupos && dados.grupos.length)
+        ? '<ul class="admin-lista-simples">' + dados.grupos.map(g =>
+            '<li><span class="principal">' + escapar(g.nome) +
+            (g.genero ? ' <span class="secundario">· ' + escapar(g.genero) + "</span>" : "") + "</span>" +
+            '<span class="fim">' + adminNum(g.membros) + " membros<br>" +
+            adminNum(g.mensagens) + " mensagens</span></li>").join("") + "</ul>"
+        : '<p class="admin-vazio">Nenhum grupo ainda.</p>') +
+    adminCartao("Listas recentes", "Listas criadas pelos leitores, públicas ou não.",
+      (dados.listas_recentes && dados.listas_recentes.length)
+        ? '<ul class="admin-lista-simples">' + dados.listas_recentes.map(l =>
+            '<li><span class="principal">' + escapar(l.titulo) + " " +
+            (l.publica ? '<span class="admin-selo">pública</span>'
+              : '<span class="admin-selo neutro">privada</span>') +
+            (l.autor_nome ? '<span class="secundario"> · ' + escapar(l.autor_nome) + "</span>" : "") +
+            '</span><span class="fim">' + adminNum(l.livros) + " livros<br>" +
+            dataCurtaTexto(l.criado_em) + "</span></li>").join("") + "</ul>"
+        : '<p class="admin-vazio">Nenhuma lista criada ainda.</p>') +
+    "</div>");
+
+  const audiencia = adminSecao("audiencia", "05", "Audiência, sem <em>vigiar ninguém</em>",
+    "Contador agregado por dia: dispositivo, navegador, sistema, país e cidade. " +
+    "Nenhuma visita guarda quem foi, nenhum IP fica guardado — a cidade vem do servidor de hospedagem e o IP é descartado na hora. " +
+    (aud.desde ? "Contando desde " + dataCurtaTexto(aud.desde) + "."
+      : "Começa a contar a partir desta versão; antes disso não existia essa coleta."),
+    '<div class="admin-grade">' +
+    adminCartao("Dispositivo", "Celular, tablet ou computador.",
+      adminRanking(aud.dispositivo, { vazio: "Sem visita contada no período ainda." })) +
+    adminCartao("Navegador", "De onde o leitor abre a casa.",
+      adminRanking(aud.navegador, { vazio: "Sem visita contada no período ainda." })) +
+    adminCartao("Sistema", "Android, iOS, Windows…",
+      adminRanking(aud.sistema, { vazio: "Sem visita contada no período ainda." })) +
+    adminCartao("País", "Código do país informado pela hospedagem.",
+      adminRanking(aud.pais, { vazio: "Sem visita contada no período ainda." })) +
+    adminCartao("Cidade", "Cidade aproximada da conexão, só somada com as outras.",
+      adminRanking(aud.cidade, {
+        detalhe: i => [i.regiao, i.pais].filter(x => x && x !== "—").map(escapar).join(" · "),
+        vazio: "Sem visita contada no período ainda." })) +
+    adminCartao("Páginas mais visitadas", "Rota do aplicativo (início, acervo, livro…).",
+      adminRanking(aud.rota, { vazio: "Sem visita contada no período ainda." })) +
+    "</div>");
+
+  const moderacao = adminSecao("moderacao", "06", "Moderação",
+    "Denúncias dos leitores com o conteúdo do lado, e a conversa mais recente pra você apagar o que passar do ponto sem caçar pela página do livro.",
+    '<div id="conteudo-admin-moderacao"></div>' +
+    '<div class="admin-grade" style="margin-top:26px">' +
+    adminCartao("Comentários recentes", "Apagar aqui tira do ar na hora.",
+      (dados.comentarios_recentes && dados.comentarios_recentes.length)
+        ? dados.comentarios_recentes.map(c =>
+            '<div class="admin-comentario"><p class="quem">' + escapar(c.nome) +
+            " <span>· " + dataHoraTextoPainel(c.created_at) + " · em " +
+            '<a href="#/livro/' + escapar(c.slug) + '">' + escapar(c.titulo) + "</a></span></p>" +
+            '<p class="texto">' + escapar(c.texto) + "</p>" +
+            '<div class="acoes"><button type="button" class="admin-apagar" ' +
+            'data-admin-apagar="comentarios" data-admin-id="' + escapar(String(c.id)) +
+            '">Apagar comentário</button></div></div>').join("")
+        : '<p class="admin-vazio">Nenhum comentário ainda.</p>') +
+    adminCartao("Resenhas recentes", "Texto longo de leitor, com o mesmo botão de apagar.",
+      (dados.resenhas_recentes && dados.resenhas_recentes.length)
+        ? dados.resenhas_recentes.map(r =>
+            '<div class="admin-comentario"><p class="quem">' + escapar(r.nome) +
+            " <span>· " + dataHoraTextoPainel(r.criado_em) + " · " + escapar(r.livro) + "</span></p>" +
+            '<p class="texto"><strong>' + escapar(r.titulo || "") + "</strong> " + escapar(r.texto) + "</p>" +
+            '<div class="acoes"><button type="button" class="admin-apagar" ' +
+            'data-admin-apagar="resenhas" data-admin-id="' + escapar(String(r.id)) +
+            '">Apagar resenha</button></div></div>').join("")
+        : '<p class="admin-vazio">Nenhuma resenha ainda.</p>') +
+    "</div>");
+
+  const errosHtml = (dados.erros && dados.erros.length)
+    ? '<div class="admin-tabela-rolagem"><table class="admin-tabela">' +
+      "<thead><tr><th>Erro</th><th>Onde</th><th>Navegador</th><th>Vezes</th><th>Última</th></tr></thead><tbody>" +
+      dados.erros.map(e =>
+        "<tr><td>" + escapar(e.mensagem) + "</td><td>" + escapar(e.rota) + "</td><td>" +
+        escapar(e.navegador) + "</td><td>" + adminNum(e.qtd) + "</td><td>" +
+        dataHoraTextoPainel(e.ultima) + "</td></tr>").join("") +
+      "</tbody></table></div>"
+    : '<p class="admin-vazio"><strong>Nenhum erro registrado no período.</strong> ' +
+      (desdeDados.erros ? "O registro de erros começou em " + dataCurtaTexto(desdeDados.erros) + "."
+        : "O registro de erros começa com esta versão; erro antigo não deixava rastro.") + "</p>";
+
+  const saudeSecao = adminSecao("saude", "07", "Saúde <em>do site</em>",
+    "Versão publicada, mapa do site e os erros que o navegador dos leitores reportou — mensagem limpa de email e endereço, só somada.",
+    '<div class="admin-fichas" id="admin-saude-fichas">' +
+    adminFicha("Versão desta página", escapar((document.querySelector('meta[name="unlibrary-versao"]') || {}).content || "—"),
+      '<span id="admin-versao-publicada">conferindo a publicada…</span>') +
+    adminFicha("Mapa do site (sitemap)", '<span id="admin-sitemap-qtd">…</span>',
+      '<span id="admin-sitemap-nota">contando as páginas…</span>') +
+    adminFicha("Banco de dados", adminNum(saude.banco_mb) + " <small>MB</small>",
+      "Postgres " + escapar(saude.postgres || "") + " no Supabase") +
+    adminFicha("Acervo íntegro",
+      (Number(saude.livros_sem_capa) + Number(saude.livros_sem_epub) +
+       Number(saude.livros_sem_pdf) + Number(saude.livros_sem_sinopse)) === 0 ? "sim" : "olhar",
+      adminNum(saude.livros_sem_capa) + " sem capa · " + adminNum(saude.livros_sem_epub) +
+      " sem EPUB · " + adminNum(saude.livros_sem_pdf) + " sem PDF · " +
+      adminNum(saude.livros_sem_sinopse) + " sem sinopse",
+      (Number(saude.livros_sem_capa) + Number(saude.livros_sem_epub) +
+       Number(saude.livros_sem_pdf) + Number(saude.livros_sem_sinopse)) === 0 ? "" : "erro") +
+    adminFicha("Último movimento",
+      saude.ultimo_evento ? escapar(dataHoraTextoPainel(saude.ultimo_evento)) : "—",
+      "último evento de livro registrado") +
+    adminFicha("Erros no período", adminNum(t.erros_periodo),
+      Number(t.erros_periodo) ? "detalhe na tabela aqui embaixo" : "nenhum erro reportado",
+      Number(t.erros_periodo) ? "erro" : "") +
+    "</div>" + errosHtml);
+
+  const rodape = '<p class="admin-rodape"><strong>De onde vem cada número.</strong> ' +
+    "Aberturas, downloads e guardados vêm dos eventos de livro registrados desde " +
+    dataCurtaTexto(desdeDados.eventos) + "; envios ao Kindle, dos registros de envio" +
+    (desdeDados.envios_kindle ? " desde " + dataCurtaTexto(desdeDados.envios_kindle) : "") +
+    "; contas, desde " + dataCurtaTexto(desdeDados.contas) +
+    ". Audiência por dispositivo, navegador, país e cidade e o registro de erros " +
+    "<strong>começam com esta versão do painel</strong> — antes não eram coletados, " +
+    "então não existe histórico pra trás e nenhum número aqui finge que existe. " +
+    "As páginas estáticas de livro e autor (as que o Google indexa) não entram na " +
+    "audiência; ela conta a navegação dentro do aplicativo. Este painel não está " +
+    "no mapa do site, não carrega as metas do Google e o banco recusa qualquer " +
+    "conta que não seja a sua.</p>";
+
+  const corpo = $("#corpo-admin");
+  corpo.removeAttribute("aria-busy");
+  corpo.classList.add("conteudo-entra");
+  corpo.innerHTML = nav + visao + crescimento + livrosSecao + comunidade +
+    audiencia + moderacao + saudeSecao + rodape;
+
+  corpo.querySelectorAll("[data-admin-ir]").forEach(a =>
+    a.addEventListener("click", ev => {
+      ev.preventDefault();
+      const alvo = document.getElementById("admin-" + a.dataset.adminIr);
+      if (alvo) alvo.scrollIntoView({ behavior: "smooth", block: "start" });
+    }));
+  corpo.querySelectorAll("[data-admin-apagar]").forEach(botao =>
+    botao.addEventListener("click", async () => {
+      if (!botao.classList.contains("confirmando")) {
+        botao.classList.add("confirmando");
+        botao.textContent = "Apagar mesmo? Clica de novo";
+        setTimeout(() => {
+          botao.classList.remove("confirmando");
+          botao.textContent = botao.dataset.adminApagar === "resenhas"
+            ? "Apagar resenha" : "Apagar comentário";
+        }, 4000);
+        return;
+      }
+      botao.disabled = true;
+      try {
+        const r = await fetchAutenticado(SUPA_URL + "/rest/v1/" + botao.dataset.adminApagar +
+          "?id=eq." + encodeURIComponent(botao.dataset.adminId), { method: "DELETE" });
+        if (!r.ok) throw new Error("falha");
+        const bloco = botao.closest(".admin-comentario");
+        if (bloco) bloco.innerHTML = '<p class="admin-vazio"><strong>Apagado.</strong> Saiu do ar.</p>';
+        carregarPopularidade();
+      } catch {
+        botao.disabled = false;
+        botao.textContent = "Não deu — tenta de novo";
+      }
+    }));
+
+  desenharModeracao($("#conteudo-admin-moderacao"));
+
+  /* saúde ao vivo: versão publicada e sitemap, conferidos na hora */
+  (async () => {
+    try {
+      const r = await fetch("/versao.json", { cache: "no-store" });
+      const v = r.ok ? (await r.json()).versao : null;
+      const el = $("#admin-versao-publicada");
+      if (el) el.textContent = v
+        ? (v === ((document.querySelector('meta[name="unlibrary-versao"]') || {}).content)
+            ? "é a mesma que está publicada agora"
+            : "publicada agora: " + v + " (recarrega pra atualizar)")
+        : "não consegui conferir a publicada agora";
+    } catch {}
+    try {
+      const r = await fetch("/sitemap.xml", { cache: "no-store" });
+      const texto = r.ok ? await r.text() : "";
+      const qtd = (texto.match(/<loc>/g) || []).length;
+      const elQ = $("#admin-sitemap-qtd"), elN = $("#admin-sitemap-nota");
+      if (elQ) elQ.textContent = qtd ? adminNum(qtd) : "—";
+      if (elN) elN.textContent = qtd
+        ? "páginas no mapa · este painel fica fora dele, de propósito"
+        : "não consegui ler o mapa agora";
+    } catch {}
+  })();
 }
+
+/* ----- audiência agregada + erros: coleta honesta, sem pessoa -----
+   Uma vez por rota por visita, manda só o nome da rota pra função da
+   casa; dispositivo/navegador/cidade são resolvidos no servidor e o
+   IP é descartado. Erro de JavaScript vai somado por mensagem limpa.
+   Nada disso identifica quem leu — é o que a política de privacidade
+   conta, palavra por palavra. */
+(function () {
+  if (window.__unlibAudiencia) return;
+  window.__unlibAudiencia = true;
+  const rotasContadas = new Set();
+  const rotaDaUrl = () => {
+    const partes = location.hash.replace(/^#\/?/, "").split("/");
+    return partes[0] || "inicio";
+  };
+  const contarVisita = () => {
+    const rota = rotaDaUrl();
+    if (rota === "admin" || rota === "moderacao" || rota === "numeros") return;
+    if (rotasContadas.has(rota)) return;
+    rotasContadas.add(rota);
+    try {
+      fetch("/api/audiencia", {
+        method: "POST", keepalive: true,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ rota }),
+      }).catch(() => {});
+    } catch {}
+  };
+  window.addEventListener("hashchange", contarVisita);
+  setTimeout(contarVisita, 600);
+
+  const navegadorNome = () => {
+    const ua = navigator.userAgent || "";
+    return /SamsungBrowser/i.test(ua) ? "Samsung Internet"
+      : /Edg\//i.test(ua) ? "Edge" : /OPR\/|Opera/i.test(ua) ? "Opera"
+      : /Firefox\//i.test(ua) ? "Firefox" : /Chrome\//i.test(ua) ? "Chrome"
+      : /Safari\//i.test(ua) ? "Safari" : "Outro";
+  };
+  const errosEnviados = new Set();
+  const registrarErro = (tipo, mensagem) => {
+    const limpa = String(mensagem || "").slice(0, 180);
+    if (limpa.length < 4 || errosEnviados.size >= 5) return;
+    const chave = tipo + "|" + limpa;
+    if (errosEnviados.has(chave)) return;
+    errosEnviados.add(chave);
+    try {
+      fetch(SUPA_URL + "/rest/v1/rpc/registrar_erro", {
+        method: "POST", keepalive: true,
+        headers: { apikey: SUPA_KEY, Authorization: "Bearer " + SUPA_KEY,
+          "Content-Type": "application/json" },
+        body: JSON.stringify({ p_tipo: tipo, p_mensagem: limpa,
+          p_rota: rotaDaUrl(), p_navegador: navegadorNome() }),
+      }).catch(() => {});
+    } catch {}
+  };
+  window.addEventListener("error", e => {
+    if (e && e.message) registrarErro("javascript", e.message);
+  });
+  window.addEventListener("unhandledrejection", e => {
+    const motivo = e && e.reason;
+    registrarErro("promessa", (motivo && motivo.message) || String(motivo || ""));
+  });
+})();
 
 /* menu mobile: abre/fecha, fecha ao navegar, Escape e clique fora */
 (function(){
