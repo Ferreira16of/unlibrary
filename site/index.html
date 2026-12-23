@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="google-site-verification" content="D_zBtfDTcrhJIURleDHkSQRISozygxSeMiE0jfKStW8" />
-<meta name="unlibrary-versao" content="2026-12-23.28">
+<meta name="unlibrary-versao" content="2026-12-23.29">
 <script>
 /* URLs limpas: /entrar, /acervo, /@usuario. Link antigo com
    hashtag (/#/entrar) cai na URL limpa equivalente, sem loop. */
@@ -3559,6 +3559,13 @@ footer{background:var(--verde-profundo);color:#fffdf7;margin-top:0}
 .kc-alerta{color:var(--erro)}
 .kc-ok{color:var(--verde)}
 .kc-nota-final{margin-top:16px}
+.kc-aviso-cachorro{display:flex;gap:14px;align-items:flex-start;margin-top:20px;padding:16px 18px;border-radius:16px;background:var(--verde-suave);border:1px solid var(--linha)}
+.kc-aviso-cachorro .kc-cachorro{flex:none;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:var(--superficie);color:var(--verde)}
+.kc-aviso-cachorro p{margin:0;line-height:1.6;color:var(--texto)}
+.kc-aviso-cachorro strong{color:var(--verde)}
+.kc-campo .kc-campo-dica{font-weight:500;color:var(--texto-suave);font-size:14.5px;line-height:1.55}
+.kc-campo input.kc-reconhecido{border-color:var(--verde-2);outline:2px solid var(--verde-suave)}
+.kc-reconhecido-msg{color:var(--verde);font-weight:750}
 .kc-skeleton{display:grid;gap:12px;padding:8px 0}
 .kc-skeleton span{display:block;height:16px;border-radius:8px;background:linear-gradient(90deg,var(--superficie-2),var(--verde-suave),var(--superficie-2));background-size:200% 100%;animation:kc-pulsa 1.4s ease-in-out infinite}
 .kc-skeleton span.curta{width:46%}
@@ -16480,7 +16487,7 @@ if ("serviceWorker" in navigator) {
       '<a class="botao-conta-acao" href="/meu-kindle">Minha biblioteca Kindle</a>' +
       '<button class="botao-conta-acao perigo" id="kc-desconectar" type="button">Desconectar</button>' +
       '</div><p class="conta-erro" id="kc-erro" role="alert"></p>' +
-      '<p class="conta-erro kc-ok" id="kc-ok" role="status"></p></div></div>';
+      '<p class="conta-erro sucesso kc-ok" id="kc-ok" role="status"></p></div></div>';
   }
 
   async function desenharBloco() {
@@ -16511,28 +16518,45 @@ if ("serviceWorker" in navigator) {
           if (!inicio.disponivel) throw new Error(inicio.erro || "A conexão não está disponível agora.");
           const fluxo = caixa.querySelector("#kc-fluxo");
           fluxo.innerHTML =
+            '<div class="kc-aviso-cachorro"><span class="kc-cachorro" aria-hidden="true">' +
+            '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="8" r="2.4"/><circle cx="17" cy="8" r="2.4"/><path d="M4.5 13.5c0-2 3.4-3.5 7.5-3.5s7.5 1.5 7.5 3.5c0 2.8-3.4 5-7.5 5s-7.5-2.2-7.5-5Z"/><circle cx="12" cy="15" r="1.4" fill="currentColor" stroke="none"/></svg></span>' +
+            '<p><strong>Antes de ir:</strong> depois de entrar, a Amazon mostra uma página com um cachorro, ' +
+            'parecendo erro. <strong>Não é erro: é o sinal de que deu certo.</strong> ' +
+            'Copia o endereço daquela página e volta pra cá — a gente reconhece e conclui sozinho.</p></div>' +
             '<ol class="passos-kindle kc-passos">' +
             '<li><span class="num">1</span><div><strong class="passo-titulo">Entre na Amazon</strong>' +
-            '<p>Abre a página de login da Amazon numa aba nova. Entra com sua conta de lá, com código de verificação se ela pedir.</p>' +
-            '<p class="kc-acao-linha"><a class="botao-conta-acao principal" href="' + escapar(inicio.loginUrl) +
+            '<p>Login numa aba nova, com código de verificação se ela pedir.</p>' +
+            '<p class="kc-acao-linha"><a class="botao-conta-acao principal" id="kc-abrir-amazon" href="' + escapar(inicio.loginUrl) +
             '" target="_blank" rel="noopener">Abrir login da Amazon</a></p></div></li>' +
-            '<li><span class="num">2</span><div><strong class="passo-titulo">Copie o endereço da página final</strong>' +
-            '<p>Depois de entrar, a Amazon te leva pra uma página dela. Copia o endereço inteiro da barra do navegador, do jeitinho que ele está.</p></div></li>' +
-            '<li><span class="num">3</span><div><strong class="passo-titulo">Cole aqui e conclua</strong>' +
-            '<p>É esse endereço que autoriza o aparelho “UnLibrary”. Ele vale uma vez só.</p></div></li></ol>' +
+            '<li><span class="num">2</span><div><strong class="passo-titulo">Viu o cachorro? Copia o endereço</strong>' +
+            '<p>É a página final da Amazon. Copia o endereço inteiro da barra do navegador e volta pra esta aba.</p></div></li>' +
+            '<li><span class="num">3</span><div><strong class="passo-titulo">A gente conclui sozinho</strong>' +
+            '<p>Ao voltar, reconhecemos o endereço copiado e terminamos a conexão sem você colar nada. ' +
+            'Se o navegador não deixar ler a cópia, é só colar no campo abaixo.</p></div></li></ol>' +
             '<label class="kc-campo">Endereço da página final da Amazon' +
+            '<span class="kc-campo-dica" id="kc-campo-dica">Cola aqui se a conclusão automática não acontecer.</span>' +
             '<input id="kc-codigo" type="text" autocomplete="off" spellcheck="false" placeholder="https://www.amazon.com.br/…"></label>' +
+            '<p class="kc-reconhecido-msg" id="kc-reconhecido" role="status"></p>' +
             '<div class="kindle-acoes"><button class="botao-conta-acao principal" id="kc-concluir" type="button">Concluir conexão</button></div>';
           conectar.textContent = "Conectar conta Kindle";
           conectar.disabled = false;
-          fluxo.querySelector("#kc-codigo").addEventListener("keydown", e => {
-            if (e.key === "Enter") { e.preventDefault(); fluxo.querySelector("#kc-concluir").click(); }
-          });
-          fluxo.querySelector("#kc-concluir").addEventListener("click", async evento => {
-            const botao = evento.currentTarget;
-            const codigo = fluxo.querySelector("#kc-codigo").value.trim();
-            if (!codigo) { erro("Cola o endereço da página final da Amazon no campo acima."); return; }
+          const campo = fluxo.querySelector("#kc-codigo");
+          const reconhecido = fluxo.querySelector("#kc-reconhecido");
+          let concluindo = false;
+          const codigoDe = texto => {
+            try {
+              const u = new URL(String(texto || "").trim());
+              if (!/(^|\.)amazon\.com\.br$/.test(u.hostname)) return "";
+              return u.searchParams.get("openid.oa2.authorization_code") || "";
+            } catch { return ""; }
+          };
+          async function concluir(codigoBruto) {
+            if (concluindo) return;
+            const codigo = String(codigoBruto || "").trim();
+            if (!codigo) { erro("Cola o endereço da página final da Amazon, aquela do cachorro, no campo acima."); return; }
+            concluindo = true;
             erro("");
+            const botao = fluxo.querySelector("#kc-concluir");
             botao.disabled = true;
             botao.textContent = "Conectando e trazendo sua biblioteca…";
             try {
@@ -16543,14 +16567,58 @@ if ("serviceWorker" in navigator) {
               const ok = caixa.querySelector("#kc-ok");
               if (ok) ok.textContent = fim.erroSync
                 ? "Conta conectada, mas a primeira atualização da biblioteca falhou: " + fim.erroSync
-                : "Conta conectada e biblioteca sincronizada. Seu progresso já está na estante.";
+                : "Conta conectada e biblioteca sincronizada" + (fim.sync && fim.sync.importados
+                    ? ", incluindo " + fim.sync.importados + (fim.sync.importados === 1 ? " livro importado" : " livros importados")
+                    : "") + ". Seu progresso já está na estante.";
               if (typeof sincronizarEstante === "function") sincronizarEstante().catch(() => {});
             } catch (e) {
+              concluindo = false;
               erro(e.message);
               botao.disabled = false;
               botao.textContent = "Concluir conexão";
             }
+          }
+          campo.addEventListener("paste", () => {
+            setTimeout(() => {
+              if (codigoDe(campo.value)) {
+                campo.classList.add("kc-reconhecido");
+                reconhecido.textContent = "Endereço reconhecido. Concluindo…";
+                concluir(campo.value);
+              } else if (campo.value.trim()) {
+                erro("Esse endereço não é o da página final da Amazon. É o da página do cachorro, depois de entrar.");
+              }
+            }, 30);
           });
+          campo.addEventListener("input", () => {
+            const certo = !!codigoDe(campo.value);
+            campo.classList.toggle("kc-reconhecido", certo);
+            reconhecido.textContent = certo ? "Endereço reconhecido." : "";
+            if (certo) erro("");
+          });
+          campo.addEventListener("keydown", e => {
+            if (e.key === "Enter") { e.preventDefault(); concluir(campo.value); }
+          });
+          fluxo.querySelector("#kc-concluir").addEventListener("click", () => concluir(campo.value));
+          // Voltou pra aba depois da Amazon: se o endereco copiado esta
+          // na area de transferencia e o navegador deixar ler, conclui
+          // sozinho, sem colar. Sem permissao, o campo acima resolve.
+          const aoVoltar = async () => {
+            if (concluindo || document.hidden || !document.hasFocus()) return;
+            if (!navigator.clipboard || !navigator.clipboard.readText) return;
+            try {
+              const texto = await navigator.clipboard.readText();
+              if (codigoDe(texto)) {
+                campo.value = texto.trim();
+                campo.classList.add("kc-reconhecido");
+                reconhecido.textContent = "Endereço reconhecido. Concluindo…";
+                document.removeEventListener("visibilitychange", aoVoltar);
+                window.removeEventListener("focus", aoVoltar);
+                concluir(texto);
+              }
+            } catch { /* navegador nao deixou ler a copia: fica o campo */ }
+          };
+          document.addEventListener("visibilitychange", aoVoltar);
+          window.addEventListener("focus", aoVoltar);
         } catch (e) {
           erro(e.message);
           conectar.disabled = false;
@@ -16610,6 +16678,8 @@ if ("serviceWorker" in navigator) {
     const selos = [];
     if (t.read_status === "READ") selos.push('<span class="kc-selo lido">Lido</span>');
     else if (t.pct_estimado) selos.push('<span class="kc-selo">≈ ' + t.pct_estimado + '% lido</span>');
+    if (t.origin_type === "KindlePDoc") selos.push('<span class="kc-selo">Importado</span>');
+    else if (t.origin_type === "Purchase") selos.push('<span class="kc-selo">Comprado na Amazon</span>');
     if (t.slug_unlibrary) selos.push('<span class="kc-selo acervo">Está na UnLibrary</span>');
     const titulo = t.slug_unlibrary
       ? '<a href="/livro/' + escapar(t.slug_unlibrary) + '">' + escapar(t.titulo) + '</a>'
@@ -16669,7 +16739,10 @@ if ("serviceWorker" in navigator) {
           '<div class="kc-grade">' + extras.map(cartaoTitulo).join("") + '</div></details>'
         : "") +
       '<p class="conta-nota">As capas são exibidas direto da Amazon, só pra você reconhecer seus livros. ' +
-      'O percentual é uma estimativa a partir de onde o Kindle viu você parar; livro terminado é certeza.</p></div>';
+      'O percentual é uma estimativa a partir de onde o Kindle viu você parar; livro terminado é certeza.' +
+      (livros.some(t => t.origin_type === "KindlePDoc")
+        ? ' Livro importado entra na lista e casa com o acervo; quando a Amazon não entrega a posição dele, o progresso fica como você marcar na estante.'
+        : '') + '</p></div>';
     const botao = caixa.querySelector("#kc-pagina-sincronizar");
     if (botao) botao.addEventListener("click", async () => {
       botao.disabled = true;

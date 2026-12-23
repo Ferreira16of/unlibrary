@@ -7,6 +7,7 @@
 // O envio de livros pro Kindle nao passa por aqui e nao muda.
 
 import crypto from "node:crypto";
+import { listarBibliotecaCompleta } from "./_kindle-biblioteca.js";
 
 const SUPA_URL = process.env.SUPABASE_URL || "https://ysfpkfqoxuzykftohzpg.supabase.co";
 const SUPA_ANON = "sb_publishable_dX50EJ1g8dDOIUnXpt5ZMQ_GOrvXbIQ"; // publishable, a mesma do front
@@ -150,15 +151,59 @@ function pctEstimado(posicao, livro) {
   return Math.min(99, Math.max(1, Math.round((posicao / totalEstimado) * 100)));
 }
 
+// Posicao: comprado vai pela biblioteca (sidecar EBOK). Importado
+// tenta o sidecar como PDOC, assinado do nosso lado com a mesma
+// credencial guardada; se a Amazon nao entregar, fica sem posicao
+// e a tela diz isso sem fingir percentual.
+async function posicaoSidecar(credenciais, asin, tipo) {
+  const url = new URL("https://cde-ta-g7g.amazon.com/FionaCDEServiceEngine/sidecar");
+  url.search = new URLSearchParams({ type: tipo, key: asin }).toString();
+  const bruto = credenciais.devicePrivateKey;
+  const chave = bruto.includes("BEGIN")
+    ? crypto.createPrivateKey(bruto)
+    : crypto.createPrivateKey({ key: Buffer.from(bruto, "base64"), format: "der", type: "pkcs8" });
+  const tempo = new Date().toISOString();
+  const assinatura = crypto.createSign("RSA-SHA256")
+    .update(["GET", url.pathname + url.search, tempo, "", credenciais.adpToken].join("\n"))
+    .sign(chave, "base64");
+  const r = await fetch(url, {
+    headers: {
+      "x-adp-token": credenciais.adpToken,
+      "x-adp-alg": "SHA256withRSA:1.0",
+      "x-adp-signature": assinatura + ":" + tempo,
+    },
+    signal: AbortSignal.timeout(10000),
+  });
+  if (!r.ok) return undefined;
+  const dados = Buffer.from(await r.arrayBuffer());
+  if (dados.length < 82) return undefined;
+  const registro = dados.readUInt32BE(78);
+  if (dados.length < registro + 16) return undefined;
+  if (dados.toString("latin1", registro, registro + 4) !== "BPAR") return undefined;
+  const posicao = dados.readUInt32BE(registro + 12);
+  return posicao === 4294967295 ? undefined : posicao;
+}
+async function posicaoDeLeitura(lib, credenciais, linha) {
+  if (linha._importado) {
+    const pdoc = await posicaoSidecar(credenciais, linha.asin, "PDOC").catch(() => undefined);
+    if (typeof pdoc === "number" && pdoc > 0) return pdoc;
+  }
+  return lib.readingPosition(credenciais, linha.asin);
+}
+
 async function sincronizarUsuario(usuarioId) {
   const conexoes = await supaGet("/rest/v1/kindle_conexoes?select=*&user_id=eq." + usuarioId);
   const conexao = conexoes && conexoes[0];
   if (!conexao) return { conectado: false };
   const lib = await kindle();
   const credenciais = JSON.parse(decifrar(conexao.credencial_cifrada, usuarioId));
-  let titulos;
+  let titulos, importados = 0;
   try {
-    titulos = await lib.library(credenciais);
+    // Comprados E importados: a library() da kindle-api-ts so pede
+    // Ebook/booksAll e deixava documento pessoal de fora.
+    const listagem = await listarBibliotecaCompleta(lib, credenciais);
+    titulos = listagem.titulos;
+    importados = listagem.importados;
   } catch (err) {
     await supa("/rest/v1/kindle_conexoes?user_id=eq." + usuarioId, {
       method: "PATCH", headers: { Prefer: "return=minimal" },
@@ -191,6 +236,7 @@ async function sincronizarUsuario(usuarioId) {
       slug_unlibrary: casado ? casado.slug : null,
       atualizado_em: agora,
       _livro: casado,
+      _importado: !!t.importado,
     };
   }).filter(l => l.asin);
 
@@ -203,7 +249,7 @@ async function sincronizarUsuario(usuarioId) {
       try {
         let relogio;
         const posicao = await Promise.race([
-          lib.readingPosition(credenciais, linha.asin),
+          posicaoDeLeitura(lib, credenciais, linha),
           new Promise((_, rejeita) => { relogio = setTimeout(() => rejeita(new Error("tempo")), 12000); }),
         ]).finally(() => clearTimeout(relogio));
         if (typeof posicao === "number" && posicao > 0) {
@@ -217,7 +263,7 @@ async function sincronizarUsuario(usuarioId) {
   }
   await Promise.all([trabalhador(), trabalhador(), trabalhador(), trabalhador(), trabalhador()]);
 
-  const paraGravar = linhas.map(({ _livro, ...resto }) => resto);
+  const paraGravar = linhas.map(({ _livro, _importado, ...resto }) => resto);
   for (let i = 0; i < paraGravar.length; i += 200) {
     await supaPost("/rest/v1/kindle_biblioteca?on_conflict=user_id,asin", paraGravar.slice(i, i + 200));
   }
@@ -261,6 +307,7 @@ async function sincronizarUsuario(usuarioId) {
     conectado: true,
     ultimaSync: agora,
     total: linhas.length,
+    importados,
     casados: casados.length,
     progressoAtualizado: subirEstante.map(e => ({ slug: e.slug, estado: e.estado, progresso: e.progresso })),
   };
