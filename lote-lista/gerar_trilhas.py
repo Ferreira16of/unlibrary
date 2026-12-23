@@ -379,8 +379,7 @@ RODAPE = """
       <a href="/#/estante">Estante</a>
       <a href="/#/conta">Minha conta</a>
     </nav>
-    <p>400 clássicos com a ortografia de hoje, pra ler no navegador, baixar em EPUB e PDF
-    ou enviar direto pro seu Kindle. Fala com a casa: <a href="mailto:envios.unlibrary@outlook.com" style="color:#fffdf7">envios.unlibrary@outlook.com</a></p>
+    <p>400 clássicos na grafia de hoje, para ler onde você estiver. Fala com a casa: <a href="mailto:envios.unlibrary@outlook.com" style="color:#fffdf7">envios.unlibrary@outlook.com</a></p>
   </div>
 </footer>
 """ + JS_ESTADO + """
@@ -513,7 +512,7 @@ for t in TRILHAS:
   <section class="secao">
     <h2>Depois desta, <em>outra trilha</em></h2>
     <div class="outras">{outras}</div>
-    <p>Todos os livros das trilhas estão no acervo de 400 clássicos da UnLibrary, com a ortografia atualizada, em EPUB e PDF ou enviados direto ao seu Kindle.</p>
+    <p>Todos os livros das trilhas estão no acervo da UnLibrary, na grafia atual, para ler no navegador ou baixar.</p>
   </section>
 </main>
 """ + RODAPE

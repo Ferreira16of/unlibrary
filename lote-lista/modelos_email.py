@@ -30,7 +30,7 @@ config = {
  "mailer_subjects_invite": "Você foi convidado pra UnLibrary",
  "mailer_templates_invite_content": modelo(
    "Um convite", "Os clássicos,", "na sua estante.",
-   "Alguém te convidou pra UnLibrary: clássicos com capa nova e escrita atualizada, pra baixar em EPUB e PDF ou ler no Kindle. Aceita o convite e cria sua senha.",
+   "Alguém convidou você para a UnLibrary, a biblioteca de clássicos com a ortografia atualizada. Aceite o convite e crie sua senha.",
    "Aceitar o convite"),
  "mailer_subjects_recovery": "Senha nova pra voltar à sua estante · UnLibrary",
  "mailer_templates_recovery_content": modelo(

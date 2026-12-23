@@ -311,8 +311,7 @@ def rodape(total):
       <a href="/#/estante">Estante</a>
       <a href="/#/conta">Minha conta</a>
     </nav>
-    <p>{total} clássicos com a ortografia de hoje, pra ler no navegador, baixar em EPUB e PDF
-    ou enviar direto pro seu Kindle. Fala com a casa: <a href="mailto:{EMAIL}" style="color:#fffdf7">{EMAIL}</a></p>
+    <p>{total} clássicos na grafia de hoje, para ler onde você estiver. Fala com a casa: <a href="mailto:{EMAIL}" style="color:#fffdf7">{EMAIL}</a></p>
   </div>
 </footer>
 </body>
@@ -376,7 +375,7 @@ def pagina_livro(livro, catalogo, colecoes_do_livro, total):
         ("Nível de leitura", livro.get("nivel")),
         ("Idade sugerida", livro.get("idade")),
         ("Tempo de leitura", tempo),
-        ("Edição UnLibrary", "Ortografia atualizada, em EPUB e PDF"),
+        ("Edição UnLibrary", "Grafia atual, em EPUB e PDF"),
     ]
     ficha = "\n".join(
         f"<div><dt>{esc(k)}</dt><dd>{esc(v)}</dd></div>"
@@ -489,7 +488,10 @@ def pagina_livro(livro, catalogo, colecoes_do_livro, total):
 
     citacao = (f'<blockquote class="citacao">{esc(livro["citacao"])}</blockquote>'
                if livro.get("citacao") else "")
-    meta = " · ".join(x for x in [ano, livro.get("genero"), livro.get("subgenero")] if x)
+    genero_meta, subgenero_meta = livro.get("genero"), livro.get("subgenero")
+    if genero_meta and subgenero_meta and genero_meta.lower() in subgenero_meta.lower():
+        genero_meta = None  # "Romance · Romance classico" vira so o subgenero
+    meta = " · ".join(x for x in [ano, genero_meta, subgenero_meta] if x)
     epub = livro.get("epub_url") or ""
     pdf = livro.get("pdf_url") or ""
     botoes_download = ""
@@ -512,7 +514,7 @@ def pagina_livro(livro, catalogo, colecoes_do_livro, total):
       <figure class="capa">
         <img src="{esc(capa_de(livro))}" alt="Capa de {esc(livro['titulo'])}, de {esc(livro['autor'])}"
              width="400" height="600" fetchpriority="high" decoding="async">
-        <figcaption>Edição UnLibrary · ortografia atualizada</figcaption>
+        <figcaption>Edição UnLibrary</figcaption>
       </figure>
       <dl class="ficha" aria-label="Ficha do livro">
 {ficha}
@@ -529,8 +531,7 @@ def pagina_livro(livro, catalogo, colecoes_do_livro, total):
         <a class="botao claro" href="/#/ler/{esc(slug)}">Ler aqui no navegador</a>
         {botoes_download}
       </div>
-      <p class="nota-acoes">Na página do livro no site você guarda na estante, avalia,
-      comenta e, com conta, envia o EPUB direto pro seu Kindle.</p>
+      <p class="nota-acoes">Na página do livro, guarde na estante, avalie, comente e envie ao seu Kindle.</p>
     </div>
     <div class="livro-secoes">
 {chr(10).join(secoes)}

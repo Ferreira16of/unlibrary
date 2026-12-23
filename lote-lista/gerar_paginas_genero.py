@@ -535,8 +535,7 @@ def rodape(total):
       <a href="/#/estante">Estante</a>
       <a href="/#/conta">Minha conta</a>
     </nav>
-    <p>{total} clássicos com a ortografia de hoje, pra ler no navegador, baixar em EPUB e PDF
-    ou enviar direto pro seu Kindle. Fala com a casa: <a href="mailto:{EMAIL}">{EMAIL}</a></p>
+    <p>{total} clássicos na grafia de hoje, para ler onde você estiver. Fala com a casa: <a href="mailto:{EMAIL}">{EMAIL}</a></p>
   </div>
 </footer>
 {SCRIPT_BOTAO}
