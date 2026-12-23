@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="google-site-verification" content="D_zBtfDTcrhJIURleDHkSQRISozygxSeMiE0jfKStW8" />
-<meta name="unlibrary-versao" content="2026-12-23.15">
+<meta name="unlibrary-versao" content="2026-12-23.16">
 <meta name="google-adsense-account" content="ca-pub-8923037253221093">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>UnLibrary | 400 clássicos em EPUB e PDF, com ortografia atual</title>
@@ -556,11 +556,6 @@ button:disabled{opacity:.58;cursor:wait;transform:none!important;box-shadow:none
 /* ---------- estante ---------- */
 .estante-cabeca{display:flex;align-items:flex-end;justify-content:space-between;gap:32px;flex-wrap:wrap}
 .estante-cabeca .lede{max-width:52ch}
-.estante-conta{
-  display:inline-flex;align-items:center;gap:7px;padding:9px 15px;border:1px solid var(--linha);
-  border-radius:999px;background:var(--superficie);font-size:13px;line-height:1;color:var(--texto-suave);white-space:nowrap;
-}
-.estante-conta b{color:var(--verde)}
 .estante-regua{border:0;border-top:1px solid var(--linha);margin:34px 0 0}
 .prateleira{margin-top:46px}
 .prateleira-grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(178px,1fr));gap:42px 26px}
@@ -590,19 +585,28 @@ button:disabled{opacity:.58;cursor:wait;transform:none!important;box-shadow:none
 }
 .acoes-estante .tirar:hover{color:var(--erro)}
 .estante-vazia{
-  display:grid;grid-template-columns:.92fr 1.08fr;gap:clamp(36px,6vw,76px);align-items:center;
+  display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);gap:clamp(36px,6vw,76px);align-items:center;
   margin-top:46px;padding:clamp(34px,5vw,60px);border-radius:26px;
   background:var(--superficie);border:1px solid var(--linha);
 }
-.estante-vazia .palco{order:2}
-.estante-vazia .cena{display:flex;align-items:flex-end;gap:14px;padding-inline:8px}
-.estante-vazia .fantasma{
-  flex:1;aspect-ratio:2/3;display:grid;place-items:center;border:1.5px dashed var(--linha-forte);
-  border-bottom:0;border-radius:8px 8px 0 0;color:var(--texto-suave);
-  font-family:"Fraunces",serif;font-style:italic;font-weight:800;font-size:32px;background:var(--superficie-2);
+.estante-vazia .palco{order:2;min-width:0}
+.estante-vazia .palco-rotulo{
+  font-family:"IBM Plex Mono",monospace;font-size:11.5px;letter-spacing:.18em;
+  text-transform:uppercase;color:var(--verde);margin:0 0 18px;
 }
-.estante-vazia .fantasma.deitado{transform:rotate(-6deg);transform-origin:bottom left}
+.estante-vazia .cena{display:flex;align-items:flex-end;gap:clamp(10px,1.6vw,16px);padding-inline:6px}
+.estante-vazia .capa-sugestao{flex:1;min-width:0;display:block;border-radius:7px;transition:transform .25s cubic-bezier(.22,1,.36,1)}
+.estante-vazia .capa-sugestao img{
+  width:100%;height:auto;aspect-ratio:2/3;object-fit:contain;display:block;border-radius:6px;
+  background:var(--superficie-2);box-shadow:var(--sombra-capa);
+}
+.estante-vazia .capa-sugestao:hover{transform:translateY(-7px)}
+.estante-vazia .capa-sugestao:focus-visible{outline:3px solid var(--verde);outline-offset:4px}
+.estante-vazia .capa-sugestao.encostada{transform:rotate(-4deg);transform-origin:bottom left}
+.estante-vazia .capa-sugestao.encostada:hover{transform:rotate(-4deg) translateY(-7px)}
 .estante-vazia .tabua{height:10px;border-radius:3px;background:var(--verde);box-shadow:0 16px 24px -14px rgba(12,45,27,.8)}
+.estante-vazia .palco-legenda{color:var(--texto-suave);font-size:13.5px;line-height:1.55;text-align:center;margin:16px 0 0}
+.texto-vazia .acoes-vazia{display:flex;flex-wrap:wrap;gap:12px}
 .texto-vazia h2{font-size:clamp(32px,4vw,46px);line-height:1.05;margin:0 0 16px}
 .texto-vazia p{color:var(--texto-suave);font-size:16.5px;line-height:1.68;margin:0 0 28px;max-width:50ch}
 .para-comecar{margin-top:64px}
@@ -1408,8 +1412,9 @@ footer{background:var(--verde-profundo);color:#fffdf7;margin-top:0}
   .grupo-cabeca .conta{display:none}
   .estante-cabeca{align-items:flex-start;flex-direction:column;gap:20px}
   .prateleira-grade{grid-template-columns:repeat(2,minmax(0,1fr));gap:36px 16px}
-  .estante-vazia{grid-template-columns:1fr;padding:30px 24px}
-  .estante-vazia .palco{order:0}
+  .estante-vazia{grid-template-columns:minmax(0,1fr);padding:30px 24px}
+  .estante-vazia .palco{order:2}
+  .estante-vazia .cena{gap:10px}
   .livro-topo{grid-template-columns:1fr;gap:38px;margin-bottom:58px}
   .livro-capa{position:relative;top:auto;width:min(320px,82vw);margin-inline:auto}
   .livro-cabeca{padding-top:0}
@@ -5671,26 +5676,43 @@ function mostrarEstante() {
   try { comConta = !!JSON.parse(localStorage.getItem("unlibrary-sessao")); } catch {}
   $("#lede-estante").textContent = livros.length
     ? "O que você quer ler, o que está lendo e o que já leu, tudo no mesmo lugar."
-    : "Guarde um livro e ele fica aqui, pronto pra abrir e baixar de novo.";
+    : "Os livros que você guardar ficam aqui, prontos para abrir, baixar ou enviar ao Kindle.";
   if (!livros.length) {
     mensagemEstante = "";
     const comeco = ["dom-casmurro", "os-maias", "as-fabulas-de-esopo"]
       .map(slug => CATALOGO.find(l => l.slug === slug)).filter(Boolean);
+    const sugestoes = ["memorias-postumas-de-bras-cubas", "os-lusiadas",
+      "hamlet", "orgulho-e-preconceito"]
+      .map(slug => CATALOGO.find(l => l.slug === slug)).filter(Boolean);
+    const palco = sugestoes.length
+      ? '<div class="palco"><p class="palco-rotulo">Sugestões para começar</p>' +
+        '<div class="cena">' + sugestoes.map((l, i) =>
+          '<a class="capa-sugestao' + (i === 2 ? " encostada" : "") +
+          '" href="#/livro/' + escapar(l.slug) + '" aria-label="Abrir ' +
+          escapar(l.titulo) + ', de ' + escapar(l.autor) + '">' +
+          capaImg(l, ' loading="lazy"') + "</a>").join("") + "</div>" +
+        '<div class="tabua" aria-hidden="true"></div>' +
+        '<p class="palco-legenda">' +
+        sugestoes.map(l => escapar(l.titulo)).join(" · ") +
+        ". Toque numa capa para abrir o livro.</p></div>"
+      : "";
     $("#conteudo-estante").innerHTML =
-      '<section class="estante-vazia">' +
-      '<div class="palco"><div class="cena" aria-hidden="true"><span class="fantasma">M</span><span class="fantasma">E</span>' +
-      '<span class="fantasma deitado">C</span><span class="fantasma">L</span></div>' +
-      '<div class="tabua" aria-hidden="true"></div></div>' +
-      '<div class="texto-vazia">' + "<h2>Nenhum livro <em>guardado</em> ainda.</h2>" +
-      "<p>Abra um livro no acervo e toque em “Guardar na estante”. " +
-      (comConta
-        ? "Ele aparece aqui e acompanha você em qualquer aparelho."
-        : "Ele aparece aqui. Para ver a mesma estante em outro aparelho, entre na sua conta.") +
+      '<section class="estante-vazia">' + palco +
+      '<div class="texto-vazia">' + "<h2>Sua estante está <em>vazia</em>.</h2>" +
+      "<p>" + (comConta
+        ? "Guarde os livros que você quer ler e encontre todos aqui, " +
+          "sincronizados na sua conta em qualquer aparelho. " +
+          "É só abrir um livro e tocar em “Guardar na estante”."
+        : "Guarde os livros que você quer ler e encontre todos aqui. " +
+          "É só abrir um livro e tocar em “Guardar na estante”. " +
+          "Crie uma conta para sincronizar sua estante entre aparelhos.") +
       "</p>" +
-      '<a class="botao-acervo" href="#/acervo">Ver o acervo</a></div></section>' +
+      '<div class="acoes-vazia"><a class="botao-acervo" href="#/acervo">Ver o acervo</a>' +
+      (comConta ? "" : '<a class="botao-secundario" href="#/criar-conta">Criar conta</a>') +
+      "</div></div></section>" +
       habitoHTML([]) +
       (comeco.length
-        ? '<section class="para-comecar"><p class="rotulo">Para começar sua estante</p>' +
+        ? '<section class="para-comecar"><p class="rotulo">Guarde o primeiro agora</p>' +
           '<div class="para-comecar-grade">' + comeco.map(l =>
             '<article class="sugestao">' + capaImg(l, ' loading="lazy"') +
             '<span class="info"><h3><a href="#/livro/' + escapar(l.slug) + '">' + escapar(l.titulo) + "</a></h3>" +
