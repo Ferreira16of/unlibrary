@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="google-site-verification" content="D_zBtfDTcrhJIURleDHkSQRISozygxSeMiE0jfKStW8" />
-<meta name="unlibrary-versao" content="2026-12-23.12">
+<meta name="unlibrary-versao" content="2026-12-23.13">
 <meta name="google-adsense-account" content="ca-pub-8923037253221093">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>UnLibrary | 400 clássicos em EPUB e PDF, com ortografia atual</title>
@@ -3252,13 +3252,28 @@ footer{background:var(--verde-profundo);color:#fffdf7;margin-top:0}
 .prateleira-comeco{margin:22px 0 0;font-size:16.5px;color:var(--texto-suave,#5d685e)}.prateleira-comeco a{font-weight:750;color:var(--verde,#14532d);text-decoration:none}.prateleira-comeco a:hover{text-decoration:underline;text-underline-offset:5px}
 
 /* Conta Kindle conectada */
-.kc-texto{color:var(--texto-suave);line-height:1.65;margin:0 0 18px;max-width:62ch}
-.kc-consentimento{padding:24px;border-radius:18px;background:var(--superficie-2);border:1px solid var(--linha)}
-.kc-consentimento p{margin:0 0 10px}
-.kc-consentimento ul{margin:0 0 18px;padding-left:20px;display:grid;gap:8px;color:var(--texto-suave);line-height:1.6}
-.kc-consentimento li strong{color:var(--texto)}
-.kc-aceite{display:flex;gap:11px;align-items:flex-start;font-weight:700;line-height:1.5;cursor:pointer}
-.kc-aceite input{width:20px;height:20px;flex:none;margin-top:2px;accent-color:var(--verde-fundo)}
+.kc-texto{color:var(--texto-suave);line-height:1.65;margin:0 0 20px;max-width:62ch;font-size:16.5px}
+.kc-pontos{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:0 0 6px;padding:0;list-style:none}
+.kc-pontos li{display:flex;gap:11px;align-items:flex-start;padding:16px;border-radius:16px;background:var(--superficie-2);border:1px solid var(--linha);line-height:1.55;color:var(--texto-suave);font-size:14.5px}
+.kc-pontos strong{display:block;color:var(--texto);font-size:15px;margin-bottom:2px}
+.kc-check{flex:none;width:24px;height:24px;margin-top:1px;border-radius:50%;display:grid;place-items:center;background:var(--verde-suave);color:var(--verde);font-size:13px;font-weight:900;line-height:1}
+.kc-detalhes{margin:4px 0 18px}
+.kc-detalhes summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px;min-height:44px;font-weight:750;color:var(--verde);font-size:14.5px}
+.kc-detalhes summary::-webkit-details-marker{display:none}
+.kc-detalhes summary::after{content:"+";font-size:18px;line-height:1;color:var(--verde)}
+.kc-detalhes[open ] summary::after{content:"–"}
+.kc-detalhes summary:hover{text-decoration:underline;text-underline-offset:4px}
+.kc-detalhes-corpo{padding:2px 2px 6px;color:var(--texto-suave);line-height:1.65;font-size:14.5px;max-width:68ch}
+.kc-detalhes-corpo p{margin:0 0 10px}
+.kc-detalhes-corpo strong{color:var(--texto)}
+.conta-bloco .kc-aceite{display:flex;align-items:center;gap:12px;padding:15px 18px;border-radius:16px;border:1.5px solid var(--linha-forte);background:var(--superficie);font-weight:750;line-height:1.45;cursor:pointer;transition:border-color .18s ease,background .18s ease}
+.kc-aceite:hover{border-color:var(--verde-2)}
+.kc-aceite:focus-within{outline:2px solid var(--verde-2);outline-offset:2px}
+.conta-bloco .kc-aceite input{width:22px;height:22px;min-height:22px;flex:none;margin:0;padding:0;border:0;background:none;accent-color:var(--verde-fundo);cursor:pointer}
+.kc-conectar-linha{margin-top:16px}
+.kc-conectar-linha .botao-conta-acao{min-height:52px;padding:0 30px;font-size:16px}
+@media (max-width:820px){.kc-pontos{grid-template-columns:1fr}.kc-pontos li{padding:14px 16px}}
+@media (prefers-reduced-motion:reduce){.kc-aceite{transition:none}}
 .kc-passos{margin-top:24px}
 .kc-acao-linha{margin-top:14px}
 .kc-campo{display:grid;gap:8px;margin-top:22px;font-weight:750}
@@ -3291,7 +3306,6 @@ footer{background:var(--verde-profundo);color:#fffdf7;margin-top:0}
 .kc-extras{margin-top:34px}
 .kc-extras summary{cursor:pointer;font-weight:750;color:var(--texto-suave);min-height:44px;display:flex;align-items:center}
 @media (max-width:560px){
-  .kc-consentimento{padding:20px 18px}
   .kc-grade{grid-template-columns:1fr}
   .kc-acoes-pagina .botao-conta-acao{flex:1 1 100%}
 }
@@ -15400,20 +15414,23 @@ if ("serviceWorker" in navigator) {
     if (!estado.conectado) {
       return '<div class="kindle-cabeca"><h2>Progresso do seu Kindle</h2>' +
         '<span class="kindle-estado">não conectado</span></div>' +
-        '<p class="kc-texto">Conecte sua conta Kindle e a estante passa a acompanhar a leitura de verdade: ' +
-        'o progresso de quem lê no aparelho aparece aqui, e livro terminado vira “lido” sozinho, contando pra sua meta.</p>' +
-        '<div class="kc-consentimento">' +
-        '<p><strong>Antes de conectar, o combinado:</strong></p><ul>' +
-        '<li>Você entra com sua conta <strong>na Amazon</strong>, nunca aqui. Sua senha não passa pela UnLibrary.</li>' +
-        '<li>A Amazon registra um aparelho virtual chamado “UnLibrary” na sua conta. É ele que lê sua biblioteca e sua posição de leitura.</li>' +
-        '<li>A chave desse aparelho fica <strong>criptografada no nosso servidor</strong>, fora do banco de dados, e nunca aparece no navegador.</li>' +
-        '<li>A gente lê só a lista de livros e onde você parou. Não compramos, não baixamos e não mexemos em nada da sua conta.</li>' +
-        '<li>Desconectar aqui apaga a chave e a cópia da biblioteca. Pra encerrar de vez, cancele também o registro do aparelho “UnLibrary” em “Gerencie seu conteúdo e dispositivos”, na Amazon.</li>' +
+        '<p class="kc-texto">Leia no Kindle e a estante acompanha: o progresso aparece aqui, ' +
+        'e livro terminado vira “lido” sozinho, contando pra sua meta.</p>' +
+        '<ul class="kc-pontos">' +
+        '<li><span class="kc-check" aria-hidden="true">✓</span><span><strong>O login é na Amazon</strong>Sua senha nunca passa pela UnLibrary.</span></li>' +
+        '<li><span class="kc-check" aria-hidden="true">✓</span><span><strong>Só leitura</strong>Vemos sua biblioteca e onde você parou. Nada é comprado, baixado ou alterado.</span></li>' +
+        '<li><span class="kc-check" aria-hidden="true">✓</span><span><strong>Você desfaz quando quiser</strong>Desconectar apaga a chave e a cópia da biblioteca daqui.</span></li>' +
         '</ul>' +
-        '<label class="kc-aceite"><input type="checkbox" id="kc-aceite"> Entendi e quero conectar minha conta Kindle</label>' +
-        '<div class="kindle-acoes"><button class="botao-conta-acao principal" id="kc-conectar" type="button" disabled>Conectar conta Kindle</button></div>' +
+        '<details class="kc-detalhes"><summary>Como funciona, sem letra miúda</summary>' +
+        '<div class="kc-detalhes-corpo">' +
+        '<p>Ao conectar, a Amazon registra um aparelho virtual chamado <strong>“UnLibrary”</strong> na sua conta. É ele que lê a lista dos seus livros e a posição de leitura de cada um.</p>' +
+        '<p>A chave desse aparelho fica <strong>criptografada no nosso servidor</strong>, fora do banco de dados, e nunca aparece no navegador.</p>' +
+        '<p>Pra encerrar de vez, desconecte aqui e cancele também o registro do aparelho “UnLibrary” em <strong>“Gerencie seu conteúdo e dispositivos”</strong>, na Amazon.</p>' +
+        '</div></details>' +
+        '<label class="kc-aceite"><input type="checkbox" id="kc-aceite"><span>Entendi, quero conectar minha conta Kindle</span></label>' +
+        '<div class="kindle-acoes kc-conectar-linha"><button class="botao-conta-acao principal" id="kc-conectar" type="button" disabled>Conectar conta Kindle</button></div>' +
         '<div id="kc-fluxo"></div>' +
-        '<p class="conta-erro" id="kc-erro" role="alert"></p></div>';
+        '<p class="conta-erro" id="kc-erro" role="alert"></p>';
     }
     return '<div class="kindle-cabeca"><h2>Progresso do seu Kindle</h2>' +
       '<span class="kindle-estado conectado">conta conectada</span></div>' +
