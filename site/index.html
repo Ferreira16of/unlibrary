@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="google-site-verification" content="D_zBtfDTcrhJIURleDHkSQRISozygxSeMiE0jfKStW8" />
-<meta name="unlibrary-versao" content="2026-12-23.14">
+<meta name="unlibrary-versao" content="2026-12-23.15">
 <meta name="google-adsense-account" content="ca-pub-8923037253221093">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>UnLibrary | 400 clássicos em EPUB e PDF, com ortografia atual</title>
@@ -1129,6 +1129,19 @@ button:disabled{opacity:.58;cursor:wait;transform:none!important;box-shadow:none
   box-shadow:0 0 0 4px color-mix(in srgb,var(--verde) 16%,transparent);
 }
 .conta-painel .botao-principal{width:100%;min-height:54px;margin-top:4px}
+/* campo de @ (username) no cadastro e na conta */
+.campo-apelido{position:relative;display:block;min-width:0}
+.campo-apelido .arroba{position:absolute;left:16px;top:50%;transform:translateY(-50%);
+  font-weight:800;color:var(--verde);pointer-events:none;font-size:16px}
+.campo-apelido input{padding-left:38px !important}
+.campo-apelido input[aria-invalid="true"]{border-color:var(--erro)}
+.apelido-status{display:block;font-size:13.5px;font-weight:500;line-height:1.5;
+  color:var(--texto-suave);min-height:3em}
+.apelido-status.ok{color:var(--verde);font-weight:750}
+.apelido-status.erro{color:var(--erro);font-weight:650}
+.social-campo .apelido-status{min-height:1.5em}
+.conta2-apelido{color:#a8dcb8;margin:4px 0 0;font-weight:750;overflow-wrap:anywhere}
+.conta2-apelido a{color:#a8dcb8}
 .conta-rodape-form{text-align:center}
 .reenvio-linha{
   display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;
@@ -9309,6 +9322,169 @@ function desenharContaNav() {
   }
   if (criar) criar.style.display = sessao ? "none" : "";
 }
+
+/* ============================================================
+   @ (username) do leitor: escolhido já no cadastro, mora em
+   perfis_publicos.apelido (único no banco, perfil nasce privado).
+   A conferência ao vivo passa por /api/apelido-disponivel, que só
+   responde livre/ocupado — email e dono nunca aparecem. Contas
+   antigas sem @ escolhem depois na conta, com a mesma conferência.
+   ============================================================ */
+const APELIDOS_RESERVADOS = new Set([
+  "admin","administrador","administracao","unlibrary","suporte","support",
+  "ajuda","help","sistema","system","root","moderador","moderacao","moderator",
+  "oficial","official","equipe","team","contato","atendimento","biblioteca",
+  "leitor","leitores","grupos","grupo","conta","entrar","criar-conta","cadastro",
+  "login","livro","livros","acervo","estante","kindle","autor","autores",
+  "genero","generos","trilha","trilhas","sobre","termos","privacidade","api",
+  "www","mail","email","noreply","no-reply","postmaster","abuse","security",
+  "seguranca","null","undefined","anonimo","anonymous","usuario","user","users",
+  "perfil","perfis","comunidade","novidades","aviso","avisos","push","webhook",
+  "cron","vercel","supabase",
+]);
+function normalizarApelido(valor) {
+  return String(valor || "").trim().toLowerCase()
+    .replace(/^@+/, "").replace(/\s+/g, "-");
+}
+function apelidoReservado(apelido) {
+  return APELIDOS_RESERVADOS.has(apelido)
+    || apelido.includes("unlibrary")
+    || /^(admin|suporte)([._-]|[0-9])/.test(apelido)
+    || /(^|[._-])(admin|suporte|oficial)([._-]|$)/.test(apelido);
+}
+/* Devolve a mensagem do problema de formato/reserva, ou "" se passou. */
+function problemaApelido(apelido) {
+  if (!apelido) return "Escolhe seu @: é como os outros leitores vão te encontrar aqui.";
+  if (apelido.length < 3)
+    return "Falta um pouquinho: o @ precisa de pelo menos 3 caracteres.";
+  if (apelido.length > 30)
+    return "Esse @ passou do tamanho: no máximo 30 caracteres.";
+  if (!/^[a-z0-9][a-z0-9_.-]*$/.test(apelido))
+    return "Esse @ não vale assim: começa com letra ou número e usa só letras " +
+      "minúsculas, números, ponto, hífen ou underline, sem espaço nem acento.";
+  if (apelidoReservado(apelido))
+    return "Esse nome é reservado pra própria UnLibrary. Escolhe outro @, " +
+      "vai que o próximo é o seu.";
+  return "";
+}
+async function consultarApelidoDisponivel(apelido) {
+  const cabecalhos = { "Content-Type": "application/json" };
+  if (sessao && sessao.access_token)
+    cabecalhos.Authorization = "Bearer " + sessao.access_token;
+  const r = await fetch("/api/apelido-disponivel", {
+    method: "POST", headers: cabecalhos,
+    body: JSON.stringify({ apelido }),
+  });
+  if (r.status === 429) {
+    const erro = new Error("muitas consultas"); erro.codigo = "limite"; throw erro;
+  }
+  if (!r.ok) throw new Error("consulta falhou (" + r.status + ")");
+  const dados = await r.json();
+  return dados.disponivel === true;
+}
+/* Liga a validação ao vivo num campo de @ + linha de status.
+   opcoes: { dica, apelidoAtual } — apelidoAtual é o @ que já é da
+   pessoa (na conta), que não precisa de consulta. */
+function ligarValidacaoApelido(campo, status, opcoes) {
+  const dica = (opcoes && opcoes.dica) || "";
+  const apelidoAtual = (opcoes && opcoes.apelidoAtual) || "";
+  let estado = "vazio";
+  let sequencia = 0;
+  let relogio = null;
+  function mostrar(classe, texto, novoEstado) {
+    estado = novoEstado;
+    status.className = "apelido-status" + (classe ? " " + classe : "");
+    status.textContent = texto;
+    campo.setAttribute("aria-invalid",
+      ["invalido", "ocupado"].includes(novoEstado) ? "true" : "false");
+  }
+  async function conferir() {
+    const apelido = normalizarApelido(campo.value);
+    const minha = ++sequencia;
+    if (!apelido) { mostrar("", dica, "vazio"); return estado; }
+    const problema = problemaApelido(apelido);
+    if (problema) { mostrar("erro", problema, "invalido"); return estado; }
+    if (apelido === apelidoAtual) {
+      mostrar("ok", "Esse já é o seu @.", "atual"); return estado;
+    }
+    mostrar("", "Conferindo se @" + apelido + " está livre…", "conferindo");
+    try {
+      const livre = await consultarApelidoDisponivel(apelido);
+      if (minha !== sequencia) return estado;
+      if (livre) mostrar("ok", "✓ @" + apelido + " está livre. É esse que vai ser o seu.", "livre");
+      else mostrar("erro", "O @" + apelido + " já é de outro leitor. Tenta uma " +
+        "variação: um sobrenome, um número, seu livro favorito…", "ocupado");
+    } catch (err) {
+      if (minha !== sequencia) return estado;
+      if (err && err.codigo === "limite")
+        mostrar("erro", "Muita conferência seguida por aqui. Espera um " +
+          "minutinho e tenta de novo.", "limite");
+      else
+        mostrar("erro", "Não consegui conferir esse @ agora. Confere sua " +
+          "internet e mexe no campo de novo que eu tento outra vez.", "erro");
+    }
+    return estado;
+  }
+  campo.addEventListener("input", () => {
+    const posicao = campo.selectionStart;
+    const limpo = campo.value.toLowerCase().replace(/^@+/, "").replace(/\s+/g, "-");
+    if (limpo !== campo.value) {
+      campo.value = limpo;
+      try { campo.setSelectionRange(posicao, posicao); } catch {}
+    }
+    clearTimeout(relogio);
+    const apelido = normalizarApelido(campo.value);
+    if (!apelido) { sequencia++; mostrar("", dica, "vazio"); return; }
+    const problema = problemaApelido(apelido);
+    if (problema) { sequencia++; mostrar("erro", problema, "invalido"); return; }
+    if (apelido === apelidoAtual) {
+      sequencia++; mostrar("ok", "Esse já é o seu @.", "atual"); return;
+    }
+    mostrar("", "Conferindo se @" + apelido + " está livre…", "conferindo");
+    relogio = setTimeout(conferir, 450);
+  });
+  campo.addEventListener("blur", () => {
+    if (normalizarApelido(campo.value) && estado === "conferindo") conferir();
+  });
+  return {
+    estado: () => estado,
+    conferirAgora: async () => { clearTimeout(relogio); return conferir(); },
+  };
+}
+/* @ escolhido no cadastro vira perfil (privado) assim que há sessão.
+   O banco também faz isso no gatilho da confirmação do email; aqui é
+   a rede de segurança pra sessão imediata e contas já confirmadas.
+   Se o @ acabou ficando com outro leitor, não quebra: a pessoa
+   escolhe outro na conta. */
+let apelidoMaterializadoPara = "";
+async function materializarApelidoCadastro() {
+  if (!sessao || apelidoMaterializadoPara === sessao.user.id) return;
+  const apelido = normalizarApelido(
+    (sessao.user.user_metadata || {}).apelido);
+  if (!apelido || problemaApelido(apelido)) {
+    apelidoMaterializadoPara = sessao.user.id;
+    return;
+  }
+  try {
+    const r = await fetchAutenticado(SUPA_URL +
+      "/rest/v1/perfis_publicos?select=apelido&user_id=eq." + sessao.user.id);
+    if (r.ok && (await r.json()).length) {
+      apelidoMaterializadoPara = sessao.user.id;
+      return;
+    }
+    const nome = ((sessao.user.user_metadata || {}).nome || "").trim().slice(0, 80);
+    const envio = await fetchAutenticado(
+      SUPA_URL + "/rest/v1/perfis_publicos?on_conflict=user_id", {
+        method: "POST",
+        headers: { "Content-Type": "application/json",
+          Prefer: "resolution=ignore-duplicates,return=minimal" },
+        body: JSON.stringify({ user_id: sessao.user.id, apelido,
+          nome: nome || null }),
+      });
+    if (envio.ok || envio.status === 409)
+      apelidoMaterializadoPara = sessao.user.id;
+  } catch {}
+}
 async function desenharConta() {
   if (sessao) {
     const caixaInicial = $("#conteudo-conta");
@@ -9319,6 +9495,7 @@ async function desenharConta() {
         '<div style="margin-top:36px">' + skLinhas(4) + "</div>";
   }
   await garantirSessao();
+  if (sessao) await materializarApelidoCadastro();
   const caixa = $("#conteudo-conta");
   const cabeca = $("#cabeca-conta");
   if (cabeca) cabeca.innerHTML = "";
@@ -9350,6 +9527,11 @@ async function desenharConta() {
       '<p class="sub">Gratuita. Sua estante, suas listas e o envio ao Kindle.</p>' +
       '<form id="form-cadastro">' +
       '<label>Nome<input required name="nome" autocomplete="name" placeholder="Seu nome"></label>' +
+      '<label>Seu @ na UnLibrary<span class="campo-apelido"><span class="arroba" aria-hidden="true">@</span>' +
+      '<input required name="apelido" autocomplete="username" autocapitalize="none" autocorrect="off" ' +
+      'spellcheck="false" maxlength="30" placeholder="seu-nome-de-leitor" aria-describedby="apelido-status-cadastro"></span>' +
+      '<span class="apelido-status" id="apelido-status-cadastro" role="status">De 3 a 30 caracteres: letras minúsculas, ' +
+      'números, ponto, hífen ou underline. Seu perfil nasce privado — você decide se abre depois.</span></label>' +
       '<label>Email<input required type="email" name="email" autocomplete="email" placeholder="voce@email.com"></label>' +
       '<label>Senha<input required type="password" name="senha" autocomplete="new-password" minlength="8" placeholder="Pelo menos 8 caracteres"></label>' +
       '<button class="botao-principal" type="submit">Criar minha conta</button>' +
@@ -9362,7 +9544,7 @@ async function desenharConta() {
       $("#painel-entrar").classList.toggle("ativo", b.dataset.aba === "entrar");
       $("#painel-criar").classList.toggle("ativo", b.dataset.aba === "criar");
     }));
-    const mostrarConfirmacao = email => {
+    const mostrarConfirmacao = (email, apelido) => {
       $("#painel-criar").innerHTML =
         '<div class="confirmacao">' +
         '<p class="sobrelinha">Falta um toque</p>' +
@@ -9375,6 +9557,11 @@ async function desenharConta() {
         "<li><span class=\"num\">2</span><span>Toca em <strong>confirmar</strong> para ativar a conta.</span></li>" +
         "<li><span class=\"num\">3</span><span>Volta aqui e entra.</span></li></ol>" +
         '<p class="confirmacao-nota"><strong>Caiu no spam?</strong> Acontece com endereço novo. Abre a caixa de spam, marca o email como <strong>“não é spam”</strong> e adiciona <strong>' + EMAIL_REMETENTE + '</strong> aos seus contatos: os próximos chegam direto na caixa de entrada.</p>' +
+        (apelido
+          ? '<p class="confirmacao-nota">Seu <strong>@' + escapar(apelido) +
+            '</strong> fica reservado pra você enquanto confirma. Depois de ' +
+            'entrar, ele já é seu — e o perfil nasce privado, você abre se quiser.</p>'
+          : "") +
         '<p class="confirmacao-nota"><strong>Não precisa criar de novo.</strong> Sua conta já existe, só falta esse toque pra ela abrir.</p>' +
         '<div class="confirmacao-acoes">' +
         '<button class="botao-principal" id="ir-entrar" type="button">Já confirmei, quero entrar</button>' +
@@ -9412,23 +9599,68 @@ async function desenharConta() {
     if (abaContaInicial === "criar")
       document.querySelector('[data-aba="criar"]').click();
     ligarReenvio(null);
+    const campoApelidoCadastro =
+      document.querySelector('#form-cadastro [name="apelido"]');
+    const validacaoApelido = ligarValidacaoApelido(
+      campoApelidoCadastro, $("#apelido-status-cadastro"),
+      { dica: "De 3 a 30 caracteres: letras minúsculas, números, ponto, " +
+          "hífen ou underline. Seu perfil nasce privado — você decide se abre depois." });
+    /* Sugestão a partir do nome, só enquanto a pessoa não mexe no @. */
+    const campoNomeCadastro =
+      document.querySelector('#form-cadastro [name="nome"]');
+    let apelidoSugerido = "";
+    campoNomeCadastro.addEventListener("input", () => {
+      if (campoApelidoCadastro.value &&
+          campoApelidoCadastro.value !== apelidoSugerido) return;
+      const sugestao = semAcento(campoNomeCadastro.value)
+        .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 30);
+      apelidoSugerido = sugestao.length >= 3 ? sugestao : "";
+      if (campoApelidoCadastro.value !== apelidoSugerido) {
+        campoApelidoCadastro.value = apelidoSugerido;
+        campoApelidoCadastro.dispatchEvent(new Event("input", { bubbles: true }));
+      }
+    });
     $("#form-cadastro").addEventListener("submit", async e => {
       e.preventDefault();
       const f = new FormData(e.target);
       const botao = e.target.querySelector('[type="submit"]');
       const aviso = $("#erro-cadastro");
+      const apelido = normalizarApelido(f.get("apelido"));
+      const problema = problemaApelido(apelido);
+      if (problema) {
+        aviso.textContent = problema;
+        campoApelidoCadastro.focus();
+        return;
+      }
       botao.disabled = true;
-      botao.textContent = "Criando sua conta…";
+      botao.textContent = "Conferindo seu @…";
       aviso.className = "conta-erro";
       aviso.textContent = "";
+      const estadoApelido = await validacaoApelido.conferirAgora();
+      if (estadoApelido !== "livre") {
+        aviso.textContent = estadoApelido === "ocupado"
+          ? "Esse @ acabou de ficar com outro leitor. Escolhe uma variação " +
+            "aqui em cima que a conta sai com ela."
+          : estadoApelido === "limite"
+            ? "Muita conferência seguida por aqui. Espera um minutinho e " +
+              "toca em criar de novo — nada do que você escreveu se perde."
+            : "Não consegui conferir se esse @ está livre agora, e não vou " +
+              "criar sua conta sem ele. Confere sua internet e tenta de novo.";
+        botao.disabled = false;
+        botao.textContent = "Criar minha conta";
+        campoApelidoCadastro.focus();
+        return;
+      }
+      botao.textContent = "Criando sua conta…";
       try {
         const dados = await authFetch("/auth/v1/signup", {
           email: String(f.get("email")).trim(), password: f.get("senha"),
-          data: { nome: f.get("nome") },
+          data: { nome: f.get("nome"), apelido },
         });
         if (dados.access_token) {
           guardarSessao(dados);
           await salvarPerfil({ nome: f.get("nome") });
+          await materializarApelidoCadastro();
           await sincronizarEstante();
           desenharConta();
         } else if (Array.isArray(dados.identities) && dados.identities.length === 0) {
@@ -9436,7 +9668,7 @@ async function desenharConta() {
           botao.disabled = false;
           botao.textContent = "Criar minha conta";
         } else {
-          mostrarConfirmacao(String(f.get("email")).trim());
+          mostrarConfirmacao(String(f.get("email")).trim(), apelido);
         }
       } catch (err) {
         aviso.textContent = traduzErroAuth(err, "cadastro");
@@ -9471,6 +9703,13 @@ async function desenharConta() {
     const r = await fetchAutenticado(SUPA_URL + "/rest/v1/perfis?select=*&id=eq." + sessao.user.id);
     if (r.ok) perfil = (await r.json())[0] || {};
   } catch {}
+  let meuApelido = null;
+  try {
+    const r = await fetchAutenticado(SUPA_URL +
+      "/rest/v1/perfis_publicos?select=apelido,perfil_publico&user_id=eq." +
+      sessao.user.id);
+    if (r.ok) meuApelido = (await r.json())[0] || null;
+  } catch {}
   const nome = perfil.nome || (sessao.user.user_metadata || {}).nome || "";
   const primeiroNome = nome ? nome.split(" ")[0] : "";
   const totalEstante = lerEstante().length;
@@ -9489,7 +9728,13 @@ async function desenharConta() {
     '<div class="conta2-identidade">' +
     '<p class="conta2-rotulo">Perfil do leitor' + (desde ? " · desde " + escapar(desde) : "") + "</p>" +
     "<h1>Olá" + (primeiroNome ? ", <em>" + escapar(primeiroNome) + "</em>" : "") + ".</h1>" +
-    '<p class="conta2-email">' + escapar(sessao.user.email) + "</p></div>" +
+    '<p class="conta2-email">' + escapar(sessao.user.email) + "</p>" +
+    (meuApelido
+      ? '<p class="conta2-apelido">@' + escapar(meuApelido.apelido) +
+        (meuApelido.perfil_publico ? " · perfil público" : " · perfil privado") + "</p>"
+      : '<p class="conta2-apelido">Sem @ ainda — ' +
+        '<a href="#/conta" data-ir-comunidade>escolhe o seu na aba Comunidade</a></p>') +
+    "</div>" +
     '<dl class="conta2-numeros">' +
     "<div><dt>Na estante</dt><dd>" + totalEstante +
       (totalEstante === 1 ? " livro" : " livros") + "</dd></div>" +
@@ -14542,7 +14787,10 @@ async function desenharAdmin() {
     if (rotaAtual !== "conta" || !document.body.contains(bloco)) return;
     let nomeConta = "";
     try { nomeConta = (await nomeAutorAtual()) || ""; } catch {}
-    const apelidoInicial = meu ? meu.apelido : socialSugerirApelido(nomeConta);
+    const apelidoCadastro = normalizarApelido(
+      ((sessao.user.user_metadata || {}).apelido) || "");
+    const apelidoInicial = meu ? meu.apelido
+      : (apelidoCadastro || socialSugerirApelido(nomeConta));
     bloco.innerHTML =
       "<h2>Seu perfil de leitor</h2>" +
       '<p class="social-conta-nota">Seu perfil nasce <strong>fechada</strong> e continua assim até você ligar. ' +
@@ -14550,9 +14798,12 @@ async function desenharAdmin() {
       "pra ninguém. Estante e o que você está lendo são escolhas separadas, e desligar qualquer " +
       "uma some na hora.</p>" +
       '<form id="social-form-perfil">' +
-      '<label class="social-campo">Apelido da ficha' +
+      '<label class="social-campo">Seu @ de leitor' +
+      '<span class="campo-apelido"><span class="arroba" aria-hidden="true">@</span>' +
       '<input name="apelido" value="' + escapar(apelidoInicial) + '" maxlength="30" ' +
-      'autocomplete="off" spellcheck="false" placeholder="ex.: marina-le">' +
+      'autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" ' +
+      'placeholder="ex.: marina-le" aria-describedby="social-apelido-status"></span>' +
+      '<span class="apelido-status" id="social-apelido-status" role="status"></span>' +
       '<span class="dica">Letras minúsculas, números, ponto, hífen ou underline, de 3 a 30. ' +
       "Seu endereço fica <code>unlib.vercel.app/#/leitor/<span id=\"social-apelido-previa\">" +
       escapar(apelidoInicial || "seu-apelido") + "</span></code></span></label>" +
@@ -14586,21 +14837,42 @@ async function desenharAdmin() {
     const campoApelido = form.querySelector('[name="apelido"]');
     const campoBio = form.querySelector('[name="bio"]');
     const status = bloco.querySelector("#social-conta-status");
+    const validacaoConta = ligarValidacaoApelido(
+      campoApelido, bloco.querySelector("#social-apelido-status"),
+      { dica: meu ? "" : "Você ainda não tem @: escolhe um, confere na hora " +
+          "se está livre e salva. O perfil continua privado até você ligar.",
+        apelidoAtual: meu ? meu.apelido : "" });
     campoApelido.addEventListener("input", () => {
-      campoApelido.value = campoApelido.value.toLowerCase().replace(/\s+/g, "-");
       bloco.querySelector("#social-apelido-previa").textContent =
-        campoApelido.value || "seu-apelido";
+        normalizarApelido(campoApelido.value) || "seu-apelido";
     });
+    /* @ do cadastro que não materializou (ficou com outro leitor) ou
+       conta antiga com sugestão: confere já na abertura da conta. */
+    if (!meu && apelidoInicial) validacaoConta.conferirAgora();
     campoBio.addEventListener("input", () => {
       bloco.querySelector("#social-bio-conta").textContent = campoBio.value.length;
     });
     async function socialSalvarPerfilPublico(mensagem) {
-      const apelido = campoApelido.value.trim().toLowerCase();
-      if (!socialApelidoValido(apelido)) {
+      const apelido = normalizarApelido(campoApelido.value);
+      const problema = problemaApelido(apelido);
+      if (problema) {
         status.className = "social-status erro";
-        status.textContent = "O apelido precisa de 3 a 30 caracteres: letras minúsculas, números, ponto, hífen ou underline, começando por letra ou número.";
+        status.textContent = problema;
         campoApelido.focus();
         return false;
+      }
+      if (!socialMeuPerfil || socialMeuPerfil.apelido !== apelido) {
+        const estado = await validacaoConta.conferirAgora();
+        if (estado !== "livre" && estado !== "atual") {
+          status.className = "social-status erro";
+          status.textContent = estado === "ocupado"
+            ? "Esse @ já é de outro leitor. Escolhe uma variação aqui em cima e salva de novo."
+            : estado === "limite"
+              ? "Muita conferência seguida por aqui. Espera um minutinho e salva de novo."
+              : "Não consegui conferir se esse @ está livre agora. Tenta salvar de novo daqui a pouco.";
+          campoApelido.focus();
+          return false;
+        }
       }
       const corpo = {
         user_id: sessao.user.id,
@@ -14624,8 +14896,10 @@ async function desenharAdmin() {
       } catch (erro) {
         status.className = "social-status erro";
         status.textContent = erro && erro.codigo === "23505"
-          ? "Esse apelido já é de outro leitor. Escolhe outro, vai que o próximo é o seu."
-          : "Não consegui salvar agora. Tenta de novo daqui a pouco.";
+          ? "Esse @ acabou de ficar com outro leitor. Escolhe outro, vai que o próximo é o seu."
+          : erro && erro.codigo === "23514"
+            ? "Esse nome é reservado pra própria UnLibrary. Escolhe outro @."
+            : "Não consegui salvar agora. Tenta de novo daqui a pouco.";
         return false;
       }
     }
