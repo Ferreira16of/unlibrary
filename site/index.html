@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="google-site-verification" content="D_zBtfDTcrhJIURleDHkSQRISozygxSeMiE0jfKStW8" />
-<meta name="unlibrary-versao" content="2026-12-23.32">
+<meta name="unlibrary-versao" content="2026-12-23.33">
 <script>
 /* URLs limpas: /entrar, /acervo, /@usuario. Link antigo com
    hashtag (/#/entrar) cai na URL limpa equivalente, sem loop. */
@@ -81,6 +81,47 @@
     evento.preventDefault();
     window.irParaRota(rotaDoCaminho(url.pathname) + url.search);
   });
+
+  /* Canonical/OG/robots acompanham a rota limpa: pagina publica aponta
+     pra si mesma; conta/estante/admin/ler ficam fora do indice. */
+  var ROTAS_PRIVADAS = { conta:1, entrar:1, "criar-conta":1, confirmar:1,
+    estante:1, admin:1, moderacao:1, numeros:1, "meu-kindle":1, ler:1 };
+  function sincronizarMetaRota() {
+    var caminho = location.pathname.replace(/\/$/, "") || "/";
+    var url = location.origin + caminho;
+    var canon = document.querySelector('link[rel="canonical"]');
+    if (canon) canon.setAttribute("href", url);
+    var og = document.querySelector('meta[property="og:url"]');
+    if (og) og.setAttribute("content", url);
+    var rob = document.querySelector('meta[name="robots"]');
+    if (!rob) { rob = document.createElement("meta"); rob.name = "robots"; document.head.appendChild(rob); }
+    var primeira = caminho.replace(/^\//, "").split("/")[0];
+    rob.setAttribute("content", ROTAS_PRIVADAS[primeira] ? "noindex, nofollow" : "index, follow");
+  }
+  document.addEventListener("DOMContentLoaded", sincronizarMetaRota);
+  window.addEventListener("rota", sincronizarMetaRota);
+  window.addEventListener("popstate", sincronizarMetaRota);
+  if (location.hash === "#continuar-lendo") {
+    window.addEventListener("load", function () {
+      setTimeout(function () {
+        var secao = document.getElementById("continuar-lendo");
+        if (secao && !secao.hidden) secao.scrollIntoView({ behavior: "smooth" });
+      }, 700);
+    });
+  }
+  /* Capa externa que falha cai pra capa da casa, sem handler inline
+     (script-src-attr 'none' no CSP). */
+  document.addEventListener("error", function (evento) {
+    var img = evento.target;
+    if (!img || img.tagName !== "IMG") return;
+    if (img.dataset.removeSeErro) { img.remove(); return; }
+    var reserva = img.dataset.capaReserva;
+    if (reserva && img.src.indexOf(reserva) === -1) {
+      img.removeAttribute("data-capa-reserva");
+      img.removeAttribute("srcset");
+      img.src = reserva;
+    }
+  }, true);
 })();
 </script><style>
 html{background:#f6f1e6}
@@ -112,7 +153,7 @@ trilha:"descoberta",apoiar:"inicio"};
 var pagina=mapa[p]||p;
 if(p.charAt(0)==="@")pagina="leitor";
 if(!/^(inicio|acervo|estante|livro|ler|conta|descoberta|listas|lista|pedidos|leitor|grupos|grupo|meu-kindle|admin)$/.test(pagina))pagina="inicio";
-document.documentElement.dataset.paginaInicial=pagina;if(/^(apoiar|grupos|grupo|leitor|conta|meu-kindle|sobre)$/.test(pagina)||p.charAt(0)==="@"){var l=document.createElement("link");l.rel="preload";l.as="script";l.href="/assets/extras.482effd8.js";document.head.appendChild(l);}})();
+document.documentElement.dataset.paginaInicial=pagina;if(/^(apoiar|grupos|grupo|leitor|conta|meu-kindle|sobre)$/.test(pagina)||p.charAt(0)==="@"){var l=document.createElement("link");l.rel="preload";l.as="script";l.href="/assets/extras.ed679ee6.js";document.head.appendChild(l);}})();
 </script>
 
 <meta name="google-adsense-account" content="ca-pub-8923037253221093">
@@ -120,6 +161,7 @@ document.documentElement.dataset.paginaInicial=pagina;if(/^(apoiar|grupos|grupo|
 <title>UnLibrary | 400 clássicos em EPUB e PDF, com ortografia atual</title>
 <meta name="description" content="Dom Casmurro, Os Maias, Os Lusíadas e outros 397 clássicos com a ortografia atualizada. Leia no navegador ou baixe em EPUB e PDF.">
 <link rel="canonical" href="https://unlib.vercel.app/">
+<meta name="robots" content="index, follow">
 <link rel="icon" href="/favicon-v2.ico" sizes="48x48">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32-v2.png">
 <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16-v2.png">
@@ -147,7 +189,7 @@ document.documentElement.dataset.paginaInicial=pagina;if(/^(apoiar|grupos|grupo|
 <link rel="preload" as="image" fetchpriority="high" imagesrcset="/capas-mini/dom-casmurro-320.ee335213.webp 320w, /capas-mini/dom-casmurro-640.ee335213.webp 640w" imagesizes="(max-width: 640px) 34vw, 220px">
 <link rel="preload" href="/fontes/fraunces-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fontes/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/app.ea2ef6a7.css">
+<link rel="stylesheet" href="/assets/app.c2a53699.css">
 </head>
 <body>
 
@@ -211,6 +253,7 @@ document.documentElement.dataset.paginaInicial=pagina;if(/^(apoiar|grupos|grupo|
 
 <!-- ===================== LANDING ===================== -->
 <div class="pagina" id="pagina-inicio">
+  <main>
   <div class="envoltura">
     <section class="hero">
       <div class="hero-texto">
@@ -230,9 +273,9 @@ document.documentElement.dataset.paginaInicial=pagina;if(/^(apoiar|grupos|grupo|
         </div>
       </div>
       <div class="hero-capas" aria-hidden="true">
-        <figure class="c1"><img src="https://covers.openlibrary.org/b/id/123152-M.jpg" srcset="https://covers.openlibrary.org/b/id/123152-M.jpg 180w, https://covers.openlibrary.org/b/id/123152-L.jpg 500w" sizes="(max-width: 640px) 30vw, 200px" width="400" height="600" alt="" loading="eager" fetchpriority="low" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;this.removeAttribute('srcset');this.src='/capas-mini/memorias-postumas-de-bras-cubas-640.e023e0a3.webp'"></figure>
+        <figure class="c1"><img src="https://covers.openlibrary.org/b/id/123152-M.jpg" srcset="https://covers.openlibrary.org/b/id/123152-M.jpg 180w, https://covers.openlibrary.org/b/id/123152-L.jpg 500w" sizes="(max-width: 640px) 30vw, 200px" width="400" height="600" alt="" loading="eager" fetchpriority="low" decoding="async" referrerpolicy="no-referrer" data-capa-reserva="/capas-mini/memorias-postumas-de-bras-cubas-640.e023e0a3.webp"></figure>
         <figure class="c2"><img src="/capas-mini/dom-casmurro-640.ee335213.webp" srcset="/capas-mini/dom-casmurro-320.ee335213.webp 320w, /capas-mini/dom-casmurro-640.ee335213.webp 640w" sizes="(max-width: 640px) 34vw, 220px" width="400" height="600" alt="" loading="eager" fetchpriority="high" decoding="async"></figure>
-        <figure class="c3"><img src="https://covers.openlibrary.org/b/id/104218-M.jpg" srcset="https://covers.openlibrary.org/b/id/104218-M.jpg 180w, https://covers.openlibrary.org/b/id/104218-L.jpg 500w" sizes="(max-width: 640px) 30vw, 200px" width="400" height="600" alt="" loading="eager" fetchpriority="low" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;this.removeAttribute('srcset');this.src='/capas-mini/os-maias-640.bd1b2d89.webp'"></figure>
+        <figure class="c3"><img src="https://covers.openlibrary.org/b/id/104218-M.jpg" srcset="https://covers.openlibrary.org/b/id/104218-M.jpg 180w, https://covers.openlibrary.org/b/id/104218-L.jpg 500w" sizes="(max-width: 640px) 30vw, 200px" width="400" height="600" alt="" loading="eager" fetchpriority="low" decoding="async" referrerpolicy="no-referrer" data-capa-reserva="/capas-mini/os-maias-640.bd1b2d89.webp"></figure>
       </div>
     </section>
     <section class="continuar-lendo" id="continuar-lendo" hidden aria-label="Continuar lendo"></section>
@@ -341,6 +384,7 @@ document.documentElement.dataset.paginaInicial=pagina;if(/^(apoiar|grupos|grupo|
       <a class="botao-principal" href="/acervo">Ver os 400 livros</a>
     </div>
   </section>
+  </main>
 </div>
 
 <!-- ===================== ACERVO ===================== -->
@@ -555,7 +599,7 @@ document.documentElement.dataset.paginaInicial=pagina;if(/^(apoiar|grupos|grupo|
 </footer>
 
 
-<script src="/assets/app.6084a520.js" defer></script>
+<script src="/assets/app.0561647e.js" defer></script>
 <!-- ===================== APOIAR (Pix) ===================== -->
 
 

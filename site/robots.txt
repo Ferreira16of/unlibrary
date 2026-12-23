@@ -1,4 +1,9 @@
 User-agent: *
 Allow: /
+Disallow: /api/
+Disallow: /admin
+Disallow: /moderacao
+Disallow: /numeros
+Disallow: /ler/
 
 Sitemap: https://unlib.vercel.app/sitemap.xml

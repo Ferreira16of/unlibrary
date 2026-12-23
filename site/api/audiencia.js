@@ -30,7 +30,7 @@ function lerUserAgent(ua) {
   return { dispositivo, navegador, sistema };
 }
 
-module.exports = async (req, res) => {
+export default async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
   if (req.method !== "POST") { res.status(405).json({ ok: false }); return; }
   let corpo = req.body;

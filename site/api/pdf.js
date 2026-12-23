@@ -159,7 +159,7 @@ function montarPDF(titulo, autor, blocos) {
   return Buffer.concat(partes);
 }
 
-module.exports = async (req, res) => {
+export default async function handler(req, res) {
   const url = new URL(req.url, "https://unlibrary.local");
   const id = (url.searchParams.get("id") || "").trim();
   if (!/^\d{1,7}$/.test(id)) {

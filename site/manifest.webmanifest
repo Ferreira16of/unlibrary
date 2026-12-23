@@ -1,1 +1,94 @@
-{"name":"UnLibrary","short_name":"UnLibrary","description":"400 clássicos com a ortografia atualizada, para ler no navegador, baixar ou enviar ao Kindle.","lang":"pt-BR","start_url":"/","display":"standalone","background_color":"#123524","theme_color":"#123524","icons":[{"src":"/icon-192-v2.png","sizes":"192x192","type":"image/png","purpose":"any"},{"src":"/icon-512-v2.png","sizes":"512x512","type":"image/png","purpose":"any"}]}
+{
+  "name": "UnLibrary — Clássicos com a ortografia de hoje",
+  "short_name": "UnLibrary",
+  "description": "400 clássicos da literatura com a ortografia atualizada: leia no navegador, baixe em EPUB e PDF ou envie direto ao seu Kindle.",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "lang": "pt-BR",
+  "dir": "ltr",
+  "categories": [
+    "books",
+    "education"
+  ],
+  "background_color": "#0c2d1b",
+  "theme_color": "#123524",
+  "icons": [
+    {
+      "src": "/icon-192-v2.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512-v2.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Continuar lendo",
+      "short_name": "Continuar",
+      "description": "Volte pro livro que você estava lendo",
+      "url": "/#continuar-lendo",
+      "icons": [
+        {
+          "src": "/icon-192-v2.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Acervo",
+      "short_name": "Acervo",
+      "description": "Os 400 clássicos da casa",
+      "url": "/acervo",
+      "icons": [
+        {
+          "src": "/icon-192-v2.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "/capturas/inicio-celular.png",
+      "sizes": "390x844",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Página inicial da UnLibrary no celular"
+    },
+    {
+      "src": "/capturas/acervo-celular.png",
+      "sizes": "390x844",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Acervo com os clássicos da casa"
+    },
+    {
+      "src": "/capturas/inicio-computador.png",
+      "sizes": "1440x900",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "Página inicial da UnLibrary no computador"
+    }
+  ]
+}
