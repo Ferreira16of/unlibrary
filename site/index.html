@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="google-site-verification" content="D_zBtfDTcrhJIURleDHkSQRISozygxSeMiE0jfKStW8" />
-<meta name="unlibrary-versao" content="2026-12-23.29">
+<meta name="unlibrary-versao" content="2026-12-23.30">
 <script>
 /* URLs limpas: /entrar, /acervo, /@usuario. Link antigo com
    hashtag (/#/entrar) cai na URL limpa equivalente, sem loop. */
@@ -27,10 +27,26 @@
     return "/" + r;
   }
   window.rotaAtualURL = function () { return rotaDoCaminho(location.pathname); };
+  /* Rolagem e nossa: pagina nova abre no topo, voltar/avancar
+     restaura onde a pessoa estava, ancora continua ancora. */
+  if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+  window.__navegacao = null; /* "push" | "pop" | null (primeira carga) */
+  window.__rolagemVoltar = null;
+  function guardarRolagemAtual() {
+    try {
+      history.replaceState(
+        Object.assign({}, history.state, { rolagem: window.scrollY }), "");
+    } catch (e) {}
+  }
   window.irParaRota = function (rota, substituir) {
     var destino = caminhoDaRota(rota);
-    if (location.pathname + location.search !== destino)
+    if (location.pathname + location.search !== destino) {
+      if (!substituir) guardarRolagemAtual();
       history[substituir ? "replaceState" : "pushState"](null, "", destino);
+      window.__navegacao = substituir ? null : "push";
+    } else if (!substituir) {
+      window.__navegacao = "push"; /* clicou no que ja esta aberto: topo */
+    }
     window.dispatchEvent(new Event("rota"));
   };
   function limparHashAntigo() {
@@ -44,7 +60,10 @@
   window.addEventListener("hashchange", function () {
     if (limparHashAntigo()) window.dispatchEvent(new Event("rota"));
   });
-  window.addEventListener("popstate", function () {
+  window.addEventListener("popstate", function (evento) {
+    window.__navegacao = "pop";
+    window.__rolagemVoltar = evento.state &&
+      typeof evento.state.rolagem === "number" ? evento.state.rolagem : 0;
     if (!limparHashAntigo()) window.dispatchEvent(new Event("rota"));
   });
   document.addEventListener("click", function (evento) {
@@ -57,7 +76,8 @@
     if (url.origin !== location.origin) return;
     var primeiro = url.pathname.replace(/^\//, "").split("/")[0];
     if (primeiro.charAt(0) !== "@" && !ROTAS_APP[primeiro]) return;
-    if (url.pathname === location.pathname && !url.search) return;
+    if (a.hasAttribute("data-ir-comunidade")) return;
+    if (url.pathname === location.pathname && !url.search && url.hash) return;
     evento.preventDefault();
     window.irParaRota(rotaDoCaminho(url.pathname) + url.search);
   });
@@ -1375,8 +1395,6 @@ button:disabled{opacity:.58;cursor:wait;transform:none!important;box-shadow:none
 }
 .copiar-remetente button:hover{background:var(--verde-2)}
 .copiar-remetente button:active{transform:scale(.97)}
-.conta-salvar-linha{display:flex;align-items:center;justify-content:space-between;gap:20px}
-.conta-salvar-linha .conta-erro{flex:1}
 .botao-salvar{min-width:170px}
 
 /* ---------- rodapé organizado por grupos (frente rodapé) ---------- */
@@ -1518,7 +1536,6 @@ footer{background:var(--verde-profundo);color:#fffdf7;margin-top:0}
   .kindle-acoes .botao-conta-acao,.kindle-editor-acoes .botao-conta-acao{flex:1 1 100%}
   .tutorial-topo{align-items:center}
   .copiar-remetente{margin-left:0}
-  .conta-salvar-linha{align-items:stretch;flex-direction:column}
   .botao-salvar{width:100%}
   .linha-rodape{grid-template-columns:1fr 1fr;gap:32px 24px;padding-block:40px 32px}
   .rodape-org-marca{grid-column:1/-1;padding-right:0}
@@ -3357,10 +3374,6 @@ footer{background:var(--verde-profundo);color:#fffdf7;margin-top:0}
 .conta2 .conta-nota{max-width:64ch}
 .conta2 .habito{margin-top:0}
 .conta2 .habito-cartao{background:var(--superficie-2)}
-.conta2 .conta-salvar-linha{
-  margin-top:6px;padding:16px;border-radius:18px;
-  background:var(--superficie-2);border:1px solid var(--linha);
-}
 .conta2 .historico-bloco{border-bottom:0}
 @media(max-width:900px){
   .conta2-abas{top:64px}
@@ -3376,8 +3389,6 @@ footer{background:var(--verde-profundo);color:#fffdf7;margin-top:0}
   .conta2-abas{border-radius:22px;padding:7px}
   .conta2-abas button{padding:10px 14px;font-size:14px}
   .conta2-painel{padding:24px 20px;border-radius:22px}
-  .conta2 .conta-salvar-linha{flex-direction:column;align-items:stretch}
-  .conta2 .botao-salvar{width:100%}
   .conta2 .copiar-remetente{margin-left:0}
 }
 @media(prefers-reduced-motion:reduce){
@@ -3385,57 +3396,87 @@ footer{background:var(--verde-profundo);color:#fffdf7;margin-top:0}
   .conta2-abas button{transition:none}
 }
 
-/* ---------- conta: aba Avisos reorganizada (2026-12-23) ----------
-   Cada aviso é um cartão da casa (papel quente, verde, Fraunces):
-   sobrelinha diz o canal, título e controle dividem a mesma linha
-   de topo, descrição curta em largura de leitura, e o rodapé separa
-   a frase de estado (esquerda) da ação (direita). No celular, estado
-   e botão empilham em largura cheia — nada espremido nem solto. */
-.conta2 .aviso-cartao{
-  padding:26px 28px;margin:0 0 18px;max-width:920px;border:1px solid var(--linha);
-  border-radius:22px;background:var(--superficie-2);
+/* ---------- salvamento automático: estado junto do campo ---------- */
+.auto-status{
+  display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+  min-height:22px;margin:10px 0 0;
+  font-size:13.5px;font-weight:600;line-height:1.45;color:var(--texto-suave);
 }
-.conta2-painel>div:last-child>.aviso-cartao{margin-bottom:0}
-.aviso-cabeca{
-  display:flex;align-items:flex-start;justify-content:space-between;gap:20px;
+.auto-status .ponto{
+  flex:none;width:8px;height:8px;border-radius:50%;
+  background:color-mix(in srgb,var(--texto-suave) 65%,transparent);
 }
-.aviso-titulos{min-width:0}
+.auto-status.salvando .ponto{background:var(--verde-2);animation:auto-pulsa 1s ease-in-out infinite}
+.auto-status.salvo{color:var(--verde)}
+.auto-status.salvo .ponto{background:var(--verde-2)}
+.auto-status.erro{color:var(--erro)}
+.auto-status.erro .ponto{background:var(--erro)}
+@keyframes auto-pulsa{50%{opacity:.3}}
+.auto-tentar{
+  border:0;background:none;padding:2px 0;font:inherit;font-weight:800;
+  color:var(--erro);text-decoration:underline;text-underline-offset:3px;
+}
+.campo-erro{
+  margin:9px 0 0;font-size:13.5px;font-weight:600;line-height:1.5;color:var(--erro);
+}
+.campo-erro:empty{display:none}
+.conta2 input[aria-invalid="true"],.conta2 textarea[aria-invalid="true"]{
+  border-color:var(--erro)!important;
+}
+.conta2 .habito-meta-unidade{font-size:13.5px;font-weight:650;color:var(--texto-suave)}
+.conta2 .habito-meta-form .auto-status{margin:0}
+
+/* ---------- conta: aba Avisos ----------
+   Uma lista só, com fio entre os itens: canal em cima, título e
+   interruptor na mesma linha de topo, descrição em largura de
+   leitura e o estado logo abaixo dela. Nada de cartão dentro de
+   cartão nem de estado longe do controle que ele descreve. */
+.conta2 .aviso-item{
+  display:grid;grid-template-columns:minmax(0,1fr) auto;
+  gap:12px 32px;align-items:start;
+  padding:28px 0;border-top:1px solid var(--linha);
+}
+.conta2 #conta-avisos-novidades .aviso-item:first-child{border-top:0;padding-top:2px}
+.conta2 #conta-push .aviso-item{padding-bottom:2px}
+.aviso-item-texto{min-width:0;max-width:62ch}
 .aviso-sobrelinha{
   font-family:"IBM Plex Mono",monospace;font-size:11px;font-weight:500;
-  letter-spacing:.16em;text-transform:uppercase;color:var(--verde);margin:2px 0 6px;
+  letter-spacing:.16em;text-transform:uppercase;color:var(--verde);margin:3px 0 7px;
 }
-.conta2 .aviso-cartao h2{font-size:25px;line-height:1.12;margin:0}
-.aviso-desc{
-  color:var(--texto-suave);line-height:1.65;margin:12px 0 0;max-width:56ch;
-}
+.conta2 .aviso-item h2{font-size:24px;line-height:1.15;margin:0}
+.aviso-desc{color:var(--texto-suave);line-height:1.65;margin:10px 0 0}
 .aviso-desc strong{color:var(--texto)}
-/* interruptor alinhado com o título, com a palavra do estado embaixo */
-.conta2 .aviso-cartao label.interruptor{
-  display:grid;justify-items:center;gap:7px;flex:none;
-  width:auto;height:auto;margin:2px 0 0;cursor:pointer;
+.aviso-item .auto-status{margin-top:14px}
+.aviso-ver{margin-top:4px}
+/* interruptor alinhado com o título, estado escrito ao lado dele */
+.conta2 label.aviso-interruptor{
+  display:flex;align-items:center;gap:11px;flex:none;
+  width:auto;height:auto;margin:4px 0 0;cursor:pointer;
 }
-.aviso-cartao .interruptor .trilho{
-  position:relative;inset:auto;display:block;width:58px;height:34px;
-  background:color-mix(in srgb,var(--texto-suave) 80%,var(--superficie-2));
-}
-.aviso-cartao .interruptor input{
-  width:58px;height:34px;min-height:34px;padding:0;border:0;background:none;
-}
-.aviso-cartao .interruptor input:checked+.trilho{background:var(--verde-2)}
-.aviso-cartao .interruptor input:disabled+.trilho{opacity:.55}
-.interruptor-rotulo{
+.aviso-interruptor .interruptor-rotulo{
   font-family:"IBM Plex Mono",monospace;font-size:10.5px;font-weight:500;
   letter-spacing:.14em;text-transform:uppercase;color:var(--texto-suave);
-  line-height:1;min-height:1em;
+  line-height:1;min-width:52px;text-align:right;
 }
-.aviso-cartao .interruptor:has(input:checked) .interruptor-rotulo{color:var(--verde)}
+.aviso-interruptor:has(input:checked) .interruptor-rotulo{color:var(--verde)}
+.aviso-interruptor .trilho{
+  position:relative;inset:auto;display:block;flex:none;width:58px;height:34px;
+  background:color-mix(in srgb,var(--texto-suave) 75%,var(--superficie-2));
+}
+.aviso-interruptor input{
+  position:absolute;inset:0;width:100%;height:100%;min-height:0;
+  padding:0;border:0;background:none;
+}
+.aviso-interruptor .trilho::after{background:var(--destaque-texto)}
+.aviso-interruptor input:checked+.trilho{background:var(--verde-2)}
+.aviso-interruptor input:disabled+.trilho{opacity:.55}
 /* selo de estado do push, na mesma linha do título */
 .aviso-selo{
-  display:inline-flex;align-items:center;gap:8px;flex:none;margin-top:2px;
+  display:inline-flex;align-items:center;gap:8px;flex:none;margin-top:6px;
   min-height:34px;padding:7px 14px;border-radius:999px;
-  border:1px solid var(--linha);background:var(--superficie);
+  border:1px solid var(--linha);background:var(--superficie-2);
   color:var(--texto-suave);font-family:"IBM Plex Mono",monospace;
-  font-size:11.5px;font-weight:500;letter-spacing:.04em;line-height:1;
+  font-size:11.5px;font-weight:500;letter-spacing:.04em;line-height:1;white-space:nowrap;
 }
 .aviso-selo:empty{display:none}
 .aviso-selo::before{
@@ -3452,34 +3493,18 @@ footer{background:var(--verde-profundo);color:#fffdf7;margin-top:0}
 }
 .aviso-selo.problema{border-color:color-mix(in srgb,var(--erro) 38%,transparent);color:var(--erro)}
 .aviso-selo.problema::before{background:var(--erro)}
-/* rodapé: frase de estado e ação, cada uma no seu lugar */
-.aviso-rodape{
-  display:flex;align-items:center;justify-content:space-between;gap:16px;
-  margin-top:22px;padding-top:20px;border-top:1px solid var(--linha);
-}
-.aviso-acoes{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:22px}
-.aviso-cartao .aviso-comunidade{
-  display:flex;align-items:baseline;gap:9px;margin:0;max-width:52ch;
-}
-.aviso-cartao .aviso-comunidade:empty{display:none}
-.aviso-cartao .aviso-comunidade::before{
-  content:"";flex:none;width:8px;height:8px;border-radius:50%;
-  background:color-mix(in srgb,var(--texto-suave) 80%,var(--superficie-2));
-  transform:translateY(-1px);
-}
-.aviso-cartao .aviso-comunidade.ok::before{background:var(--verde-2)}
-.aviso-cartao .aviso-comunidade.erro::before{background:var(--erro)}
-.aviso-acoes+.aviso-comunidade,.aviso-cartao .aviso-nota{margin-top:16px}
-.aviso-nota{color:var(--texto-suave);line-height:1.65;margin:0;max-width:56ch}
+.aviso-acoes{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:18px}
+.aviso-nota{color:var(--texto-suave);line-height:1.65;margin:14px 0 0;max-width:56ch}
 .aviso-nota strong{color:var(--texto)}
-.aviso-cartao .botao-principal,.aviso-cartao .botao-secundario{flex:none}
 @media(max-width:640px){
-  .conta2 .aviso-cartao{padding:22px 20px;border-radius:20px}
-  .conta2 .aviso-cartao h2{font-size:23px}
-  .aviso-rodape{flex-direction:column;align-items:stretch;gap:14px}
-  .aviso-rodape .botao-secundario,.aviso-rodape .botao-principal{width:100%}
+  .conta2 .aviso-item{gap:10px 18px;padding:24px 0}
+  .conta2 .aviso-item h2{font-size:22px}
+  .aviso-interruptor{gap:8px}
+  .aviso-interruptor .interruptor-rotulo{display:none}
+  .aviso-item-texto{max-width:none}
   .aviso-acoes{flex-direction:column;align-items:stretch}
-  .aviso-acoes .botao-principal,.aviso-acoes .botao-secundario{width:100%}
+  .aviso-acoes .botao-secundario,.aviso-acoes .botao-principal{width:100%}
+  .aviso-selo{padding:6px 11px;font-size:11px}
 }
 
 /* mesmo defeito nas outras abas: o CSS genérico de label/input da
@@ -4100,6 +4125,65 @@ function escapar(texto) {
     ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 }
 const semAcento = s => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+
+/* ---------- salvamento automático ----------
+   Na conta não tem botão Salvar: mudou, salvou. O estado fica
+   discreto junto do campo — salvando, salvo, ou erro com tentar
+   de novo — sem tirar o foco nem o que a pessoa escreveu. */
+function pintarAutoStatus(el, estado, texto, aoTentar) {
+  if (!el) return;
+  if (el.dataset.baseClasse === undefined) el.dataset.baseClasse = el.className;
+  el.className = (el.dataset.baseClasse ? el.dataset.baseClasse + " " : "") +
+    "auto-status" + (estado ? " " + estado : "");
+  el.innerHTML = "";
+  if (!texto) return;
+  const ponto = document.createElement("span");
+  ponto.className = "ponto";
+  ponto.setAttribute("aria-hidden", "true");
+  el.appendChild(ponto);
+  el.appendChild(document.createTextNode(texto));
+  if (estado === "erro" && aoTentar) {
+    const botao = document.createElement("button");
+    botao.type = "button";
+    botao.className = "auto-tentar";
+    botao.textContent = "Tentar de novo";
+    botao.addEventListener("click", aoTentar);
+    el.appendChild(botao);
+  }
+}
+function agendadorAuto(atraso, acao) {
+  let relogio = null;
+  return {
+    agendar() {
+      clearTimeout(relogio);
+      relogio = setTimeout(() => { relogio = null; acao(); }, atraso);
+    },
+    agora() { clearTimeout(relogio); relogio = null; acao(); },
+    cancelar() { clearTimeout(relogio); relogio = null; },
+    pendente: () => relogio !== null,
+  };
+}
+
+/* ---------- rolagem: topo do que a pessoa pediu ---------- */
+const prefereMovimentoReduzido = () =>
+  matchMedia("(prefers-reduced-motion: reduce)").matches;
+function rolarPara(destino, suave) {
+  window.scrollTo({ top: Math.max(0, destino),
+    behavior: suave && !prefereMovimentoReduzido() ? "smooth" : "instant" });
+}
+let relogioRestaurarRolagem = null;
+function restaurarRolagem(posicao) {
+  clearTimeout(relogioRestaurarRolagem);
+  const aplicar = () => rolarPara(posicao, false);
+  requestAnimationFrame(aplicar);
+  /* conteúdo assíncrono (conta, catálogo) muda a altura depois:
+     reafirma uma vez, se a pessoa não rolou por conta própria */
+  let rolou = false;
+  const marcar = () => { rolou = true; };
+  addEventListener("wheel", marcar, { once: true, passive: true });
+  addEventListener("touchmove", marcar, { once: true, passive: true });
+  relogioRestaurarRolagem = setTimeout(() => { if (!rolou) aplicar(); }, 420);
+}
 /* capitalização consistente nos filtros: primeira letra maiúscula,
    resto como veio (não vira Título De Cada Palavra) */
 const rotuloFiltro = v => { const t = String(v || "").trim();
@@ -4487,14 +4571,14 @@ function habitoHTML(livrosEstante) {
       "Livro bom não gosta de pressa.</p>";
   }
   const formMeta =
-    '<form class="habito-meta-form" data-habito-meta>' +
+    '<form class="habito-meta-form" data-habito-meta novalidate>' +
     '<label for="habito-meta-campo">' + (meta ? "Mudar a meta pra" : "Minha meta:") + "</label>" +
     '<input id="habito-meta-campo" name="meta" type="number" inputmode="numeric" ' +
-    'min="1" max="1000" value="' + (meta || 12) + '" aria-label="Livros que você quer ler em ' + ano + '">' +
-    '<button type="submit">' + (meta ? "Salvar" : "Guardar meta") + "</button>" +
+    'min="1" max="1000" step="1" value="' + (meta || 12) + '" aria-label="Livros que você quer ler em ' + ano + '">' +
+    '<span class="habito-meta-unidade">livros</span>' +
     (meta ? '<button type="button" class="habito-tirar-meta" data-habito-tirar-meta>Tirar a meta</button>' : "") +
     "</form>" +
-    '<p class="habito-aviso" data-habito-aviso role="status" hidden></p>';
+    '<p class="auto-status" data-habito-aviso role="status" aria-live="polite"></p>';
   const seq = sequenciaLeitura();
   let textoDias;
   if (!seq.dias.length) {
@@ -4623,21 +4707,71 @@ async function sincronizarHabito() {
 function ligarHabito(raiz, redesenhar) {
   if (!raiz) return;
   const form = raiz.querySelector("[data-habito-meta]");
-  if (form) form.addEventListener("submit", evento => {
-    evento.preventDefault();
-    const valor = Number(new FormData(form).get("meta"));
-    const aviso = raiz.querySelector("[data-habito-aviso]");
-    if (!valor || valor < 1) {
-      if (aviso) { aviso.hidden = false; aviso.textContent = "Escolhe um número de livros, pode ser bem pequeno."; }
+  const campo = form && form.querySelector('[name="meta"]');
+  const ano = new Date().getFullYear();
+  let metaAtual = metaSalva(ano);
+  let editou = false;
+  const aviso = () => raiz.querySelector("[data-habito-aviso]");
+  function salvarMeta() {
+    if (!campo || !editou) return;
+    const bruto = campo.value.trim();
+    const valor = Number(bruto);
+    if (!bruto || !Number.isInteger(valor) || valor < 1 || valor > 1000) {
+      campo.setAttribute("aria-invalid", "true");
+      pintarAutoStatus(aviso(), "erro",
+        "Escreve um número inteiro de livros, de 1 a 1000" +
+        (metaAtual ? " — ou usa Tirar a meta, se não quiser meta nenhuma." : ".") +
+        " Do jeito que está, não salvou.");
       return;
     }
+    campo.setAttribute("aria-invalid", "false");
+    if (valor === metaAtual) { pintarAutoStatus(aviso(), "", ""); return; }
+    pintarAutoStatus(aviso(), "salvando", "Salvando…");
     definirMetaAno(valor);
-    redesenhar();
-  });
+    metaAtual = valor;
+    editou = false;
+    /* anel e texto acompanham; o estado sobrevive ao redesenho */
+    if (document.activeElement !== campo) redesenhar();
+    pintarAutoStatus(aviso(), "salvo",
+      "Salvo. Meta de " + valor + (valor === 1 ? " livro" : " livros") +
+      " em " + ano + ".");
+  }
+  if (form && campo) {
+    const agenda = agendadorAuto(700, salvarMeta);
+    campo.addEventListener("input", () => {
+      editou = true;
+      campo.setAttribute("aria-invalid", "false");
+      agenda.agendar();
+    });
+    campo.addEventListener("blur", () => {
+      agenda.agora();
+      /* saiu do campo: anel e texto refletem a meta nova */
+      if (!editou && metaSalva(ano) === metaAtual &&
+          Number(campo.value) === metaAtual) {
+        const texto = aviso() && aviso().textContent;
+        redesenhar();
+        if (texto) pintarAutoStatus(aviso(), "salvo", texto);
+      }
+    });
+    form.addEventListener("submit", evento => {
+      evento.preventDefault();
+      agenda.agora();
+      campo.blur();
+    });
+  }
   const tirar = raiz.querySelector("[data-habito-tirar-meta]");
-  if (tirar) tirar.addEventListener("click", () => { definirMetaAno(null); redesenhar(); });
+  if (tirar) tirar.addEventListener("click", () => {
+    definirMetaAno(null);
+    metaAtual = null;
+    redesenhar();
+    pintarAutoStatus(aviso(), "salvo",
+      "Meta retirada. Sem cobrança nenhuma — dá pra pôr outra quando quiser.");
+  });
   sincronizarHabito().then(mudou => {
-    if (mudou && document.body.contains(raiz)) redesenhar();
+    /* sincronizar por trás não atropela número sendo digitado */
+    const digitando = campo && document.body.contains(campo) &&
+      (document.activeElement === campo || editou);
+    if (mudou && !digitando && document.body.contains(raiz)) redesenhar();
   });
 }
 function montarHabitoConta() {
@@ -6394,7 +6528,7 @@ function desenharLivro(slug) {
       botao.disabled = false; botao.querySelector("span").textContent = "Enviar pro meu Kindle";
     }
   });
-  window.scrollTo({ top: 0 });
+  if (window.__navegacao === "push") rolarPara(0, false);
 }
 
 
@@ -6946,7 +7080,7 @@ async function desenharDescoberta(partes) {
   if (!caixa) return;
   if (!CATALOGO.length) { caixa.innerHTML = ESQUELETO_GRADE; return; }
   const rota = partes[0], arg = decodeURIComponent(partes[1] || "");
-  window.scrollTo({ top: 0 });
+  if (window.__navegacao === "push") rolarPara(0, false);
   if (rota === "sobre") return desenharSobre(caixa);
   if (rota === "trilhas" || rota === "trilha") return desenharTrilhasRota(partes);
   const d = await carregarDescobertas();
@@ -9142,6 +9276,15 @@ function aplicarRota() {
   if (rotaAtual === "admin") desenharAdmin();
   if (rotaAtual === "meu-kindle" && typeof desenharMeuKindle === "function") desenharMeuKindle();
   if (rotaOriginal === "confirmar") confirmarEmail();
+  const navegacao = window.__navegacao;
+  window.__navegacao = null;
+  if (navegacao === "push" && rotaAtual !== "ler") {
+    /* página nova abre no topo; suave só de perto — de longe, o
+       deslize longo sobre o conteúdo trocado perde a pessoa */
+    rolarPara(0, window.scrollY < innerHeight * 1.2);
+  } else if (navegacao === "pop" && rotaAtual !== "ler") {
+    restaurarRolagem(window.__rolagemVoltar || 0);
+  }
 }
 window.addEventListener("rota", aplicarRota);
 
@@ -9873,7 +10016,7 @@ async function consultarApelidoDisponivel(apelido) {
    pessoa (na conta), que não precisa de consulta. */
 function ligarValidacaoApelido(campo, status, opcoes) {
   const dica = (opcoes && opcoes.dica) || "";
-  const apelidoAtual = (opcoes && opcoes.apelidoAtual) || "";
+  let apelidoAtual = (opcoes && opcoes.apelidoAtual) || "";
   let estado = "vazio";
   let sequencia = 0;
   let relogio = null;
@@ -9935,6 +10078,11 @@ function ligarValidacaoApelido(campo, status, opcoes) {
   return {
     estado: () => estado,
     conferirAgora: async () => { clearTimeout(relogio); return conferir(); },
+    definirAtual: novo => {
+      apelidoAtual = novo || "";
+      if (apelidoAtual && normalizarApelido(campo.value) === apelidoAtual)
+        mostrar("ok", "Esse já é o seu @.", "atual");
+    },
   };
 }
 /* @ escolhido no cadastro vira perfil (privado) assim que há sessão.
@@ -10254,10 +10402,12 @@ async function desenharConta() {
     '<div class="conta-detalhes">' +
     '<section class="conta2-painel conta-grupo" id="conta-essencial" role="tabpanel" aria-labelledby="aba-conta-essencial">' +
     '<div class="conta2-painel-cabeca"><h2>Kindle e dados</h2>' +
-    "<p>Seu nome e o email do Kindle para onde os livros são enviados.</p></div>" +
-    '<form id="form-perfil">' +
+    "<p>Seu nome e o email do Kindle para onde os livros são enviados. " +
+    "As alterações salvam sozinhas, assim que você muda.</p></div>" +
+    '<form id="form-perfil" novalidate>' +
     '<div class="conta-bloco"><h2>Seus dados</h2>' +
-    '<label>Seu nome<input name="nome" value="' + escapar(nome) + '" autocomplete="name" placeholder="Como a gente te chama"></label></div>' +
+    '<label>Seu nome<input name="nome" id="campo-nome" value="' + escapar(nome) + '" maxlength="120" autocomplete="name" placeholder="Como a gente te chama"></label>' +
+    '<p class="auto-status" id="status-nome" role="status" aria-live="polite"></p></div>' +
 '<div class="conta-bloco" id="bloco-kindle">' +
     '<div class="kindle-cabeca"><h2>Seu Kindle</h2>' +
     '<span class="kindle-estado' + (kindleConectado ? " conectado" : "") + '" id="kindle-estado">' +
@@ -10275,8 +10425,10 @@ async function desenharConta() {
     "</div></div></div>" +
     '<div class="kindle-editor" id="kindle-editor"' + (kindleConectado ? " hidden" : "") + ">" +
     '<label>Email do seu Kindle<input name="kindle" id="campo-kindle" type="email" value="' +
-      escapar(perfil.kindle_email || "") + '" placeholder="seunome@kindle.com" autocomplete="off"></label>' +
-    '<p class="conta-nota">É para esse endereço que o arquivo é enviado quando você usa “Enviar pro meu Kindle” num livro.</p>' +
+      escapar(perfil.kindle_email || "") + '" placeholder="seunome@kindle.com" autocomplete="off" aria-describedby="erro-kindle"></label>' +
+    '<p class="campo-erro" id="erro-kindle" role="alert"></p>' +
+    '<p class="conta-nota">É para esse endereço que o arquivo é enviado quando você usa “Enviar pro meu Kindle” num livro. Colou o endereço certo, ele salva sozinho.</p>' +
+    '<p class="auto-status" id="status-kindle" role="status" aria-live="polite"></p>' +
     '<div class="kindle-editor-acoes">' +
     '<button class="botao-conta-acao" id="kindle-alternar-passos" type="button" aria-expanded="' +
       (tutorialVisivelInicial ? "true" : "false") + '" aria-controls="tutorial-kindle">' +
@@ -10302,13 +10454,10 @@ async function desenharConta() {
     '<ol class="passos-kindle">' +
     '<li><span class="num">2</span><div><strong class="passo-titulo">Copie o email do seu Kindle</strong><p>' +
     'Na mesma página da Amazon, suba até <strong>“Endereço de e-mail do Kindle”</strong> e copie o endereço do seu aparelho.</p></div></li>' +
-    '<li><span class="num">3</span><div><strong class="passo-titulo">Cole aqui em cima e salve</strong><p>' +
+    '<li><span class="num">3</span><div><strong class="passo-titulo">Cole aqui em cima — salva sozinho</strong><p>' +
     'Depois, em qualquer livro, toque em <strong>“Enviar pro meu Kindle”</strong>: o arquivo chega à biblioteca do aparelho em alguns minutos.</p></div></li>' +
     "</ol></div></div>" +
         '<div class="conta-bloco" id="bloco-kindle-conta"></div>' +
-        '<div class="conta-salvar-linha">' +
-    '<p class="conta-erro" id="erro-perfil" role="alert"></p>' +
-    '<button class="botao-principal botao-salvar" type="submit">Salvar</button></div>' +
     "</form></section>" +
     '<section class="conta2-painel conta-grupo" id="conta-leitura" role="tabpanel" aria-labelledby="aba-conta-leitura" hidden>' +
     '<div class="conta2-painel-cabeca"><h2>Sua leitura</h2>' +
@@ -10316,12 +10465,12 @@ async function desenharConta() {
     '<div id="habito-conta" aria-live="polite">' + skLinhas(3) + "</div></section>" +
     '<section class="conta2-painel conta-grupo" id="conta-comunidade" role="tabpanel" aria-labelledby="aba-conta-comunidade" hidden>' +
     '<div class="conta2-painel-cabeca"><h2>Comunidade</h2>' +
-    "<p>Seu perfil de leitor e os autores que você acompanha. Você decide o que fica público; o padrão é tudo privado.</p></div>" +
+    "<p>Seu perfil de leitor e os autores que você acompanha. Você decide o que fica público; o padrão é tudo privado, e cada mudança salva sozinha.</p></div>" +
     '<div id="conta-comunidade-social"></div>' +
     '<div id="conta-comunidade-autores"></div></section>' +
     '<section class="conta2-painel conta-grupo" id="conta-avisos" role="tabpanel" aria-labelledby="aba-conta-avisos" hidden>' +
     '<div class="conta2-painel-cabeca"><h2>Avisos</h2>' +
-    "<p>Dois canais, você manda nos dois: email quando entra livro novo e aviso no aparelho com o app fechado.</p></div>" +
+    "<p>Três avisos, você manda em cada um. Ligou ou desligou, vale na hora — sem botão de salvar.</p></div>" +
     '<div id="conta-avisos-novidades"></div>' +
     '<div id="conta-push"></div></section>' +
     '<section class="conta2-painel conta-grupo" id="conta-historico" role="tabpanel" aria-labelledby="aba-conta-historico" hidden>' +
@@ -10333,7 +10482,17 @@ async function desenharConta() {
   montarHabitoConta();
   montarBlocoPush();
   const abasConta = [...document.querySelectorAll("[data-conta-aba]")];
-  function ativarAbaConta(alvo, focar) {
+  function rolarAoPainelConta(painel) {
+    if (!painel) return;
+    /* topo do painel logo abaixo do cabeçalho e das abas grudadas */
+    const abas = document.querySelector(".conta2-abas");
+    const margem = abas
+      ? (parseFloat(getComputedStyle(abas).top) || 0) + abas.offsetHeight + 16
+      : 96;
+    const destino = painel.getBoundingClientRect().top + window.scrollY - margem;
+    if (Math.abs(window.scrollY - destino) > 8) rolarPara(destino, true);
+  }
+  function ativarAbaConta(alvo, focar, rolar) {
     abasConta.forEach(botao => {
       const ativa = botao.dataset.contaAba === alvo;
       botao.setAttribute("aria-selected", String(ativa));
@@ -10343,17 +10502,24 @@ async function desenharConta() {
       if (ativa && focar) botao.focus();
     });
     try { sessionStorage.setItem("unlibrary-conta-aba", alvo); } catch {}
+    if (rolar) rolarAoPainelConta(document.getElementById(alvo));
   }
   abasConta.forEach((botao, i) => {
-    botao.addEventListener("click", () => ativarAbaConta(botao.dataset.contaAba, false));
+    botao.addEventListener("click", () =>
+      ativarAbaConta(botao.dataset.contaAba, false, true));
     botao.addEventListener("keydown", e => {
       if (!["ArrowRight", "ArrowLeft", "Home", "End"].includes(e.key)) return;
       e.preventDefault();
       const proxima = e.key === "Home" ? 0
         : e.key === "End" ? abasConta.length - 1
         : (i + (e.key === "ArrowRight" ? 1 : -1) + abasConta.length) % abasConta.length;
-      ativarAbaConta(abasConta[proxima].dataset.contaAba, true);
+      ativarAbaConta(abasConta[proxima].dataset.contaAba, true, true);
     });
+  });
+  const irComunidade = document.querySelector("[data-ir-comunidade]");
+  if (irComunidade) irComunidade.addEventListener("click", e => {
+    e.preventDefault();
+    ativarAbaConta("conta-comunidade", false, true);
   });
   let abaSalva = "";
   try { abaSalva = sessionStorage.getItem("unlibrary-conta-aba") || ""; } catch {}
@@ -10379,7 +10545,7 @@ async function desenharConta() {
     }
     try { localStorage.setItem("unlibrary-tutorial-kindle-oculto", mostrar ? "0" : "1"); } catch {}
   }
-  function atualizarEstadoKindle(email) {
+  function atualizarEstadoKindle(email, manterEditor) {
     kindleEmailSalvo = (email || "").trim();
     const conectado = !!kindleEmailSalvo;
     const estado = $("#kindle-estado");
@@ -10391,9 +10557,9 @@ async function desenharConta() {
       conectado ? "Reconfigurar em 3 passos" : "Ligar seu Kindle em 3 passos";
     $("#kindle-desconectar").hidden = !conectado;
     $("#kindle-cancelar").hidden = !conectado;
-    resumoKindle.hidden = !conectado;
-    editorKindle.hidden = conectado;
-    if (conectado) mostrarTutorial(false);
+    resumoKindle.hidden = !conectado || !!manterEditor;
+    editorKindle.hidden = conectado && !manterEditor;
+    if (conectado && !manterEditor) mostrarTutorial(false);
   }
   $("#kindle-ver-passos").addEventListener("click", () => mostrarTutorial(tutorialKindle.hidden));
   $("#kindle-alternar-passos").addEventListener("click", () => mostrarTutorial(tutorialKindle.hidden));
@@ -10407,42 +10573,140 @@ async function desenharConta() {
   });
   $("#kindle-cancelar").addEventListener("click", () => {
     campoKindle.value = kindleEmailSalvo;
+    const erro = $("#erro-kindle"), status = $("#status-kindle");
+    if (erro) erro.textContent = "";
+    if (status) pintarAutoStatus(status, "", "");
+    campoKindle.setAttribute("aria-invalid", "false");
     atualizarEstadoKindle(kindleEmailSalvo);
   });
-  $("#kindle-desconectar").addEventListener("click", async () => {
-    if (!confirm("Desconectar este Kindle? Você pode ligar de novo quando quiser.")) return;
-    const status = $("#erro-perfil");
+  const campoNome = $("#campo-nome");
+  const statusNome = $("#status-nome");
+  const statusKindle = $("#status-kindle");
+  const erroKindle = $("#erro-kindle");
+  let nomeSalvo = nome;
+
+  /* nome: debounce curto digitando, salva ao sair do campo */
+  let salvandoNome = false, nomePendente = false;
+  async function salvarNome() {
+    const valor = campoNome.value.trim();
+    if (valor === nomeSalvo) { pintarAutoStatus(statusNome, "", ""); return; }
+    if (salvandoNome) { nomePendente = true; return; }
+    salvandoNome = true;
+    pintarAutoStatus(statusNome, "salvando", "Salvando…");
+    try {
+      await salvarPerfil({ nome: valor });
+      nomeSalvo = valor;
+      pintarAutoStatus(statusNome, "salvo", "Salvo");
+      const saudacao = document.querySelector(".conta2-identidade h1");
+      const selo = document.querySelector(".conta2-selo");
+      const primeiro = valor ? valor.split(" ")[0] : "";
+      if (saudacao) saudacao.innerHTML = "Olá" +
+        (primeiro ? ", <em>" + escapar(primeiro) + "</em>" : "") + ".";
+      if (selo) selo.textContent =
+        (primeiro || sessao.user.email || "U").charAt(0).toUpperCase();
+    } catch (err) {
+      pintarAutoStatus(statusNome, "erro", traduzErroAuth(err, "perfil"),
+        () => salvarNome());
+    } finally {
+      salvandoNome = false;
+      if (nomePendente) { nomePendente = false; salvarNome(); }
+    }
+  }
+  const agendaNome = agendadorAuto(700, salvarNome);
+  campoNome.addEventListener("input", () => agendaNome.agendar());
+  campoNome.addEventListener("blur", () => agendaNome.agora());
+
+  /* email do Kindle: inválido não salva e o erro fica no campo;
+     apagar não desliga — desligar é o botão Desconectar */
+  const emailKindleValido = valor => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(valor);
+  function problemaKindle() {
+    const valor = campoKindle.value.trim();
+    if (!valor) return kindleEmailSalvo
+      ? "Pra desligar este Kindle, usa o botão Desconectar aqui embaixo. " +
+        "Apagar o email sozinho não desliga nada."
+      : "";
+    if (!emailKindleValido(valor))
+      return "Esse email não parece completo. Confere se é o endereço do " +
+        "aparelho, tipo seunome@kindle.com — do jeito que está, não salvou.";
+    return "";
+  }
+  function mostrarProblemaKindle() {
+    const problema = problemaKindle();
+    erroKindle.textContent = problema;
+    campoKindle.setAttribute("aria-invalid", problema ? "true" : "false");
+    return problema;
+  }
+  let salvandoKindle = false, kindlePendente = false;
+  async function salvarKindle() {
+    const valor = campoKindle.value.trim();
+    if (!valor || !emailKindleValido(valor)) { mostrarProblemaKindle(); return; }
+    erroKindle.textContent = "";
+    campoKindle.setAttribute("aria-invalid", "false");
+    if (valor === kindleEmailSalvo) {
+      pintarAutoStatus(statusKindle, "salvo", "Salvo. Kindle conectado.");
+      return;
+    }
+    if (salvandoKindle) { kindlePendente = true; return; }
+    salvandoKindle = true;
+    pintarAutoStatus(statusKindle, "salvando", "Salvando…");
+    try {
+      await salvarPerfil({ kindle_email: valor });
+      const focado = document.activeElement === campoKindle;
+      atualizarEstadoKindle(valor, focado);
+      pintarAutoStatus(statusKindle, "salvo", "Salvo. Kindle conectado.");
+    } catch (err) {
+      pintarAutoStatus(statusKindle, "erro", traduzErroAuth(err, "perfil"),
+        () => salvarKindle());
+    } finally {
+      salvandoKindle = false;
+      if (kindlePendente) { kindlePendente = false; salvarKindle(); }
+    }
+  }
+  const agendaKindle = agendadorAuto(900, salvarKindle);
+  campoKindle.addEventListener("input", () => {
+    erroKindle.textContent = "";
+    campoKindle.setAttribute("aria-invalid", "false");
+    agendaKindle.agendar();
+  });
+  campoKindle.addEventListener("blur", () => {
+    agendaKindle.agora();
+    /* saiu do campo com o email já salvo: fecha o editor e mostra
+       o resumo de conectado */
+    const valor = campoKindle.value.trim();
+    if (valor && valor === kindleEmailSalvo) atualizarEstadoKindle(valor);
+  });
+  $("#form-perfil").addEventListener("submit", e => {
+    e.preventDefault();
+    agendaNome.agora();
+    agendaKindle.agora();
+    if (document.activeElement) document.activeElement.blur();
+  });
+  /* sair da página no meio da digitação não perde o que mudou */
+  window.addEventListener("pagehide", () => {
+    if (!document.body.contains(campoNome)) return;
+    if (agendaNome.pendente()) agendaNome.agora();
+    if (agendaKindle.pendente()) agendaKindle.agora();
+  });
+
+  async function desconectarKindle() {
+    pintarAutoStatus(statusKindle, "salvando", "Desconectando…");
     try {
       await salvarPerfil({ kindle_email: null });
       campoKindle.value = "";
+      erroKindle.textContent = "";
       atualizarEstadoKindle("");
       editorKindle.hidden = false;
       mostrarTutorial(true);
-      status.classList.add("sucesso");
-      status.textContent = "Kindle desconectado. Pra ligar outro, é só seguir o passo a passo.";
+      pintarAutoStatus(statusKindle, "salvo",
+        "Kindle desconectado. Pra ligar outro, é só seguir o passo a passo.");
     } catch (err) {
-      status.classList.remove("sucesso");
-      status.textContent = traduzErroAuth(err, "perfil");
+      pintarAutoStatus(statusKindle, "erro", traduzErroAuth(err, "perfil"),
+        () => desconectarKindle());
     }
-  });
-  $("#form-perfil").addEventListener("submit", async e => {
-    e.preventDefault();
-    const f = new FormData(e.target);
-    const botao = e.target.querySelector('[type="submit"]');
-    const status = $("#erro-perfil");
-    const kindleEmail = (f.get("kindle") || "").trim();
-    botao.disabled = true; botao.textContent = "Salvando…";
-    status.classList.remove("sucesso"); status.textContent = "";
-    try {
-      await salvarPerfil({ nome: f.get("nome"), kindle_email: kindleEmail || null });
-      atualizarEstadoKindle(kindleEmail);
-      if (!kindleEmail) { editorKindle.hidden = false; mostrarTutorial(true); }
-      status.classList.add("sucesso");
-      status.textContent = kindleEmail
-        ? "Salvo. Seu Kindle está conectado."
-        : "Alterações salvas.";
-    } catch (err) { status.textContent = traduzErroAuth(err, "perfil"); }
-    botao.disabled = false; botao.textContent = "Salvar";
+  }
+  $("#kindle-desconectar").addEventListener("click", () => {
+    if (!confirm("Desconectar este Kindle? Você pode ligar de novo quando quiser.")) return;
+    desconectarKindle();
   });
   const copiar = $("#copiar-remetente");
   if (copiar) copiar.addEventListener("click", async () => {
@@ -10468,7 +10732,7 @@ async function salvarPerfil(campos) {
   let r;
   try {
     r = await fetchAutenticado(SUPA_URL + "/rest/v1/perfis?on_conflict=id", {
-      method: "POST",
+      method: "POST", keepalive: true,
       headers: { "Content-Type": "application/json", Prefer: "resolution=merge-duplicates" },
       body: JSON.stringify({ id: sessao.user.id, ...campos, atualizado_em: new Date().toISOString() }),
     });
@@ -10513,7 +10777,7 @@ function traduzErroAuth(err, contexto) {
       (err && err.status === 401))
     return "Sua sessão venceu, acontece depois de um tempo. Entra de novo com seu email e senha que a gente salva na hora.";
   if (contexto === "perfil")
-    return "Não consegui salvar agora. Confere sua internet e toca em Salvar de novo; o que você escreveu continua aqui na tela.";
+    return "Não consegui salvar agora. Confere sua internet e tenta de novo; o que você escreveu continua aqui na tela.";
   return "Não foi possível concluir agora. Espera um minuto e tenta de novo — o que você escreveu continua aqui.";
 }
 
@@ -11667,13 +11931,14 @@ async function montarBlocoPush() {
   const instalado = window.matchMedia("(display-mode: standalone)").matches ||
     navigator.standalone === true;
   caixa.innerHTML =
-    '<div class="conta-bloco aviso-cartao">' +
-    '<div class="aviso-cabeca"><div class="aviso-titulos">' +
-    '<p class="aviso-sobrelinha">No aparelho</p><h2>Avisos com o app fechado</h2></div>' +
-    '<span class="aviso-selo" id="push-selo"></span></div>' +
+    '<section class="aviso-item">' +
+    '<div class="aviso-item-texto">' +
+    '<p class="aviso-sobrelinha">No aparelho</p>' +
+    "<h2>Avisos com o app fechado</h2>" +
     '<p class="aviso-desc">Livro novo no acervo, autor que você segue, movimento ' +
     "nos seus grupos: o aviso chega na tela deste aparelho mesmo com a UnLibrary fechada.</p>" +
-    '<div id="push-estado" aria-live="polite">' + skLinhas(2) + "</div></div>";
+    '<div id="push-estado" aria-live="polite">' + skLinhas(2) + "</div></div>" +
+    '<span class="aviso-selo" id="push-selo"></span></section>';
   const estado = caixa.querySelector("#push-estado");
   const selo = caixa.querySelector("#push-selo");
   const pintarSelo = (texto, classe) => {
@@ -11684,7 +11949,7 @@ async function montarBlocoPush() {
   const pintar = (html) => { estado.innerHTML = html; entrarSuave(estado); };
   if (!suportado) {
     pintarSelo("Indisponível aqui", "problema");
-    pintar('<p class="aviso-nota" style="margin-top:16px"><strong>Este navegador não recebe avisos com o app fechado.</strong> ' +
+    pintar('<p class="aviso-nota"><strong>Este navegador não recebe avisos com o app fechado.</strong> ' +
       (ehIOS && !instalado
         ? "No iPhone, adiciona a UnLibrary à tela de início (Compartilhar › Adicionar à Tela de Início) e abre por lá: aí o aviso passa a funcionar."
         : "Abre a UnLibrary num navegador atual, ou instala o app na tela de início, que o aviso passa a funcionar. Enquanto isso, o aviso no site e por email continuam valendo.") +
@@ -11699,7 +11964,7 @@ async function montarBlocoPush() {
   const pintarEstado = () => {
     if (Notification.permission === "denied") {
       pintarSelo("Bloqueado", "problema");
-      pintar('<p class="aviso-nota" style="margin-top:16px"><strong>Os avisos estão bloqueados nas configurações deste navegador.</strong> ' +
+      pintar('<p class="aviso-nota"><strong>Os avisos estão bloqueados nas configurações deste navegador.</strong> ' +
         "Pra liberar, abre as permissões do site no navegador e permite notificações pra UnLibrary. " +
         "Sem essa permissão, nenhum site consegue te avisar com o app fechado.</p>");
       return;
@@ -11709,19 +11974,18 @@ async function montarBlocoPush() {
       pintar('<div class="aviso-acoes">' +
         '<button type="button" class="botao-secundario" id="push-testar">Mandar um aviso de teste</button>' +
         '<button type="button" class="botao-secundario" id="push-desligar">Desligar avisos</button></div>' +
-        '<p class="aviso-comunidade" id="push-aviso" role="status" aria-live="polite"></p>');
+        '<p class="auto-status" id="push-aviso" role="status" aria-live="polite"></p>');
     } else {
       pintarSelo("Desligado", "");
       pintar('<div class="aviso-acoes">' +
         '<button type="button" class="botao-principal" id="push-ligar">Ligar avisos</button></div>' +
-        '<p class="aviso-comunidade" id="push-aviso" role="status" aria-live="polite"></p>' +
+        '<p class="auto-status" id="push-aviso" role="status" aria-live="polite"></p>' +
         '<p class="aviso-nota">Ao tocar, o navegador pede sua permissão. Sem ela, ' +
         "nenhum aviso chega com o app fechado. Dá pra revogar quando quiser.</p>");
     }
     const aviso = estado.querySelector("#push-aviso");
-    const dizer = (texto, erro) => {
-      if (aviso) { aviso.className = "aviso-comunidade" + (erro ? " erro" : " ok"); aviso.textContent = texto; }
-    };
+    const dizer = (texto, erro, aoTentar) =>
+      pintarAutoStatus(aviso, erro ? "erro" : "salvo", texto, aoTentar);
     const ligar = estado.querySelector("#push-ligar");
     if (ligar) ligar.addEventListener("click", async () => {
       ligar.disabled = true; ligar.textContent = "Ligando…";
@@ -11734,9 +11998,8 @@ async function montarBlocoPush() {
         });
         await chamarApiPush({ acao: "assinar", assinatura: assinatura.toJSON() });
         pintarEstado();
-        const avisoNovo = estado.querySelector("#push-aviso");
-        if (avisoNovo) { avisoNovo.className = "aviso-comunidade ok";
-          avisoNovo.textContent = "Avisos ligados neste aparelho."; }
+        pintarAutoStatus(estado.querySelector("#push-aviso"), "salvo",
+          "Avisos ligados neste aparelho.");
       } catch {
         ligar.disabled = false; ligar.textContent = "Ligar avisos";
         dizer("Não consegui ligar agora. Confere a conexão e tenta de novo.", true);
@@ -11745,6 +12008,7 @@ async function montarBlocoPush() {
     const desligar = estado.querySelector("#push-desligar");
     if (desligar) desligar.addEventListener("click", async () => {
       desligar.disabled = true;
+      pintarAutoStatus(aviso, "salvando", "Desligando…");
       try {
         if (assinatura) {
           await chamarApiPush({ acao: "desassinar", endpoint: assinatura.endpoint })
@@ -11753,18 +12017,27 @@ async function montarBlocoPush() {
           assinatura = null;
         }
         pintarEstado();
-      } catch { desligar.disabled = false; }
+        pintarAutoStatus(estado.querySelector("#push-aviso"), "salvo",
+          "Avisos desligados neste aparelho.");
+      } catch {
+        desligar.disabled = false;
+        dizer("Não consegui desligar agora. Confere a conexão e tenta de novo.", true,
+          () => desligar.click());
+      }
     });
     const testar = estado.querySelector("#push-testar");
     if (testar) testar.addEventListener("click", async () => {
       testar.disabled = true; testar.textContent = "Mandando…";
+      pintarAutoStatus(aviso, "salvando", "Mandando o aviso de teste…");
       try {
         const r = await chamarApiPush({ acao: "testar" });
         dizer(r.enviados
           ? "Aviso de teste a caminho. Ele aparece na tela em alguns segundos."
-          : "Nenhum aparelho assinado recebeu. Liga os avisos de novo aqui em cima.", !r.enviados);
+          : "Nenhum aparelho assinado recebeu. Liga os avisos de novo aqui em cima.",
+          !r.enviados, r.enviados ? null : () => testar.click());
       } catch {
-        dizer("Não consegui mandar o teste agora. Tenta de novo daqui a pouco.", true);
+        dizer("Não consegui mandar o teste agora. Confere a conexão e tenta de novo.",
+          true, () => testar.click());
       } finally { testar.disabled = false; testar.textContent = "Mandar um aviso de teste"; }
     });
   };
@@ -11787,114 +12060,108 @@ async function injetarNovidadesConta() {
   const detalhes = $("#conta-avisos-novidades") || $("#conta-avisos") || document.querySelector(".conta-detalhes");
   if (!detalhes || $("#bloco-novidades")) return;
   const bloco = document.createElement("div");
-  bloco.className = "conta-bloco aviso-cartao novidades-bloco";
   bloco.id = "bloco-novidades";
+  const item = (canal, titulo, desc, idInterruptor, rotulo, idStatus, extra) =>
+    '<section class="aviso-item">' +
+    '<div class="aviso-item-texto">' +
+    '<p class="aviso-sobrelinha">' + canal + "</p>" +
+    "<h2>" + titulo + "</h2>" +
+    '<p class="aviso-desc">' + desc + "</p>" +
+    '<p class="auto-status" id="' + idStatus + '" role="status" aria-live="polite"></p>' +
+    (extra || "") + "</div>" +
+    '<label class="interruptor aviso-interruptor">' +
+    '<span class="interruptor-rotulo" aria-hidden="true"></span>' +
+    '<input type="checkbox" id="' + idInterruptor + '" role="switch" aria-label="' + rotulo + '">' +
+    '<span class="trilho" aria-hidden="true"></span></label></section>';
   bloco.innerHTML =
-    '<div class="aviso-cabeca"><div class="aviso-titulos">' +
-    '<p class="aviso-sobrelinha">Por email</p><h2>Livros novos</h2></div>' +
-    '<label class="interruptor"><input type="checkbox" id="quer-novidades" ' +
-    'role="switch" aria-label="Quero receber aviso de livros novos por email">' +
-    '<span class="trilho" aria-hidden="true"></span>' +
-    '<span class="interruptor-rotulo" aria-hidden="true"></span></label></div>' +
-    '<p class="aviso-desc">Um email quando um livro novo entra no acervo, com o link ' +
-    "direto para ele. Só nesses momentos, sem boletim semanal.</p>" +
-    '<div class="aviso-cabeca" style="margin-top:18px"><div class="aviso-titulos">' +
-    '<p class="aviso-sobrelinha">Seu pedido</p><h2>Livro que você pediu</h2></div>' +
-    '<label class="interruptor"><input type="checkbox" id="quer-avisos-pedido" ' +
-    'role="switch" aria-label="Quero aviso quando o livro que pedi ou votei entrar">' +
-    '<span class="trilho" aria-hidden="true"></span>' +
-    '<span class="interruptor-rotulo" aria-hidden="true"></span></label></div>' +
-    '<p class="aviso-desc">Quando o livro que você pediu, ou em que votou, entrar ' +
-    "no acervo, o aviso chega por email, no aparelho e aqui no site — " +
-    "mesmo com as novidades desligadas.</p>" +
-    '<div class="aviso-rodape">' +
-    '<p class="aviso-comunidade" id="aviso-novidades" role="status" aria-live="polite"></p>' +
-    '<button type="button" class="botao-secundario" id="ver-chegaram">Ver o que chegou por último</button></div>';
+    item("Por email", "Livros novos",
+      "Um email quando um livro novo entra no acervo, com o link direto " +
+      "para ele. Só nesses momentos, sem boletim semanal.",
+      "quer-novidades", "Quero receber aviso de livros novos por email",
+      "aviso-novidades",
+      '<button type="button" class="botao-link aviso-ver" id="ver-chegaram">' +
+      "Ver o que chegou por último</button>") +
+    item("Seu pedido", "Livro que você pediu",
+      "Quando o livro que você pediu, ou em que votou, entrar no acervo, " +
+      "o aviso chega por email, no aparelho e aqui no site — mesmo com " +
+      "as novidades desligadas.",
+      "quer-avisos-pedido", "Quero aviso quando o livro que pedi ou votei entrar",
+      "aviso-pedido");
   detalhes.appendChild(bloco);
-  const interruptor = bloco.querySelector("#quer-novidades");
-  const rotuloInterruptor = bloco.querySelector(".interruptor-rotulo");
-  const pintarRotulo = () => {
-    if (rotuloInterruptor)
-      rotuloInterruptor.textContent = interruptor.checked ? "Ligado" : "Desligado";
-  };
-  const aviso = bloco.querySelector("#aviso-novidades");
-  const interruptorPedido = bloco.querySelector("#quer-avisos-pedido");
-  const rotuloPedido = interruptorPedido.closest(".interruptor")
-    .querySelector(".interruptor-rotulo");
-  const pintarRotuloPedido = () => {
-    if (rotuloPedido)
-      rotuloPedido.textContent = interruptorPedido.checked ? "Ligado" : "Desligado";
-  };
-  interruptorPedido.checked = true; pintarRotuloPedido();
-  interruptorPedido.addEventListener("change", async () => {
-    const quer = interruptorPedido.checked;
-    pintarRotuloPedido();
-    interruptorPedido.disabled = true;
-    try {
-      await garantirSessao();
-      const r = await fetch("/api/avisar-novidades", {
-        method: "POST",
-        headers: { "Content-Type": "application/json",
-          Authorization: "Bearer " + sessao.access_token },
-        body: JSON.stringify({ acao: quer ? "pedido-ligar" : "pedido-desligar" }),
-      });
-      if (!r.ok) throw new Error("aviso pedido " + r.status);
-      aviso.className = "aviso-comunidade ok";
-      aviso.textContent = quer
-        ? "Aviso de pedido ligado."
-        : "Aviso de pedido desligado. As novidades seguem como estavam.";
-    } catch {
-      interruptorPedido.checked = !quer;
-      pintarRotuloPedido();
-      aviso.className = "aviso-comunidade erro";
-      aviso.textContent = "Não consegui salvar agora. Confere a conexão e tenta de novo.";
-    } finally { interruptorPedido.disabled = false; }
+
+  /* cada interruptor salva sozinho e mostra o próprio estado;
+     se falhar, volta pro estado anterior e oferece tentar de novo */
+  function ligarInterruptor(id, idStatus, opcoes) {
+    const interruptor = bloco.querySelector("#" + id);
+    const rotulo = interruptor.closest(".interruptor")
+      .querySelector(".interruptor-rotulo");
+    const status = bloco.querySelector("#" + idStatus);
+    const pintarRotulo = () => {
+      rotulo.textContent = interruptor.checked ? "Ligado" : "Desligado";
+    };
+    const pintarEstado = () => pintarAutoStatus(status,
+      interruptor.checked ? "salvo" : "",
+      interruptor.checked ? opcoes.textoLigado : opcoes.textoDesligado);
+    async function aplicar(quer) {
+      interruptor.checked = quer;
+      pintarRotulo();
+      interruptor.disabled = true;
+      pintarAutoStatus(status, "salvando", "Salvando…");
+      try {
+        await garantirSessao();
+        const r = await fetch("/api/avisar-novidades", {
+          method: "POST",
+          headers: { "Content-Type": "application/json",
+            Authorization: "Bearer " + sessao.access_token },
+          body: JSON.stringify({ acao: quer ? opcoes.ligar : opcoes.desligar }),
+        });
+        const dados = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(dados.erro || "aviso " + r.status);
+        pintarAutoStatus(status, "salvo",
+          quer ? opcoes.salvoLigado : opcoes.salvoDesligado);
+      } catch {
+        interruptor.checked = !quer;
+        pintarRotulo();
+        pintarAutoStatus(status, "erro",
+          "Não consegui salvar agora. Confere a conexão — o interruptor " +
+          "voltou pra como estava.", () => aplicar(quer));
+      } finally { interruptor.disabled = false; }
+    }
+    interruptor.addEventListener("change", () => aplicar(interruptor.checked));
+    return { interruptor, pintarRotulo, pintarEstado, status };
+  }
+
+  const novidades = ligarInterruptor("quer-novidades", "aviso-novidades", {
+    ligar: "ligar", desligar: "desligar",
+    textoLigado: "O próximo livro novo chega no seu email.",
+    textoDesligado: "Nenhum email de novidades pra você.",
+    salvoLigado: "Salvo. Mandamos um email de confirmação pra " +
+      sessao.user.email + " — o próximo livro novo chega lá também.",
+    salvoDesligado: "Salvo. Você não recebe mais aviso de livros novos por email.",
   });
+  const pedido = ligarInterruptor("quer-avisos-pedido", "aviso-pedido", {
+    ligar: "pedido-ligar", desligar: "pedido-desligar",
+    textoLigado: "Se o livro que você pediu entrar, o aviso chega.",
+    textoDesligado: "Sem aviso do seu pedido. As novidades seguem como estavam.",
+    salvoLigado: "Salvo. Aviso do seu pedido ligado.",
+    salvoDesligado: "Salvo. Aviso do seu pedido desligado.",
+  });
+  pedido.interruptor.checked = true;
+  pedido.pintarRotulo(); pedido.pintarEstado();
+  novidades.pintarRotulo();
   bloco.querySelector("#ver-chegaram").addEventListener("click", irParaLivrosNovos);
   try {
     const pref = (await lerAutenticado(
       "preferencias?select=quer_novidades,quer_avisos_pedido&user_id=eq." + sessao.user.id))[0];
-    interruptor.checked = !!(pref && pref.quer_novidades);
-    interruptorPedido.checked = !(pref && pref.quer_avisos_pedido === false);
-    pintarRotuloPedido();
-    pintarRotulo();
-    aviso.className = "aviso-comunidade" + (interruptor.checked ? " ok" : "");
-    aviso.textContent = interruptor.checked
-      ? "O próximo livro novo chega no seu email."
-      : "Nenhum email de novidades pra você.";
+    novidades.interruptor.checked = !!(pref && pref.quer_novidades);
+    pedido.interruptor.checked = !(pref && pref.quer_avisos_pedido === false);
+    novidades.pintarRotulo(); novidades.pintarEstado();
+    pedido.pintarRotulo(); pedido.pintarEstado();
   } catch {
-    pintarRotulo();
-    aviso.className = "aviso-comunidade erro";
-    aviso.textContent = "Não consegui ler sua preferência agora.";
+    novidades.pintarRotulo();
+    pintarAutoStatus(novidades.status, "erro",
+      "Não consegui ler sua preferência agora. Confere a conexão e recarrega a página.");
   }
-  interruptor.addEventListener("change", async () => {
-    const quer = interruptor.checked;
-    pintarRotulo();
-    interruptor.disabled = true;
-    aviso.className = "aviso-comunidade";
-    aviso.textContent = quer ? "Ligando…" : "Desligando…";
-    try {
-      await garantirSessao();
-      const r = await fetch("/api/avisar-novidades", {
-        method: "POST",
-        headers: { "Content-Type": "application/json",
-          Authorization: "Bearer " + (sessao ? sessao.access_token : "") },
-        body: JSON.stringify({ acao: quer ? "ligar" : "desligar" }),
-      });
-      const dados = await r.json().catch(() => ({}));
-      if (!r.ok) throw new Error(dados.erro || "aviso " + r.status);
-      aviso.className = "aviso-comunidade ok";
-      aviso.textContent = quer
-        ? "Avisos ligados. Mandamos um email de confirmação pra " +
-          sessao.user.email + " — o próximo livro novo chega lá também."
-        : "Desligado. Você não recebe mais aviso por email.";
-    } catch {
-      interruptor.checked = !quer;
-      pintarRotulo();
-      aviso.className = "aviso-comunidade erro";
-      aviso.textContent = "Não consegui salvar agora. Confere a conexão e tenta de novo.";
-    } finally { interruptor.disabled = false; }
-  });
 }
 
 /* ---------- rotas da comunidade + ganchos nas páginas existentes ---------- */
@@ -12829,7 +13096,7 @@ function paginaNovaSenha(tipo) {
     (salvo
       ? '<form id="form-nova-senha" class="conta-form">' +
         '<label>Nova senha<input name="senha" type="password" required minlength="8" autocomplete="new-password"></label>' +
-        '<button class="botao-principal botao-salvar" type="submit">Salvar senha</button>' +
+        '<button class="botao-principal botao-salvar" type="submit">Definir senha nova</button>' +
         '<p class="conta-erro" id="conta-erro" role="alert"></p></form>'
       : '<p class="conta-nota">Esse link já foi usado ou venceu, acontece. Pede um novo em ' +
         '<a href="/conta">Minha conta</a>.</p>') +
@@ -12850,7 +13117,7 @@ function paginaNovaSenha(tipo) {
       sessionStorage.removeItem("unlibrary-token-email");
       irParaRota("/conta");
     } else {
-      $("#conta-erro").textContent = "Não consegui salvar a senha. Esse link pode ter vencido: pede um novo em “Esqueci minha senha” e tenta de novo.";
+      $("#conta-erro").textContent = "Não consegui definir a senha nova. Esse link pode ter vencido: pede um novo em “Esqueci minha senha” e tenta de novo.";
     }
   });
 }
@@ -15509,7 +15776,7 @@ async function desenharAdmin() {
       : (apelidoCadastro || socialSugerirApelido(nomeConta));
     bloco.innerHTML =
       "<h2>Seu perfil de leitor</h2>" +
-      '<p class="social-conta-nota">Seu perfil nasce <strong>fechada</strong> e continua assim até você ligar. ' +
+      '<p class="social-conta-nota">Seu perfil nasce <strong>fechado</strong> e continua assim até você ligar. ' +
       "Ligando, outros leitores veem seu nome, apelido e bio — <strong>seu email nunca aparece</strong>, " +
       "pra ninguém. Estante e o que você está lendo são escolhas separadas, e desligar qualquer " +
       "uma some na hora.</p>" +
@@ -15543,11 +15810,11 @@ async function desenharAdmin() {
       '<span class="explica">O livro em andamento aparece no seu perfil e para quem segue você. Desligou, some na hora.</span></span></label>' +
       "</div>" +
       '<div class="social-conta-acoes">' +
-      '<button type="submit" class="botao-principal">Salvar meu perfil</button>' +
-      (meu && meu.perfil_publico
-        ? '<a class="botao-secundario" href="/@' + escapar(meu.apelido) + '">Ver meu perfil</a>' : "") +
+      '<a class="botao-secundario" id="social-ver-perfil" href="/@' +
+        escapar(meu ? meu.apelido : apelidoInicial) + '"' +
+        (meu && meu.perfil_publico ? "" : " hidden") + ">Ver meu perfil</a>" +
       "</div>" +
-      '<p class="social-status" id="social-conta-status" role="status"></p></form>' +
+      '<p class="auto-status" id="social-conta-status" role="status" aria-live="polite"></p></form>' +
       '<div id="social-quem-sigo"></div><div id="social-meus-grupos"></div>';
     const form = bloco.querySelector("#social-form-perfil");
     const campoApelido = form.querySelector('[name="apelido"]');
@@ -15555,8 +15822,8 @@ async function desenharAdmin() {
     const status = bloco.querySelector("#social-conta-status");
     const validacaoConta = ligarValidacaoApelido(
       campoApelido, bloco.querySelector("#social-apelido-status"),
-      { dica: meu ? "" : "Você ainda não tem @: escolhe um, confere na hora " +
-          "se está livre e salva. O perfil continua privado até você ligar.",
+      { dica: meu ? "" : "Você ainda não tem @: escolhe um e ele salva sozinho " +
+          "assim que estiver livre. O perfil continua privado até você ligar.",
         apelidoAtual: meu ? meu.apelido : "" });
     campoApelido.addEventListener("input", () => {
       bloco.querySelector("#social-apelido-previa").textContent =
@@ -15568,84 +15835,121 @@ async function desenharAdmin() {
     campoBio.addEventListener("input", () => {
       bloco.querySelector("#social-bio-conta").textContent = campoBio.value.length;
     });
-    async function socialSalvarPerfilPublico(mensagem) {
-      const apelido = normalizarApelido(campoApelido.value);
-      const problema = problemaApelido(apelido);
+    /* @, bio e interruptores salvam sozinhos: debounce digitando,
+       ao sair do campo e na hora no interruptor. @ inválido ou
+       ocupado não salva — o erro fica no campo, com o motivo. */
+    let salvoSocial = meu ? {
+      apelido: meu.apelido, bio: meu.bio || "",
+      perfil_publico: !!meu.perfil_publico,
+      estante_publica: !!meu.estante_publica,
+      mostrar_lendo: !!meu.mostrar_lendo,
+    } : null;
+    let salvandoSocial = false, pendenteSocial = false;
+    const lerSocial = () => ({
+      apelido: normalizarApelido(campoApelido.value),
+      bio: campoBio.value.trim().slice(0, 280),
+      perfil_publico: form.querySelector('[name="perfil_publico"]').checked,
+      estante_publica: form.querySelector('[name="estante_publica"]').checked,
+      mostrar_lendo: form.querySelector('[name="mostrar_lendo"]').checked,
+    });
+    const igualSocial = (a, b) => !!b && a.apelido === b.apelido &&
+      a.bio === b.bio && a.perfil_publico === b.perfil_publico &&
+      a.estante_publica === b.estante_publica &&
+      a.mostrar_lendo === b.mostrar_lendo;
+    function reverterInterruptores() {
+      if (!salvoSocial) return;
+      ["perfil_publico", "estante_publica", "mostrar_lendo"].forEach(nome => {
+        form.querySelector('[name="' + nome + '"]').checked = salvoSocial[nome];
+      });
+    }
+    async function salvarSocial(mensagemSalvo) {
+      const atual = lerSocial();
+      if (igualSocial(atual, salvoSocial)) return true;
+      const problema = problemaApelido(atual.apelido);
       if (problema) {
-        status.className = "social-status erro";
-        status.textContent = problema;
-        campoApelido.focus();
+        reverterInterruptores();
+        pintarAutoStatus(status, "erro",
+          "Não salvou: " + problema.charAt(0).toLowerCase() + problema.slice(1));
         return false;
       }
-      if (!socialMeuPerfil || socialMeuPerfil.apelido !== apelido) {
+      if (!salvoSocial || salvoSocial.apelido !== atual.apelido) {
         const estado = await validacaoConta.conferirAgora();
         if (estado !== "livre" && estado !== "atual") {
-          status.className = "social-status erro";
-          status.textContent = estado === "ocupado"
-            ? "Esse @ já é de outro leitor. Escolhe uma variação aqui em cima e salva de novo."
+          reverterInterruptores();
+          pintarAutoStatus(status, "erro", estado === "ocupado"
+            ? "Não salvou: esse @ já é de outro leitor. Escolhe uma variação aqui em cima."
             : estado === "limite"
-              ? "Muita conferência seguida por aqui. Espera um minutinho e salva de novo."
-              : "Não consegui conferir se esse @ está livre agora. Tenta salvar de novo daqui a pouco.";
-          campoApelido.focus();
+              ? "Não salvou: muita conferência seguida por aqui. Espera um minutinho e mexe no campo de novo."
+              : "Não salvou: não consegui conferir se esse @ está livre agora. Confere a conexão e mexe no campo de novo.");
           return false;
         }
       }
+      if (salvandoSocial) { pendenteSocial = true; return false; }
+      salvandoSocial = true;
+      pintarAutoStatus(status, "salvando", "Salvando…");
       const corpo = {
         user_id: sessao.user.id,
-        apelido,
+        apelido: atual.apelido,
         nome: nomeConta ? nomeConta.slice(0, 80) : null,
-        bio: campoBio.value.trim() ? campoBio.value.trim().slice(0, 280) : null,
-        perfil_publico: form.querySelector('[name="perfil_publico"]').checked,
-        estante_publica: form.querySelector('[name="estante_publica"]').checked,
-        mostrar_lendo: form.querySelector('[name="mostrar_lendo"]').checked,
+        bio: atual.bio || null,
+        perfil_publico: atual.perfil_publico,
+        estante_publica: atual.estante_publica,
+        mostrar_lendo: atual.mostrar_lendo,
         atualizado_em: new Date().toISOString(),
       };
       try {
         await escreverBanco("perfis_publicos?on_conflict=user_id", "POST", corpo,
           "resolution=merge-duplicates,return=representation");
+        salvoSocial = atual;
         socialMeuPerfil = corpo;
-        status.className = "social-status";
-        status.textContent = mensagem || (corpo.perfil_publico
-          ? "Perfil salvo e público: unlib.vercel.app/@" + apelido
-          : "Perfil salvo e privado. Ninguém vê, ninguém segue.");
+        validacaoConta.definirAtual(atual.apelido);
+        const ver = form.querySelector("#social-ver-perfil");
+        if (ver) {
+          ver.href = "/@" + atual.apelido;
+          ver.hidden = !atual.perfil_publico;
+        }
+        const linhaApelido = document.querySelector(".conta2-apelido");
+        if (linhaApelido) linhaApelido.textContent = "@" + atual.apelido +
+          (atual.perfil_publico ? " · perfil público" : " · perfil privado");
+        pintarAutoStatus(status, "salvo", mensagemSalvo || (atual.perfil_publico
+          ? "Salvo. Perfil público em unlib.vercel.app/@" + atual.apelido
+          : "Salvo. Perfil privado — ninguém vê, ninguém segue."));
         return true;
       } catch (erro) {
-        status.className = "social-status erro";
-        status.textContent = erro && erro.codigo === "23505"
-          ? "Esse @ acabou de ficar com outro leitor. Escolhe outro, vai que o próximo é o seu."
+        reverterInterruptores();
+        pintarAutoStatus(status, "erro", erro && erro.codigo === "23505"
+          ? "Não salvou: esse @ acabou de ficar com outro leitor. Escolhe outro, vai que o próximo é o seu."
           : erro && erro.codigo === "23514"
-            ? "Esse nome é reservado pra própria UnLibrary. Escolhe outro @."
-            : "Não consegui salvar agora. Tenta de novo daqui a pouco.";
+            ? "Não salvou: esse nome é reservado pra própria UnLibrary. Escolhe outro @."
+            : "Não consegui salvar agora. Confere a conexão e tenta de novo; o que você escreveu continua aqui.",
+          () => salvarSocial(mensagemSalvo));
         return false;
+      } finally {
+        salvandoSocial = false;
+        if (pendenteSocial) { pendenteSocial = false; salvarSocial(); }
       }
     }
-    form.addEventListener("submit", async e => {
+    const agendaSocial = agendadorAuto(1000, () => salvarSocial());
+    campoApelido.addEventListener("input", () => agendaSocial.agendar());
+    campoApelido.addEventListener("blur", () => agendaSocial.agora());
+    campoBio.addEventListener("input", () => agendaSocial.agendar());
+    campoBio.addEventListener("blur", () => agendaSocial.agora());
+    form.addEventListener("submit", e => {
       e.preventDefault();
-      const botao = form.querySelector('[type="submit"]');
-      botao.disabled = true; botao.textContent = "Salvando…";
-      const ok = await socialSalvarPerfilPublico();
-      botao.disabled = false; botao.textContent = "Salvar meu perfil";
-      if (ok && socialMeuPerfil && socialMeuPerfil.perfil_publico &&
-          !form.querySelector('a[href^="/@"]')) {
-        const ver = document.createElement("a");
-        ver.className = "botao-secundario";
-        ver.href = "/@" + socialMeuPerfil.apelido;
-        ver.textContent = "Ver meu perfil";
-        form.querySelector(".social-conta-acoes").appendChild(ver);
-      }
+      agendaSocial.agora();
+      if (document.activeElement) document.activeElement.blur();
     });
-    /* Desligar some na hora: interruptor salva sozinho quando a ficha já existe. */
+    window.addEventListener("pagehide", () => {
+      if (document.body.contains(form) && agendaSocial.pendente())
+        agendaSocial.agora();
+    });
+    /* desligar some na hora: interruptor salva no clique */
     form.querySelectorAll('.social-interruptor input').forEach(interruptor =>
-      interruptor.addEventListener("change", async () => {
-        if (!socialMeuPerfil) {
-          status.className = "social-status";
-          status.textContent = "Escolha o apelido e salve o perfil primeiro; depois, os interruptores valem na hora.";
-          return;
-        }
+      interruptor.addEventListener("change", () => {
         const rotulos = { perfil_publico: "Perfil público", estante_publica: "Estante pública",
           mostrar_lendo: "Mostrar o que estou lendo" };
-        await socialSalvarPerfilPublico(rotulos[interruptor.name] +
-          (interruptor.checked ? " ligada. Já está valendo." : " desligada. Já sumiu."));
+        salvarSocial("Salvo. " + rotulos[interruptor.name] +
+          (interruptor.checked ? " ligada — já está valendo." : " desligada — já sumiu."));
       }));
     socialDesenharQuemSigo(bloco);
     socialDesenharMeusGrupos(bloco);
