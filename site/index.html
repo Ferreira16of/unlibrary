@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="google-site-verification" content="D_zBtfDTcrhJIURleDHkSQRISozygxSeMiE0jfKStW8" />
-<meta name="unlibrary-versao" content="2026-12-23.7">
+<meta name="unlibrary-versao" content="2026-12-23.8">
 <meta name="google-adsense-account" content="ca-pub-8923037253221093">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>UnLibrary | 400 clássicos em EPUB e PDF, com ortografia atual</title>
@@ -2623,34 +2623,92 @@ footer{background:var(--verde-profundo);color:#fffdf7;margin-top:0}
 
 
 /* ---------- leitor avançado: continuar, grifos, notas, busca, offline ---------- */
-/* continuar lendo (home): só aparece com livro em andamento */
-.continuar-lendo{padding:8px 0 72px}
-.continuar-cabeca{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;flex-wrap:wrap;margin-bottom:26px}
+/* continuar lendo (home): a mesa de leitura — o livro mais recente
+   em destaque no verde profundo da casa, os outros em fila organizada.
+   Só aparece com livro em andamento (ou esqueleto enquanto confere). */
+.continuar-lendo{padding:10px 0 76px}
+.continuar-cabeca{display:flex;align-items:flex-end;justify-content:space-between;gap:20px 32px;flex-wrap:wrap;margin-bottom:24px}
 .continuar-cabeca h2{font-size:clamp(32px,4vw,48px);font-weight:900;line-height:1.02;margin:0}
 .continuar-cabeca .sobrelinha{margin-bottom:10px}
-.continuar-nota{color:var(--texto-suave);font-size:14.5px;line-height:1.55;margin:0;max-width:38ch}
-.continuar-nota a{color:var(--verde);font-weight:700;text-underline-offset:3px}
-.continuar-grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.continuar-sync{display:flex;align-items:flex-start;gap:9px;max-width:42ch;margin:0;
+  font-size:14px;line-height:1.55;color:var(--texto-suave)}
+.continuar-sync .ponto{flex:none;width:9px;height:9px;border-radius:99px;margin-top:6px;background:var(--verde-2)}
+.continuar-sync.espera .ponto{background:var(--ouro)}
+.continuar-sync.local .ponto{background:var(--linha-forte)}
+.continuar-sync a{color:var(--verde);font-weight:700;text-underline-offset:3px}
+.continuar-grade{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:16px;align-items:stretch}
+.continuar-grade.solo{grid-template-columns:minmax(0,1fr)}
+.continuar-fila{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-content:stretch}
+.continuar-destaque{
+  display:flex;gap:26px;align-items:center;text-decoration:none;color:#fffdf7;
+  background:linear-gradient(135deg,var(--verde-profundo) 0%,#123d24 72%,#17492c 100%);
+  border:1px solid rgba(255,253,247,.14);border-radius:24px;padding:30px 34px;
+  box-shadow:var(--sombra);transition:transform .18s ease,box-shadow .18s ease;
+}
+.continuar-destaque:hover{transform:translateY(-2px)}
+.continuar-destaque .capa{flex:none;position:relative}
+.continuar-destaque .capa img{width:132px;height:198px;aspect-ratio:2/3;object-fit:cover;
+  border-radius:6px 10px 10px 6px;display:block;background:var(--capa-fundo);
+  box-shadow:-6px 0 0 -2px rgba(0,0,0,.35),0 24px 38px -18px rgba(0,0,0,.65)}
+.continuar-destaque-corpo{flex:1;min-width:0;display:flex;flex-direction:column}
+.continuar-quando{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.16em;
+  text-transform:uppercase;color:#a8dcb8;margin:0 0 10px}
+.continuar-destaque h3{font-size:clamp(26px,3vw,36px);font-weight:850;line-height:1.08;margin:0 0 6px;overflow-wrap:break-word}
+.continuar-destaque .autor{color:rgba(255,253,247,.78);font-size:15.5px;margin:0 0 20px}
+.continuar-onde{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;
+  font-family:"IBM Plex Mono",monospace;font-size:12.5px;letter-spacing:.03em;color:rgba(255,253,247,.85)}
+.continuar-onde strong{margin-left:auto;font-size:22px;font-weight:600;color:#fffdf7;letter-spacing:0}
+.continuar-barra{display:block;height:6px;border-radius:99px;overflow:hidden;margin-top:10px;
+  background:rgba(255,253,247,.18)}
+.continuar-barra i{display:block;height:100%;border-radius:99px;background:#d9a441}
+.continuar-retomar{display:inline-flex;align-items:center;gap:8px;align-self:flex-start;
+  margin-top:22px;background:#fffdf7;color:#0c2d1b;font-weight:800;font-size:15px;
+  padding:12px 22px;border-radius:999px;line-height:1}
 .continuar-cartao{
-  display:flex;gap:16px;align-items:stretch;text-decoration:none;color:inherit;
-  background:var(--superficie);border:1px solid var(--linha);border-radius:18px;padding:16px;
+  display:flex;gap:16px;align-items:center;text-decoration:none;color:inherit;
+  background:var(--superficie);border:1px solid var(--linha);border-radius:18px;padding:16px 18px;
   transition:border-color .16s ease,transform .16s ease,box-shadow .16s ease;
 }
 .continuar-cartao:hover{border-color:color-mix(in srgb,var(--verde) 55%,var(--linha));transform:translateY(-2px);box-shadow:var(--sombra)}
-.continuar-cartao .capa{width:64px;flex:none;align-self:flex-start}
-.continuar-cartao .capa img{width:64px;height:96px;aspect-ratio:2/3;object-fit:cover;border-radius:5px;display:block;box-shadow:var(--sombra-capa);background:var(--capa-fundo)}
+.continuar-cartao .capa{width:56px;flex:none}
+.continuar-cartao .capa img{width:56px;height:84px;aspect-ratio:2/3;object-fit:cover;
+  border-radius:4px 7px 7px 4px;display:block;box-shadow:var(--sombra-capa);background:var(--capa-fundo)}
 .continuar-corpo{flex:1;min-width:0;display:flex;flex-direction:column}
-.continuar-corpo h3{font-size:20px;font-weight:800;line-height:1.15;margin:2px 0 3px;overflow-wrap:break-word}
-.continuar-corpo .autor{color:var(--texto-suave);font-size:14px;margin:0 0 12px}
-.continuar-onde{margin-top:auto;font-family:"IBM Plex Mono",monospace;font-size:12px;letter-spacing:.04em;color:var(--texto-suave)}
-.continuar-onde strong{color:var(--verde);font-weight:600}
-.continuar-barra{height:5px;border-radius:99px;background:color-mix(in srgb,var(--verde) 16%,transparent);margin-top:8px;overflow:hidden}
-.continuar-barra i{display:block;height:100%;border-radius:99px;background:var(--verde)}
-.continuar-retomar{align-self:center;flex:none;font-weight:800;font-size:14.5px;color:var(--verde);white-space:nowrap}
+.continuar-corpo h3{font-size:18.5px;font-weight:800;line-height:1.15;margin:0 0 2px;overflow-wrap:break-word;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.continuar-corpo .autor{color:var(--texto-suave);font-size:13.5px;margin:0 0 10px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.continuar-cartao .continuar-onde{color:var(--texto-suave)}
+.continuar-cartao .continuar-onde strong{font-size:15px;color:var(--verde)}
+.continuar-cartao .continuar-barra{background:color-mix(in srgb,var(--verde) 16%,transparent);height:5px}
+.continuar-cartao .continuar-barra i{background:var(--verde-2)}
+.continuar-ir{flex:none;width:38px;height:38px;border-radius:99px;display:grid;place-items:center;
+  border:1.5px solid var(--linha-forte);color:var(--verde);font-weight:800;font-size:17px}
+.continuar-cartao:hover .continuar-ir{background:var(--verde-fundo);border-color:var(--verde-fundo);color:#fffdf7}
+/* esqueleto no mesmo desenho: nada pula quando o conteúdo chega */
+.continuar-esqueleto .sk-bloco{border-radius:24px;background:var(--superficie-2);
+  border:1px solid var(--linha);min-height:258px}
+.continuar-esqueleto .sk-linha{height:54px;border-radius:18px;background:var(--superficie-2);
+  border:1px solid var(--linha)}
+.continuar-esqueleto .sk-titulo{width:min(420px,80%);height:44px;border-radius:12px;
+  background:var(--superficie-2);margin-bottom:24px}
+@media(max-width:1020px){
+  .continuar-grade{grid-template-columns:minmax(0,1fr)}
+  .continuar-fila{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .continuar-esqueleto .sk-bloco{min-height:238px}
+}
 @media(max-width:640px){
   .continuar-lendo{padding-bottom:56px}
-  .continuar-grade{grid-template-columns:1fr}
-  .continuar-retomar{display:none}
+  .continuar-fila{grid-template-columns:minmax(0,1fr);gap:12px}
+  .continuar-destaque{gap:18px;padding:22px 20px;border-radius:20px;align-items:flex-start}
+  .continuar-destaque .capa img{width:92px;height:138px}
+  .continuar-destaque h3{font-size:24px}
+  .continuar-destaque .autor{margin-bottom:14px;font-size:14.5px}
+  .continuar-retomar{margin-top:16px;padding:11px 18px;font-size:14.5px}
+  .continuar-sync{max-width:none}
+  .continuar-onde{font-size:11.5px;letter-spacing:0;gap:8px}
+  .continuar-destaque .continuar-onde strong{font-size:19px}
+  .continuar-esqueleto .sk-bloco{min-height:196px}
 }
 
 /* barra do leitor: mais ferramentas sem estourar no celular */
@@ -4096,7 +4154,6 @@ async function sincronizarHabito() {
   const usuario = usuarioHabito();
   if (!usuario || typeof fetchAutenticado !== "function") return false;
   if (habitoSincronizadoPara === usuario.id) return false;
-  habitoSincronizadoPara = usuario.id;
   try {
     const [rMeta, rConcluidos, rDias] = await Promise.all([
       fetchAutenticado(SUPA_URL + "/rest/v1/metas_leitura?select=ano,meta,atualizado_em"),
@@ -4104,6 +4161,7 @@ async function sincronizarHabito() {
       fetchAutenticado(SUPA_URL + "/rest/v1/dias_leitura?select=dia"),
     ]);
     if (!rMeta.ok && !rConcluidos.ok && !rDias.ok) return false;
+    habitoSincronizadoPara = usuario.id;
     let mudou = false;
     if (rMeta.ok) {
       const metas = lerMapaLocal(chaveMetaAno);
@@ -7260,31 +7318,80 @@ function livrosEmAndamento() {
     })
     .filter(Boolean)
     .sort((a, b) => b.atualizado - a.atualizado)
-    .slice(0, 4);
+    .slice(0, 5);
+}
+function continuarQuando(instante) {
+  if (!instante) return "Em andamento";
+  const agora = new Date(), quando = new Date(instante);
+  const dia = d => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+  const diferenca = Math.round((dia(agora) - dia(quando)) / 86400000);
+  if (diferenca <= 0) return "Você leu hoje";
+  if (diferenca === 1) return "Você leu ontem";
+  if (diferenca < 7) return "Você leu há " + diferenca + " dias";
+  return "Última leitura em " + quando.toLocaleDateString("pt-BR",
+    { day: "numeric", month: "long" });
+}
+function continuarOnde(cap, total, pct) {
+  const faltam = total && total > cap ? total - cap : 0;
+  return '<span class="continuar-onde"><span>Capítulo ' + cap +
+    (total ? " de " + total : "") +
+    (faltam ? " · faltam " + faltam + (faltam === 1 ? " capítulo" : " capítulos") : "") +
+    '</span><strong>' + pct + '%</strong></span>' +
+    '<span class="continuar-barra" role="progressbar" aria-valuenow="' + pct +
+    '" aria-valuemin="0" aria-valuemax="100" aria-label="Progresso de leitura"><i style="width:' +
+    pct + '%"></i></span>';
+}
+function desenharContinuarEsqueleto() {
+  const secao = $("#continuar-lendo");
+  if (!secao || secao.dataset.pronto) return;
+  secao.innerHTML =
+    '<div class="continuar-esqueleto" aria-hidden="true">' +
+    '<div class="sk-titulo"></div>' +
+    '<div class="continuar-grade"><div class="sk-bloco"></div>' +
+    '<div class="continuar-fila"><div class="sk-linha"></div>' +
+    '<div class="sk-linha"></div><div class="sk-linha"></div></div></div></div>';
+  secao.setAttribute("aria-busy", "true");
+  secao.hidden = false;
 }
 function desenharContinuarLendo() {
   const secao = $("#continuar-lendo");
   if (!secao) return;
+  if (!CATALOGO.length) return; /* esqueleto segura o lugar */
   const emAndamento = livrosEmAndamento();
-  if (!emAndamento.length) { secao.hidden = true; secao.innerHTML = ""; return; }
-  const cartoes = emAndamento.map(({ livro, pct, cap, total }) =>
-    '<a class="continuar-cartao" href="#/ler/' + escapar(livro.slug) + '">' +
+  secao.removeAttribute("aria-busy");
+  if (!emAndamento.length) {
+    secao.hidden = true; secao.innerHTML = ""; delete secao.dataset.pronto;
+    return;
+  }
+  const [primeiro, ...resto] = emAndamento;
+  const destaque =
+    '<a class="continuar-destaque" href="#/ler/' + escapar(primeiro.livro.slug) +
+    '" aria-label="Retomar ' + escapar(primeiro.livro.titulo) +
+    ' no capítulo ' + primeiro.cap + '">' +
+    '<span class="capa">' + capaImg(primeiro.livro, ' loading="eager"') + "</span>" +
+    '<span class="continuar-destaque-corpo">' +
+    '<p class="continuar-quando">' + continuarQuando(primeiro.atualizado) + "</p>" +
+    "<h3>" + escapar(primeiro.livro.titulo) + "</h3>" +
+    '<p class="autor">' + escapar(primeiro.livro.autor || "") + "</p>" +
+    continuarOnde(primeiro.cap, primeiro.total, primeiro.pct) +
+    '<span class="continuar-retomar">Retomar leitura ›</span></span></a>';
+  const cartoes = resto.map(({ livro, pct, cap, total }) =>
+    '<a class="continuar-cartao" href="#/ler/' + escapar(livro.slug) +
+    '" aria-label="Retomar ' + escapar(livro.titulo) + ' no capítulo ' + cap + '">' +
     '<span class="capa">' + capaImg(livro, ' loading="lazy"') + "</span>" +
     '<span class="continuar-corpo"><h3>' + escapar(livro.titulo) + "</h3>" +
     '<p class="autor">' + escapar(livro.autor || "") + "</p>" +
-    '<span class="continuar-onde">Capítulo ' + cap + (total ? " de " + total : "") +
-    " · <strong>" + pct + "%</strong></span>" +
-    '<span class="continuar-barra" aria-hidden="true"><i style="width:' + pct + '%"></i></span>' +
-    '</span><span class="continuar-retomar">Retomar ›</span></a>').join("");
+    continuarOnde(cap, total, pct) +
+    '</span><span class="continuar-ir" aria-hidden="true">›</span></a>').join("");
   secao.innerHTML =
     '<div class="continuar-cabeca"><div><p class="sobrelinha">Onde você parou</p>' +
     "<h2>Continuar <em>lendo</em>.</h2></div>" +
-    '<p class="continuar-nota">' + (temConta()
-      ? "Sua posição fica salva na sua conta e neste aparelho. É só tocar e voltar pra página."
-      : 'Salvo neste aparelho. Com <a href="#/entrar">conta</a>, você continua em outro aparelho também.') +
-    "</p></div>" +
-    '<div class="continuar-grade">' + cartoes + "</div>";
+    '<p class="continuar-sync" id="continuar-sync" role="status"></p></div>' +
+    '<div class="continuar-grade' + (resto.length ? "" : " solo") + '">' + destaque +
+    (resto.length ? '<div class="continuar-fila">' + cartoes + "</div>" : "") + "</div>";
+  secao.dataset.pronto = "1";
   secao.hidden = false;
+  if (typeof syncDesenharEstado === "function") syncDesenharEstado();
 }
 
 /* ---------- 8. marcador fino: capítulo + rolagem ---------- */
@@ -11689,8 +11796,8 @@ queueMicrotask(aplicarRotaClube);
 aplicarRota();
 carregarCatalogo();
 desenharContaNav();
-sincronizarEstante();
-sincronizarHabito();
+/* sincronização inicial no motor no fim do script: a fila offline
+   sobe antes de qualquer puxada da conta */
 
 
 async function confirmarEmail() {
@@ -14554,6 +14661,397 @@ async function desenharAdmin() {
   };
   queueMicrotask(socialAplicarRota);
 })();
+
+/* ============================================================
+   Motor de sincronização da leitura (2026-12-23)
+   Tudo que a pessoa faz logada — posição, capítulo, progresso,
+   estado, estante, grifos, notas, hábito e preferências — entra
+   numa fila local (IndexedDB) e sobe pra conta assim que der:
+   na hora, ao reconectar, ao abrir o site/PWA, ao voltar pra aba
+   e, onde o navegador suporta, por Background Sync mesmo com a
+   aba fechada (o service worker lê a mesma fila). Fechar o app
+   no meio não perde nada: o envio final usa keepalive e a fila
+   continua guardada pra próxima abertura.
+   Conflito: posição/progresso/estado/preferência mais recentes
+   vencem (carimbo de tempo); grifo e nota se unem por id, nota
+   editada vale a edição mais nova, exclusão tem lápide própria.
+   Limite honesto: sem Background Sync no navegador e com o app
+   fechado, a fila sobe na próxima abertura — nunca some.
+   Deslogado: nada entra na fila; fica neste aparelho.
+   ============================================================ */
+const SYNC = {
+  db: null, filaCache: [], enviando: null, relogio: null,
+  ultimoOk: 0, aplicandoRemoto: false,
+};
+function syncAbrirDb() {
+  if (SYNC.db) return SYNC.db;
+  SYNC.db = new Promise((resolve, reject) => {
+    const pedido = indexedDB.open("unlib-sync", 1);
+    pedido.onupgradeneeded = () => {
+      const db = pedido.result;
+      if (!db.objectStoreNames.contains("fila")) db.createObjectStore("fila", { keyPath: "chave" });
+      if (!db.objectStoreNames.contains("sessao")) db.createObjectStore("sessao", { keyPath: "id" });
+    };
+    pedido.onsuccess = () => resolve(pedido.result);
+    pedido.onerror = () => reject(pedido.error);
+  });
+  return SYNC.db;
+}
+async function syncLoja(nome, modo, acao) {
+  const db = await syncAbrirDb();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(nome, modo);
+    const pedido = acao(tx.objectStore(nome));
+    tx.oncomplete = () => resolve(pedido ? pedido.result : undefined);
+    tx.onerror = () => reject(tx.error);
+    tx.onabort = () => reject(tx.error);
+  });
+}
+const syncGuardarSessaoIdb = () => {
+  if (!("indexedDB" in window)) return Promise.resolve();
+  const dados = temConta() ? {
+    id: "atual", user_id: sessao.user.id,
+    access_token: sessao.access_token, refresh_token: sessao.refresh_token,
+    expires_at: sessao.expires_at, supa_url: SUPA_URL, supa_key: SUPA_KEY,
+  } : null;
+  return syncLoja("sessao", "readwrite", loja =>
+    dados ? loja.put(dados) : loja.delete("atual")).catch(() => {});
+};
+async function syncAtualizarCache() {
+  try {
+    SYNC.filaCache = (await syncLoja("fila", "readonly", loja => loja.getAll())) || [];
+  } catch { SYNC.filaCache = []; }
+  syncDesenharEstado();
+  return SYNC.filaCache;
+}
+function syncPendentes() {
+  if (!temConta()) return 0;
+  return SYNC.filaCache.filter(i => i.user_id === sessao.user.id).length;
+}
+function syncDesenharEstado() {
+  const el = document.querySelector("#continuar-sync");
+  if (!el) return;
+  const pendentes = syncPendentes();
+  let classe = "ok", texto;
+  if (!temConta()) {
+    classe = "local";
+    texto = 'Guardado neste aparelho. Com <a href="#/criar-conta">conta grátis</a>, ' +
+      "você continua no celular, no computador e onde mais abrir.";
+  } else if (pendentes && !navigator.onLine) {
+    classe = "espera";
+    texto = "Sem conexão agora: sua leitura está guardada aqui e sobe pra sua " +
+      "conta sozinha assim que a internet voltar.";
+  } else if (pendentes) {
+    classe = "espera";
+    texto = "Salvando na sua conta…";
+  } else {
+    texto = "Sincronizado na sua conta: abra em outro aparelho e continue " +
+      "do mesmo capítulo, na mesma página.";
+  }
+  el.className = "continuar-sync " + classe;
+  el.innerHTML = '<span class="ponto" aria-hidden="true"></span><span>' + texto + "</span>";
+}
+async function syncEnfileirar(chave, metodo, caminho, corpo, prefer) {
+  if (!temConta() || !("indexedDB" in window)) return;
+  const item = {
+    chave: sessao.user.id + "|" + chave, user_id: sessao.user.id,
+    metodo, caminho, corpo: corpo ?? null,
+    prefer: prefer || "resolution=merge-duplicates,return=minimal",
+    quando: Date.now(),
+  };
+  const i = SYNC.filaCache.findIndex(x => x.chave === item.chave);
+  if (i >= 0) SYNC.filaCache[i] = item; else SYNC.filaCache.push(item);
+  try {
+    await syncLoja("fila", "readwrite", loja => loja.put(item));
+    await syncGuardarSessaoIdb();
+  } catch { return; }
+  syncDesenharEstado();
+  syncRegistrarBackground();
+  clearTimeout(SYNC.relogio);
+  SYNC.relogio = setTimeout(() => syncEnviarFila(), 350);
+}
+async function syncRegistrarBackground() {
+  try {
+    if (!("serviceWorker" in navigator)) return;
+    const registro = await navigator.serviceWorker.ready;
+    if (registro.sync) await registro.sync.register("unlib-sync");
+  } catch {}
+}
+async function syncEnviarFila() {
+  if (SYNC.enviando) return SYNC.enviando;
+  if (!temConta() || !navigator.onLine) { syncDesenharEstado(); return false; }
+  SYNC.enviando = (async () => {
+    await syncAtualizarCache();
+    const itens = SYNC.filaCache
+      .filter(i => i.user_id === sessao.user.id)
+      .sort((a, b) => a.quando - b.quando);
+    let tudoOk = true;
+    for (const item of itens) {
+      let resposta;
+      try {
+        resposta = await fetchAutenticado(SUPA_URL + item.caminho, {
+          method: item.metodo,
+          headers: { "Content-Type": "application/json", Prefer: item.prefer },
+          body: item.corpo != null ? JSON.stringify(item.corpo) : undefined,
+        });
+      } catch { tudoOk = false; break; } /* sem rede: fila fica guardada */
+      if (resposta.ok || resposta.status === 404) {
+        await syncLoja("fila", "readwrite", loja => loja.delete(item.chave)).catch(() => {});
+      } else if (resposta.status === 401 || resposta.status === 429 ||
+                 resposta.status >= 500) {
+        tudoOk = false; break; /* tenta de novo depois, sem perder */
+      } else {
+        /* pedido recusado de vez (ex.: registro inválido): sai da fila
+           pra não travar o resto; o dado local continua no aparelho */
+        await syncLoja("fila", "readwrite", loja => loja.delete(item.chave)).catch(() => {});
+      }
+    }
+    if (tudoOk) SYNC.ultimoOk = Date.now();
+    await syncGuardarSessaoIdb();
+    await syncAtualizarCache();
+    return tudoOk;
+  })();
+  try { return await SYNC.enviando; }
+  finally { SYNC.enviando = null; }
+}
+/* Fechou o app/aba: dispara o que der com keepalive (o navegador
+   termina o envio mesmo com a página fechando). A fila não é
+   apagada aqui — na próxima abertura o reenvio é idempotente. */
+function syncEnviarAoFechar() {
+  if (!temConta() || !navigator.onLine) return;
+  for (const item of SYNC.filaCache.filter(i => i.user_id === sessao.user.id).slice(0, 20)) {
+    try {
+      fetch(SUPA_URL + item.caminho, {
+        method: item.metodo, keepalive: true,
+        headers: { apikey: SUPA_KEY, Authorization: "Bearer " + sessao.access_token,
+          "Content-Type": "application/json", Prefer: item.prefer },
+        body: item.corpo != null ? JSON.stringify(item.corpo) : undefined,
+      }).catch(() => {});
+    } catch {}
+  }
+}
+
+/* ---------- preferências de leitura + tema, na conta ---------- */
+const chavePrefsEm = "unlib-prefs-em";
+function syncPrefsLocais() {
+  return { leitor: prefsLeitor(), tema: modoTemaAtual() };
+}
+function syncEnfileirarPrefs() {
+  if (!temConta() || SYNC.aplicandoRemoto) return;
+  const quando = Date.now();
+  try { localStorage.setItem(chavePrefsEm, String(quando)); } catch {}
+  syncEnfileirar("prefs", "PATCH",
+    "/rest/v1/perfis?id=eq." + sessao.user.id,
+    { preferencias: syncPrefsLocais(),
+      preferencias_em: new Date(quando).toISOString() },
+    "return=minimal");
+}
+async function syncPuxarPrefs() {
+  if (!temConta()) return;
+  try {
+    const r = await fetchAutenticado(SUPA_URL +
+      "/rest/v1/perfis?select=preferencias,preferencias_em&id=eq." + sessao.user.id);
+    if (!r.ok) return;
+    const linha = (await r.json())[0];
+    if (!linha) return;
+    const remotoEm = instanteDe(linha.preferencias_em);
+    const localEm = Number(localStorage.getItem(chavePrefsEm)) || 0;
+    if (linha.preferencias && remotoEm > localEm) {
+      SYNC.aplicandoRemoto = true;
+      try {
+        if (linha.preferencias.leitor) {
+          localStorage.setItem("unlib-leitor-prefs",
+            JSON.stringify({ ...LEITOR_PREFS_PADRAO, ...linha.preferencias.leitor }));
+          aplicarPrefsLeitor();
+          atualizarControlesLeitor(prefsLeitor());
+        }
+        if (MODOS_TEMA.includes(linha.preferencias.tema))
+          aplicarTema(linha.preferencias.tema);
+        localStorage.setItem(chavePrefsEm, String(remotoEm));
+      } catch {} finally { SYNC.aplicandoRemoto = false; }
+    } else if (localEm > remotoEm) {
+      syncEnfileirarPrefs();
+    }
+  } catch {}
+}
+
+/* ---------- ganchos: toda mudança vira item da fila ---------- */
+enviarProgressoRemoto = function (registro) {
+  if (!temConta()) return;
+  const slug = (registro && registro.slug) || LEITOR.slug;
+  if (!slug) return;
+  const salvo = lerMapaLocal(chaveProgresso)[slug] || {};
+  const corpo = {
+    user_id: sessao.user.id, slug,
+    capitulo: registro.cap ?? salvo.cap ?? null,
+    total_capitulos: registro.total ?? salvo.total ?? null,
+    pct: pctValido(registro.pct ?? salvo.pct),
+    atualizado_em: new Date(instanteDe(registro.atualizado) || Date.now()).toISOString(),
+  };
+  const rolagem = registro.rolagem ?? salvo.rolagem;
+  if (rolagem != null) corpo.rolagem = +Number(rolagem).toFixed(4);
+  syncEnfileirar("progresso:" + slug, "POST",
+    "/rest/v1/progresso_leitura?on_conflict=user_id,slug", corpo);
+  if (naEstante(slug)) {
+    syncEnfileirar("estante:" + slug, "POST", "/rest/v1/estante_usuario",
+      { user_id: sessao.user.id, slug, estado: estadoDe(slug),
+        progresso: pctDe(slug), atualizado_em: corpo.atualizado_em });
+  }
+};
+enviarLeituraRemota = function (slug) {
+  if (!temConta()) return;
+  const progresso = progressoDe(slug);
+  const quando = new Date(Math.max(Date.now(), progresso.atualizado || 0)).toISOString();
+  if (naEstante(slug)) {
+    syncEnfileirar("estante:" + slug, "POST", "/rest/v1/estante_usuario",
+      { user_id: sessao.user.id, slug, estado: estadoDe(slug),
+        progresso: pctDe(slug), atualizado_em: quando });
+  }
+  const salvo = lerMapaLocal(chaveProgresso)[slug] || {};
+  const corpo = { user_id: sessao.user.id, slug, pct: pctDe(slug),
+    atualizado_em: quando };
+  if (progresso.cap != null) corpo.capitulo = progresso.cap;
+  if (progresso.total != null) corpo.total_capitulos = progresso.total;
+  if (salvo.rolagem != null) corpo.rolagem = +Number(salvo.rolagem).toFixed(4);
+  syncEnfileirar("progresso:" + slug, "POST",
+    "/rest/v1/progresso_leitura?on_conflict=user_id,slug", corpo);
+};
+const alternarEstanteSync = alternarEstante;
+alternarEstante = function (slug) {
+  const agora = alternarEstanteSync(slug);
+  const lapides = lerMapaLocal("unlib-estante-removidos");
+  if (agora) {
+    delete lapides[slug];
+    salvarMapaLocal("unlib-estante-removidos", lapides);
+    if (temConta()) syncEnfileirar("estante:" + slug, "POST",
+      "/rest/v1/estante_usuario",
+      { user_id: sessao.user.id, slug, estado: estadoDe(slug),
+        progresso: pctDe(slug), atualizado_em: new Date().toISOString() });
+  } else {
+    lapides[slug] = Date.now();
+    salvarMapaLocal("unlib-estante-removidos", lapides);
+    if (temConta()) syncEnfileirar("estante:" + slug, "DELETE",
+      "/rest/v1/estante_usuario?user_id=eq." + sessao.user.id +
+      "&slug=eq." + encodeURIComponent(slug), null, "return=minimal");
+  }
+  return agora;
+};
+/* Caderno: grifo/nota sobem pela fila (união por id); exclusão tem
+   lápide e também vai pela fila — nada se perde offline. */
+subirCaderno = async function () {
+  if (!temConta()) return false;
+  try {
+    const apagados = (JSON.parse(localStorage.getItem(chaveApagados)) || []).slice(-200);
+    localStorage.setItem(chaveApagados, JSON.stringify(apagados));
+    for (const item of apagados) {
+      const tabela = item.tipo === "grifo" ? "grifos" : "notas";
+      syncEnfileirar("apagar:" + tabela + ":" + item.id, "DELETE",
+        "/rest/v1/" + tabela + "?id=eq." + encodeURIComponent(item.id),
+        null, "return=minimal");
+    }
+  } catch {}
+  for (const [slug, lista] of Object.entries(lerMapaLocal(chaveGrifos)))
+    for (const g of lista)
+      syncEnfileirar("grifo:" + g.id, "POST", "/rest/v1/grifos",
+        { id: g.id, user_id: sessao.user.id, slug, capitulo: g.capitulo,
+          trecho: g.trecho, contexto: g.contexto || null,
+          cor: g.cor || "verde", criado_em: g.criado_em });
+  for (const [slug, lista] of Object.entries(lerMapaLocal(chaveNotas)))
+    for (const n of lista)
+      syncEnfileirar("nota:" + n.id, "POST", "/rest/v1/notas",
+        { id: n.id, user_id: sessao.user.id, slug,
+          capitulo: n.capitulo ?? null, texto: n.texto,
+          criado_em: n.criado_em, atualizado_em: n.atualizado_em || n.criado_em });
+  return true;
+};
+enviarHabitoRemoto = function (tabela, corpo, opcoes) {
+  const usuario = usuarioHabito();
+  if (!usuario) return;
+  const metodo = (opcoes && opcoes.metodo) || "POST";
+  const consulta = (opcoes && opcoes.consulta) || "";
+  const chave = "habito:" + tabela + ":" + metodo + ":" +
+    (Array.isArray(corpo) ? "lote" : JSON.stringify(corpo || consulta));
+  syncEnfileirar(chave, metodo, "/rest/v1/" + tabela + consulta, corpo ?? null);
+};
+const salvarPrefsLeitorSync = salvarPrefsLeitor;
+salvarPrefsLeitor = function (mudanca) {
+  salvarPrefsLeitorSync(mudanca);
+  syncEnfileirarPrefs();
+};
+const aplicarTemaSync = aplicarTema;
+aplicarTema = function (modo) {
+  aplicarTemaSync(modo);
+  if (!SYNC.aplicandoRemoto) syncEnfileirarPrefs();
+};
+
+/* ---------- sincronização completa: fila primeiro, depois puxa ---------- */
+const sincronizarEstanteSync = sincronizarEstante;
+sincronizarEstante = async function () {
+  if (!temConta()) return;
+  await syncEnviarFila();
+  /* lápides da estante: remoção mais nova que a linha remota vence,
+     sem ressuscitar livro que a pessoa tirou offline */
+  const lapides = lerMapaLocal("unlib-estante-removidos");
+  const antes = lerEstante();
+  await sincronizarEstanteSync();
+  let mudou = false;
+  const depois = lerEstante().filter(slug => {
+    if (lapides[slug] && !antes.includes(slug)) { mudou = true; return false; }
+    return true;
+  });
+  if (mudou) { salvarEstante(depois); atualizarContador(); }
+  await syncPuxarPrefs();
+  desenharContinuarLendo();
+};
+async function sincronizarTudo(motivo) {
+  if (!temConta()) { syncDesenharEstado(); return; }
+  await syncGuardarSessaoIdb();
+  await syncAtualizarCache();
+  if (!navigator.onLine) { syncDesenharEstado(); return; }
+  await syncEnviarFila();
+  await sincronizarEstante();
+  sincronizarHabito();
+  if (rotaAtual === "ler" && LEITOR.slug) {
+    await puxarProgressoRemoto(LEITOR.slug);
+    await sincronizarCaderno(LEITOR.slug);
+    aplicarGrifosDoCapitulo(); desenharCaderno();
+  }
+  desenharContinuarLendo();
+  syncDesenharEstado();
+}
+window.addEventListener("online", () => sincronizarTudo("online"));
+window.addEventListener("offline", () => syncDesenharEstado());
+window.addEventListener("pageshow", () => sincronizarTudo("abriu"));
+window.addEventListener("focus", () => sincronizarTudo("foco"));
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "hidden") {
+    if (rotaAtual === "ler") salvarPosicaoAgora();
+    syncEnviarAoFechar();
+  } else {
+    sincronizarTudo("voltou");
+  }
+});
+window.addEventListener("pagehide", () => {
+  if (rotaAtual === "ler") salvarPosicaoAgora();
+  syncEnviarAoFechar();
+});
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.addEventListener("message", evento => {
+    if (evento.data && evento.data.tipo === "unlib-sincronizar")
+      sincronizarTudo("background-sync");
+  });
+}
+/* abertura: esqueleto da seção antes do catálogo chegar, fila e
+   conta conferidas já — sem jogar conteúdo na tela */
+(function syncInicio() {
+  const secao = $("#continuar-lendo");
+  const temLocal = Object.values(lerMapaLocal(chaveProgresso))
+    .some(p => p && Number(p.pct) >= 1 && Number(p.pct) <= 99 && Number(p.cap) > 0);
+  if (secao && (temLocal || temConta()) && rotaAtual === "inicio")
+    desenharContinuarEsqueleto();
+  syncAtualizarCache().then(() => sincronizarTudo("abertura"));
+})();
+
 </script>
 <script>
 /* Atualizacao automatica e silenciosa: abriu o site ou o PWA, esta na
