@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="google-site-verification" content="D_zBtfDTcrhJIURleDHkSQRISozygxSeMiE0jfKStW8" />
-<meta name="unlibrary-versao" content="2026-12-23.23">
+<meta name="unlibrary-versao" content="2026-12-23.24">
 <meta name="google-adsense-account" content="ca-pub-8923037253221093">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>UnLibrary | 400 clássicos em EPUB e PDF, com ortografia atual</title>
@@ -3473,6 +3473,13 @@ footer{background:var(--verde-profundo);color:#fffdf7;margin-top:0}
 .seletor-opcao .conta{flex:none;min-width:2ch;text-align:right;margin-top:3px;
   font-variant-numeric:tabular-nums}
 .seletor-botao .valor{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.3}
+/* rotulo por extenso pode quebrar em duas linhas: todos os campos
+   da fileira esticam pra mesma altura, nada de botao desencontrado */
+.filtro-campo{grid-template-rows:auto 1fr}
+.filtro-campo .seletor{display:flex}
+.filtro-campo .seletor-botao{flex:1}
+.autor-caixa{display:flex}
+.autor-caixa input{flex:1;min-width:0}
 @media(max-width:900px){
   .seletor-lista,.autor-caixa .sugestoes{max-width:calc(100vw - 32px)}
   .seletor-opcao{padding:11px 12px}
