@@ -417,8 +417,13 @@ export default async function handler(req, res) {
     if (acao === "sincronizar") {
       const estado = await estadoDoUsuario(usuario.id);
       if (!estado.conectado) return res.status(400).json({ erro: "Sua conta Kindle ainda não está conectada aqui." });
-      if (estado.ultimaSync && Date.now() - Date.parse(estado.ultimaSync) < 60 * 1000)
-        return res.status(200).json({ ativo: true, ...estado, recente: true });
+      // Automatica (abrir conta/estante/biblioteca, voltar pra aba):
+      // no maximo uma a cada 10 minutos, tambem no servidor, pra
+      // varias abas/aparelhos nao virarem loop contra a Amazon.
+      // Manual continua com a janela curta de 60 segundos.
+      const janela = corpo.automatico ? 10 * 60 * 1000 : 60 * 1000;
+      if (estado.ultimaSync && Date.now() - Date.parse(estado.ultimaSync) < janela)
+        return res.status(200).json({ ativo: true, ...estado, recente: true, progressoAtualizado: [] });
       const sync = await sincronizarUsuario(usuario.id);
       return res.status(200).json({ ativo: true, ...sync });
     }
