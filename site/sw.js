@@ -5,7 +5,7 @@
    API e autenticação nunca passam pelo cache. EPUB/PDF: rede primeiro;
    só cai pro cache offline quando o leitor baixou o livro de propósito
    ("Baixar pra ler offline") e a rede falhou ou respondeu erro. */
-const VERSAO = "unlibrary-2026-12-23.1";
+const VERSAO = "unlibrary-2026-12-23.2";
 const CACHE_OFFLINE = "unlibrary-offline-v1";
 const ESSENCIAIS = ["/", "/catalogo-leve.json", "/favicon.ico", "/icon-192.png", "/icon-512.png"];
 

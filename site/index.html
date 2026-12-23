@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="google-site-verification" content="D_zBtfDTcrhJIURleDHkSQRISozygxSeMiE0jfKStW8" />
-<meta name="unlibrary-versao" content="2026-12-23.1">
+<meta name="unlibrary-versao" content="2026-12-23.2">
 <meta name="google-adsense-account" content="ca-pub-8923037253221093">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>UnLibrary | 400 clássicos em EPUB e PDF, com ortografia atual</title>
@@ -1691,6 +1691,59 @@ footer{background:var(--verde-profundo);color:#fffdf7;margin-top:0}
   .semana-capas a:hover img{transform:none}
 }
 
+/* ---------- frase do dia: citação real do acervo, cartão pra compartilhar ---------- */
+.citacao-cartao{position:relative;margin-top:44px;padding:clamp(30px,4.5vw,52px);
+  border:1px solid var(--linha);border-radius:24px;background:var(--superficie);
+  box-shadow:var(--sombra);overflow:hidden}
+.citacao-cartao::before{content:"«";position:absolute;top:-38px;right:18px;
+  font-family:"Fraunces",Georgia,serif;font-weight:900;font-size:220px;line-height:1;
+  color:var(--verde-suave);pointer-events:none}
+.citacao-grade{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 168px;
+  grid-template-areas:"texto capa" "acoes acoes";column-gap:clamp(26px,4vw,52px);align-items:center}
+.citacao-texto{grid-area:texto;min-width:0}
+.citacao-acoes-wrap{grid-area:acoes}
+.citacao-data{font-family:"IBM Plex Mono",monospace;font-size:11.5px;font-weight:500;
+  letter-spacing:.18em;text-transform:uppercase;color:var(--verde);margin:0 0 18px}
+.citacao-frase{margin:0;font-family:"Fraunces",Georgia,serif;font-style:italic;font-weight:500;
+  font-size:clamp(28px,3.8vw,48px);line-height:1.22;letter-spacing:-.015em;
+  color:var(--texto);text-wrap:balance;max-width:26ch}
+.citacao-frase.longa{font-size:clamp(23px,2.9vw,34px);max-width:30ch}
+.citacao-fonte{margin:22px 0 0;padding-top:18px;border-top:3px solid var(--ouro);
+  display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 12px}
+.citacao-fonte strong{font-family:"Fraunces",Georgia,serif;font-size:21px;letter-spacing:-.02em}
+.citacao-fonte span{color:var(--texto-suave);font-weight:650}
+.citacao-acoes{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:26px}
+.citacao-acoes .botao-principal,.citacao-acoes .botao-secundario{cursor:pointer;font-family:inherit}
+.citacao-abrir{font-weight:800;color:var(--verde);text-decoration:none;padding:12px 4px}
+.citacao-abrir:hover{text-decoration:underline;text-underline-offset:4px}
+.citacao-status{margin:14px 0 0;min-height:1.5em;font-size:14.5px;color:var(--texto-suave)}
+.citacao-status:empty{margin-top:0;min-height:0}
+.citacao-capa{grid-area:capa;display:block;transform:rotate(2.5deg);transition:transform .3s cubic-bezier(.22,1,.36,1)}
+.citacao-capa:hover{transform:rotate(0) translateY(-5px)}
+.citacao-capa img{width:100%;height:auto;display:block;border-radius:6px;
+  border:1px solid var(--linha);box-shadow:var(--sombra-capa);background:var(--capa-fundo)}
+.citacao-pronta{animation:citacao-entra .55s cubic-bezier(.22,1,.36,1)}
+@keyframes citacao-entra{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.citacao-esqueleto{margin-top:44px;padding:clamp(30px,4.5vw,52px);border:1px solid var(--linha);
+  border-radius:24px;background:var(--superficie)}
+.citacao-esqueleto .linha-vazia{height:16px;border-radius:99px;background:var(--superficie-2);margin-top:16px}
+.citacao-esqueleto .linha-vazia.grande{height:36px;margin-top:22px}
+@media(max-width:760px){
+  .citacao-grade{grid-template-columns:minmax(0,1fr) 104px;column-gap:20px;align-items:start}
+  .citacao-cartao::before{font-size:150px;top:-26px;right:8px}
+  .citacao-acoes .botao-principal,.citacao-acoes .botao-secundario{flex:1 1 100%;padding-inline:16px}
+  .citacao-abrir{padding-inline:2px}
+}
+@media(max-width:430px){
+  .citacao-grade{grid-template-columns:minmax(0,1fr) 88px;column-gap:16px}
+  .citacao-frase{font-size:25px}
+  .citacao-frase.longa{font-size:22px}
+}
+@media(prefers-reduced-motion:reduce){
+  .citacao-pronta{animation:none}
+  .citacao-capa,.citacao-capa:hover{transition:none;transform:none}
+}
+
 /* ---------- comunidade: listas, pedidos, novidades ---------- */
 .banner-novos{border-bottom:1px solid var(--linha);background:var(--verde-suave)}
 .banner-novos[hidden]{display:none}
@@ -3082,6 +3135,13 @@ footer{background:var(--verde-profundo);color:#fffdf7;margin-top:0}
       <h2>Prateleiras <em>montadas à mão</em>.</h2>
       <p class="intro">Recortes do acervo pra entrar sem encarar os 400 de uma vez: o Machado inteiro, o terror clássico, os contos de fadas sem açúcar.</p>
       <div class="colecoes-grade" id="colecoes-landing"></div>
+    </section>
+
+    <section class="secao" aria-label="Frase do dia">
+      <p class="sobrelinha">Frase do dia</p>
+      <h2>Uma frase do acervo, <em>todo dia</em>.</h2>
+      <p class="intro">Sai do texto de um livro da casa, é a mesma pra todo mundo e troca à meia-noite. Gostou? Manda pra alguém: a imagem já sai pronta, com o link do livro.</p>
+      <div id="citacao-do-dia" aria-live="polite" aria-busy="true"><div class="citacao-esqueleto" aria-hidden="true"><div class="linha-vazia" style="width:30%"></div><div class="linha-vazia grande" style="width:88%"></div><div class="linha-vazia grande" style="width:64%"></div><div class="linha-vazia" style="width:42%"></div></div></div>
     </section>
 
     <section class="secao">
@@ -5822,6 +5882,211 @@ function desenharLivroDoDia() {
     '<a class="botao-principal" href="#/livro/' + escapar(l.slug) + '">Abrir o livro de hoje</a>' +
     '<p class="dia-nota">Um destaque da casa por dia, o mesmo pra todo mundo. Amanhã tem outro.</p></div>';
 }
+
+/* ---------- frase do dia: citação real, cartão compartilhável ----------
+   A frase é o campo `citacao` do catálogo — trecho do próprio livro,
+   nada inventado. Elegível: 40 a 170 caracteres (fôlego pra cartão sem
+   virar parágrafo). Determinística pela data de São Paulo (hash da data
+   sobre a lista ordenada): a mesma frase o dia todo, pra todo mundo,
+   e nunca o mesmo livro do livro do dia. */
+function citacaoDoDia() {
+  const elegiveis = CATALOGO
+    .filter(l => l.citacao && l.citacao.length >= 40 && l.citacao.length <= 170)
+    .sort((a, b) => (a.ordem ?? 9999) - (b.ordem ?? 9999) || a.slug.localeCompare(b.slug));
+  if (!elegiveis.length) return null;
+  const partes = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo",
+    year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(new Date());
+  const pega = t => partes.find(p => p.type === t).value;
+  const chave = "unlibrary-citacao-" + pega("year") + "-" + pega("month") + "-" + pega("day");
+  let hash = 2166136261;
+  for (let i = 0; i < chave.length; i++) {
+    hash ^= chave.charCodeAt(i);
+    hash = Math.imul(hash, 16777619) >>> 0;
+  }
+  let indice = hash % elegiveis.length;
+  const dia = livroDoDia();
+  if (dia && elegiveis[indice].slug === dia.livro.slug)
+    indice = (indice + 1) % elegiveis.length;
+  return { livro: elegiveis[indice],
+    data: new Date(Date.UTC(Number(pega("year")), Number(pega("month")) - 1, Number(pega("day"))))
+      .toLocaleDateString("pt-BR", { day: "numeric", month: "long", timeZone: "UTC" }) };
+}
+let citacaoDesenhada = null;
+function desenharCitacaoDoDia() {
+  const caixa = $("#citacao-do-dia");
+  if (!caixa || !CATALOGO.length) return;
+  const info = citacaoDoDia();
+  if (!info) return;
+  const l = info.livro;
+  const chave = l.slug + "|" + info.data;
+  if (citacaoDesenhada === chave && caixa.querySelector(".citacao-cartao")) return;
+  citacaoDesenhada = chave;
+  caixa.setAttribute("aria-busy", "false");
+  caixa.innerHTML =
+    '<article class="citacao-cartao citacao-pronta"><div class="citacao-grade">' +
+    '<div class="citacao-texto">' +
+    '<p class="citacao-data">Frase do dia · ' + info.data + "</p>" +
+    '<blockquote class="citacao-frase' + (l.citacao.length > 95 ? " longa" : "") + '">«' +
+      escapar(l.citacao) + "»</blockquote>" +
+    '<p class="citacao-fonte"><strong>' + escapar(l.titulo) + "</strong><span>" +
+      escapar(l.autor) + (l.ano ? " · " + (l.ano < 0 ? Math.abs(l.ano) + " a.C." : l.ano) : "") +
+      "</span></p></div>" +
+    '<div class="citacao-acoes-wrap"><div class="citacao-acoes">' +
+    '<button type="button" class="botao-principal" id="citacao-compartilhar">Compartilhar a frase</button>' +
+    '<button type="button" class="botao-secundario" id="citacao-copiar">Copiar link do livro</button>' +
+    '<a class="citacao-abrir" href="#/livro/' + escapar(l.slug) + '">Abrir o livro ›</a>' +
+    "</div>" +
+    '<p class="citacao-status" role="status" aria-live="polite"></p></div>' +
+    '<a class="citacao-capa" href="#/livro/' + escapar(l.slug) +
+      '" aria-label="Abrir ' + escapar(l.titulo) + '">' +
+      capaImg(l, ' loading="lazy"') + "</a>" +
+    "</div></article>";
+  const status = caixa.querySelector(".citacao-status");
+  caixa.querySelector("#citacao-compartilhar").addEventListener("click", async e => {
+    const botao = e.currentTarget;
+    botao.disabled = true;
+    try {
+      const blob = await imagemCitacao(l, info.data);
+      const arquivo = new File([blob], "unlibrary-frase-do-dia-" + l.slug + ".png",
+        { type: "image/png" });
+      if (navigator.canShare && navigator.canShare({ files: [arquivo] })) {
+        await navigator.share({ files: [arquivo],
+          title: "Frase do dia · UnLibrary",
+          text: "«" + l.citacao + "» — " + l.titulo + ", de " + l.autor +
+            ". Lê na UnLibrary: " + bcLinkCurto(l.slug) });
+        status.textContent = "Frase compartilhada. Amanhã tem outra.";
+      } else {
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = arquivo.name;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+        status.textContent = "Imagem da frase a caminho dos seus downloads. É só postar onde quiser.";
+      }
+    } catch (erro) {
+      if (!erro || erro.name !== "AbortError")
+        status.textContent = "Não consegui gerar a imagem agora. Copia o link do livro aqui do lado que resolve.";
+    } finally {
+      botao.disabled = false;
+    }
+  });
+  caixa.querySelector("#citacao-copiar").addEventListener("click", async e => {
+    const botao = e.currentTarget;
+    const url = bcLinkCurto(l.slug);
+    let ok = false;
+    try { await navigator.clipboard.writeText(url); ok = true; } catch {
+      const campo = document.createElement("textarea");
+      campo.value = url;
+      campo.style.position = "fixed"; campo.style.opacity = "0";
+      document.body.appendChild(campo);
+      campo.focus(); campo.select();
+      try { ok = document.execCommand("copy"); } catch {}
+      campo.remove();
+    }
+    status.textContent = ok
+      ? "Link copiado: " + url.replace("https://", "") + " — é só colar onde você quiser."
+      : "Não consegui copiar agora. O link do livro é " + url.replace("https://", "") + ".";
+    if (ok) {
+      botao.textContent = "Link copiado ✓";
+      setTimeout(() => { botao.textContent = "Copiar link do livro"; }, 2200);
+    }
+  });
+}
+/* Cartão 1080×1350 (4:5, feed e status): verde profundo da casa, papel,
+   Fraunces itálica e a capa do livro como carimbo no canto. */
+async function imagemCitacao(l, data) {
+  try {
+    await Promise.all([
+      document.fonts.load('italic 500 60px Fraunces'),
+      document.fonts.load('700 44px Fraunces'),
+      document.fonts.load('900 200px Fraunces'),
+      document.fonts.load('500 30px "IBM Plex Mono"'),
+      document.fonts.load('600 36px Archivo'),
+    ]);
+  } catch {}
+  const capa = await new Promise(resolve => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = () => resolve(null);
+    img.src = capaLocalDe(l);
+  });
+  const canvas = document.createElement("canvas");
+  canvas.width = 1080; canvas.height = 1350;
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = "#0c2d1b"; ctx.fillRect(0, 0, 1080, 1350);
+  ctx.fillStyle = "#8a5c0d"; ctx.fillRect(0, 0, 1080, 14);
+  ctx.fillStyle = "rgba(168,220,184,.16)";
+  ctx.font = "900 460px Fraunces, Georgia, serif";
+  ctx.textAlign = "right";
+  ctx.fillText("«", 1052, 400);
+  ctx.textAlign = "left";
+  ctx.fillStyle = "#a8dcb8";
+  ctx.font = '500 30px "IBM Plex Mono", monospace';
+  ctx.fillText("U N L I B R A R Y  ·  F R A S E  D O  D I A", 84, 118);
+  ctx.fillStyle = "rgba(255,253,247,.66)";
+  ctx.font = '500 28px "IBM Plex Mono", monospace';
+  ctx.fillText(data.toUpperCase(), 84, 164);
+  const quebrar = (texto, fonte, larguraMax) => {
+    ctx.font = fonte;
+    const linhas = []; let atual = "";
+    for (const palavra of texto.split(/\s+/)) {
+      const tentativa = atual ? atual + " " + palavra : palavra;
+      if (ctx.measureText(tentativa).width > larguraMax && atual) {
+        linhas.push(atual); atual = palavra;
+      } else atual = tentativa;
+    }
+    if (atual) linhas.push(atual);
+    return linhas;
+  };
+  let tamanho = l.citacao.length <= 60 ? 96 : l.citacao.length <= 105 ? 74 : 60;
+  let linhas = [];
+  while (tamanho >= 40) {
+    linhas = quebrar("«" + l.citacao + "»",
+      "italic 500 " + tamanho + "px Fraunces, Georgia, serif", 912);
+    if (linhas.length * tamanho * 1.24 <= 560) break;
+    tamanho -= 6;
+  }
+  ctx.fillStyle = "#fffdf7";
+  ctx.font = "italic 500 " + tamanho + "px Fraunces, Georgia, serif";
+  const alturaFrase = linhas.length * tamanho * 1.24;
+  let y = 250 + Math.max(0, (560 - alturaFrase) / 2) + tamanho * 0.82;
+  for (const linha of linhas) { ctx.fillText(linha, 84, y); y += tamanho * 1.24; }
+  const base = Math.max(y + 46, 880);
+  ctx.fillStyle = "#d9a441"; ctx.fillRect(84, base, 120, 6);
+  ctx.fillStyle = "#fffdf7";
+  let tituloTamanho = 52;
+  let tituloLinhas = quebrar(l.titulo, "700 " + tituloTamanho + "px Fraunces, Georgia, serif", 600);
+  while (tituloLinhas.length > 2 && tituloTamanho > 36) {
+    tituloTamanho -= 6;
+    tituloLinhas = quebrar(l.titulo, "700 " + tituloTamanho + "px Fraunces, Georgia, serif", 600);
+  }
+  ctx.font = "700 " + tituloTamanho + "px Fraunces, Georgia, serif";
+  let ty = base + 78;
+  for (const linha of tituloLinhas.slice(0, 2)) { ctx.fillText(linha, 84, ty); ty += tituloTamanho * 1.14; }
+  ctx.fillStyle = "rgba(255,253,247,.78)";
+  ctx.font = "600 34px Archivo, sans-serif";
+  ctx.fillText(l.autor + (l.ano ? " · " + (l.ano < 0 ? Math.abs(l.ano) + " a.C." : l.ano) : ""), 84, ty + 16);
+  if (capa) {
+    const cw = 252, ch = 378, cx = 1080 - 84 - cw, cy = 1350 - 84 - ch;
+    ctx.save();
+    ctx.translate(cx + cw / 2, cy + ch / 2);
+    ctx.rotate(2.5 * Math.PI / 180);
+    ctx.shadowColor = "rgba(0,0,0,.55)"; ctx.shadowBlur = 44; ctx.shadowOffsetY = 22;
+    ctx.fillStyle = "#fffdf7";
+    ctx.fillRect(-cw / 2 - 7, -ch / 2 - 7, cw + 14, ch + 14);
+    ctx.shadowColor = "transparent";
+    const escala = Math.max(cw / capa.width, ch / capa.height);
+    const dw = capa.width * escala, dh = capa.height * escala;
+    ctx.beginPath(); ctx.rect(-cw / 2, -ch / 2, cw, ch); ctx.clip();
+    ctx.drawImage(capa, -dw / 2, -dh / 2, dw, dh);
+    ctx.restore();
+  }
+  ctx.fillStyle = "#a8dcb8";
+  ctx.font = '500 31px "IBM Plex Mono", monospace';
+  ctx.fillText(bcLinkCurto(l.slug).replace("https://", ""), 84, 1266);
+  return new Promise((resolve, reject) =>
+    canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error("sem imagem")), "image/png"));
+}
 async function desenharColecoesLanding() {
   const caixa = $("#colecoes-landing");
   if (!caixa || !CATALOGO.length) return;
@@ -7929,6 +8194,7 @@ function desenharAutores() {
 function desenharTudo() {
   desenharAutores();
   desenharLivroDoDia();
+  desenharCitacaoDoDia();
   desenharColecoesLanding();
   if (ROTAS_DESCOBERTA.includes(rotaAtual))
     desenharDescoberta(location.hash.replace(/^#\/?/, "").split("/"));
