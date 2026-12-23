@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="google-site-verification" content="D_zBtfDTcrhJIURleDHkSQRISozygxSeMiE0jfKStW8" />
-<meta name="unlibrary-versao" content="2026-12-23.2">
+<meta name="unlibrary-versao" content="2026-12-23.3">
 <meta name="google-adsense-account" content="ca-pub-8923037253221093">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>UnLibrary | 400 clássicos em EPUB e PDF, com ortografia atual</title>
@@ -545,6 +545,8 @@ button:disabled{opacity:.58;cursor:wait;transform:none!important;box-shadow:none
   font-weight:750;text-decoration:underline;text-underline-offset:4px;
 }
 #limpar-filtros.visivel{display:inline-block}
+.link-generos-filtros{color:var(--verde);font-weight:700;text-decoration:none;padding:6px 0}
+.link-generos-filtros:hover{text-decoration:underline;text-underline-offset:4px}
 .acervo-principal{min-width:0}
 .barra-busca{margin-bottom:34px}
 .barra-busca form{border-radius:18px;padding:7px}
@@ -3250,7 +3252,8 @@ footer{background:var(--verde-profundo);color:#fffdf7;margin-top:0}
         <div class="filtro-campo barra-ordem" data-campo="ordenar"><span class="rotulo" id="rotulo-ordenar">Ordenar por</span><div class="seletor" id="ordenar"></div></div>
       </div>
       <div class="separadores-rodape"><span id="resumo-filtros"></span>
-      <button id="limpar-filtros" type="button">Limpar filtros</button></div>
+      <button id="limpar-filtros" type="button">Limpar filtros</button>
+      <a class="link-generos-filtros" href="/generos.html">Prefere navegar por prateleira? Ver as páginas de gênero ›</a></div>
     </section>
     </aside>
     <div class="acervo-principal">
@@ -3381,6 +3384,7 @@ footer{background:var(--verde-profundo);color:#fffdf7;margin-top:0}
         <li><a href="#/">Início</a></li>
         <li><a href="#/acervo">Acervo</a></li>
         <li><a href="#/colecoes">Coleções</a></li>
+        <li><a href="/generos.html">Gêneros</a></li>
         <li><a href="/comece-aqui.html">Comece aqui</a></li>
         <li><a href="#/paises">Países</a></li>
       </ul>
