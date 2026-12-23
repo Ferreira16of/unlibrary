@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="google-site-verification" content="D_zBtfDTcrhJIURleDHkSQRISozygxSeMiE0jfKStW8" />
-<meta name="unlibrary-versao" content="2026-12-23.11">
+<meta name="unlibrary-versao" content="2026-12-23.12">
 <meta name="google-adsense-account" content="ca-pub-8923037253221093">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>UnLibrary | 400 clássicos em EPUB e PDF, com ortografia atual</title>
@@ -3553,7 +3553,6 @@ footer{background:var(--verde-profundo);color:#fffdf7;margin-top:0}
         <h1>Sua <em>estante</em>.</h1>
         <p class="lede" id="lede-estante">Os livros que você guardou, prontos pra abrir e baixar de novo.</p>
       </div>
-      <span class="estante-conta" id="conta-estante"></span>
     </div>
     <hr class="estante-regua">
     <div id="conteudo-estante" aria-live="polite"></div>
@@ -4992,7 +4991,7 @@ document.addEventListener("click", e => {
       if (ativa) { try { ativa.rec.stop(); } catch {} }
       let rec;
       try { rec = new Reconhecimento(); } catch {
-        mostrar("Não foi possível abrir o microfone neste aparelho. Digite o título ou o autor.", "erro");
+        mostrar("Não foi possível abrir o microfone. Digite o título ou o autor.", "erro");
         return;
       }
       rec.lang = "pt-BR";
@@ -5030,7 +5029,7 @@ document.addEventListener("click", e => {
           mostrar("A busca por voz precisa de internet pra entender a fala, e a conexão falhou. " +
             "Digita aqui que a busca resolve.", "erro");
         else if (tipo === "audio-capture")
-          mostrar("Não achei um microfone neste aparelho. Digita o nome do livro que a busca acha.", "erro");
+          mostrar("Não encontramos um microfone. Digite o título ou o autor.", "erro");
         else
           mostrar("Não foi possível usar a busca por voz agora. Digite o título ou o autor.", "erro");
       };
@@ -5586,10 +5585,6 @@ function mostrarEstante() {
   const livros = slugs.map(s => CATALOGO.find(l => l.slug === s)).filter(Boolean);
   let comConta = false;
   try { comConta = !!JSON.parse(localStorage.getItem("unlibrary-sessao")); } catch {}
-  $("#conta-estante").innerHTML = livros.length
-    ? "<b>" + livros.length + "</b> " + (livros.length === 1 ? "livro guardado" : "livros guardados") +
-      (comConta ? " · salvo na sua conta" : " · neste navegador")
-    : (comConta ? "salva na sua conta" : "neste navegador");
   $("#lede-estante").textContent = livros.length
     ? "O que você quer ler, o que está lendo e o que já leu, tudo no mesmo lugar."
     : "Guarde um livro e ele fica aqui, pronto pra abrir e baixar de novo.";
@@ -5605,8 +5600,8 @@ function mostrarEstante() {
       '<div class="texto-vazia">' + "<h2>Nenhum livro <em>guardado</em> ainda.</h2>" +
       "<p>Abra um livro no acervo e toque em “Guardar na estante”. " +
       (comConta
-        ? "Ele aparece aqui e fica salvo na sua conta, em qualquer aparelho."
-        : "Neste navegador, ele fica só aqui. Entre na sua conta para a estante acompanhar você em outro aparelho.") +
+        ? "Ele aparece aqui e acompanha você em qualquer aparelho."
+        : "Ele aparece aqui. Para ver a mesma estante em outro aparelho, entre na sua conta.") +
       "</p>" +
       '<a class="botao-acervo" href="#/acervo">Ver o acervo</a></div></section>' +
       habitoHTML([]) +
@@ -5927,7 +5922,7 @@ function desenharLivro(slug) {
         " Enquanto isso, baixa o arquivo aqui na página e lê do mesmo jeito.", "erro");
     } catch {
       registrarEnvioKindle(l.slug, l.titulo, "falhou");
-      mostrar("Não consegui falar com o servidor", "Confere sua conexão e tenta de novo. Se preferir, baixa o arquivo aqui na página.", "erro");
+      mostrar("O envio não saiu", "Verifique sua conexão e tente de novo. Se preferir, baixe o arquivo aqui na página.", "erro");
     } finally {
       botao.disabled = false; botao.querySelector("span").textContent = "Enviar pro meu Kindle";
     }
@@ -7036,7 +7031,7 @@ function controlesAjustesHTML(prefs) {
     opcao("tema", "site", "Do site", "linear-gradient(90deg,#fffdf7 50%,#162019 50%)") +
     opcao("tema", "sepia", "Sépia", "#f3e7cf") +
     opcao("tema", "noite", "Noite", "#111e15") + "</div></section>" +
-    '<p class="guardado">As preferências ficam salvas neste aparelho e valem para todos os livros lidos aqui.</p>' +
+    '<p class="guardado">As preferências valem para todos os livros lidos aqui.</p>' +
     "</div>";
 }
 function atualizarControlesLeitor(prefs) {
@@ -7752,7 +7747,7 @@ async function criarGrifo(cor) {
   aplicarGrifosDoCapitulo();
   desenharCaderno();
   leitorAviso(temConta() ? "Grifado. Fica no seu caderno deste livro."
-    : "Grifado neste aparelho. Entre na conta para ver o grifo em outro aparelho.");
+    : "Grifo salvo. Entre na conta para vê-lo em outro aparelho.");
   subirCaderno();
 }
 async function removerGrifo(id) {
@@ -7860,11 +7855,11 @@ function desenharCaderno() {
   const grifos = grifosDe(LEITOR.slug);
   const notas = notasDe(LEITOR.slug);
   const conta = temConta()
-    ? '<p class="caderno-conta">Guardado na sua conta' +
-      (AVANCADO.sincronizadoEm ? " e neste aparelho. Abre em outro aparelho também." :
-        " e neste aparelho; sincroniza quando a conexão responder.") + "</p>"
-    : '<p class="caderno-conta">Guardado neste aparelho. <a href="#/entrar">Entra na conta</a> ' +
-      "que a gente sobe seus grifos e notas e eles abrem em outro aparelho também.</p>";
+    ? '<p class="caderno-conta">' +
+      (AVANCADO.sincronizadoEm ? "Seus grifos e notas ficam na sua conta e abrem em qualquer aparelho." :
+        "Seus grifos e notas serão salvos na sua conta quando a conexão voltar.") + "</p>"
+    : '<p class="caderno-conta"><a href="#/entrar">Entre na conta</a> ' +
+      "para ver seus grifos e notas em outro aparelho.</p>";
   let conteudo = "";
   if (AVANCADO.abaCaderno === "grifos") {
     conteudo = grifos.length ? grifos.map(g =>
@@ -7942,7 +7937,7 @@ async function guardarNotaNova(texto) {
   guardarLista(chaveNotas, LEITOR.slug, lista);
   desenharCaderno();
   leitorAviso(temConta() ? "Nota guardada no caderno do livro."
-    : "Nota guardada neste aparelho. Entre na conta para vê-la em outro aparelho.");
+    : "Nota salva. Entre na conta para vê-la em outro aparelho.");
   subirCaderno();
 }
 function exportarCaderno() {
@@ -8136,19 +8131,19 @@ async function desenharOffline(caixa, livro) {
   const estado = await estadoOffline(livro);
   if (!document.body.contains(caixa)) return;
   if (!estado.suportado) {
-    caixa.innerHTML = '<p class="texto">Este navegador não guarda livro pra ler offline. ' +
-      "Baixa o EPUB aqui na página e lê no seu leitor de sempre.</p>";
+    caixa.innerHTML = '<p class="texto">Este navegador não permite baixar o livro para ler sem internet. ' +
+      "Baixe o EPUB aqui na página e leia no seu leitor de sempre.</p>";
     return;
   }
   const total = await totalOffline();
   if (!document.body.contains(caixa)) return;
   const resumoTotal = total.livros
-    ? " Neste aparelho: " + total.livros + (total.livros === 1 ? " livro" : " livros") +
-      " · " + tamanhoTexto(total.bytes) + " guardados pra ler offline."
+    ? " No total, " + total.livros + (total.livros === 1 ? " livro baixado" : " livros baixados") +
+      " para ler sem internet (" + tamanhoTexto(total.bytes) + ")."
     : "";
   if (estado.baixado) {
     caixa.innerHTML =
-      '<p class="texto"><span class="baixado">✓ Baixado pra ler offline</span>' +
+      '<p class="texto"><span class="baixado">Baixado para ler sem internet</span>' +
       (estado.tamanho ? " · " + tamanhoTexto(estado.tamanho) : "") +
       ". Abre aqui mesmo, sem internet." + resumoTotal + "</p>" +
       '<button type="button" class="offline-remover" data-offline-remover="' +
@@ -8158,13 +8153,13 @@ async function desenharOffline(caixa, livro) {
   const tamanho = await tamanhoEpub(livro);
   if (!document.body.contains(caixa)) return;
   caixa.innerHTML =
-    '<p class="texto"><strong>Ler sem internet?</strong> Guarda o livro neste aparelho' +
+    '<p class="texto"><strong>Ler sem internet?</strong> Baixe o livro' +
     (tamanho ? " (" + tamanhoTexto(tamanho) + ")" : "") +
-    " e abre aqui no leitor, mesmo offline." + resumoTotal + "</p>" +
+    " para ler aqui mesmo, sem conexão." + resumoTotal + "</p>" +
     '<button type="button" class="offline-botao" data-offline-baixar="' + escapar(livro.slug) +
     '"' + (AVANCADO.baixando.has(livro.slug) ? " disabled" : "") + ">" + ICONE_OFFLINE +
     "<span>" + (AVANCADO.baixando.has(livro.slug) ? "Baixando…" :
-      "Baixar pra ler offline" + (tamanho ? " · " + tamanhoTexto(tamanho) : "")) + "</span></button>";
+      "Baixar para ler sem internet" + (tamanho ? " · " + tamanhoTexto(tamanho) : "")) + "</span></button>";
 }
 function atualizarCaixasOffline(slug) {
   document.querySelectorAll("[data-offline-caixa]").forEach(caixa => {
@@ -8213,11 +8208,11 @@ async function baixarOffline(livro, botao) {
     const mapa = lerMapaLocal(chaveOffline);
     mapa[livro.slug] = { tamanho: blob.size, baixado_em: agoraISO(), url: epubDe(livro) };
     salvarMapaLocal(chaveOffline, mapa);
-    leitorAviso("“" + livro.titulo + "” guardado neste aparelho (" +
-      tamanhoTexto(blob.size) + "). Dá pra ler offline aqui no site.");
+    leitorAviso("“" + livro.titulo + "” baixado (" +
+      tamanhoTexto(blob.size) + "). Você já pode ler sem internet.");
   } catch (erro) {
     leitorAviso(erro && erro.name === "QuotaExceededError"
-      ? "Não coube neste aparelho: o navegador está sem espaço pra guardar o livro."
+      ? "Não há espaço livre para baixar o livro. Libere espaço e tente de novo."
       : "Não consegui baixar agora. Confere a conexão e tenta de novo.");
   } finally {
     AVANCADO.baixando.delete(livro.slug);
@@ -10805,10 +10800,10 @@ async function montarBlocoPush() {
   const instalado = window.matchMedia("(display-mode: standalone)").matches ||
     navigator.standalone === true;
   caixa.innerHTML =
-    '<div class="conta-bloco"><h2>Avisos neste aparelho</h2>' +
+    '<div class="conta-bloco"><h2>Avisos com o app fechado</h2>' +
     '<p class="conta-nota">Livro novo no acervo, autor que você segue publicando, ' +
-    "movimento nos seus grupos: o aviso chega na tela do aparelho mesmo com a UnLibrary " +
-    "fechada. Você liga e desliga aqui, quando quiser.</p>" +
+    "movimento nos seus grupos: o aviso chega na tela mesmo com a UnLibrary " +
+    "fechada. Ligue e desligue aqui, quando quiser.</p>" +
     '<div id="push-estado" aria-live="polite">' + skLinhas(2) + "</div></div>";
   const estado = caixa.querySelector("#push-estado");
   const pintar = (html) => { estado.innerHTML = html; entrarSuave(estado); };
@@ -10833,15 +10828,15 @@ async function montarBlocoPush() {
       return;
     }
     if (assinatura) {
-      pintar('<p class="conta-nota"><strong>Avisos ligados neste aparelho.</strong> ' +
+      pintar('<p class="conta-nota"><strong>Avisos ligados.</strong> ' +
         "Quando entrar livro novo ou acontecer algo que você acompanha, o aviso chega aqui.</p>" +
         '<div class="novidades-acoes">' +
         '<button type="button" class="botao-secundario" id="push-testar">Mandar um aviso de teste</button>' +
-        '<button type="button" class="botao-secundario" id="push-desligar">Desligar neste aparelho</button>' +
+        '<button type="button" class="botao-secundario" id="push-desligar">Desligar avisos</button>' +
         '<span class="aviso-comunidade" id="push-aviso" role="status" aria-live="polite" style="margin:0"></span></div>');
     } else {
       pintar('<div class="novidades-acoes">' +
-        '<button type="button" class="botao-principal" id="push-ligar">Ligar avisos neste aparelho</button>' +
+        '<button type="button" class="botao-principal" id="push-ligar">Ligar avisos</button>' +
         '<span class="aviso-comunidade" id="push-aviso" role="status" aria-live="polite" style="margin:0"></span></div>' +
         '<p class="conta-nota">Ao tocar, o navegador pede sua permissão. É ela que deixa ' +
         "o aviso chegar com o app fechado — e dá pra revogar quando quiser.</p>");
@@ -10864,9 +10859,9 @@ async function montarBlocoPush() {
         pintarEstado();
         const avisoNovo = estado.querySelector("#push-aviso");
         if (avisoNovo) { avisoNovo.className = "aviso-comunidade ok";
-          avisoNovo.textContent = "Pronto: avisos ligados neste aparelho."; }
+          avisoNovo.textContent = "Avisos ligados."; }
       } catch {
-        ligar.disabled = false; ligar.textContent = "Ligar avisos neste aparelho";
+        ligar.disabled = false; ligar.textContent = "Ligar avisos";
         dizer("Não consegui ligar agora. Confere a conexão e tenta de novo.", true);
       }
     });
@@ -11147,7 +11142,7 @@ async function injetarSeguirAutor(nome) {
       '<p class="nota">' + (segue
         ? "Quando entrar livro novo de " + escapar(nome) + ", a gente avisa aqui no site."
         : "Segue e a gente avisa aqui no site quando entrar livro novo de " + escapar(nome) + ".") +
-      (sessao ? "" : " Sem conta, fica salvo neste navegador.") + "</p>" +
+      "</p>" +
       '<span class="aviso-comunidade" id="aviso-seguir" role="status" aria-live="polite" style="margin:0"></span></div>';
     caixa.querySelector("#botao-seguir-autor").addEventListener("click", async e => {
       const botao = e.currentTarget;
@@ -14788,18 +14783,16 @@ function syncDesenharEstado() {
   let classe = "ok", texto;
   if (!temConta()) {
     classe = "local";
-    texto = 'Guardado neste aparelho. Com uma <a href="#/criar-conta">conta gratuita</a>, ' +
-      "você continua no celular, no computador e onde mais abrir.";
+    texto = 'Crie uma <a href="#/criar-conta">conta gratuita</a> para continuar ' +
+      "a leitura em outro aparelho.";
   } else if (pendentes && !navigator.onLine) {
     classe = "espera";
-    texto = "Sem conexão agora: sua leitura está guardada aqui e sobe pra sua " +
-      "conta sozinha assim que a internet voltar.";
+    texto = "Sem conexão: seu progresso será salvo na conta quando a internet voltar.";
   } else if (pendentes) {
     classe = "espera";
-    texto = "Salvando na sua conta…";
+    texto = "Salvando seu progresso…";
   } else {
-    texto = "Sincronizado na sua conta: abra em outro aparelho e continue " +
-      "do mesmo capítulo, na mesma página.";
+    texto = "Progresso salvo na sua conta.";
   }
   el.className = "continuar-sync " + classe;
   el.innerHTML = '<span class="ponto" aria-hidden="true"></span><span>' + texto + "</span>";
@@ -15390,7 +15383,7 @@ if ("serviceWorker" in navigator) {
       body: JSON.stringify({ acao, ...(extra || {}) }),
     });
     const dados = await r.json().catch(() => ({}));
-    if (!r.ok) throw new Error(dados.erro || "Não deu pra falar com o servidor agora. Tenta de novo daqui a pouco.");
+    if (!r.ok) throw new Error(dados.erro || "Não foi possível concluir agora. Tente de novo daqui a pouco.");
     return dados;
   };
   const quando = iso => iso
@@ -15503,7 +15496,7 @@ if ("serviceWorker" in navigator) {
               ligarBloco(caixa);
               const ok = caixa.querySelector("#kc-ok");
               if (ok) ok.textContent = fim.erroSync
-                ? "Conta conectada. A primeira sincronização tropeçou: " + fim.erroSync
+                ? "Conta conectada, mas a primeira atualização da biblioteca falhou: " + fim.erroSync
                 : "Conta conectada e biblioteca sincronizada. Seu progresso já está na estante.";
               if (typeof sincronizarEstante === "function") sincronizarEstante().catch(() => {});
             } catch (e) {
@@ -15531,7 +15524,7 @@ if ("serviceWorker" in navigator) {
         ligarBloco(caixa);
         const ok = caixa.querySelector("#kc-ok");
         if (ok) ok.textContent = sync.recente
-          ? "Já estava sincronizado agorinha. Está tudo em dia."
+          ? "Sua biblioteca já estava atualizada."
           : "Sincronizado. " + (sync.progressoAtualizado && sync.progressoAtualizado.length
               ? sync.progressoAtualizado.length + (sync.progressoAtualizado.length === 1 ? " livro teve" : " livros tiveram") + " o progresso atualizado na estante."
               : "Nenhum progresso novo desta vez.");

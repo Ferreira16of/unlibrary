@@ -195,7 +195,7 @@ export default async function handler(req, res) {
         try {
           const status = await enviarPushParaAssinatura(
             { endpoint: linha.endpoint, keys: { p256dh: linha.p256dh, auth: linha.auth } },
-            { titulo: "UnLibrary", corpo: "Notificacoes ativadas neste aparelho.", url: "/" });
+            { titulo: "UnLibrary", corpo: "Notificações ativadas. Você será avisado quando entrar livro novo.", url: "/" });
           if (status === 404 || status === 410) {
             await fetch(`${SUPA_URL}/rest/v1/push_assinaturas?id=eq.${linha.id}`,
               { method: "DELETE", headers: cabecalhos });
