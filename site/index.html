@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="google-site-verification" content="D_zBtfDTcrhJIURleDHkSQRISozygxSeMiE0jfKStW8" />
-<meta name="unlibrary-versao" content="2026-12-23.19">
+<meta name="unlibrary-versao" content="2026-12-23.20">
 <meta name="google-adsense-account" content="ca-pub-8923037253221093">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>UnLibrary | 400 clássicos em EPUB e PDF, com ortografia atual</title>
@@ -3289,7 +3289,10 @@ footer{background:var(--verde-profundo);color:#fffdf7;margin-top:0}
 .conta2-painel-cabeca h2{font-size:clamp(27px,3.2vw,36px);line-height:1.08;margin:0 0 10px}
 .conta2-painel-cabeca p{color:var(--texto-suave);line-height:1.65;margin:0}
 .conta2 .conta-bloco{padding:0 0 30px;margin:0 0 30px;border-bottom:1px solid var(--linha)}
-.conta2 .conta-bloco:last-child{padding-bottom:0;margin-bottom:0;border-bottom:0}
+.conta2-painel>.conta-bloco:last-child,
+.conta2-painel>div:last-child>.conta-bloco{padding-bottom:0;margin-bottom:0;border-bottom:0}
+/* wrapper/bloco ainda vazio (ex.: conta Kindle inativa) não deixa vão nem fio solto */
+.conta2-painel>div:empty,.conta2 .conta-bloco:empty{display:none}
 .conta2 .conta-bloco h2{font-size:24px;margin:0 0 18px}
 .conta2 .conta-nota{max-width:64ch}
 .conta2 .habito{margin-top:0}
@@ -3321,6 +3324,134 @@ footer{background:var(--verde-profundo);color:#fffdf7;margin-top:0}
   .conta2-painel{animation:none}
   .conta2-abas button{transition:none}
 }
+
+/* ---------- conta: aba Avisos reorganizada (2026-12-23) ----------
+   Cada aviso é um cartão da casa (papel quente, verde, Fraunces):
+   sobrelinha diz o canal, título e controle dividem a mesma linha
+   de topo, descrição curta em largura de leitura, e o rodapé separa
+   a frase de estado (esquerda) da ação (direita). No celular, estado
+   e botão empilham em largura cheia — nada espremido nem solto. */
+.conta2 .aviso-cartao{
+  padding:26px 28px;margin:0 0 18px;max-width:920px;border:1px solid var(--linha);
+  border-radius:22px;background:var(--superficie-2);
+}
+.conta2-painel>div:last-child>.aviso-cartao{margin-bottom:0}
+.aviso-cabeca{
+  display:flex;align-items:flex-start;justify-content:space-between;gap:20px;
+}
+.aviso-titulos{min-width:0}
+.aviso-sobrelinha{
+  font-family:"IBM Plex Mono",monospace;font-size:11px;font-weight:500;
+  letter-spacing:.16em;text-transform:uppercase;color:var(--verde);margin:2px 0 6px;
+}
+.conta2 .aviso-cartao h2{font-size:25px;line-height:1.12;margin:0}
+.aviso-desc{
+  color:var(--texto-suave);line-height:1.65;margin:12px 0 0;max-width:56ch;
+}
+.aviso-desc strong{color:var(--texto)}
+/* interruptor alinhado com o título, com a palavra do estado embaixo */
+.conta2 .aviso-cartao label.interruptor{
+  display:grid;justify-items:center;gap:7px;flex:none;
+  width:auto;height:auto;margin:2px 0 0;cursor:pointer;
+}
+.aviso-cartao .interruptor .trilho{
+  position:relative;inset:auto;display:block;width:58px;height:34px;
+  background:color-mix(in srgb,var(--texto-suave) 80%,var(--superficie-2));
+}
+.aviso-cartao .interruptor input{
+  width:58px;height:34px;min-height:34px;padding:0;border:0;background:none;
+}
+.aviso-cartao .interruptor input:checked+.trilho{background:var(--verde-2)}
+.aviso-cartao .interruptor input:disabled+.trilho{opacity:.55}
+.interruptor-rotulo{
+  font-family:"IBM Plex Mono",monospace;font-size:10.5px;font-weight:500;
+  letter-spacing:.14em;text-transform:uppercase;color:var(--texto-suave);
+  line-height:1;min-height:1em;
+}
+.aviso-cartao .interruptor:has(input:checked) .interruptor-rotulo{color:var(--verde)}
+/* selo de estado do push, na mesma linha do título */
+.aviso-selo{
+  display:inline-flex;align-items:center;gap:8px;flex:none;margin-top:2px;
+  min-height:34px;padding:7px 14px;border-radius:999px;
+  border:1px solid var(--linha);background:var(--superficie);
+  color:var(--texto-suave);font-family:"IBM Plex Mono",monospace;
+  font-size:11.5px;font-weight:500;letter-spacing:.04em;line-height:1;
+}
+.aviso-selo:empty{display:none}
+.aviso-selo::before{
+  content:"";flex:none;width:8px;height:8px;border-radius:50%;
+  background:var(--texto-suave);
+}
+.aviso-selo.ligado{
+  border-color:color-mix(in srgb,var(--verde) 38%,transparent);
+  background:var(--verde-suave);color:var(--verde);
+}
+.aviso-selo.ligado::before{
+  background:var(--verde-2);
+  box-shadow:0 0 0 4px color-mix(in srgb,var(--verde-2) 18%,transparent);
+}
+.aviso-selo.problema{border-color:color-mix(in srgb,var(--erro) 38%,transparent);color:var(--erro)}
+.aviso-selo.problema::before{background:var(--erro)}
+/* rodapé: frase de estado e ação, cada uma no seu lugar */
+.aviso-rodape{
+  display:flex;align-items:center;justify-content:space-between;gap:16px;
+  margin-top:22px;padding-top:20px;border-top:1px solid var(--linha);
+}
+.aviso-acoes{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:22px}
+.aviso-cartao .aviso-comunidade{
+  display:flex;align-items:baseline;gap:9px;margin:0;max-width:52ch;
+}
+.aviso-cartao .aviso-comunidade:empty{display:none}
+.aviso-cartao .aviso-comunidade::before{
+  content:"";flex:none;width:8px;height:8px;border-radius:50%;
+  background:color-mix(in srgb,var(--texto-suave) 80%,var(--superficie-2));
+  transform:translateY(-1px);
+}
+.aviso-cartao .aviso-comunidade.ok::before{background:var(--verde-2)}
+.aviso-cartao .aviso-comunidade.erro::before{background:var(--erro)}
+.aviso-acoes+.aviso-comunidade,.aviso-cartao .aviso-nota{margin-top:16px}
+.aviso-nota{color:var(--texto-suave);line-height:1.65;margin:0;max-width:56ch}
+.aviso-nota strong{color:var(--texto)}
+.aviso-cartao .botao-principal,.aviso-cartao .botao-secundario{flex:none}
+@media(max-width:640px){
+  .conta2 .aviso-cartao{padding:22px 20px;border-radius:20px}
+  .conta2 .aviso-cartao h2{font-size:23px}
+  .aviso-rodape{flex-direction:column;align-items:stretch;gap:14px}
+  .aviso-rodape .botao-secundario,.aviso-rodape .botao-principal{width:100%}
+  .aviso-acoes{flex-direction:column;align-items:stretch}
+  .aviso-acoes .botao-principal,.aviso-acoes .botao-secundario{width:100%}
+}
+
+/* mesmo defeito nas outras abas: o CSS genérico de label/input da
+   conta (.conta-bloco label{display:grid}, input com min-height:54px)
+   atropelava os interruptores da Comunidade — caixinha esticada em
+   22x54 e texto embaixo dela. Aqui eles voltam a ser linha. */
+.conta2 .conta-bloco label.social-interruptor{
+  display:flex;align-items:flex-start;gap:14px;
+}
+.conta2 .conta-bloco label.social-interruptor input{
+  width:22px;height:22px;min-height:22px;flex:none;
+  margin:2px 0 0;padding:0;border:0;background:none;
+  accent-color:var(--verde-fundo);cursor:pointer;
+}
+/* campo do @/bio: rótulo e "(opcional)" na mesma linha, respiros certos */
+.conta2 .conta-bloco label.social-campo{display:block;margin-bottom:20px}
+.conta2 .social-campo .campo-apelido{display:block;margin-top:8px}
+.conta2 .social-campo>input,.conta2 .social-campo>textarea{
+  display:block;margin-top:8px;min-height:0;
+}
+.conta2 .social-campo .apelido-status{margin-top:6px}
+.conta2 .social-campo .dica{display:block;margin-top:6px}
+/* Sua leitura: no celular o anel não espreme o texto da meta */
+@media(max-width:640px){
+  .conta2 .habito-meta-corpo{flex-direction:column;align-items:flex-start;gap:16px}
+  .conta2 .habito-anel{width:96px;height:96px}
+}
+@media(prefers-reduced-motion:reduce){
+  .aviso-cartao .interruptor .trilho,
+  .aviso-cartao .interruptor .trilho::after{transition:none}
+}
+
 
 
 /* ---------- filtros: nada cortado, capitalização consistente ----------
@@ -10014,7 +10145,7 @@ async function desenharConta() {
     '<div id="conta-comunidade-autores"></div></section>' +
     '<section class="conta2-painel conta-grupo" id="conta-avisos" role="tabpanel" aria-labelledby="aba-conta-avisos" hidden>' +
     '<div class="conta2-painel-cabeca"><h2>Avisos</h2>' +
-    "<p>Escolha onde receber as novidades: no site, por email ou no aparelho.</p></div>" +
+    "<p>Dois canais, você manda nos dois: email quando entra livro novo e aviso no aparelho com o app fechado.</p></div>" +
     '<div id="conta-avisos-novidades"></div>' +
     '<div id="conta-push"></div></section>' +
     '<section class="conta2-painel conta-grupo" id="conta-historico" role="tabpanel" aria-labelledby="aba-conta-historico" hidden>' +
@@ -11308,15 +11439,24 @@ async function montarBlocoPush() {
   const instalado = window.matchMedia("(display-mode: standalone)").matches ||
     navigator.standalone === true;
   caixa.innerHTML =
-    '<div class="conta-bloco"><h2>Avisos com o app fechado</h2>' +
-    '<p class="conta-nota">Livro novo no acervo, autor que você segue publicando, ' +
-    "movimento nos seus grupos: o aviso chega na tela mesmo com a UnLibrary " +
-    "fechada. Ligue e desligue aqui, quando quiser.</p>" +
+    '<div class="conta-bloco aviso-cartao">' +
+    '<div class="aviso-cabeca"><div class="aviso-titulos">' +
+    '<p class="aviso-sobrelinha">No aparelho</p><h2>Avisos com o app fechado</h2></div>' +
+    '<span class="aviso-selo" id="push-selo"></span></div>' +
+    '<p class="aviso-desc">Livro novo no acervo, autor que você segue, movimento ' +
+    "nos seus grupos: o aviso chega na tela deste aparelho mesmo com a UnLibrary fechada.</p>" +
     '<div id="push-estado" aria-live="polite">' + skLinhas(2) + "</div></div>";
   const estado = caixa.querySelector("#push-estado");
+  const selo = caixa.querySelector("#push-selo");
+  const pintarSelo = (texto, classe) => {
+    if (!selo) return;
+    selo.textContent = texto;
+    selo.className = "aviso-selo" + (classe ? " " + classe : "");
+  };
   const pintar = (html) => { estado.innerHTML = html; entrarSuave(estado); };
   if (!suportado) {
-    pintar('<p class="conta-nota"><strong>Este navegador não recebe avisos com o app fechado.</strong> ' +
+    pintarSelo("Indisponível aqui", "problema");
+    pintar('<p class="aviso-nota" style="margin-top:16px"><strong>Este navegador não recebe avisos com o app fechado.</strong> ' +
       (ehIOS && !instalado
         ? "No iPhone, adiciona a UnLibrary à tela de início (Compartilhar › Adicionar à Tela de Início) e abre por lá: aí o aviso passa a funcionar."
         : "Abre a UnLibrary num navegador atual, ou instala o app na tela de início, que o aviso passa a funcionar. Enquanto isso, o aviso no site e por email continuam valendo.") +
@@ -11330,24 +11470,25 @@ async function montarBlocoPush() {
   } catch {}
   const pintarEstado = () => {
     if (Notification.permission === "denied") {
-      pintar('<p class="conta-nota"><strong>Os avisos estão bloqueados nas configurações deste navegador.</strong> ' +
+      pintarSelo("Bloqueado", "problema");
+      pintar('<p class="aviso-nota" style="margin-top:16px"><strong>Os avisos estão bloqueados nas configurações deste navegador.</strong> ' +
         "Pra liberar, abre as permissões do site no navegador e permite notificações pra UnLibrary. " +
         "Sem essa permissão, nenhum site consegue te avisar com o app fechado.</p>");
       return;
     }
     if (assinatura) {
-      pintar('<p class="conta-nota"><strong>Avisos ligados.</strong> ' +
-        "Quando entrar livro novo ou acontecer algo que você acompanha, o aviso chega aqui.</p>" +
-        '<div class="novidades-acoes">' +
+      pintarSelo("Ligado", "ligado");
+      pintar('<div class="aviso-acoes">' +
         '<button type="button" class="botao-secundario" id="push-testar">Mandar um aviso de teste</button>' +
-        '<button type="button" class="botao-secundario" id="push-desligar">Desligar avisos</button>' +
-        '<span class="aviso-comunidade" id="push-aviso" role="status" aria-live="polite" style="margin:0"></span></div>');
+        '<button type="button" class="botao-secundario" id="push-desligar">Desligar avisos</button></div>' +
+        '<p class="aviso-comunidade" id="push-aviso" role="status" aria-live="polite"></p>');
     } else {
-      pintar('<div class="novidades-acoes">' +
-        '<button type="button" class="botao-principal" id="push-ligar">Ligar avisos</button>' +
-        '<span class="aviso-comunidade" id="push-aviso" role="status" aria-live="polite" style="margin:0"></span></div>' +
-        '<p class="conta-nota">Ao tocar, o navegador pede sua permissão. É ela que deixa ' +
-        "o aviso chegar com o app fechado — e dá pra revogar quando quiser.</p>");
+      pintarSelo("Desligado", "");
+      pintar('<div class="aviso-acoes">' +
+        '<button type="button" class="botao-principal" id="push-ligar">Ligar avisos</button></div>' +
+        '<p class="aviso-comunidade" id="push-aviso" role="status" aria-live="polite"></p>' +
+        '<p class="aviso-nota">Ao tocar, o navegador pede sua permissão. Sem ela, ' +
+        "nenhum aviso chega com o app fechado. Dá pra revogar quando quiser.</p>");
     }
     const aviso = estado.querySelector("#push-aviso");
     const dizer = (texto, erro) => {
@@ -11367,7 +11508,7 @@ async function montarBlocoPush() {
         pintarEstado();
         const avisoNovo = estado.querySelector("#push-aviso");
         if (avisoNovo) { avisoNovo.className = "aviso-comunidade ok";
-          avisoNovo.textContent = "Avisos ligados."; }
+          avisoNovo.textContent = "Avisos ligados neste aparelho."; }
       } catch {
         ligar.disabled = false; ligar.textContent = "Ligar avisos";
         dizer("Não consegui ligar agora. Confere a conexão e tenta de novo.", true);
@@ -11418,36 +11559,46 @@ async function injetarNovidadesConta() {
   const detalhes = $("#conta-avisos-novidades") || $("#conta-avisos") || document.querySelector(".conta-detalhes");
   if (!detalhes || $("#bloco-novidades")) return;
   const bloco = document.createElement("div");
-  bloco.className = "conta-bloco novidades-bloco";
+  bloco.className = "conta-bloco aviso-cartao novidades-bloco";
   bloco.id = "bloco-novidades";
   bloco.innerHTML =
-    "<h2>Livros novos</h2>" +
-    '<div class="linha-novidades"><div class="texto-novidades">' +
-    "<p>Ligue aqui para receber um email quando um livro novo entrar no acervo, " +
-    "com o link direto para ele. Só nesses momentos, sem boletim semanal. " +
-    "Desligue neste mesmo lugar quando quiser.</p></div>" +
+    '<div class="aviso-cabeca"><div class="aviso-titulos">' +
+    '<p class="aviso-sobrelinha">Por email</p><h2>Livros novos</h2></div>' +
     '<label class="interruptor"><input type="checkbox" id="quer-novidades" ' +
     'role="switch" aria-label="Quero receber aviso de livros novos por email">' +
-    '<span class="trilho" aria-hidden="true"></span></label></div>' +
-    '<div class="novidades-acoes">' +
-    '<button type="button" class="botao-secundario" id="ver-chegaram">Ver o que chegou por último</button>' +
-    '<span class="aviso-comunidade" id="aviso-novidades" role="status" aria-live="polite" style="margin:0"></span></div>';
+    '<span class="trilho" aria-hidden="true"></span>' +
+    '<span class="interruptor-rotulo" aria-hidden="true"></span></label></div>' +
+    '<p class="aviso-desc">Um email quando um livro novo entra no acervo, com o link ' +
+    "direto para ele. Só nesses momentos, sem boletim semanal.</p>" +
+    '<div class="aviso-rodape">' +
+    '<p class="aviso-comunidade" id="aviso-novidades" role="status" aria-live="polite"></p>' +
+    '<button type="button" class="botao-secundario" id="ver-chegaram">Ver o que chegou por último</button></div>';
   detalhes.appendChild(bloco);
   const interruptor = bloco.querySelector("#quer-novidades");
+  const rotuloInterruptor = bloco.querySelector(".interruptor-rotulo");
+  const pintarRotulo = () => {
+    if (rotuloInterruptor)
+      rotuloInterruptor.textContent = interruptor.checked ? "Ligado" : "Desligado";
+  };
   const aviso = bloco.querySelector("#aviso-novidades");
   bloco.querySelector("#ver-chegaram").addEventListener("click", irParaLivrosNovos);
   try {
     const pref = (await lerAutenticado(
       "preferencias?select=quer_novidades&user_id=eq." + sessao.user.id))[0];
     interruptor.checked = !!(pref && pref.quer_novidades);
+    pintarRotulo();
+    aviso.className = "aviso-comunidade" + (interruptor.checked ? " ok" : "");
     aviso.textContent = interruptor.checked
-      ? "Ligado: o próximo livro novo chega no seu email."
-      : "Desligado: nenhum aviso por email pra você.";
+      ? "O próximo livro novo chega no seu email."
+      : "Nenhum email de novidades pra você.";
   } catch {
+    pintarRotulo();
+    aviso.className = "aviso-comunidade erro";
     aviso.textContent = "Não consegui ler sua preferência agora.";
   }
   interruptor.addEventListener("change", async () => {
     const quer = interruptor.checked;
+    pintarRotulo();
     interruptor.disabled = true;
     aviso.className = "aviso-comunidade";
     aviso.textContent = quer ? "Ligando…" : "Desligando…";
@@ -11468,6 +11619,7 @@ async function injetarNovidadesConta() {
         : "Desligado. Você não recebe mais aviso por email.";
     } catch {
       interruptor.checked = !quer;
+      pintarRotulo();
       aviso.className = "aviso-comunidade erro";
       aviso.textContent = "Não consegui salvar agora. Confere a conexão e tenta de novo.";
     } finally { interruptor.disabled = false; }
