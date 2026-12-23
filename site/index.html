@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="google-site-verification" content="D_zBtfDTcrhJIURleDHkSQRISozygxSeMiE0jfKStW8" />
-<meta name="unlibrary-versao" content="2026-12-23.26">
+<meta name="unlibrary-versao" content="2026-12-23.27">
 <script>
 /* URLs limpas: /entrar, /acervo, /@usuario. Link antigo com
    hashtag (/#/entrar) cai na URL limpa equivalente, sem loop. */
@@ -3699,7 +3699,7 @@ input:autofill:focus,textarea:autofill:focus,select:autofill:focus{
 
 <div class="banner-novos" id="banner-novos" hidden>
   <div class="envoltura banner-novos-inner">
-    <span class="selo-novos">Novidade</span>
+    <span class="selo-novos" id="selo-novos">Novidade</span>
     <p id="texto-novos" role="status"></p>
     <button type="button" class="ver-novos" id="ver-novos">Ver os novos</button>
     <button type="button" class="fechar-novos" id="fechar-novos" aria-label="Dispensar aviso de livros novos">×</button>
@@ -10589,6 +10589,7 @@ const conviteEntrarHTML = (texto) =>
 /* ---------- aviso de livro novo no site ---------- */
 const CHAVE_ORDEM_VISTA = "unlibrary-maior-ordem-vista";
 let bannerNovosMostradoPara = 0;
+let bannerPedidoAtual = null; // aviso de pedido atendido tem prioridade
 function maiorOrdemCatalogo() {
   return CATALOGO.reduce((m, l) => Math.max(m, Number(l.ordem) || 0), 0);
 }
@@ -10596,6 +10597,7 @@ function marcarOrdemVista() {
   try { localStorage.setItem(CHAVE_ORDEM_VISTA, String(maiorOrdemCatalogo())); } catch {}
 }
 function verificarLivrosNovos() {
+  if (bannerPedidoAtual) return;
   if (!CATALOGO.length) return;
   const maior = maiorOrdemCatalogo();
   if (!maior) return;
@@ -10627,10 +10629,51 @@ function irParaLivrosNovos() {
   if (location.pathname !== "/acervo") irParaRota("/acervo");
   else desenharAcervo();
 }
+async function marcarAvisoPedidoVisto() {
+  const aviso = bannerPedidoAtual;
+  bannerPedidoAtual = null;
+  $("#banner-novos").hidden = true;
+  if (aviso) {
+    try {
+      await escreverBanco("avisos_pedido?id=eq." + aviso.id, "PATCH",
+        { visto_site_em: new Date().toISOString() }, "return=minimal");
+    } catch {}
+  }
+  verificarAvisosPedido();
+}
+async function verificarAvisosPedido() {
+  if (!sessao || bannerPedidoAtual) return;
+  let avisos;
+  try {
+    avisos = await lerAutenticado(
+      "avisos_pedido?select=id,livro_slug,papel&visto_site_em=is.null" +
+      "&order=criado_em.asc&limit=5");
+  } catch { return; }
+  const aviso = (avisos || []).find(a => CATALOGO.some(l => l.slug === a.livro_slug));
+  if (!aviso) return;
+  const livro = CATALOGO.find(l => l.slug === aviso.livro_slug);
+  bannerPedidoAtual = { ...aviso, livro };
+  $("#selo-novos").textContent = "Seu pedido";
+  $("#texto-novos").innerHTML = (aviso.papel === "pediu"
+    ? "<strong>O livro que você pediu chegou:</strong> "
+    : "<strong>O livro em que você votou chegou:</strong> ") +
+    escapar(livro.titulo) + ", de " + escapar(livro.autor) + ", já está no acervo.";
+  $("#ver-novos").textContent = "Abrir o livro";
+  $("#banner-novos").hidden = false;
+}
 (function ligarBannerNovos() {
   const ver = $("#ver-novos"), fechar = $("#fechar-novos");
-  if (ver) ver.addEventListener("click", irParaLivrosNovos);
+  if (ver) ver.addEventListener("click", () => {
+    if (bannerPedidoAtual) {
+      const slug = bannerPedidoAtual.livro_slug;
+      marcarAvisoPedidoVisto();
+      location.hash = "#/livro/" + slug;
+      return;
+    }
+    irParaLivrosNovos();
+  });
   if (fechar) fechar.addEventListener("click", () => {
+    if (bannerPedidoAtual) { marcarAvisoPedidoVisto(); return; }
     marcarOrdemVista();
     $("#banner-novos").hidden = true;
   });
@@ -11355,7 +11398,7 @@ async function injetarResumoListasEstante() {
 let pedidosCache = [];
 let meusVotos = new Set();
 async function carregarPedidos(forcar) {
-  const caminhoPedidos = "pedidos_livro?select=id,user_id,titulo,autor,titulo_norm,criado_em" +
+  const caminhoPedidos = "pedidos_livro?select=id,user_id,titulo,autor,titulo_norm,criado_em,livro_slug,atendido_em" +
     "&order=criado_em.asc&limit=300";
   const caminhoVotos = "votos_pedidos?select=pedido_id,user_id&limit=10000";
   if (forcar) {
@@ -11374,7 +11417,8 @@ async function carregarPedidos(forcar) {
     if (sessao && v.user_id === sessao.user.id) meusVotos.add(v.pedido_id);
   }
   pedidosCache = pedidos.map(p => ({ ...p, votos: contagem.get(p.id) || 0 }))
-    .sort((a, b) => b.votos - a.votos ||
+    .sort((a, b) => (a.atendido_em ? 1 : 0) - (b.atendido_em ? 1 : 0) ||
+      b.votos - a.votos ||
       String(a.criado_em).localeCompare(String(b.criado_em)));
 }
 function desenharRankingPedidos(destaqueId) {
@@ -11391,22 +11435,29 @@ function desenharRankingPedidos(destaqueId) {
   const linhaPedido = (p, i) => {
     const votado = meusVotos.has(p.id);
     const meu = !!(sessao && p.user_id === sessao.user.id);
+    const chegou = !!(p.atendido_em && p.livro_slug);
     return '<article class="pedido-linha' + (p.id === destaqueId ? " destaque" : "") +
       '" data-pedido="' + escapar(p.id) + '">' +
       '<span class="pedido-posicao" aria-label="Posição ' + (i + 1) + '">' + (i + 1) + "</span>" +
       '<div class="pedido-info"><h3>' + escapar(p.titulo) + "</h3>" +
       '<span class="autor">' + (p.autor ? "de " + escapar(p.autor) : "autor não informado") + "</span>" +
       '<span class="meta">' + p.votos + (p.votos === 1 ? " voto" : " votos") +
-      " · pedido em " + dataCurta(p.criado_em) + "</span>" +
+      " · pedido em " + dataCurta(p.criado_em) +
+      (chegou ? " · chegou em " + dataCurta(p.atendido_em) : "") + "</span>" +
       (meu ? '<button type="button" class="excluir-pedido" data-excluir-pedido="' +
         escapar(p.id) + '">Excluir meu pedido</button>' : "") +
       "</div>" +
-      '<button type="button" class="botao-voto' + (votado ? " votado" : "") +
+      (chegou
+        ? '<a class="botao-voto votado" href="#/livro/' + escapar(p.livro_slug) +
+          '" aria-label="Abrir ' + escapar(p.titulo) + ' no acervo">' +
+          '<span class="conta-votos">✓</span>' +
+          '<span class="rotulo-voto">Chegou ›</span></a>'
+        : '<button type="button" class="botao-voto' + (votado ? " votado" : "") +
       '" data-votar="' + escapar(p.id) + '" aria-pressed="' + votado + '"' +
       ' aria-label="' + (votado ? "Retirar seu voto de " : "Votar em ") +
       escapar(p.titulo) + '">' +
       '<span class="conta-votos">' + p.votos + "</span>" +
-      '<span class="rotulo-voto">' + (votado ? "Seu voto ✓" : "Votar") + "</span></button>" +
+      '<span class="rotulo-voto">' + (votado ? "Seu voto ✓" : "Votar") + "</span></button>") +
       "</article>";
   };
   caixa.innerHTML = '<div class="ranking-pedidos"></div>' +
@@ -11477,13 +11528,14 @@ async function desenharPedidos() {
     '<div class="cabeca-pagina"><p class="sobrelinha">Comunidade</p>' +
     "<h1>Falta um livro? <em>Pede aqui</em>.</h1>" +
     "<p>Conta qual clássico você procurou e não achou. Os pedidos viram " +
-    "candidatos e quem lê aqui vota nos próximos que quer ver no acervo.</p></div>" +
+    "candidatos e quem lê aqui vota nos próximos que quer ver no acervo. " +
+    "Quando o livro entrar, quem pediu e quem votou recebe o aviso.</p></div>" +
     '<div class="pedidos-grade">' +
     (sessao
       ? '<form class="cartao-form" id="form-pedido"><h2>Pedir um livro</h2>' +
         '<p class="sub">Pedir não garante que ele entra: depende de os direitos ' +
         "permitirem e de existir o texto integral pra editar. O que a gente " +
-        "promete é olhar os mais votados primeiro.</p>" +
+        "promete é olhar os mais votados primeiro — e te avisar quando ele chegar.</p>" +
         '<label class="campo-comunidade"><span>Título do livro</span>' +
         '<input name="titulo" required maxlength="160" placeholder="O título do clássico que você procurou"></label>' +
         '<label class="campo-comunidade"><span>Autor <span class="dica">(se você souber)</span></span>' +
@@ -11739,6 +11791,15 @@ async function injetarNovidadesConta() {
     '<span class="interruptor-rotulo" aria-hidden="true"></span></label></div>' +
     '<p class="aviso-desc">Um email quando um livro novo entra no acervo, com o link ' +
     "direto para ele. Só nesses momentos, sem boletim semanal.</p>" +
+    '<div class="aviso-cabeca" style="margin-top:18px"><div class="aviso-titulos">' +
+    '<p class="aviso-sobrelinha">Seu pedido</p><h2>Livro que você pediu</h2></div>' +
+    '<label class="interruptor"><input type="checkbox" id="quer-avisos-pedido" ' +
+    'role="switch" aria-label="Quero aviso quando o livro que pedi ou votei entrar">' +
+    '<span class="trilho" aria-hidden="true"></span>' +
+    '<span class="interruptor-rotulo" aria-hidden="true"></span></label></div>' +
+    '<p class="aviso-desc">Quando o livro que você pediu, ou em que votou, entrar ' +
+    "no acervo, o aviso chega por email, no aparelho e aqui no site — " +
+    "mesmo com as novidades desligadas.</p>" +
     '<div class="aviso-rodape">' +
     '<p class="aviso-comunidade" id="aviso-novidades" role="status" aria-live="polite"></p>' +
     '<button type="button" class="botao-secundario" id="ver-chegaram">Ver o que chegou por último</button></div>';
@@ -11750,11 +11811,45 @@ async function injetarNovidadesConta() {
       rotuloInterruptor.textContent = interruptor.checked ? "Ligado" : "Desligado";
   };
   const aviso = bloco.querySelector("#aviso-novidades");
+  const interruptorPedido = bloco.querySelector("#quer-avisos-pedido");
+  const rotuloPedido = interruptorPedido.closest(".interruptor")
+    .querySelector(".interruptor-rotulo");
+  const pintarRotuloPedido = () => {
+    if (rotuloPedido)
+      rotuloPedido.textContent = interruptorPedido.checked ? "Ligado" : "Desligado";
+  };
+  interruptorPedido.checked = true; pintarRotuloPedido();
+  interruptorPedido.addEventListener("change", async () => {
+    const quer = interruptorPedido.checked;
+    pintarRotuloPedido();
+    interruptorPedido.disabled = true;
+    try {
+      await garantirSessao();
+      const r = await fetch("/api/avisar-novidades", {
+        method: "POST",
+        headers: { "Content-Type": "application/json",
+          Authorization: "Bearer " + sessao.access_token },
+        body: JSON.stringify({ acao: quer ? "pedido-ligar" : "pedido-desligar" }),
+      });
+      if (!r.ok) throw new Error("aviso pedido " + r.status);
+      aviso.className = "aviso-comunidade ok";
+      aviso.textContent = quer
+        ? "Aviso de pedido ligado."
+        : "Aviso de pedido desligado. As novidades seguem como estavam.";
+    } catch {
+      interruptorPedido.checked = !quer;
+      pintarRotuloPedido();
+      aviso.className = "aviso-comunidade erro";
+      aviso.textContent = "Não consegui salvar agora. Confere a conexão e tenta de novo.";
+    } finally { interruptorPedido.disabled = false; }
+  });
   bloco.querySelector("#ver-chegaram").addEventListener("click", irParaLivrosNovos);
   try {
     const pref = (await lerAutenticado(
-      "preferencias?select=quer_novidades&user_id=eq." + sessao.user.id))[0];
+      "preferencias?select=quer_novidades,quer_avisos_pedido&user_id=eq." + sessao.user.id))[0];
     interruptor.checked = !!(pref && pref.quer_novidades);
+    interruptorPedido.checked = !(pref && pref.quer_avisos_pedido === false);
+    pintarRotuloPedido();
     pintarRotulo();
     aviso.className = "aviso-comunidade" + (interruptor.checked ? " ok" : "");
     aviso.textContent = interruptor.checked
@@ -12027,6 +12122,7 @@ async function injetarAutoresSeguidosConta() {
    (ordem do catálogo maior que a última vista), filtrando os seguidos. */
 let bannerSeguidosMostradoPara = 0;
 async function verificarNovosDeSeguidos() {
+  if (bannerPedidoAtual) return;
   if (!CATALOGO.length) return;
   const maior = maiorOrdemCatalogo();
   if (!maior || bannerSeguidosMostradoPara === maior) return;
@@ -12675,6 +12771,7 @@ const desenharTudoSemClube = desenharTudo;
 desenharTudo = function () {
   desenharTudoSemClube();
   verificarNovosDeSeguidos();
+  verificarAvisosPedido();
 };
 queueMicrotask(aplicarRotaClube);
 
@@ -13323,7 +13420,17 @@ async function desenharAdmin() {
             '<span class="fim">' + adminNum(b.vezes) + (Number(b.vezes) === 1 ? " vez" : " vezes") +
             "</span></li>").join("") + "</ul>"
         : '<p class="admin-vazio">Nenhuma busca vazia no período. Ou o acervo deu conta, ou ninguém procurou fora dele.</p>') +
-    adminCartao("Pedidos mais votados", "O que os leitores pediram pra entrar no acervo.",
+    adminCartao("Pedidos atendidos", "Pedido que já virou livro no acervo, com aviso pra quem pediu e votou.",
+      (dados.pedidos_atendidos && dados.pedidos_atendidos.length)
+        ? '<ul class="admin-lista-simples">' + dados.pedidos_atendidos.map(p =>
+            '<li><span class="principal">' + escapar(p.titulo) +
+            (p.autor ? ' <span class="secundario">· ' + escapar(p.autor) + "</span>" : "") +
+            ' <span class="admin-selo">chegou</span></span>' +
+            '<span class="fim">' + adminNum(p.votos) + (Number(p.votos) === 1 ? " voto" : " votos") +
+            (p.atendido_em ? " · " + dataCurtaTexto(p.atendido_em) : "") +
+            "</span></li>").join("") + "</ul>"
+        : '<p class="admin-vazio">Nenhum pedido atendido ainda.</p>') +
+    adminCartao("Pedidos mais votados", "O que os leitores pediram pra entrar no acervo, ainda aberto.",
       (dados.pedidos_top && dados.pedidos_top.length)
         ? '<ul class="admin-lista-simples">' + dados.pedidos_top.map(p =>
             '<li><span class="principal">' + escapar(p.titulo) +

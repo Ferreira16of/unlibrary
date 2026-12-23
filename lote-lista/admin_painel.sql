@@ -248,9 +248,15 @@ begin
       from (select termo, count(*) vezes, max(criado_em) ultima from bu
             group by termo order by count(*) desc, max(criado_em) desc limit 30) b), '[]'::jsonb),
     'pedidos_top', coalesce((select jsonb_agg(to_jsonb(p)) from
-      (select p.titulo, p.autor, p.criado_em,
+      (select p.titulo, p.autor, p.criado_em, p.livro_slug, p.atendido_em,
               (select count(*) from public.votos_pedidos v where v.pedido_id = p.id) votos
-       from public.pedidos_livro p order by votos desc, p.criado_em desc limit 15) p), '[]'::jsonb),
+       from public.pedidos_livro p where p.atendido_em is null
+       order by votos desc, p.criado_em desc limit 15) p), '[]'::jsonb),
+    'pedidos_atendidos', coalesce((select jsonb_agg(to_jsonb(p)) from
+      (select p.titulo, p.autor, p.criado_em, p.livro_slug, p.atendido_em,
+              (select count(*) from public.votos_pedidos v where v.pedido_id = p.id) votos
+       from public.pedidos_livro p where p.atendido_em is not null
+       order by p.atendido_em desc limit 15) p), '[]'::jsonb),
     'contas_recentes', coalesce((select jsonb_agg(to_jsonb(p)) from
       (select email, created_at, last_sign_in_at,
               email_confirmed_at is not null confirmado

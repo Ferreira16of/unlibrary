@@ -197,6 +197,168 @@ async function atualizarUltimaOrdem(cabecalhos, userId, ordem) {
   if (!resp.ok) throw new Error(`atualizar ordem ${resp.status}`);
 }
 
+
+// ---------- aviso de pedido atendido (quem pediu / votou) ----------
+// Mesma normalizacao do front (normalizarTituloPedido): sem acento,
+// pontuacao vira espaco, artigo inicial sai. Autor so confirma o match:
+// pedido sem autor casa pelo titulo; com autor, exige autor compativel
+// (igual ou contido), pra homonimo de outro autor nao avisar errado.
+export function normalizarTitulo(titulo) {
+  return String(titulo || "")
+    .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase().replace(/[^a-z0-9]+/g, " ").trim()
+    .replace(/^(o|a|os|as|um|uma|uns|umas)\s+/, "");
+}
+function autorCompativel(autorPedido, autorLivro) {
+  const a = normalizarTitulo(autorPedido);
+  if (!a) return true;
+  const b = normalizarTitulo(autorLivro);
+  if (!b) return false;
+  return a === b || b.includes(a) || a.includes(b);
+}
+export function livroDoPedido(pedido, catalogo) {
+  const candidatos = (catalogo || []).filter(
+    (l) => normalizarTitulo(l.titulo) === pedido.titulo_norm);
+  const compativeis = candidatos.filter((l) => autorCompativel(pedido.autor, l.autor));
+  // Ambiguo (mais de um livro compativel): nao avisa errado, espera humano.
+  return compativeis.length === 1 ? compativeis[0] : null;
+}
+
+export function montarEmailPedido(livro, papel) {
+  const pediu = papel === "pediu";
+  const assunto = pediu
+    ? `O livro que você pediu chegou: ${livro.titulo}`
+    : `O livro em que você votou chegou: ${livro.titulo}`;
+  const abertura = pediu
+    ? `Você pediu ${livro.titulo}, de ${livro.autor}, e ele entrou no acervo da UnLibrary.`
+    : `Você votou em ${livro.titulo}, de ${livro.autor}, e ele entrou no acervo da UnLibrary.`;
+  const texto = abertura + "\n\n" +
+    `Ler ou mandar pro Kindle: ${linkLivro(livro)}\n\n` +
+    `Pra não receber mais avisos de pedidos: ${LINK_AVISOS} (aba Avisos da sua conta).\n\n` +
+    "UnLibrary · your Classic Book, on your Kindle";
+  const html = modeloEmail({
+    sobrelinha: pediu ? "Seu pedido chegou" : "Seu voto chegou",
+    titulo: pediu ? "O livro que você pediu" : "O livro em que você votou",
+    tituloDestaque: "chegou",
+    corpo: escaparHtml(abertura) +
+      `<span style="display:block;margin-top:14px;font-family:Georgia,'Times New Roman',serif;font-size:20px">` +
+      `${escaparHtml(livro.titulo)}</span>` +
+      `<span style="display:block;font-family:Arial,Helvetica,sans-serif;font-size:13.5px;color:#8d8570;margin-top:2px">de ${escaparHtml(livro.autor)}</span>`,
+    botao: "Abrir o livro",
+    link: linkLivro(livro),
+    nota: `Você recebe este aviso porque ${pediu ? "pediu" : "votou"} neste livro na UnLibrary. ` +
+      `Pra desligar os avisos de pedidos, entra em <a href="${LINK_AVISOS}" style="color:#d9a441">sua conta</a>, aba Avisos.`,
+  });
+  return { assunto, texto, html };
+}
+
+async function lerServiceRole(cabecalhos, caminho) {
+  const resp = await fetch(`${SUPA_URL}/rest/v1/${caminho}`, { headers: cabecalhos });
+  if (!resp.ok) throw new Error(`ler ${caminho.split("?")[0]} ${resp.status}`);
+  return resp.json();
+}
+async function emailDaConta(cabecalhos, userId) {
+  const resp = await fetch(`${SUPA_URL}/auth/v1/admin/users/${encodeURIComponent(userId)}`,
+    { headers: cabecalhos });
+  if (!resp.ok) return null;
+  const usuario = await resp.json().catch(() => null);
+  return usuario?.email || null;
+}
+
+// Casa pedidos abertos com o catalogo, marca atendido e avisa quem pediu
+// e quem votou: email (pedir/votar e o opt-in), push se houver assinatura
+// no aparelho, e registro pro aviso no site. Uma vez so por pessoa e
+// pedido (unique em avisos_pedido). Retorna mapa userId -> slugs ja
+// avisados nesta execucao, pra o broadcast geral nao duplicar o livro.
+export async function avisarPedidosAtendidos(cabecalhos, catalogo, resumo) {
+  const avisados = new Map();
+  const pedidos = await lerServiceRole(cabecalhos,
+    "pedidos_livro?select=id,user_id,titulo,autor,titulo_norm,livro_slug,atendido_em&limit=1000");
+  const abertos = pedidos.filter((p) => !p.atendido_em);
+  if (!abertos.length) return avisados;
+  const votos = await lerServiceRole(cabecalhos,
+    "votos_pedidos?select=pedido_id,user_id&limit=10000");
+  const prefs = await lerServiceRole(cabecalhos,
+    "preferencias?select=user_id,email,quer_avisos_pedido&limit=1000");
+  const prefPorUsuario = new Map(prefs.map((p) => [p.user_id, p]));
+
+  for (const pedido of abertos) {
+    const livro = livroDoPedido(pedido, catalogo);
+    if (!livro) continue;
+    // Marca atendido primeiro: a pagina de pedidos mostra "Chegou"
+    // mesmo se algum aviso falhar e precisar de nova tentativa.
+    const respMarca = await fetch(
+      `${SUPA_URL}/rest/v1/pedidos_livro?id=eq.${encodeURIComponent(pedido.id)}&atendido_em=is.null`,
+      { method: "PATCH", headers: { ...cabecalhos, Prefer: "return=minimal" },
+        body: JSON.stringify({ livro_slug: livro.slug, atendido_em: new Date().toISOString() }) });
+    if (!respMarca.ok) { resumo.falhas++; continue; }
+    resumo.pedidosAtendidos++;
+
+    const pessoas = new Map();
+    pessoas.set(pedido.user_id, "pediu");
+    for (const v of votos) {
+      if (v.pedido_id === pedido.id && !pessoas.has(v.user_id))
+        pessoas.set(v.user_id, "votou");
+    }
+    for (const [userId, papel] of pessoas) {
+      const pref = prefPorUsuario.get(userId);
+      const desligado = pref && pref.quer_avisos_pedido === false;
+      // Claim antes de enviar: unique garante uma vez so, mesmo com
+      // cron repetido ou execucoes sobrepostas.
+      const respClaim = await fetch(`${SUPA_URL}/rest/v1/avisos_pedido?on_conflict=pedido_id,user_id`, {
+        method: "POST",
+        headers: { ...cabecalhos, Prefer: "resolution=ignore-duplicates,return=representation" },
+        body: JSON.stringify({
+          pedido_id: pedido.id, user_id: userId, livro_slug: livro.slug, papel,
+          visto_site_em: desligado ? new Date().toISOString() : null,
+        }),
+      });
+      if (!respClaim.ok) { resumo.falhas++; continue; }
+      const claim = await respClaim.json().catch(() => []);
+      if (!claim.length) continue; // ja avisado antes
+      if (desligado) continue;
+      if (!avisados.has(userId)) avisados.set(userId, new Set());
+      avisados.get(userId).add(livro.slug);
+
+      const email = pref?.email || await emailDaConta(cabecalhos, userId);
+      let emailOk = false;
+      if (email) {
+        try {
+          await enviarEmail({ para: email, ...montarEmailPedido(livro, papel) });
+          emailOk = true;
+          resumo.emailsPedido++;
+        } catch { resumo.falhas++; }
+      }
+      if (!emailOk) {
+        // Sem email nao conta como avisado: apaga o claim pra tentar
+        // de novo na proxima execucao, em vez de perder o aviso.
+        await fetch(`${SUPA_URL}/rest/v1/avisos_pedido?id=eq.${encodeURIComponent(claim[0].id)}`,
+          { method: "DELETE", headers: cabecalhos }).catch(() => {});
+        avisados.get(userId).delete(livro.slug);
+        continue;
+      }
+      const agora = new Date().toISOString();
+      let pushOk = false;
+      try {
+        const push = await enviarPushParaUsuario(userId, {
+          titulo: "UnLibrary",
+          corpo: papel === "pediu"
+            ? `O livro que você pediu chegou: ${livro.titulo}`
+            : `O livro em que você votou chegou: ${livro.titulo}`,
+          url: `/l/${encodeURIComponent(livro.slug)}`,
+        });
+        pushOk = push.enviados > 0;
+        resumo.pushPedido += push.enviados;
+      } catch { /* push e bonus: email e site ja avisaram */ }
+      await fetch(`${SUPA_URL}/rest/v1/avisos_pedido?id=eq.${encodeURIComponent(claim[0].id)}`,
+        { method: "PATCH", headers: { ...cabecalhos, Prefer: "return=minimal" },
+          body: JSON.stringify({ email_enviado_em: agora,
+            push_enviado_em: pushOk ? agora : null }) }).catch(() => {});
+    }
+  }
+  return avisados;
+}
+
 // ---------- broadcast do cron ----------
 async function broadcast() {
   const cabecalhos = cabecalhosServiceRole();
@@ -213,7 +375,12 @@ async function broadcast() {
   const preferencias = await resp.json();
 
   const resumo = { ok: true, maiorOrdem: maior, inscritos: preferencias.length,
-                   emailsEnviados: 0, pushEnviados: 0, inicializados: 0, semNovidade: 0, falhas: 0 };
+                   emailsEnviados: 0, pushEnviados: 0, inicializados: 0, semNovidade: 0, falhas: 0,
+                   pedidosAtendidos: 0, emailsPedido: 0, pushPedido: 0 };
+  let avisadosPedido = new Map();
+  try {
+    avisadosPedido = await avisarPedidosAtendidos(cabecalhos, catalogo, resumo);
+  } catch { resumo.falhas++; }
   for (const pref of preferencias) {
     try {
       if (pref.ultima_ordem_avisada === null || pref.ultima_ordem_avisada === undefined) {
@@ -223,8 +390,16 @@ async function broadcast() {
         resumo.inicializados++;
         continue;
       }
-      const novos = livrosNovos(catalogo, pref.ultima_ordem_avisada);
-      if (!novos.length) { resumo.semNovidade++; continue; }
+      const jaAvisados = avisadosPedido.get(pref.user_id) || new Set();
+      const novos = livrosNovos(catalogo, pref.ultima_ordem_avisada)
+        .filter((l) => !jaAvisados.has(l.slug));
+      if (!novos.length) {
+        // So tinha livro ja avisado pelo pedido: avanca a base sem
+        // mandar segundo email do mesmo livro.
+        if (jaAvisados.size) await atualizarUltimaOrdem(cabecalhos, pref.user_id, maior);
+        else resumo.semNovidade++;
+        continue;
+      }
 
       // Um email só por usuario nesta execucao, listando todos os novos.
       const email = montarEmailNovidades(novos);
@@ -234,7 +409,7 @@ async function broadcast() {
       // proxima execucao repete o aviso (falha contada, sem email no log).
       await atualizarUltimaOrdem(cabecalhos, pref.user_id, maior);
 
-      if (pref.quer_push) {
+      { // push: ter assinatura no aparelho ja e o consentimento
         try {
           const push = await enviarPushParaUsuario(pref.user_id, {
             titulo: "UnLibrary",
@@ -309,6 +484,15 @@ export default async function handler(req, res) {
 
     if (acao === "desligar") {
       await salvarPreferenciaPropria(bearer, { user_id: usuario.id, quer_novidades: false });
+      return res.status(200).json({ ok: true });
+    }
+
+    if (acao === "pedido-ligar" || acao === "pedido-desligar") {
+      await salvarPreferenciaPropria(bearer, {
+        user_id: usuario.id,
+        quer_avisos_pedido: acao === "pedido-ligar",
+        ...(usuario.email ? { email: usuario.email } : {}),
+      });
       return res.status(200).json({ ok: true });
     }
 
