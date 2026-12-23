@@ -60,16 +60,35 @@ const supaPost = (caminho, corpo, prefer) => supa(caminho, {
 });
 const supaDelete = caminho => supa(caminho, { method: "DELETE", headers: { Prefer: "return=minimal" } });
 
+// A kindle-api-ts 0.2.0 nao traz a loja do Brasil na tabela de locales
+// (fr, com, co.uk, de, it, es, ca, com.au, in, co.jp). Todas as funcoes
+// dela leem KINDLE_LOCALES[locale] na hora da chamada, entao a gente
+// registra a loja brasileira aqui, do nosso lado, com os dados publicos
+// dela: dominio com.br, marketplaceId retail do Brasil e o assoc_handle
+// brflex que a propria pagina de login da amazon.com.br usa. Com isso
+// login, register, websiteCookies, library e landingUrlOf passam a
+// falar com www.amazon.com.br e api.amazon.com.br.
+const LOCALE_BRASIL = "com.br";
+const CONFIG_BRASIL = {
+  domain: "com.br",
+  marketplaceId: "A2Q3Y263D00KWC",
+  countryCode: "br",
+  assocHandle: "brflex",
+};
+function garantirLocaleBrasil(lib) {
+  if (lib && lib.KINDLE_LOCALES && !lib.KINDLE_LOCALES[LOCALE_BRASIL]) {
+    lib.KINDLE_LOCALES[LOCALE_BRASIL] = { ...CONFIG_BRASIL };
+  }
+  return lib;
+}
 async function kindle() {
-  return import("kindle-api-ts");
+  return garantirLocaleBrasil(await import("kindle-api-ts"));
 }
 function localeBrasil(lib) {
-  const locais = lib.KINDLE_LOCALES || {};
-  const chaves = Object.keys(locais);
-  for (const candidato of ["br", "pt-BR", "pt_BR", "com.br", "brazil", "pt"]) {
-    if (chaves.includes(candidato)) return candidato;
-  }
-  return null;
+  garantirLocaleBrasil(lib);
+  return lib && lib.KINDLE_LOCALES && lib.KINDLE_LOCALES[LOCALE_BRASIL]
+    ? LOCALE_BRASIL
+    : null;
 }
 function erroAmigavel(err) {
   const tipo = err && err.kind;
@@ -163,7 +182,8 @@ async function sincronizarUsuario(usuarioId) {
       asin: String(t.asin || "").slice(0, 40),
       titulo: String(t.title || "Sem título").slice(0, 500),
       autores: (t.authors || []).join(", ").slice(0, 500) || null,
-      capa_url: typeof t.cover === "string" && /^https:\/\//.test(t.cover) ? t.cover.slice(0, 1000) : null,
+      capa_url: typeof (t.coverUrl || t.cover) === "string" && /^https:\/\//.test(t.coverUrl || t.cover)
+        ? (t.coverUrl || t.cover).slice(0, 1000) : null,
       read_status: t.readStatus === "READ" ? "READ" : "UNKNOWN",
       origin_type: t.originType ? String(t.originType).slice(0, 80) : null,
       category: t.category ? String(t.category).slice(0, 80) : null,
@@ -296,8 +316,9 @@ export default async function handler(req, res) {
       const lib = await kindle();
       const locale = localeBrasil(lib);
       if (!locale) {
-        return res.status(200).json({ ativo: true, disponivel: false,
-          erro: "A conexão com a conta Kindle ainda não alcança a loja do Brasil. O envio de livros pro seu Kindle continua funcionando normalmente." });
+        return res.status(502).json({
+          erro: "Não deu pra preparar a ida pra Amazon agora. Tenta de novo daqui a pouco; o envio de livros pro seu Kindle continua funcionando normalmente.",
+        });
       }
       const inicio = await lib.login(locale);
       const sessao = inicio.session;
