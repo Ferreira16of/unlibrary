@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="google-site-verification" content="D_zBtfDTcrhJIURleDHkSQRISozygxSeMiE0jfKStW8" />
-<meta name="unlibrary-versao" content="2026-12-23.20">
+<meta name="unlibrary-versao" content="2026-12-23.21">
 <meta name="google-adsense-account" content="ca-pub-8923037253221093">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>UnLibrary | 400 clássicos em EPUB e PDF, com ortografia atual</title>
@@ -495,7 +495,7 @@ button:disabled{opacity:.58;cursor:wait;transform:none!important;box-shadow:none
   transition:opacity .16s ease,transform .16s ease,visibility .16s;
   scrollbar-width:thin;scrollbar-color:var(--verde) transparent;
 }
-.seletor.aberto .seletor-lista{opacity:1;visibility:visible;transform:none;pointer-events:auto}
+.seletor.aberto .seletor-lista{opacity:1;visibility:visible;transform:none;pointer-events:auto;transition:opacity .16s ease,transform .16s ease}
 .autor-caixa .sugestoes{opacity:1;visibility:visible;transform:none;pointer-events:auto}
 .autor-caixa .sugestoes[hidden]{display:none}
 .seletor-opcao{
@@ -4751,8 +4751,19 @@ function criarSeletor(id, rotuloId, aoMudar) {
     if (alvo) { alvo.focus(); alvo.scrollIntoView({ block: "nearest" }); }
   }
   function desenhar() {
-    const atual = estado.opcoes.find(o => o.valor === estado.valor) || estado.opcoes[0];
+    /* valor ativo fora das opcoes (contagem zerada pelos outros
+       filtros) continua aparecendo no botao: nada de mostrar
+       "Todos" com filtro ligado por baixo. */
+    const atual = estado.opcoes.find(o => o.valor === estado.valor) ||
+      (estado.valor ? { rotulo: rotuloFiltro(estado.valor) } : estado.opcoes[0]);
     botao.querySelector(".valor").textContent = atual ? atual.rotulo : "";
+    const rotuloCampo = document.getElementById(rotuloId);
+    if (rotuloCampo && atual)
+      botao.setAttribute("aria-label", rotuloCampo.textContent.trim() + ": " + atual.rotulo);
+    /* redesenho com a lista aberta (contagens novas chegando por
+       tras) nao pode roubar o foco de quem esta navegando nela */
+    const focoValor = lista.contains(document.activeElement)
+      ? document.activeElement.dataset.valor : null;
     lista.innerHTML = estado.opcoes.map(o =>
       '<li role="presentation"><button type="button" role="option" tabindex="-1" class="seletor-opcao" ' +
       'aria-selected="' + (o.valor === estado.valor) + '" data-valor="' + escapar(o.valor) + '">' +
@@ -4760,6 +4771,11 @@ function criarSeletor(id, rotuloId, aoMudar) {
       (o.conta != null ? '<span class="conta">' + o.conta + "</span>" : "") +
       "</button></li>").join("");
     botoes().forEach(b => b.addEventListener("click", () => escolher(b.dataset.valor)));
+    if (focoValor !== null && estado.aberto) {
+      const alvo = botoes().find(b => b.dataset.valor === focoValor) ||
+        botoes().find(b => b.dataset.valor === estado.valor) || botoes()[0];
+      if (alvo) alvo.focus({ preventScroll: true });
+    }
   }
   function escolher(valor) {
     estado.valor = valor;
@@ -4771,7 +4787,9 @@ function criarSeletor(id, rotuloId, aoMudar) {
   botao.addEventListener("keydown", e => {
     if (["ArrowDown", "ArrowUp", "Enter", " "].includes(e.key)) {
       e.preventDefault(); abrir(true);
-    }
+    } else if (e.key === "Escape" && estado.aberto) {
+      e.preventDefault(); fechar(true);
+    } else if (e.key === "Tab" && estado.aberto) fechar(false);
   });
   lista.addEventListener("keydown", e => {
     const bs = botoes();
@@ -4793,8 +4811,10 @@ function criarSeletor(id, rotuloId, aoMudar) {
     if (estado.aberto && !raiz.contains(e.target)) fechar(false);
   });
   return {
-    definir(pares, rotuloTodos, valorAtual, desabilitado) {
-      estado.opcoes = [{ valor: "", rotulo: rotuloTodos, conta: null }]
+    definir(pares, rotuloTodos, valorAtual, desabilitado, totalTodos) {
+      estado.opcoes = [{ valor: "", rotulo: rotuloTodos,
+        conta: totalTodos !== undefined ? totalTodos
+          : pares.reduce((soma, [, n]) => soma + n, 0) }]
         .concat(pares.map(([v, n]) => ({ valor: v, rotulo: rotuloFiltro(v), conta: n })));
       estado.valor = valorAtual;
       botao.disabled = !!desabilitado;
@@ -4808,16 +4828,27 @@ function criarSeletor(id, rotuloId, aoMudar) {
   };
 }
 const SEL_GENERO = criarSeletor("filtro-genero", "rotulo-genero",
-  v => { FILTROS.genero = v; FILTROS.subgenero = ""; desenharAcervo(); });
+  v => {
+    FILTROS.genero = v;
+    /* subgenero depende do genero: trocou pra um genero que nao
+       tem o subgenero escolhido, ele limpa sozinho; se o novo
+       genero tambem tem esse subgenero (ou voltou pra "Todos"),
+       a escolha continua valendo. */
+    if (FILTROS.subgenero && v &&
+        !CATALOGO.some(l => l.genero === v && l.subgenero === FILTROS.subgenero &&
+          passaFiltros(l, ["genero", "subgenero"]) && termoCasa(l)))
+      FILTROS.subgenero = "";
+    desenharAcervo();
+  });
 const SEL_SUB = criarSeletor("filtro-subgenero", "rotulo-subgenero",
   v => { FILTROS.subgenero = v; desenharAcervo(); });
 const SEL_EPOCA = criarSeletor("filtro-epoca", "rotulo-epoca",
   v => { FILTROS.epoca = v; desenharAcervo(); });
 const SEL_ORDEM = criarSeletor("ordenar", "rotulo-ordenar",
   v => { FILTROS.ordenar = v; desenharAcervo(); });
-SEL_GENERO.definir([], "Todos", "", false);
-SEL_SUB.definir([], "Todos", "", true);
-SEL_EPOCA.definir([], "Todas", "", false);
+SEL_GENERO.definir([], "Todos", "", false, null);
+SEL_SUB.definir([], "Todos", "", true, null);
+SEL_EPOCA.definir([], "Todas", "", false, null);
 SEL_ORDEM.definirFixas([
   { valor: "popularidade", rotulo: "Mais populares", conta: null },
   { valor: "avaliacao", rotulo: "Melhor avaliados", conta: null },
@@ -4829,15 +4860,69 @@ SEL_ORDEM.definirFixas([
   { valor: "chegada", rotulo: "Chegaram por último", conta: null },
 ], FILTROS.ordenar);
 let AUTORES_CONTAGEM = [];
+/* Livro passa nos filtros ativos, ignorando o filtro "exceto"
+   (a busca por termo entra a parte, em montarSeparadores e
+   livrosFiltrados, porque ela tambem ordena por pontuacao). */
+function passaFiltros(l, exceto) {
+  const fora = Array.isArray(exceto) ? exceto : [exceto];
+  return (fora.includes("genero") || !FILTROS.genero || l.genero === FILTROS.genero) &&
+    (fora.includes("subgenero") || !FILTROS.subgenero || l.subgenero === FILTROS.subgenero) &&
+    (fora.includes("autor") || !FILTROS.autor ||
+      semAcento(l.autor).includes(semAcento(FILTROS.autor))) &&
+    (fora.includes("epoca") || !FILTROS.epoca || epocaDe(l) === FILTROS.epoca);
+}
+function termoCasa(l) {
+  if (!FILTROS.termo) return true;
+  const palavras = semAcento(FILTROS.termo).trim().split(/\s+/).filter(Boolean);
+  return !palavras.length || pontuarLivro(l, palavras) > 0;
+}
 function montarSeparadores() {
   if (!CATALOGO.length) return;
-  SEL_GENERO.definir(contarPor(CATALOGO, l => l.genero), "Todos", FILTROS.genero, false);
-  const subs = contarPor(CATALOGO.filter(l => !FILTROS.genero || l.genero === FILTROS.genero), l => l.subgenero);
-  SEL_SUB.definir(subs, "Todos", FILTROS.subgenero, !subs.length);
-  AUTORES_CONTAGEM = contarPor(CATALOGO, l => l.autor);
-  const porEpoca = EPOCAS.map(([, rotulo]) => [rotulo, CATALOGO.filter(l => epocaDe(l) === rotulo).length])
+  /* Contagens coerentes com a combinacao: as opcoes de cada
+     filtro sao contadas sobre os livros que passam nos OUTROS
+     filtros (genero, subgenero, autor, epoca e termo), nunca
+     sobre o catalogo inteiro. E dai que sai a dependencia de
+     verdade: com um genero escolhido, o subgenero so lista os
+     subgeneros daquele genero, com a contagem que a combinacao
+     realmente entrega; sem genero, lista todos. */
+  let termoOk = null;
+  if (FILTROS.termo) {
+    const palavras = semAcento(FILTROS.termo).trim().split(/\s+/).filter(Boolean);
+    if (palavras.length)
+      termoOk = new Set(CATALOGO.filter(l => pontuarLivro(l, palavras) > 0));
+  }
+  const base = exceto => CATALOGO.filter(l =>
+    (!termoOk || termoOk.has(l)) && passaFiltros(l, exceto));
+  /* O genero e o pai da dependencia: a lista dele nunca some
+     por causa do subgenero escolhido, senao nao daria pra trocar
+     direto pra um genero incompativel. A contagem de cada genero
+     e o que o clique entrega: genero que tem o subgenero atual
+     conta so os livros dele com esse subgenero (a escolha fica);
+     genero que nao tem conta o genero inteiro na combinacao
+     (o subgenero limpa sozinho ao trocar). */
+  const porGenero = new Map();
+  for (const l of base(["genero", "subgenero"])) {
+    if (!l.genero) continue;
+    if (!porGenero.has(l.genero)) porGenero.set(l.genero, []);
+    porGenero.get(l.genero).push(l);
+  }
+  const generos = [...porGenero.entries()].map(([genero, livros]) => {
+    const comSub = FILTROS.subgenero
+      ? livros.filter(l => l.subgenero === FILTROS.subgenero).length : 0;
+    return [genero, comSub || livros.length];
+  }).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "pt-BR"));
+  SEL_GENERO.definir(generos, "Todos", FILTROS.genero, false,
+    base("genero").length);
+  const baseSub = base("subgenero");
+  const subs = contarPor(baseSub, l => l.subgenero);
+  SEL_SUB.definir(subs, "Todos", FILTROS.subgenero,
+    !subs.length && !FILTROS.subgenero, baseSub.length);
+  AUTORES_CONTAGEM = contarPor(base("autor"), l => l.autor);
+  const baseEpoca = base("epoca");
+  const porEpoca = EPOCAS.map(([, rotulo]) =>
+    [rotulo, baseEpoca.filter(l => epocaDe(l) === rotulo).length])
     .filter(([, n]) => n > 0);
-  SEL_EPOCA.definir(porEpoca, "Todas", FILTROS.epoca, false);
+  SEL_EPOCA.definir(porEpoca, "Todas", FILTROS.epoca, false, baseEpoca.length);
 }
 function ordenarLivros(lista) {
   const cmp = {
@@ -4857,11 +4942,7 @@ function ordenarLivros(lista) {
   return [...lista].sort(cmp);
 }
 function livrosFiltrados() {
-  let lista = CATALOGO.filter(l =>
-    (!FILTROS.genero || l.genero === FILTROS.genero) &&
-    (!FILTROS.subgenero || l.subgenero === FILTROS.subgenero) &&
-    (!FILTROS.autor || semAcento(l.autor).includes(semAcento(FILTROS.autor))) &&
-    (!FILTROS.epoca || epocaDe(l) === FILTROS.epoca));
+  let lista = CATALOGO.filter(l => passaFiltros(l, null));
   if (FILTROS.termo) {
     const palavras = semAcento(FILTROS.termo).trim().split(/\s+/).filter(Boolean);
     lista = lista.map(l => [pontuarLivro(l, palavras), l]).filter(([p]) => p > 0)
@@ -9066,9 +9147,9 @@ document.querySelectorAll("[data-agrupar]").forEach(b => b.addEventListener("cli
 $("#limpar-filtros").addEventListener("click", () => {
   Object.assign(FILTROS, { genero: "", subgenero: "", autor: "", epoca: "", termo: "", ordenar: "titulo" });
   $("#campo").value = ""; $("#filtro-autor").value = "";
-  SEL_GENERO.definir([], "Todos", "", false);
-SEL_SUB.definir([], "Todos", "", true);
-SEL_EPOCA.definir([], "Todas", "", false);
+  SEL_GENERO.definir([], "Todos", "", false, null);
+SEL_SUB.definir([], "Todos", "", true, null);
+SEL_EPOCA.definir([], "Todas", "", false, null);
 SEL_ORDEM.definirFixas([
     { valor: "popularidade", rotulo: "Mais populares", conta: null },
   { valor: "avaliacao", rotulo: "Melhor avaliados", conta: null },
