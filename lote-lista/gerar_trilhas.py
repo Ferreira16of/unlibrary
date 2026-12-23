@@ -271,11 +271,11 @@ JS_ESTADO = """
         if(lidos===slugs.length)txt.innerHTML="Trilha completa. Todos os "+
           slugs.length+" livros lidos \\u2014 a estante guarda o registro.";
         else if(lidos||lendo){var alvo=caixa.querySelector('[data-titulo-de="'+proximo+'"]');
-          txt.innerHTML="Seu pr\\u00f3ximo passo: <a href=\\"/#/livro/"+proximo+"\\">"+
+          txt.innerHTML="Seu pr\\u00f3ximo passo: <a href=\\"/livro/"+proximo+"\\">"+
             (alvo?alvo.textContent:proximo)+"</a>. O progresso vem da sua "+
-            "<a href=\\"/#/estante\\">estante</a>: marcou l\\u00e1, conta aqui.";}
+            "<a href=\\"/estante\\">estante</a>: marcou l\\u00e1, conta aqui.";}
         else txt.innerHTML="Voc\\u00ea ainda n\\u00e3o come\\u00e7ou esta trilha. "+
-          "Guarde o primeiro livro na <a href=\\"/#/estante\\">estante</a> como "+
+          "Guarde o primeiro livro na <a href=\\"/estante\\">estante</a> como "+
           "\\u201cquero ler\\u201d e o progresso aparece aqui, passo a passo.";
       }
     });
@@ -351,12 +351,12 @@ def cabeca(titulo, descricao, url, ld):
       <span class="nome"><em>Un</em>Library</span>
     </a>
     <nav aria-label="Navegação principal">
-      <a href="/#/acervo">Acervo</a>
-      <a href="/colecoes.html">Coleções</a>
-      <a href="/trilhas.html" aria-current="page">Trilhas</a>
-      <a href="/paises.html">Países</a>
-      <a href="/sobre.html">Sobre</a>
-      <a href="/contato.html">Contato</a>
+      <a href="/acervo">Acervo</a>
+      <a href="/colecoes">Coleções</a>
+      <a href="/trilhas" aria-current="page">Trilhas</a>
+      <a href="/paises">Países</a>
+      <a href="/sobre">Sobre</a>
+      <a href="/contato">Contato</a>
     </nav>
   </div>
 </header>
@@ -368,16 +368,16 @@ RODAPE = """
     <span class="marca-rodape"><em>Un</em>Library</span>
     <nav aria-label="Rodapé">
       <a href="/">Início</a>
-      <a href="/#/acervo">Acervo</a>
-      <a href="/colecoes.html">Coleções</a>
-      <a href="/trilhas.html">Trilhas de leitura</a>
-      <a href="/paises.html">Países</a>
-      <a href="/sobre.html">Sobre</a>
-      <a href="/contato.html">Contato</a>
-      <a href="/privacidade.html">Privacidade</a>
-      <a href="/termos.html">Termos de uso</a>
-      <a href="/#/estante">Estante</a>
-      <a href="/#/conta">Minha conta</a>
+      <a href="/acervo">Acervo</a>
+      <a href="/colecoes">Coleções</a>
+      <a href="/trilhas">Trilhas de leitura</a>
+      <a href="/paises">Países</a>
+      <a href="/sobre">Sobre</a>
+      <a href="/contato">Contato</a>
+      <a href="/privacidade">Privacidade</a>
+      <a href="/termos">Termos de uso</a>
+      <a href="/estante">Estante</a>
+      <a href="/conta">Minha conta</a>
     </nav>
     <p>400 clássicos na grafia de hoje, para ler onde você estiver. Fala com a casa: <a href="mailto:envios.unlibrary@outlook.com" style="color:#fffdf7">envios.unlibrary@outlook.com</a></p>
   </div>
@@ -430,8 +430,8 @@ indice = cabeca("Trilhas de leitura | UnLibrary",
     <h1>Um livro puxa <em>o próximo</em>.</h1>
     <p class="lede">Coleção é prateleira; trilha é caminho. Cada trilha tem seis livros do acervo numa ordem pensada, com o porquê de cada passo e o que reparar na leitura. O progresso acompanha a sua estante: marcou como lido lá, o passo acende aqui.</p>
     <div class="acoes">
-      <a class="botao" href="/#/trilhas">Abrir no site</a>
-      <a class="botao claro" href="/colecoes.html">Ver as coleções</a>
+      <a class="botao" href="/trilhas">Abrir no site</a>
+      <a class="botao claro" href="/colecoes">Ver as coleções</a>
     </div>
   </div>
   <div class="grade-trilhas">
@@ -479,7 +479,7 @@ for t in TRILHAS:
         <button type="button" data-marcar="lendo" aria-pressed="false">Estou lendo</button>
         <button type="button" data-marcar="lido" aria-pressed="false">Já li</button>
       </span>
-      <a class="abrir-livro" href="/#/livro/{slug}">Abrir o livro ›</a>
+      <a class="abrir-livro" href="/livro/{slug}">Abrir o livro ›</a>
     </div>
   </div>
 </li>""")
@@ -487,7 +487,7 @@ for t in TRILHAS:
                      for o in TRILHAS if o['id'] != t['id'])
     pagina = cabeca(f"{t['titulo']} — trilha de leitura | UnLibrary", t['chamada'], url, ld) + f"""
 <main class="envoltura">
-  <nav class="migalha" aria-label="Você está aqui"><a href="/">Início</a> / <a href="/trilhas.html">Trilhas de leitura</a> / {esc(t['titulo'])}</nav>
+  <nav class="migalha" aria-label="Você está aqui"><a href="/">Início</a> / <a href="/trilhas">Trilhas de leitura</a> / {esc(t['titulo'])}</nav>
   <div class="cabeca">
     <p class="sobrelinha">Trilha de leitura · 6 passos</p>
     <h1>{esc(t['titulo'])}</h1>
@@ -499,11 +499,11 @@ for t in TRILHAS:
     <div class="resumo-trilha" data-resumo="{','.join(slugs)}">
       <div class="linha"><strong>Seu progresso</strong><span class="conta" data-conta>0 de 6 lidos</span></div>
       <div class="segmentos" aria-hidden="true">{'<i></i>'*6}</div>
-      <p data-proximo>Você ainda não começou esta trilha. Guarde o primeiro livro na <a href="/#/estante">estante</a> como “quero ler” e o progresso aparece aqui, passo a passo.</p>
+      <p data-proximo>Você ainda não começou esta trilha. Guarde o primeiro livro na <a href="/estante">estante</a> como “quero ler” e o progresso aparece aqui, passo a passo.</p>
     </div>
     <div class="acoes">
-      <a class="botao" href="/#/trilha/{t['id']}">Abrir no site</a>
-      <a class="botao claro" href="/trilhas.html">Todas as trilhas</a>
+      <a class="botao" href="/trilha/{t['id']}">Abrir no site</a>
+      <a class="botao claro" href="/trilhas">Todas as trilhas</a>
     </div>
   </div>
   <ol class="passos">

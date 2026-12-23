@@ -150,18 +150,116 @@
           "value": "public, max-age=0, must-revalidate"
         }
       ]
+    },
+    {
+      "source": "/(entrar|criar-conta|conta|confirmar|acervo|estante|listas|grupos|pedidos|apoiar|admin|moderacao|numeros|meu-kindle|clube)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, must-revalidate"
+        }
+      ]
+    },
+    {
+      "source": "/@(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, must-revalidate"
+        }
+      ]
     }
   ],
   "rewrites": [
     {
       "source": "/l/:slug",
-      "destination": "/livro/:slug.html"
+      "destination": "/livro/:slug"
+    },
+    {
+      "source": "/entrar",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/criar-conta",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/conta",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/confirmar",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/acervo",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/estante",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/listas",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/grupos",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/pedidos",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/apoiar",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/admin",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/moderacao",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/numeros",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/meu-kindle",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/clube",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/lista/:id",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/grupo/:slug",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/ler/:slug",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/leitor/:apelido",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/@:username",
+      "destination": "/index.html"
     }
   ],
   "redirects": [
     {
       "source": "/l",
-      "destination": "/#/acervo",
+      "destination": "/acervo",
       "permanent": false
     }
   ],
@@ -174,5 +272,7 @@
       "path": "/api/kindle-conta",
       "schedule": "30 13 * * *"
     }
-  ]
+  ],
+  "cleanUrls": true,
+  "trailingSlash": false
 }

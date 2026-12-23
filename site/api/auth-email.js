@@ -71,7 +71,7 @@ export default async function handler(req, res) {
   const texto = TEXTOS[tipo] || TEXTOS.signup;
   const destino = dados.email_new || user.email;
   const link = dados.token_hash
-    ? `https://unlib.vercel.app/#/confirmar?token_hash=${encodeURIComponent(dados.token_hash)}&type=${encodeURIComponent(tipo)}`
+    ? `https://unlib.vercel.app/confirmar?token_hash=${encodeURIComponent(dados.token_hash)}&type=${encodeURIComponent(tipo)}`
     : null;
   const nome = ((user.user_metadata || {}).nome || "").trim().split(" ")[0];
   const saudacao = nome ? `Oi, ${nome}. ` : "";

@@ -505,12 +505,12 @@ def topo(atual="generos"):
       <span class="nome"><em>Un</em>Library</span>
     </a>
     <nav aria-label="Navegação principal">
-      <a href="/#/acervo">Acervo</a>
-      <a href="/generos.html"{marca_generos}>Gêneros</a>
-      <a href="/colecoes.html">Coleções</a>
-      <a href="/paises.html">Países</a>
-      <a href="/sobre.html">Sobre</a>
-      <a href="/contato.html">Contato</a>
+      <a href="/acervo">Acervo</a>
+      <a href="/generos"{marca_generos}>Gêneros</a>
+      <a href="/colecoes">Coleções</a>
+      <a href="/paises">Países</a>
+      <a href="/sobre">Sobre</a>
+      <a href="/contato">Contato</a>
       <button class="tema-botao" id="botao-tema" type="button">Tema escuro</button>
     </nav>
   </div>
@@ -524,16 +524,16 @@ def rodape(total):
     <span class="marca-rodape"><em>Un</em>Library</span>
     <nav aria-label="Rodapé">
       <a href="/">Início</a>
-      <a href="/#/acervo">Acervo</a>
-      <a href="/generos.html">Gêneros</a>
-      <a href="/colecoes.html">Coleções</a>
-      <a href="/paises.html">Países</a>
-      <a href="/sobre.html">Sobre</a>
-      <a href="/contato.html">Contato</a>
-      <a href="/privacidade.html">Privacidade</a>
-      <a href="/termos.html">Termos de uso</a>
-      <a href="/#/estante">Estante</a>
-      <a href="/#/conta">Minha conta</a>
+      <a href="/acervo">Acervo</a>
+      <a href="/generos">Gêneros</a>
+      <a href="/colecoes">Coleções</a>
+      <a href="/paises">Países</a>
+      <a href="/sobre">Sobre</a>
+      <a href="/contato">Contato</a>
+      <a href="/privacidade">Privacidade</a>
+      <a href="/termos">Termos de uso</a>
+      <a href="/estante">Estante</a>
+      <a href="/conta">Minha conta</a>
     </nav>
     <p>{total} clássicos na grafia de hoje, para ler onde você estiver. Fala com a casa: <a href="mailto:{EMAIL}">{EMAIL}</a></p>
   </div>
@@ -558,7 +558,7 @@ def pagina_genero(slug, livros, catalogo_por_slug, total):
     ed = EDITORIAL[slug]
     n = len(livros)
     nome = ed["nome"]
-    url = f"{BASE}/genero/{slug}.html"
+    url = f"{BASE}/genero/{slug}"
     titulo = f"{nome}: {n} clássicos pra baixar e ler | UnLibrary"
     descricao = ed["descricao"].format(n=n)
     autores = sorted({x["autor"] for x in livros},
@@ -574,11 +574,11 @@ def pagina_genero(slug, livros, catalogo_por_slug, total):
          "numberOfItems": n,
          "itemListElement": [
              {"@type": "ListItem", "position": i + 1,
-              "url": f"{BASE}/livro/{x['slug']}.html", "name": x["titulo"]}
+              "url": f"{BASE}/livro/{x['slug']}", "name": x["titulo"]}
              for i, x in enumerate(ordenados)]},
         {"@type": "BreadcrumbList", "itemListElement": [
             {"@type": "ListItem", "position": 1, "name": "UnLibrary", "item": BASE + "/"},
-            {"@type": "ListItem", "position": 2, "name": "Gêneros", "item": BASE + "/generos.html"},
+            {"@type": "ListItem", "position": 2, "name": "Gêneros", "item": BASE + "/generos"},
             {"@type": "ListItem", "position": 3, "name": nome, "item": url}]},
         {"@type": "FAQPage", "mainEntity": [
             {"@type": "Question", "name": q.format(n=n),
@@ -590,7 +590,7 @@ def pagina_genero(slug, livros, catalogo_por_slug, total):
         x = catalogo_por_slug[slug_livro]
         assert x in livros, f"{slug_livro} não está em {slug}"
         comecar.append(
-            f'<a class="comecar-card" href="/livro/{esc(x["slug"])}.html">'
+            f'<a class="comecar-card" href="/livro/{esc(x["slug"])}">'
             f'<img src="{esc(capa_de(x))}" alt="Capa de {esc(x["titulo"])}" '
             f'width="400" height="600" loading="lazy" decoding="async" '
             f'onerror="this.onerror=null;this.src=\'/edicoes/{esc(x["slug"])}-capa.jpg\'">'
@@ -614,7 +614,7 @@ def pagina_genero(slug, livros, catalogo_por_slug, total):
 {topo()}
 <main class="envoltura">
   <nav class="migalha" aria-label="Você está aqui">
-    <a href="/">Início</a> / <a href="/generos.html">Gêneros</a> / {esc(nome)}
+    <a href="/">Início</a> / <a href="/generos">Gêneros</a> / {esc(nome)}
   </nav>
   <div class="cabeca">
     <p class="sobrelinha">Gênero · {n} livros na casa</p>
@@ -627,8 +627,8 @@ def pagina_genero(slug, livros, catalogo_por_slug, total):
       <div><dt>Formatos</dt><dd>EPUB · PDF · Kindle</dd></div>
     </dl>
     <div class="acoes">
-      <a class="botao" href="/#/acervo">Filtrar no acervo</a>
-      <a class="botao claro" href="/generos.html">Todos os gêneros</a>
+      <a class="botao" href="/acervo">Filtrar no acervo</a>
+      <a class="botao claro" href="/generos">Todos os gêneros</a>
     </div>
   </div>
   <section class="secao"><h2><span class="num">01</span>A prateleira, <em>explicada</em></h2>
@@ -653,14 +653,14 @@ def pagina_genero(slug, livros, catalogo_por_slug, total):
   </section>
   <section class="secao"><h2><span class="num">06</span>Continue por outra prateleira</h2>
     <div class="vizinhos">{vizinhos}</div>
-    <p>Ou volte pra <a href="/generos.html">lista de gêneros</a>, passe pelas <a href="/colecoes.html">coleções montadas à mão</a> e pelos <a href="/paises.html">livros por país</a>, ou filtre o <a href="/#/acervo">acervo inteiro</a> do seu jeito.</p>
+    <p>Ou volte pra <a href="/generos">lista de gêneros</a>, passe pelas <a href="/colecoes">coleções montadas à mão</a> e pelos <a href="/paises">livros por país</a>, ou filtre o <a href="/acervo">acervo inteiro</a> do seu jeito.</p>
   </section>
 </main>
 {rodape(total)}"""
 
 
 def pagina_indice(grupos, total):
-    url = BASE + "/generos.html"
+    url = BASE + "/generos"
     titulo = "Gêneros: as prateleiras da casa | UnLibrary"
     descricao = (f"Os {total} clássicos da UnLibrary organizados por gênero: romances, "
                  "contos, poesia, terror, fábulas, teatro, filosofia e mais, pra baixar "
@@ -671,7 +671,7 @@ def pagina_indice(grupos, total):
         {"@type": "ItemList", "name": "Gêneros", "numberOfItems": len(grupos),
          "itemListElement": [
              {"@type": "ListItem", "position": i + 1,
-              "url": f"{BASE}/genero/{slug}.html", "name": EDITORIAL[slug]["nome"]}
+              "url": f"{BASE}/genero/{slug}", "name": EDITORIAL[slug]["nome"]}
              for i, slug in enumerate(grupos)]},
         {"@type": "BreadcrumbList", "itemListElement": [
             {"@type": "ListItem", "position": 1, "name": "UnLibrary", "item": BASE + "/"},
@@ -698,8 +698,8 @@ def pagina_indice(grupos, total):
     <h1>Escolha pela <em>prateleira</em>.</h1>
     <p class="lede">Cada gênero da casa tem página própria, com o caminho de leitura explicado e todos os livros da prateleira. É o jeito de entrar nos {total} clássicos pelo tipo de história que você quer ler hoje, sem depender da busca.</p>
     <div class="acoes">
-      <a class="botao" href="/#/acervo">Filtrar no acervo</a>
-      <a class="botao claro" href="/colecoes.html">Coleções da casa</a>
+      <a class="botao" href="/acervo">Filtrar no acervo</a>
+      <a class="botao claro" href="/colecoes">Coleções da casa</a>
     </div>
   </div>
   <section class="secao"><h2><span class="num">01</span>As prateleiras</h2>
@@ -709,7 +709,7 @@ def pagina_indice(grupos, total):
   </section>
   <section class="secao"><h2><span class="num">02</span>Como a casa organiza</h2>
     <p>Cada livro do acervo entra em uma prateleira só, pelo gênero principal da obra: Frankenstein fica em terror e horror, pelo romance gótico, e O Alienista fica em novelas, pelo tamanho. Dentro de cada página, os destaques da casa vêm primeiro e o restante segue a ordem do acervo.</p>
-    <p>Prefere outro recorte? As <a href="/colecoes.html">coleções</a> juntam livros por tema e por autor, a página de <a href="/paises.html">países</a> organiza pela origem, e os filtros do <a href="/#/acervo">acervo</a> combinam gênero, subgênero, autor e época do seu jeito.</p>
+    <p>Prefere outro recorte? As <a href="/colecoes">coleções</a> juntam livros por tema e por autor, a página de <a href="/paises">países</a> organiza pela origem, e os filtros do <a href="/acervo">acervo</a> combinam gênero, subgênero, autor e época do seu jeito.</p>
   </section>
 </main>
 {rodape(total)}"""
@@ -755,8 +755,8 @@ def main():
         print(slug, len(livros))
     (site / "generos.html").write_text(
         pagina_indice(grupos, len(catalogo)), encoding="utf-8")
-    urls = [BASE + "/generos.html"] + \
-        [f"{BASE}/genero/{slug}.html" for slug in grupos]
+    urls = [BASE + "/generos"] + \
+        [f"{BASE}/genero/{slug}" for slug in grupos]
     print("sitemap +", atualizar_sitemap(site, urls, args.data), "urls")
     print("total", len(catalogo), "gêneros", len(grupos))
 

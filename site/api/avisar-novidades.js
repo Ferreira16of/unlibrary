@@ -31,7 +31,7 @@ const SUPA_URL = process.env.SUPABASE_URL || "https://ysfpkfqoxuzykftohzpg.supab
 const SUPA_ANON = "sb_publishable_dX50EJ1g8dDOIUnXpt5ZMQ_GOrvXbIQ"; // publishable publica, a mesma do front
 const SITE = process.env.SITE_URL || "https://unlib.vercel.app";
 const CATALOGO_URL = process.env.AVISOS_CATALOGO_URL || `${SITE}/catalogo-leve.json`;
-const LINK_CONTA = `${SITE}/#/conta`;
+const LINK_CONTA = `${SITE}/conta`;
 const MAX_LIVROS_NO_EMAIL = 20;
 
 // ---------- catalogo / comparacao de ordem (exportado p/ teste) ----------
@@ -64,7 +64,7 @@ async function baixarCatalogo() {
   return lista;
 }
 
-const linkLivro = (livro) => `${SITE}/#/livro/${encodeURIComponent(livro.slug || "")}`;
+const linkLivro = (livro) => `${SITE}/livro/${encodeURIComponent(livro.slug || "")}`;
 
 // ---------- montagem dos emails (exportado p/ teste) ----------
 const NOTA_DESLIGAR =
@@ -241,7 +241,7 @@ async function broadcast() {
             corpo: novos.length === 1
               ? `Livro novo no acervo: ${novos[0].titulo}`
               : `${novos.length} livros novos no acervo`,
-            url: novos.length === 1 ? `/#/livro/${encodeURIComponent(novos[0].slug || "")}` : "/",
+            url: novos.length === 1 ? `/livro/${encodeURIComponent(novos[0].slug || "")}` : "/",
           });
           resumo.pushEnviados += push.enviados;
         } catch { resumo.falhas++; }

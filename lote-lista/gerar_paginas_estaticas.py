@@ -283,11 +283,11 @@ def cabecalho(titulo, descricao, canonical, og_tipo="website", og_imagem=None, j
       <span class="nome"><em>Un</em>Library</span>
     </a>
     <nav aria-label="Navegação principal">
-      <a href="/#/acervo">Acervo</a>
-      <a href="/colecoes.html">Coleções</a>
-      <a href="/paises.html">Países</a>
-      <a href="/sobre.html">Sobre</a>
-      <a href="/contato.html">Contato</a>
+      <a href="/acervo">Acervo</a>
+      <a href="/colecoes">Coleções</a>
+      <a href="/paises">Países</a>
+      <a href="/sobre">Sobre</a>
+      <a href="/contato">Contato</a>
     </nav>
   </div>
 </header>
@@ -301,15 +301,15 @@ def rodape(total):
     <span class="marca-rodape"><em>Un</em>Library</span>
     <nav aria-label="Rodapé">
       <a href="/">Início</a>
-      <a href="/#/acervo">Acervo</a>
-      <a href="/colecoes.html">Coleções</a>
-      <a href="/paises.html">Países</a>
-      <a href="/sobre.html">Sobre</a>
-      <a href="/contato.html">Contato</a>
-      <a href="/privacidade.html">Privacidade</a>
-      <a href="/termos.html">Termos de uso</a>
-      <a href="/#/estante">Estante</a>
-      <a href="/#/conta">Minha conta</a>
+      <a href="/acervo">Acervo</a>
+      <a href="/colecoes">Coleções</a>
+      <a href="/paises">Países</a>
+      <a href="/sobre">Sobre</a>
+      <a href="/contato">Contato</a>
+      <a href="/privacidade">Privacidade</a>
+      <a href="/termos">Termos de uso</a>
+      <a href="/estante">Estante</a>
+      <a href="/conta">Minha conta</a>
     </nav>
     <p>{total} clássicos na grafia de hoje, para ler onde você estiver. Fala com a casa: <a href="mailto:{EMAIL}" style="color:#fffdf7">{EMAIL}</a></p>
   </div>
@@ -321,10 +321,10 @@ def rodape(total):
 
 def pagina_livro(livro, catalogo, colecoes_do_livro, total):
     slug = livro["slug"]
-    url = f"{BASE}/livro/{slug}.html"
+    url = f"{BASE}/livro/{slug}"
     titulo_pagina = f"{livro['titulo']} — {livro['autor']} | UnLibrary"
     descricao = descricao_meta(livro.get("sinopse"))
-    autor_url = f"/autor/{slug_autor(livro['autor'])}.html"
+    autor_url = f"/autor/{slug_autor(livro['autor'])}"
     ano = ano_texto(livro.get("ano"))
     tempo = tempo_texto(livro.get("tempo_leitura_min"))
 
@@ -351,7 +351,7 @@ def pagina_livro(livro, catalogo, colecoes_do_livro, total):
         "@type": "BreadcrumbList",
         "itemListElement": [
             {"@type": "ListItem", "position": 1, "name": "UnLibrary", "item": BASE + "/"},
-            {"@type": "ListItem", "position": 2, "name": "Acervo", "item": BASE + "/#/acervo"},
+            {"@type": "ListItem", "position": 2, "name": "Acervo", "item": BASE + "/acervo"},
             {"@type": "ListItem", "position": 3, "name": livro["titulo"], "item": url},
         ],
     }]
@@ -446,7 +446,7 @@ def pagina_livro(livro, catalogo, colecoes_do_livro, total):
                   f"{esc(livro['autor'])} no acervo</a></p>")
         if outros:
             lista = "\n".join(
-                f'<li><a href="/livro/{esc(x["slug"])}.html">{esc(x["titulo"])}</a> '
+                f'<li><a href="/livro/{esc(x["slug"])}">{esc(x["titulo"])}</a> '
                 f"<span>{esc(ano_texto(x.get('ano')))} · {esc(x.get('genero',''))}</span></li>"
                 for x in outros[:8])
             corpo += (f"<h3>Outros livros de {esc(livro['autor'])} na casa</h3>"
@@ -455,25 +455,25 @@ def pagina_livro(livro, catalogo, colecoes_do_livro, total):
 
     if colecoes_do_livro:
         links = "\n".join(
-            f'<a href="/colecao/{esc(c["id"])}.html">{esc(c["titulo"])}</a>'
+            f'<a href="/colecao/{esc(c["id"])}">{esc(c["titulo"])}</a>'
             for c in colecoes_do_livro)
         secoes.append(secao(
             "Nas coleções da casa",
             f"<p>{esc(livro['titulo'])} faz parte destas prateleiras montadas à mão:</p>"
             f'<div class="colecoes-linha">{links}</div>'
-            '<p><a href="/colecoes.html">Ver todas as coleções</a> ou '
-            '<a href="/paises.html">navegar pelos livros por país</a>.</p>'))
+            '<p><a href="/colecoes">Ver todas as coleções</a> ou '
+            '<a href="/paises">navegar pelos livros por país</a>.</p>'))
     else:
         secoes.append(secao(
             "Continue explorando",
-            '<p><a href="/colecoes.html">Coleções da casa</a> · '
-            '<a href="/paises.html">Livros por país</a> · '
-            '<a href="/#/acervo">Acervo completo</a></p>'))
+            '<p><a href="/colecoes">Coleções da casa</a> · '
+            '<a href="/paises">Livros por país</a> · '
+            '<a href="/acervo">Acervo completo</a></p>'))
 
     rel = relacionados(livro, catalogo)
     if rel:
         cartoes = "\n".join(
-            f'<a class="rel-card" href="/livro/{esc(x["slug"])}.html">'
+            f'<a class="rel-card" href="/livro/{esc(x["slug"])}">'
             f'<img src="{esc(capa_de(x))}" alt="Capa de {esc(x["titulo"])}" '
             f'width="400" height="600" loading="lazy" decoding="async">'
             f"<strong>{esc(x['titulo'])}</strong>"
@@ -506,7 +506,7 @@ def pagina_livro(livro, catalogo, colecoes_do_livro, total):
         + f"""
 <main class="envoltura">
   <nav class="migalha" aria-label="Você está aqui">
-    <a href="/">Início</a> / <a href="/#/acervo">Acervo</a> /
+    <a href="/">Início</a> / <a href="/acervo">Acervo</a> /
     <a href="{autor_url}">{esc(livro['autor'])}</a> / {esc(livro['titulo'])}
   </nav>
   <div class="livro-grade">
@@ -527,8 +527,8 @@ def pagina_livro(livro, catalogo, colecoes_do_livro, total):
       <p class="meta-linha">{esc(meta)}</p>
       {citacao}
       <div class="acoes">
-        <a class="botao" href="/#/livro/{esc(slug)}">Abrir na UnLibrary</a>
-        <a class="botao claro" href="/#/ler/{esc(slug)}">Ler aqui no navegador</a>
+        <a class="botao" href="/livro/{esc(slug)}">Abrir na UnLibrary</a>
+        <a class="botao claro" href="/ler/{esc(slug)}">Ler aqui no navegador</a>
         {botoes_download}
       </div>
       <p class="nota-acoes">Na página do livro, guarde na estante, avalie, comente e envie ao seu Kindle.</p>
@@ -543,7 +543,7 @@ def pagina_livro(livro, catalogo, colecoes_do_livro, total):
 
 
 def pagina_texto(slug_pagina, titulo, descricao, sobrelinha, h1, lede, secoes_html, total):
-    url = f"{BASE}/{slug_pagina}.html"
+    url = f"{BASE}/{slug_pagina}"
     json_ld = {"@context": "https://schema.org", "@graph": [
         {"@type": "WebPage", "name": titulo, "url": url, "description": descricao,
          "inLanguage": "pt-BR",
@@ -612,7 +612,7 @@ def paginas_institucionais(catalogo, descobertas):
              "dobrada, pontuação de época. A história, as frases e o vocabulário do autor "
              "ficam como ele escreveu.</p>"
              "<p>Se você encontrar um erro de grafia ou um trecho estranho numa edição, "
-             f'conta pra gente pelo <a href="/contato.html">contato</a>: é assim que a casa '
+             f'conta pra gente pelo <a href="/contato">contato</a>: é assim que a casa '
              "melhora, livro por livro.</p>"),
             ("De onde os livros vêm",
              "<p>São obras clássicas, de autores que já não estão entre nós há muito tempo, "
@@ -620,19 +620,19 @@ def paginas_institucionais(catalogo, descobertas):
              f"cuidado de apresentação em todos os {total}. A busca enxerga só os livros da "
              "coleção — o que aparece aqui, você pode abrir e ler.</p>"),
             ("Por onde começar",
-             f'<p>Se a lista inteira assusta, começa pelas <a href="/#/colecoes">coleções '
+             f'<p>Se a lista inteira assusta, começa pelas <a href="/colecoes">coleções '
              f"da casa</a> ({esc(nomes_colecoes)}): recortes montados à mão, cada um dizendo "
-             'o critério dele. Ou abre o <a href="/#/acervo">acervo</a> e filtra por gênero, '
+             'o critério dele. Ou abre o <a href="/acervo">acervo</a> e filtra por gênero, '
              "autor ou época — a busca também acha livro por trecho conhecido, tipo "
              "“olhos de ressaca”, e perdoa erro de digitação no nome do autor.</p>"
-             '<p>Também dá pra navegar <a href="/#/paises">pelos países dos autores</a> e '
+             '<p>Também dá pra navegar <a href="/paises">pelos países dos autores</a> e '
              "chegar em cada livro pela página do autor dele.</p>"),
             ("Falar com a casa",
              f'<p>Dúvida, erro num livro, pedido ou qualquer assunto da sua conta: escreve '
              f'pra <a href="mailto:{EMAIL}">{EMAIL}</a> ou passa na '
-             '<a href="/contato.html">página de contato</a>. As regras do site estão nos '
-             '<a href="/termos.html">termos de uso</a> e o que a gente guarda de dados, na '
-             '<a href="/privacidade.html">política de privacidade</a>.</p>'),
+             '<a href="/contato">página de contato</a>. As regras do site estão nos '
+             '<a href="/termos">termos de uso</a> e o que a gente guarda de dados, na '
+             '<a href="/privacidade">política de privacidade</a>.</p>'),
         ]), total)
 
     contato = pagina_texto(
@@ -661,11 +661,11 @@ def paginas_institucionais(catalogo, descobertas):
              "<li><strong>Conta e Kindle:</strong> confirmação que não chegou, envio que "
              "não apareceu na biblioteca do Kindle, troca do email do aparelho.</li>"
              "<li><strong>Pedido de livro:</strong> se é um clássico que você quer ver na "
-             'casa, também dá pra <a href="/#/pedidos">pedir e votar nos pedidos</a> '
+             'casa, também dá pra <a href="/pedidos">pedir e votar nos pedidos</a> '
              "direto no site, com conta.</li>"
              "<li><strong>Privacidade e seus dados:</strong> pedir uma cópia do que a gente "
              "guarda sobre você, corrigir ou excluir sua conta e seus dados. É por este "
-             'email, como explica a <a href="/privacidade.html">política de privacidade</a>.</li>'
+             'email, como explica a <a href="/privacidade">política de privacidade</a>.</li>'
              "<li><strong>Direitos:</strong> se você detém direitos sobre alguma obra, capa "
              "ou texto que está no site e acha que algo está errado, escreve contando o "
              "caso que a gente examina e responde.</li>"
@@ -675,7 +675,7 @@ def paginas_institucionais(catalogo, descobertas):
              "primeiro a caixa de spam e confirma se o remetente está nos seus contatos — "
              "endereço novo costuma cair lá. Pro Kindle receber, o email de envio precisa "
              "estar na lista de remetentes aprovados da sua conta Amazon; o passo a passo "
-             'fica em <a href="/#/conta">Minha conta</a>, depois de entrar.</p>'),
+             'fica em <a href="/conta">Minha conta</a>, depois de entrar.</p>'),
         ]), total)
 
     privacidade = pagina_texto(
@@ -819,7 +819,7 @@ def paginas_institucionais(catalogo, descobertas):
             ("Mudanças nestes termos",
              "<p>Se as regras mudarem, esta página é atualizada e a data de revisão muda. "
              "Continuar usando o site depois da mudança significa aceitar a versão nova. "
-             'O que a gente guarda de dados está na <a href="/privacidade.html">política '
+             'O que a gente guarda de dados está na <a href="/privacidade">política '
              "de privacidade</a>.</p>"),
         ]), total)
 
@@ -829,7 +829,7 @@ def paginas_institucionais(catalogo, descobertas):
 
 def cartoes_livros(livros):
     return "\n".join(
-        f'<a class="rel-card" href="/livro/{esc(x["slug"])}.html">'
+        f'<a class="rel-card" href="/livro/{esc(x["slug"])}">'
         f'<img src="{esc(capa_de(x))}" alt="Capa de {esc(x["titulo"])}" '
         f'width="400" height="600" loading="lazy" decoding="async">'
         f"<strong>{esc(x['titulo'])}</strong>"
@@ -839,7 +839,7 @@ def cartoes_livros(livros):
 
 def pagina_autor(nome, livros, pais, total):
     slug = slug_autor(nome)
-    url = f"{BASE}/autor/{slug}.html"
+    url = f"{BASE}/autor/{slug}"
     livros = sorted(livros, key=lambda x: (x.get("ano") if isinstance(x.get("ano"), int) else 9999,
                                            x["titulo"]))
     bio = max((l.get("autor_bio") or "" for l in livros), key=len)
@@ -854,7 +854,7 @@ def pagina_autor(nome, livros, pais, total):
         {"@type": "Person", "name": nome, "url": url, "description": descricao},
         {"@type": "BreadcrumbList", "itemListElement": [
             {"@type": "ListItem", "position": 1, "name": "UnLibrary", "item": BASE + "/"},
-            {"@type": "ListItem", "position": 2, "name": "Autores", "item": BASE + "/paises.html"},
+            {"@type": "ListItem", "position": 2, "name": "Autores", "item": BASE + "/paises"},
             {"@type": "ListItem", "position": 3, "name": nome, "item": url}]}]}
     meta = " · ".join(x for x in [
         pais or "",
@@ -862,7 +862,7 @@ def pagina_autor(nome, livros, pais, total):
         (f"de {ano_texto(min(anos))} a {ano_texto(max(anos))}" if anos else ""),
         " · ".join(generos[:4])] if x)
     lista = "\n".join(
-        f'<li><a href="/livro/{esc(x["slug"])}.html">{esc(x["titulo"])}</a> '
+        f'<li><a href="/livro/{esc(x["slug"])}">{esc(x["titulo"])}</a> '
         f"<span>{esc(ano_texto(x.get('ano')))} · {esc(x.get('genero',''))}</span></li>"
         for x in livros)
     return (
@@ -870,15 +870,15 @@ def pagina_autor(nome, livros, pais, total):
         + f"""
 <main class="envoltura">
   <nav class="migalha" aria-label="Você está aqui">
-    <a href="/">Início</a> / <a href="/#/acervo">Acervo</a> / Autor / {esc(nome)}
+    <a href="/">Início</a> / <a href="/acervo">Acervo</a> / Autor / {esc(nome)}
   </nav>
   <div style="padding-block:34px 10px;max-width:78ch">
     <p class="sobrelinha">Autor no acervo{(' · ' + esc(pais)) if pais else ''}</p>
     <h1>{esc(nome)}</h1>
     <p class="meta-linha">{esc(meta)}</p>
     <div class="acoes">
-      <a class="botao" href="/#/autor/{esc(slug)}">Abrir no site</a>
-      <a class="botao claro" href="/#/acervo">Explorar o acervo</a>
+      <a class="botao" href="/autor/{esc(slug)}">Abrir no site</a>
+      <a class="botao claro" href="/acervo">Explorar o acervo</a>
     </div>
   </div>
   <section class="secao"><h2><span class="num">01</span>Quem foi</h2>
@@ -889,7 +889,7 @@ def pagina_autor(nome, livros, pais, total):
   </section>
   <section class="secao"><h2><span class="num">03</span>Lista completa</h2>
     <ul class="lista-links">{lista}</ul>
-    <p><a href="/colecoes.html">Coleções da casa</a> · <a href="/paises.html">Livros por país</a></p>
+    <p><a href="/colecoes">Coleções da casa</a> · <a href="/paises">Livros por país</a></p>
   </section>
 </main>
 """
@@ -899,17 +899,17 @@ def pagina_autor(nome, livros, pais, total):
 def pagina_colecao(colecao, catalogo, total):
     por_slug = {l["slug"]: l for l in catalogo}
     livros = [por_slug[s] for s in (colecao.get("livros") or []) if s in por_slug]
-    url = f"{BASE}/colecao/{colecao['id']}.html"
+    url = f"{BASE}/colecao/{colecao['id']}"
     descricao = descricao_meta(colecao.get("descricao"))
     json_ld = {"@context": "https://schema.org", "@graph": [
         {"@type": "CollectionPage", "name": colecao["titulo"], "url": url,
          "description": descricao, "inLanguage": "pt-BR"},
         {"@type": "BreadcrumbList", "itemListElement": [
             {"@type": "ListItem", "position": 1, "name": "UnLibrary", "item": BASE + "/"},
-            {"@type": "ListItem", "position": 2, "name": "Coleções", "item": BASE + "/colecoes.html"},
+            {"@type": "ListItem", "position": 2, "name": "Coleções", "item": BASE + "/colecoes"},
             {"@type": "ListItem", "position": 3, "name": colecao["titulo"], "item": url}]}]}
     lista = "\n".join(
-        f'<li><a href="/livro/{esc(x["slug"])}.html">{esc(x["titulo"])}</a> '
+        f'<li><a href="/livro/{esc(x["slug"])}">{esc(x["titulo"])}</a> '
         f"<span>{esc(x['autor'])} · {esc(ano_texto(x.get('ano')))}</span></li>"
         for x in livros)
     return (
@@ -917,7 +917,7 @@ def pagina_colecao(colecao, catalogo, total):
         + f"""
 <main class="envoltura">
   <nav class="migalha" aria-label="Você está aqui">
-    <a href="/">Início</a> / <a href="/colecoes.html">Coleções</a> / {esc(colecao['titulo'])}
+    <a href="/">Início</a> / <a href="/colecoes">Coleções</a> / {esc(colecao['titulo'])}
   </nav>
   <div style="padding-block:34px 10px;max-width:78ch">
     <p class="sobrelinha">Coleção da casa · {len(livros)} livros</p>
@@ -925,8 +925,8 @@ def pagina_colecao(colecao, catalogo, total):
     <p class="lede">{esc(colecao.get('descricao',''))}</p>
     <p style="margin-top:18px"><strong>Como entrou:</strong> {esc(colecao.get('criterio',''))}</p>
     <div class="acoes">
-      <a class="botao" href="/#/colecao/{esc(colecao['id'])}">Abrir no site</a>
-      <a class="botao claro" href="/colecoes.html">Todas as coleções</a>
+      <a class="botao" href="/colecao/{esc(colecao['id'])}">Abrir no site</a>
+      <a class="botao claro" href="/colecoes">Todas as coleções</a>
     </div>
   </div>
   <section class="secao" style="max-width:none"><h2><span class="num">01</span>Os livros da prateleira</h2>
@@ -941,14 +941,14 @@ def pagina_colecao(colecao, catalogo, total):
 
 
 def pagina_colecoes(colecoes, catalogo, total):
-    url = f"{BASE}/colecoes.html"
+    url = f"{BASE}/colecoes"
     descricao = ("Seis prateleiras montadas à mão na UnLibrary: pra começar, Machado "
                  "completo, terror clássico, contos de fadas, Monteiro Lobato inteiro "
                  "e quem matou. Cada coleção diz o critério dela.")
     blocos = []
     for c in colecoes:
         blocos.append(
-            f'<div class="tema"><h3><a href="/colecao/{esc(c["id"])}.html">{esc(c["titulo"])}</a></h3>'
+            f'<div class="tema"><h3><a href="/colecao/{esc(c["id"])}">{esc(c["titulo"])}</a></h3>'
             f"<p>{esc(c.get('descricao',''))}</p>"
             f'<p style="margin-top:8px;color:var(--suave)">{len(c.get("livros") or [])} livros · '
             f"{esc(c.get('criterio',''))}</p></div>")
@@ -962,15 +962,15 @@ def pagina_colecoes(colecoes, catalogo, total):
   <p class="lede">Seis recortes do acervo pra você não precisar encarar os {total} livros
   de uma vez. Cada coleção diz o critério dela, sem número inventado.</p>
   <section class="secao"><div class="temas">{''.join(blocos)}</div>
-  <p style="margin-top:20px">Quer outro recorte? <a href="/paises.html">Vê os livros por país</a>
-  ou <a href="/#/acervo">filtra o acervo do seu jeito</a>.</p></section>
+  <p style="margin-top:20px">Quer outro recorte? <a href="/paises">Vê os livros por país</a>
+  ou <a href="/acervo">filtra o acervo do seu jeito</a>.</p></section>
 </main>
 """
         + rodape(total))
 
 
 def pagina_paises(catalogo, descobertas, total):
-    url = f"{BASE}/paises.html"
+    url = f"{BASE}/paises"
     pais_por_autor = descobertas.get("pais_por_autor") or {}
     por_pais = {}
     sem_pais = []
@@ -990,7 +990,7 @@ def pagina_paises(catalogo, descobertas, total):
         links_autores = " · ".join(
             f'<a href="/autor/{slug_autor(a)}.html">{esc(a)}</a>' for a in autores)
         lista = "\n".join(
-            f'<li><a href="/livro/{esc(x["slug"])}.html">{esc(x["titulo"])}</a> '
+            f'<li><a href="/livro/{esc(x["slug"])}">{esc(x["titulo"])}</a> '
             f"<span>{esc(x['autor'])} · {esc(ano_texto(x.get('ano')))}</span></li>"
             for x in sorted(livros, key=lambda x: x["titulo"]))
         blocos.append(
@@ -1049,9 +1049,17 @@ def atualizar_sitemap(caminho, urls_novas):
     que faltarem, com lastmod nas páginas geradas por este script."""
     texto = caminho.read_text(encoding="utf-8") if caminho.exists() else ""
     # rotas que sairam do app nao voltam pro sitemap (clube, 2026-12-22)
-    removidas = {BASE + "/#/clube"}
-    existentes = [u for u in re.findall(r"<loc>([^<]+)</loc>", texto)
-                  if u not in removidas]
+    removidas = {BASE + "/clube"}
+    def limpa(u):
+        u = u.replace(BASE + "/#/", BASE + "/")
+        if u.endswith(".html"):
+            u = u[:-5]
+        return u
+    existentes = []
+    for u in re.findall(r"<loc>([^<]+)</loc>", texto):
+        u = limpa(u)
+        if u not in removidas and u not in existentes:
+            existentes.append(u)
     urls_novas = [u for u in urls_novas if u not in removidas]
     vistos = set(existentes)
     linhas = []
@@ -1096,12 +1104,12 @@ def main():
         destino = site / "livro" / f"{livro['slug']}.html"
         destino.write_text(pagina, encoding="utf-8")
         tamanhos.append(len(pagina.encode("utf-8")))
-        urls.append(f"{BASE}/livro/{livro['slug']}.html")
+        urls.append(f"{BASE}/livro/{livro['slug']}")
 
     institucionais = paginas_institucionais(catalogo, descobertas)
     for nome, pagina in institucionais.items():
         (site / f"{nome}.html").write_text(pagina, encoding="utf-8")
-        urls.append(f"{BASE}/{nome}.html")
+        urls.append(f"{BASE}/{nome}")
 
     pais_por_autor = descobertas.get("pais_por_autor") or {}
     por_autor = {}
@@ -1112,23 +1120,23 @@ def main():
         slug = slug_autor(nome)
         (site / "autor" / f"{slug}.html").write_text(
             pagina_autor(nome, livros, pais_por_autor.get(nome), total), encoding="utf-8")
-        urls.append(f"{BASE}/autor/{slug}.html")
+        urls.append(f"{BASE}/autor/{slug}")
     (site / "colecao").mkdir(parents=True, exist_ok=True)
     for colecao in colecoes:
         (site / "colecao" / f"{colecao['id']}.html").write_text(
             pagina_colecao(colecao, catalogo, total), encoding="utf-8")
-        urls.append(f"{BASE}/colecao/{colecao['id']}.html")
+        urls.append(f"{BASE}/colecao/{colecao['id']}")
     (site / "colecoes.html").write_text(
         pagina_colecoes(colecoes, catalogo, total), encoding="utf-8")
-    urls.append(f"{BASE}/colecoes.html")
+    urls.append(f"{BASE}/colecoes")
     (site / "paises.html").write_text(
         pagina_paises(catalogo, descobertas, total), encoding="utf-8")
-    urls.append(f"{BASE}/paises.html")
+    urls.append(f"{BASE}/paises")
     # rotas públicas dos grupos de leitura (perfis de leitor são dinâmicos)
-    urls.append(f"{BASE}/#/grupos")
+    urls.append(f"{BASE}/grupos")
     for slug_grupo in ("contos", "conto-de-fadas", "fabula", "fantasia",
                        "filosofia", "poesia", "romance", "teatro", "terror"):
-        urls.append(f"{BASE}/#/grupo/{slug_grupo}")
+        urls.append(f"{BASE}/grupo/{slug_grupo}")
     garantir_metas_404_e_robots(site)
 
     total_sitemap = atualizar_sitemap(site / "sitemap.xml", urls)
