@@ -251,9 +251,9 @@ def cabecalho(titulo, descricao, canonical, og_tipo="website", og_imagem=None, j
 <meta name="description" content="{esc(descricao)}">
 <link rel="canonical" href="{esc(canonical)}">
 <meta name="robots" content="index, follow">
-<link rel="icon" href="/favicon.ico" sizes="48x48">
-<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
-<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="icon" href="/favicon-v2.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32-v2.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon-v2.png">
 <meta name="theme-color" content="#123524">
 <meta property="og:type" content="{og_tipo}">
 <meta property="og:site_name" content="UnLibrary">
@@ -279,7 +279,7 @@ def cabecalho(titulo, descricao, canonical, og_tipo="website", og_imagem=None, j
 <header class="topo">
   <div class="envoltura topo-inner">
     <a class="marca" href="/" aria-label="UnLibrary, página inicial">
-      <img src="/icon-192.png" alt="" width="34" height="34">
+      <img src="/icon-192-v2.png" alt="" width="34" height="34">
       <span class="nome"><em>Un</em>Library</span>
     </a>
     <nav aria-label="Navegação principal">

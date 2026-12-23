@@ -5,9 +5,9 @@
    API e autenticação nunca passam pelo cache. EPUB/PDF: rede primeiro;
    só cai pro cache offline quando o leitor baixou o livro de propósito
    ("Baixar pra ler offline") e a rede falhou ou respondeu erro. */
-const VERSAO = "unlibrary-2026-12-23.18";
+const VERSAO = "unlibrary-2026-12-23.19";
 const CACHE_OFFLINE = "unlibrary-offline-v1";
-const ESSENCIAIS = ["/", "/catalogo-leve.json", "/favicon.ico", "/icon-192.png", "/icon-512.png"];
+const ESSENCIAIS = ["/", "/catalogo-leve.json", "/favicon-v2.ico", "/icon-192-v2.png", "/icon-512-v2.png"];
 
 self.addEventListener("install", evento => {
   /* ativa sozinho na hora: ninguem precisa fechar aba nem clicar
@@ -111,8 +111,8 @@ self.addEventListener("push", evento => {
   const titulo = dados.titulo || "UnLibrary";
   const opcoes = {
     body: dados.corpo || "Tem novidade na sua estante.",
-    icon: "/icon-192.png",
-    badge: "/icon-192.png",
+    icon: "/icon-192-v2.png",
+    badge: "/icon-192-v2.png",
     tag: dados.tag || "unlibrary",
     data: { url: dados.url || "/" },
   };
