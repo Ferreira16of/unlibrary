@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="google-site-verification" content="D_zBtfDTcrhJIURleDHkSQRISozygxSeMiE0jfKStW8" />
-<meta name="unlibrary-versao" content="2026-12-23.4">
+<meta name="unlibrary-versao" content="2026-12-23.5">
 <meta name="google-adsense-account" content="ca-pub-8923037253221093">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>UnLibrary | 400 clássicos em EPUB e PDF, com ortografia atual</title>
@@ -5725,7 +5725,7 @@ function desenharLivro(slug) {
         mostrar("Falta o email do seu Kindle", 'Cadastra ele em <a href="#/conta">Minha conta</a> que a gente manda o livro direto pra lá.', "info");
         return;
       }
-      const envio = await fetch("/api/enviar-kindle", {
+      const envio = await fetchAutenticado("/api/enviar-kindle", {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ slug: l.slug, titulo: l.titulo,
           kindleEmail: perfil.kindle_email,
@@ -8565,7 +8565,7 @@ function registrarEnvioKindle(slug, titulo, status) {
 
 async function enviarUmKindle(livro, kindleEmail) {
   try {
-    const r = await fetch("/api/enviar-kindle", {
+    const r = await fetchAutenticado("/api/enviar-kindle", {
       method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ slug: livro.slug, titulo: livro.titulo,
         kindleEmail, emailPessoal: sessao ? sessao.user.email : undefined }),
@@ -9049,7 +9049,7 @@ async function desenharConta() {
       '<form id="form-cadastro">' +
       '<label>Nome<input required name="nome" autocomplete="name" placeholder="Seu nome"></label>' +
       '<label>Email<input required type="email" name="email" autocomplete="email" placeholder="voce@email.com"></label>' +
-      '<label>Senha<input required type="password" name="senha" autocomplete="new-password" minlength="6" placeholder="Pelo menos 6 caracteres"></label>' +
+      '<label>Senha<input required type="password" name="senha" autocomplete="new-password" minlength="8" placeholder="Pelo menos 8 caracteres"></label>' +
       '<button class="botao-principal" type="submit">Criar minha conta</button>' +
       '<div class="reenvio-linha"><span>Já tem conta e o email não chegou?</span><button id="reenviar-confirmacao" type="button">Reenviar confirmação</button></div>' +
       '<p class="conta-erro" id="erro-cadastro" role="alert"></p></form></section>' +
@@ -9455,7 +9455,7 @@ function traduzErroAuth(err, contexto) {
   if (codigo === "user_already_exists" || m.includes("already registered") || m.includes("already been registered"))
     return "Esse email já tem conta aqui. Entra pela aba Entrar; se a senha escapou da memória, toca em “Esqueci minha senha”.";
   if (codigo === "weak_password" || m.includes("password should") || m.includes("password is too") || m.includes("weak password"))
-    return "Essa senha ficou fraquinha. Usa pelo menos 6 caracteres, misturando letras e números, que ela passa.";
+    return "Essa senha ficou fraquinha. Usa pelo menos 8 caracteres, misturando letras e números, que ela passa.";
   if (codigo === "email_address_invalid" || m.includes("invalid email") || m.includes("unable to validate email"))
     return "Esse email não foi aceito. Confere se está digitado certinho, sem espaço no começo ou no fim.";
   if (m.includes("error sending") || m.includes("confirmation email") || codigo === "unexpected_failure")
@@ -11667,7 +11667,7 @@ function paginaNovaSenha(tipo) {
     '<p class="conta-nota">' + texto + "</p>" +
     (salvo
       ? '<form id="form-nova-senha" class="conta-form">' +
-        '<label>Nova senha<input name="senha" type="password" required minlength="6" autocomplete="new-password"></label>' +
+        '<label>Nova senha<input name="senha" type="password" required minlength="8" autocomplete="new-password"></label>' +
         '<button class="botao-principal botao-salvar" type="submit">Salvar senha</button>' +
         '<p class="conta-erro" id="conta-erro" role="alert"></p></form>'
       : '<p class="conta-nota">Esse link já foi usado ou venceu, acontece. Pede um novo em ' +

@@ -82,7 +82,24 @@ function jwtVapid(endpoint) {
 }
 
 // Envia uma notificacao para UMA assinatura. Retorna o status HTTP do push service.
+
+// So servicos oficiais de push do navegador. Sem isso, uma assinatura
+// gravada direto no banco fazia o servidor POSTar pra qualquer URL (SSRF).
+function endpointPushValido(endpoint) {
+  try {
+    const u = new URL(String(endpoint || ""));
+    if (u.protocol !== "https:") return false;
+    const host = u.hostname.toLowerCase();
+    return host === "fcm.googleapis.com"
+      || host === "updates.push.services.mozilla.com"
+      || host === "web.push.apple.com"
+      || host.endsWith(".notify.windows.com")
+      || host.endsWith(".wns.windows.com");
+  } catch { return false; }
+}
+
 export async function enviarPushParaAssinatura(assinatura, { titulo, corpo, url } = {}) {
+  if (!endpointPushValido(assinatura && assinatura.endpoint)) return 400;
   const payload = JSON.stringify({ titulo: titulo || "UnLibrary", corpo: corpo || "", url: url || "/" });
   const corpoCifrado = criptografarPush(assinatura, payload);
   const { jwt, pub } = jwtVapid(assinatura.endpoint);

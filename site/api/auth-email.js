@@ -43,6 +43,9 @@ function assinaturaValida(req, corpoBruto) {
   const id = req.headers["webhook-id"] || "";
   const ts = req.headers["webhook-timestamp"] || "";
   const assinaturas = req.headers["webhook-signature"] || "";
+  // Janela de 5 minutos: webhook capturado nao pode ser reenviado depois.
+  const tsNum = Number(ts);
+  if (!Number.isFinite(tsNum) || Math.abs(Date.now() / 1000 - tsNum) > 300) return false;
   const esperado = crypto
     .createHmac("sha256", Buffer.from(segredo, "base64"))
     .update(`${id}.${ts}.${corpoBruto}`)

@@ -184,7 +184,13 @@ module.exports = async (req, res) => {
         headers: { "User-Agent": "UnLibrary/1.0" },
       });
       clearTimeout(relogio);
-      if (resposta.ok) { bruto = await resposta.text(); break; }
+      if (resposta.ok) {
+        const tamanho = Number(resposta.headers.get("content-length") || 0);
+        if (tamanho > 12 * 1024 * 1024) continue;
+        bruto = await resposta.text();
+        if (bruto.length > 12 * 1024 * 1024) { bruto = null; continue; }
+        break;
+      }
     } catch (e) { /* tenta a proxima fonte */ }
   }
   if (!bruto) {
@@ -205,5 +211,7 @@ module.exports = async (req, res) => {
   res.setHeader("Content-Type", "application/pdf");
   res.setHeader("Content-Disposition", 'attachment; filename="' + nomeArquivo + '.pdf"');
   res.setHeader("Content-Length", pdf.length);
+  res.setHeader("Cache-Control", "public, max-age=86400, s-maxage=604800, stale-while-revalidate=86400");
+  res.setHeader("X-Content-Type-Options", "nosniff");
   res.end(pdf);
 };

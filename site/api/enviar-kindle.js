@@ -308,19 +308,55 @@ async function viaSmtp({ kindleEmail, titulo, bytes, nomeArquivo }) {
 
 const ROTAS = { agentmail: viaAgentMail, resend: viaResend, maileroo: viaMaileroo, turbosmtp: viaTurboSmtp, smtp: viaSmtp, mailjet: viaMailjet, graph: viaGraph };
 
+
+// Seguranca: envio so com conta logada e so pro email do Kindle cadastrado
+// no perfil dessa conta. Sem isso, qualquer um usava esta rota como
+// remetente aberto de EPUB pra qualquer endereco, queimando a cota do dia.
+const SUPA_URL = process.env.SUPABASE_URL || "https://ysfpkfqoxuzykftohzpg.supabase.co";
+const SUPA_ANON = "sb_publishable_dX50EJ1g8dDOIUnXpt5ZMQ_GOrvXbIQ"; // chave publishable publica, a mesma do front
+
+async function usuarioDoToken(req) {
+  const token = String(req.headers.authorization || "").replace(/^Bearer\s+/i, "");
+  if (!token) return null;
+  const r = await fetch(`${SUPA_URL}/auth/v1/user`, {
+    headers: { apikey: SUPA_ANON, Authorization: `Bearer ${token}` },
+  });
+  if (!r.ok) return null;
+  const usuario = await r.json().catch(() => null);
+  return usuario && usuario.id ? { ...usuario, token } : null;
+}
+
+async function kindleCadastrado(usuario) {
+  const r = await fetch(
+    `${SUPA_URL}/rest/v1/perfis?id=eq.${encodeURIComponent(usuario.id)}&select=kindle_email`,
+    { headers: { apikey: SUPA_ANON, Authorization: `Bearer ${usuario.token}` } });
+  if (!r.ok) return null;
+  const linhas = await r.json().catch(() => []);
+  return linhas && linhas[0] ? linhas[0].kindle_email : null;
+}
+
+const DOMINIO_KINDLE = /^[^@\s]+@(free\.)?kindle\.(com|com\.br|co\.uk|de|fr|it|es|co\.jp|com\.au|ca|in)$/i;
+
 export default async function handler(req, res) {
   const rota = rotaAtiva();
   if (req.method === "GET") {
     return res.status(200).json({ direto: Boolean(rota), rota, remetente: REMETENTE_NOME, remetenteEmail: remetenteEmail(rota) });
   }
   if (req.method !== "POST") return res.status(405).json({ erro: "Esse caminho não aceita esse tipo de pedido." });
+  const usuario = await usuarioDoToken(req);
+  if (!usuario) return res.status(401).json({ erro: "Entra na sua conta pra enviar o livro pro Kindle." });
   const { slug, titulo, kindleEmail } = req.body || {};
   if (!slug || !/^[a-z0-9-]+$/i.test(slug)) return res.status(400).json({ erro: "Não recebi qual livro enviar. Abre o livro e tenta de novo." });
   if (!rota) {
     return res.status(503).json({ erro: "A entrega direta ao Kindle ainda está sendo ligada. Por enquanto, baixa o EPUB aqui na página do livro." });
   }
-  const kindleValido = kindleEmail && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(kindleEmail);
+  const kindleValido = kindleEmail && DOMINIO_KINDLE.test(String(kindleEmail).trim());
   if (!kindleValido) return res.status(400).json({ erro: "Falta o email do seu Kindle na conta. Cadastra ele lá que a gente manda direto." });
+  const cadastrado = await kindleCadastrado(usuario);
+  if (!cadastrado) return res.status(400).json({ erro: "Falta o email do seu Kindle na conta. Cadastra ele lá que a gente manda direto." });
+  if (String(cadastrado).trim().toLowerCase() !== String(kindleEmail).trim().toLowerCase()) {
+    return res.status(403).json({ erro: "Esse email é diferente do Kindle cadastrado na sua conta. Confere lá em Minha conta." });
+  }
   const base = `https://${req.headers.host}`;
   const nome = (await tituloDoCatalogo(slug, base)) ||
     String(titulo || slug).replace(/\s+/g, " ").trim().slice(0, 160) || slug;
