@@ -46,8 +46,27 @@ def carregar_infos():
             print("info ilegível", caminho, e)
     return infos
 
+PALAVRAS_POR_MINUTO = 180  # velocidade de leitura declarada do tempo estimado
+
 def palavras_epub(slug):
-    return None
+    """Conta as palavras do texto integral do EPUB da casa."""
+    import zipfile, html as _html
+    caminho = os.path.join(EDICOES, slug + "-modernizado.epub")
+    if not os.path.exists(caminho):
+        return None
+    total = 0
+    with zipfile.ZipFile(caminho) as z:
+        for nome in sorted(z.namelist()):
+            if re.search(r"cap\d+\.xhtml$", nome):
+                x = z.read(nome).decode("utf-8", "ignore")
+                total += len(_html.unescape(re.sub(r"<[^>]+>", " ", x)).split())
+    return total or None
+
+def tempo_de_leitura(slug, palavras=None):
+    palavras = palavras or palavras_epub(slug)
+    if not palavras:
+        raise ValueError(f"sem texto pra calcular tempo de leitura: {slug}")
+    return max(1, round(palavras / PALAVRAS_POR_MINUTO))
 
 def montar(construir_faltantes=True):
     infos = carregar_infos()
@@ -158,9 +177,7 @@ def palavras_chave_de(titulo,autor,ano,info):
 
 def entrada(slug, titulo, autor, ano, info, ordem, destaque, palavras=None):
     ano = ano_int(ano)
-    tempo = None
-    if palavras:
-        tempo = max(1, round(palavras / 180))
+    tempo = tempo_de_leitura(slug, palavras)
     return {
         "slug": slug, "titulo": titulo, "autor": autor, "ano": ano,
         "genero": _rotulo(info.get("genero")) or "Clássico", "subgenero": subgenero_de(info),
@@ -170,7 +187,7 @@ def entrada(slug, titulo, autor, ano, info, ordem, destaque, palavras=None):
         "sinopse": info.get("sinopse"), "temas": info.get("temas") or [],
         "personagens": info.get("personagens") or [{"nome": "O eu lírico", "descricao": "A voz que fala nos poemas e conduz o olhar do leitor pela obra de " + autor + "."}], "faq": info.get("faq") or [],
         "autor_bio": info.get("autor_bio") or "", "citacao": info.get("citacao") or titulo,
-        "motivo": info.get("motivo") or subgenero_de(info), "tempo_leitura_min": tempo or 30,
+        "motivo": info.get("motivo") or subgenero_de(info), "tempo_leitura_min": tempo,
         "capa_url": f"/edicoes/{slug}-capa.jpg",
         "epub_url": f"/edicoes/{slug}-modernizado.epub",
         "pdf_url": f"/edicoes/{slug}-modernizado.pdf",
