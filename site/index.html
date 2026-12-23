@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="google-site-verification" content="D_zBtfDTcrhJIURleDHkSQRISozygxSeMiE0jfKStW8" />
-<meta name="unlibrary-versao" content="2026-12-23.6">
+<meta name="unlibrary-versao" content="2026-12-23.7">
 <meta name="google-adsense-account" content="ca-pub-8923037253221093">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>UnLibrary | 400 clássicos em EPUB e PDF, com ortografia atual</title>
@@ -125,40 +125,6 @@ button:disabled{opacity:.58;cursor:wait;transform:none!important;box-shadow:none
 .botao-link:hover{color:var(--verde-2)}
 
 
-/* ---------- aviso calmo de versao nova ---------- */
-.aviso-versao{
-  position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));z-index:120;
-  width:min(480px,calc(100% - 28px));transform:translate(-50%,16px);
-  display:flex;gap:14px;align-items:flex-start;padding:18px 18px 16px;
-  background:var(--superficie);color:var(--texto);
-  border:1px solid var(--linha-forte);border-radius:18px;box-shadow:var(--sombra);
-  opacity:0;pointer-events:none;
-  transition:opacity .45s ease,transform .45s cubic-bezier(.22,1,.36,1);
-}
-.aviso-versao.mostra{opacity:1;transform:translate(-50%,0);pointer-events:auto}
-.aviso-versao .selo{
-  flex:none;width:38px;height:38px;display:grid;place-items:center;border-radius:12px;
-  background:var(--verde-suave);color:var(--verde);
-}
-.aviso-versao .selo svg{width:19px;height:19px}
-.aviso-versao h2{font-size:19px;line-height:1.2;margin:1px 0 4px}
-.aviso-versao p{margin:0;color:var(--texto-suave);font-size:14.5px;line-height:1.55}
-.aviso-versao .acoes{display:flex;gap:9px;flex-wrap:wrap;margin-top:13px}
-.aviso-versao .atualizar{
-  min-height:44px;padding:11px 20px;border-radius:999px;border:1.5px solid transparent;
-  background:var(--verde-fundo);color:#fff;font-weight:750;font-size:14.5px;line-height:1;
-  transition:background .18s ease,transform .18s ease;
-}
-.aviso-versao .atualizar:hover{background:var(--verde-fundo-hover);transform:translateY(-1px)}
-.aviso-versao .depois{
-  min-height:44px;padding:11px 18px;border-radius:999px;
-  border:1.5px solid var(--linha-forte);background:transparent;color:var(--texto);
-  font-weight:700;font-size:14.5px;line-height:1;
-  transition:border-color .18s ease,color .18s ease;
-}
-.aviso-versao .depois:hover{border-color:var(--verde);color:var(--verde)}
-@media(max-width:480px){.aviso-versao{bottom:calc(12px + env(safe-area-inset-bottom));padding:16px}}
-@media(prefers-reduced-motion:reduce){.aviso-versao{transition:none;transform:translate(-50%,0)}}
 
 /* ---------- topo ----------
    Header em prateleiras: marca com assinatura, links agrupados
@@ -14590,19 +14556,23 @@ async function desenharAdmin() {
 })();
 </script>
 <script>
-/* Auto-atualizacao calma: detecta versao nova publicada (versao.json e
-   service worker novo) e avisa sem brusquidao. Nunca recarrega sozinho;
-   a pessoa atualiza quando quiser, e volta pra mesma rota e posicao.
+/* Atualizacao automatica e silenciosa: abriu o site ou o PWA, esta na
+   ultima versao publicada. Sem aviso, sem botao, sem pedir nada.
+   O HTML vem sempre da rede (service worker network-first), o service
+   worker novo ativa sozinho na hora e, se esta pagina aberta estiver
+   numa versao velha quando uma nova publicar, ela recarrega uma unica
+   vez, calada, voltando pra mesma rota e posicao.
    Publicar versao nova = subir o numero em versao.json, na meta
    unlibrary-versao do index e no VERSAO do sw.js, sempre juntos. */
 (function () {
   var meta = document.querySelector('meta[name="unlibrary-versao"]');
   var VERSAO_ATUAL = meta ? meta.content : "";
   if (!VERSAO_ATUAL) return;
-  var CHAVE_ADIAR = "unlibrary-versao-adiada";
-  var novaVersao = null, registroSW = null, atualizando = false, aviso = null;
+  /* limpa o resto do aviso antigo, se existir */
+  try { localStorage.removeItem("unlibrary-versao-adiada"); } catch (e) {}
+  document.querySelectorAll(".aviso-versao").forEach(function (el) { el.remove(); });
 
-  /* volta pra onde estava depois de atualizar */
+  /* volta pra onde estava depois de atualizar sozinho */
   try {
     var guardado = JSON.parse(sessionStorage.getItem("unlibrary-retomar") || "null");
     if (guardado && guardado.hash === location.hash && guardado.y > 0) {
@@ -14621,141 +14591,73 @@ async function desenharAdmin() {
     }
   } catch (e) {}
 
-  /* "Mais tarde" silencia por periodo, nao por versao: deploy em
-     sequencia nao traz o aviso de volta dentro das 12 horas. */
-  function adiadoRecentemente() {
-    try {
-      var a = JSON.parse(localStorage.getItem(CHAVE_ADIAR) || "null");
-      return !!(a && a.quando && Date.now() - a.quando < 12 * 3600 * 1000);
-    } catch (e) { return false; }
+  var recarregando = false;
+  function editando() {
+    var el = document.activeElement;
+    return !!(el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA" ||
+      el.tagName === "SELECT" || el.isContentEditable));
   }
-
-  function mostrarAviso() {
-    if (!novaVersao || adiadoRecentemente()) return;
-    /* um aviso so, sempre: se ja esta aberto, ele passa a apontar
-       pra versao mais recente sem duplicar nem piscar de novo */
-    if (aviso) { aviso.dataset.versao = novaVersao; return; }
-    document.querySelectorAll(".aviso-versao").forEach(function (el) { el.remove(); });
-    aviso = document.createElement("div");
-    aviso.className = "aviso-versao";
-    aviso.setAttribute("role", "status");
-    aviso.innerHTML =
-      '<span class="selo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span>' +
-      '<div><h2>Tem uma versão nova da UnLibrary</h2>' +
-      '<p>Quando quiser, atualiza pra pegar as melhorias. Você continua de onde parou, na mesma página.</p>' +
-      '<div class="acoes"><button type="button" class="atualizar">Atualizar agora</button>' +
-      '<button type="button" class="depois">Mais tarde</button></div></div>';
-    document.body.appendChild(aviso);
-    requestAnimationFrame(function () {
-      requestAnimationFrame(function () { aviso.classList.add("mostra"); });
-    });
-    aviso.dataset.versao = novaVersao;
-    var esteAviso = aviso;
-    aviso.querySelector(".depois").addEventListener("click", function () {
-      try {
-        localStorage.setItem(CHAVE_ADIAR,
-          JSON.stringify({ quando: Date.now() }));
-      } catch (e) {}
-      esteAviso.classList.remove("mostra");
-      setTimeout(function () {
-        esteAviso.remove();
-        if (aviso === esteAviso) aviso = null;
-      }, 500);
-    });
-    aviso.querySelector(".atualizar").addEventListener("click", atualizar);
-  }
-
-  function atualizar() {
-    if (atualizando) return;
-    atualizando = true;
+  /* recarrega uma vez so por versao nova, sem loop e sem atropelar
+     quem esta escrevendo: espera a pessoa sair do campo */
+  function atualizarSozinho(versaoNova) {
+    if (recarregando || !versaoNova || versaoNova === VERSAO_ATUAL) return;
+    var agora = Date.now(), ultimo = null;
     try {
+      ultimo = JSON.parse(sessionStorage.getItem("unlibrary-auto-atualizou") || "null");
+    } catch (e) {}
+    if (ultimo && ultimo.versao === versaoNova) return; /* ja tentou esta */
+    if (ultimo && agora - ultimo.quando < 30000) {
+      setTimeout(function () { atualizarSozinho(versaoNova); },
+        30000 - (agora - ultimo.quando));
+      return;
+    }
+    if (editando()) {
+      setTimeout(function () { atualizarSozinho(versaoNova); }, 15000);
+      return;
+    }
+    recarregando = true;
+    try {
+      sessionStorage.setItem("unlibrary-auto-atualizou",
+        JSON.stringify({ versao: versaoNova, quando: agora }));
       sessionStorage.setItem("unlibrary-retomar",
         JSON.stringify({ hash: location.hash, y: window.scrollY }));
-      localStorage.removeItem(CHAVE_ADIAR);
     } catch (e) {}
-    var recarregar = function () { location.reload(); };
-    var espera = setTimeout(recarregar, 2500);
-    var limparERecarregar = function () {
-      clearTimeout(espera);
-      /* limpa caches do site, menos os livros baixados pra ler offline;
-         estante e preferencias ficam no localStorage, intactos */
-      if (window.caches) {
-        caches.keys().then(function (nomes) {
-          return Promise.all(nomes
-            .filter(function (n) { return n.indexOf("offline") === -1; })
-            .map(function (n) { return caches.delete(n); }));
-        }).then(recarregar, recarregar);
-      } else recarregar();
-    };
-    /* confere se saiu deploy mais novo ainda e ativa direto o
-       service worker mais recente, sem passar pelos do meio */
-    var ativou = false;
-    var ativar = function () {
-      if (ativou) return;
-      ativou = true;
-      if (registroSW && registroSW.waiting) {
-        navigator.serviceWorker.addEventListener("controllerchange",
-          function () { clearTimeout(espera); limparERecarregar(); }, { once: true });
-        registroSW.waiting.postMessage({ tipo: "atualizar-agora" });
-      } else limparERecarregar();
-    };
-    if (registroSW && registroSW.update) {
-      var teto = setTimeout(ativar, 2500);
-      registroSW.update().then(function () {
-        clearTimeout(teto); ativar();
-      }, function () { clearTimeout(teto); ativar(); });
-    } else ativar();
+    location.reload();
   }
 
-  /* confere sempre, mesmo com aviso aberto ou adiado: o alvo e
-     sempre a versao mais recente publicada */
   function conferirVersao() {
-    if (atualizando || document.hidden) return;
+    if (recarregando || document.hidden) return;
     fetch("/versao.json", { cache: "no-store" })
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (dados) {
-        if (dados && dados.versao && dados.versao !== VERSAO_ATUAL) {
-          novaVersao = dados.versao;
-          mostrarAviso();
-        }
+        if (dados && dados.versao) atualizarSozinho(dados.versao);
       }).catch(function () {});
   }
 
-  /* checagem leve: ao abrir, ao voltar pra aba e a cada 30 minutos */
-  setTimeout(conferirVersao, 4000);
+  /* confere ao abrir (pega pagina servida de cache velho), ao voltar
+     pra aba/app e de tempos em tempos com a pagina aberta */
+  conferirVersao();
   document.addEventListener("visibilitychange", function () {
     if (!document.hidden) conferirVersao();
   });
   setInterval(conferirVersao, 30 * 60 * 1000);
 
   if ("serviceWorker" in navigator) {
-    window.addEventListener("load", function () {
-      navigator.serviceWorker.register("/sw.js").then(function (registro) {
-        registroSW = registro;
-        var vigiar = function (worker) {
-          if (!worker) return;
-          worker.addEventListener("statechange", function () {
-            if (worker.state === "installed" && navigator.serviceWorker.controller) {
-              conferirVersao();
-              setTimeout(function () {
-                if (!novaVersao) { novaVersao = "nova"; mostrarAviso(); }
-              }, 1500);
-            }
-          });
-        };
-        if (registro.waiting && navigator.serviceWorker.controller) {
-          conferirVersao();
-          setTimeout(function () {
-            if (!novaVersao) { novaVersao = "nova"; mostrarAviso(); }
-          }, 1500);
-        }
-        registro.addEventListener("updatefound", function () {
-          vigiar(registro.installing);
-        });
-        setInterval(function () { registro.update().catch(function () {}); },
-          60 * 60 * 1000);
-      }).catch(function () {});
+    var tinhaControlador = !!navigator.serviceWorker.controller;
+    /* service worker novo assumiu: se esta pagina e da versao velha,
+       a conferencia acima recarrega calada pra ultima */
+    navigator.serviceWorker.addEventListener("controllerchange", function () {
+      if (tinhaControlador) conferirVersao();
+      tinhaControlador = true;
     });
+    navigator.serviceWorker.register("/sw.js").then(function (registro) {
+      registro.update().catch(function () {});
+      setInterval(function () { registro.update().catch(function () {}); },
+        60 * 60 * 1000);
+      document.addEventListener("visibilitychange", function () {
+        if (!document.hidden) registro.update().catch(function () {});
+      });
+    }).catch(function () {});
   }
 })();
 </script>

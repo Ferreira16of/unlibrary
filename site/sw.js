@@ -5,14 +5,17 @@
    API e autenticação nunca passam pelo cache. EPUB/PDF: rede primeiro;
    só cai pro cache offline quando o leitor baixou o livro de propósito
    ("Baixar pra ler offline") e a rede falhou ou respondeu erro. */
-const VERSAO = "unlibrary-2026-12-23.6";
+const VERSAO = "unlibrary-2026-12-23.7";
 const CACHE_OFFLINE = "unlibrary-offline-v1";
 const ESSENCIAIS = ["/", "/catalogo-leve.json", "/favicon.ico", "/icon-192.png", "/icon-512.png"];
 
 self.addEventListener("install", evento => {
+  /* ativa sozinho na hora: ninguem precisa fechar aba nem clicar
+     em nada pra cair na ultima versao */
+  self.skipWaiting();
   evento.waitUntil(
     caches.open(VERSAO)
-      .then(cache => cache.addAll(ESSENCIAIS).catch(() => {}))
+      .then(cache => cache.addAll(ESSENCIAIS.map(u => new Request(u, { cache: "no-store" }))).catch(() => {}))
   );
 });
 
@@ -57,16 +60,18 @@ self.addEventListener("fetch", evento => {
   }
 
   if (pedido.mode === "navigate") {
-    /* rede rapida: pagina fresca. Rede lenta: cache na hora e
-       atualiza por tras, sem deixar a pessoa olhando tela branca. */
+    /* HTML sempre da rede, sem cache HTTP no caminho: abriu, ultima
+       versao. Cache so se estiver offline ou a rede travar de vez;
+       nesse caso a pagina confere a versao ao abrir e se atualiza
+       sozinha, calada, assim que a rede voltar. */
     evento.respondWith(
       caches.match("/").then(cacheado => {
-        const rede = fetch(pedido)
+        const rede = fetch(pedido, { cache: "no-store" })
           .then(resposta => guardar(pedido, resposta))
-          .catch(() => cacheado);
+          .catch(() => cacheado || fetch(pedido));
         if (!cacheado) return rede;
         const espera = new Promise(resolve =>
-          setTimeout(() => resolve(cacheado), 800));
+          setTimeout(() => resolve(cacheado), 3500));
         return Promise.race([rede, espera]);
       })
     );
