@@ -177,83 +177,83 @@
     },
     {
       "source": "/entrar",
-      "destination": "/index.html"
+      "destination": "/"
     },
     {
       "source": "/criar-conta",
-      "destination": "/index.html"
+      "destination": "/"
     },
     {
       "source": "/conta",
-      "destination": "/index.html"
+      "destination": "/"
     },
     {
       "source": "/confirmar",
-      "destination": "/index.html"
+      "destination": "/"
     },
     {
       "source": "/acervo",
-      "destination": "/index.html"
+      "destination": "/"
     },
     {
       "source": "/estante",
-      "destination": "/index.html"
+      "destination": "/"
     },
     {
       "source": "/listas",
-      "destination": "/index.html"
+      "destination": "/"
     },
     {
       "source": "/grupos",
-      "destination": "/index.html"
+      "destination": "/"
     },
     {
       "source": "/pedidos",
-      "destination": "/index.html"
+      "destination": "/"
     },
     {
       "source": "/apoiar",
-      "destination": "/index.html"
+      "destination": "/"
     },
     {
       "source": "/admin",
-      "destination": "/index.html"
+      "destination": "/"
     },
     {
       "source": "/moderacao",
-      "destination": "/index.html"
+      "destination": "/"
     },
     {
       "source": "/numeros",
-      "destination": "/index.html"
+      "destination": "/"
     },
     {
       "source": "/meu-kindle",
-      "destination": "/index.html"
+      "destination": "/"
     },
     {
       "source": "/clube",
-      "destination": "/index.html"
+      "destination": "/"
     },
     {
       "source": "/lista/:id",
-      "destination": "/index.html"
+      "destination": "/"
     },
     {
       "source": "/grupo/:slug",
-      "destination": "/index.html"
+      "destination": "/"
     },
     {
       "source": "/ler/:slug",
-      "destination": "/index.html"
+      "destination": "/"
     },
     {
       "source": "/leitor/:apelido",
-      "destination": "/index.html"
+      "destination": "/"
     },
     {
       "source": "/@:username",
-      "destination": "/index.html"
+      "destination": "/"
     }
   ],
   "redirects": [
