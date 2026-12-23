@@ -166,6 +166,13 @@ footer nav a:hover{color:#fff;text-decoration:underline;text-underline-offset:5p
   html{scroll-behavior:auto}body{animation:none;transition:none}
   .comecar-card img,.rel-card img{animation:none}
 }
+/* entre documentos da casa: fade calmo, sem salto */
+::view-transition-old(root),::view-transition-new(root){
+  animation-duration:.28s;animation-timing-function:ease;
+}
+@media(prefers-reduced-motion:reduce){
+  @view-transition{navigation:none}
+}
 </style>
 </head>
 <body>

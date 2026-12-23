@@ -230,6 +230,14 @@ line-height:1.1;color:var(--verde)}
 @media(prefers-reduced-motion:reduce){
   .js .revelar{opacity:1;transform:none;transition:none}
   .degrau-capa img{transition:none}}
+/* entre documentos da casa: fade calmo, sem salto */
+@view-transition{navigation:auto}
+::view-transition-old(root),::view-transition-new(root){
+  animation-duration:.28s;animation-timing-function:ease;
+}
+@media(prefers-reduced-motion:reduce){
+  @view-transition{navigation:none}
+}
 </style>
 </head>
 <body>

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="google-site-verification" content="D_zBtfDTcrhJIURleDHkSQRISozygxSeMiE0jfKStW8" />
-<meta name="unlibrary-versao" content="2026-12-23.8">
+<meta name="unlibrary-versao" content="2026-12-23.9">
 <meta name="google-adsense-account" content="ca-pub-8923037253221093">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>UnLibrary | 400 clássicos em EPUB e PDF, com ortografia atual</title>
@@ -98,11 +98,19 @@ img{max-width:100%}
 h1,h2,h3{font-family:"Fraunces",Georgia,serif;letter-spacing:-.025em;text-wrap:balance}
 h1 em,h2 em{font-style:italic;font-weight:700;color:var(--verde)}
 .pagina{display:none}
-.pagina.ativa{display:block;animation:entra .22s ease-out}
+.pagina.ativa{display:block;animation:entra .32s ease-out}
 @keyframes entra{from{opacity:0}to{opacity:1}}
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
   html{scroll-behavior:auto}
+}
+/* entre documentos (paginas .html da casa): fade calmo, sem salto */
+@view-transition{navigation:auto}
+::view-transition-old(root),::view-transition-new(root){
+  animation-duration:.28s;animation-timing-function:ease;
+}
+@media(prefers-reduced-motion:reduce){
+  @view-transition{navigation:none}
 }
 *::-webkit-scrollbar{width:9px;height:9px}
 *::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--verde) 55%,transparent);border-radius:99px;border:2px solid var(--fundo)}
@@ -268,7 +276,7 @@ button:disabled{opacity:.58;cursor:wait;transform:none!important;box-shadow:none
 }
 .hero-texto{min-width:0}
 .hero-selo{
-  display:inline-flex;align-items:center;gap:8px;margin:0 0 24px;padding:9px 15px 9px 13px;
+  display:inline-flex;align-items:center;gap:7px;margin:0 0 24px;padding:8px 14px 8px 12px;
   border:1px solid var(--linha);border-radius:999px;background:var(--superficie);
   font-size:13.5px;font-weight:600;line-height:1;color:var(--texto-suave);
 }
@@ -993,7 +1001,7 @@ button:disabled{opacity:.58;cursor:wait;transform:none!important;box-shadow:none
 @media(max-width:560px){.envio-status{padding:14px 15px;gap:12px}.envio-status .envio-icone{width:34px;height:34px}.envio-status .envio-titulo{font-size:17.5px}}
 .livro-indicacao{display:flex;flex-wrap:wrap;gap:9px;margin:0 0 26px}
 .livro-indicacao .selo{
-  display:inline-flex;align-items:center;padding:8px 13px;border-radius:999px;background:var(--superficie-2);
+  display:inline-flex;align-items:center;gap:4px;padding:8px 13px;border-radius:999px;background:var(--superficie-2);
   border:1px solid var(--linha);font-size:13px;line-height:1;color:var(--texto-suave);
 }
 .livro-indicacao .selo strong{color:var(--texto)}
@@ -9199,7 +9207,7 @@ async function desenharConta() {
       '<h2>Os clássicos, <em>na sua estante</em>.</h2>' +
       '<ul><li>Estante sincronizada em qualquer aparelho</li>' +
       '<li>Email do seu Kindle salvo na conta</li>' +
-      '<li><span id="conta-total">' + (CATALOGO.length || "—") + '</span> livros no acervo</li></ul>' +
+      '<li><span><span id="conta-total">' + (CATALOGO.length || "—") + '</span> livros no acervo</span></li></ul>' +
       '<div class="conta-capas" aria-hidden="true">' +
       '<img src="https://covers.openlibrary.org/b/id/123152-L.jpg" alt="" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src=\'/edicoes/memorias-postumas-de-bras-cubas-capa.jpg\'">' +
       '<img src="/edicoes/dom-casmurro-capa.jpg" alt="">' +
@@ -15052,6 +15060,170 @@ if ("serviceWorker" in navigator) {
   syncAtualizarCache().then(() => sincronizarTudo("abertura"));
 })();
 
+</script>
+<script>
+/* Navegacao: trocar de pagina abre a nova no topo, com o fade calmo
+   da .pagina.ativa, venha o clique do cabecalho, do rodape, de um
+   cartao ou de um botao que muda o hash. Excecoes: voltar/avancar do
+   navegador restaura a posicao onde a pessoa estava naquela pagina;
+   ancora dentro da mesma pagina rola ate o ponto; o leitor retoma a
+   leitura onde parou; e a atualizacao automatica silenciosa (script
+   logo abaixo) continua voltando pra mesma rota e posicao.
+   Cada entrada do historico ganha uma etiqueta no history.state:
+   entrada nova (clique, botao, location.hash) chega sem etiqueta e
+   abre no topo; voltar/avancar cai numa entrada etiquetada e
+   restaura a rolagem guardada dela. (popstate nao serve pra isso:
+   dispara em qualquer troca de hash.)
+   Este script entra por ultimo de proposito: o hashchange dele roda
+   depois dos roteadores, com a pagina nova ja montada. */
+(function () {
+  if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+  var posicoes = {}; /* etiqueta da entrada -> rolagem onde parou */
+  try {
+    posicoes = JSON.parse(sessionStorage.getItem("unlibrary-posicoes") || "{}") || {};
+  } catch (e) { posicoes = {}; }
+  var sequencia = 0;
+  var novaEtiqueta = function () {
+    return "n" + Date.now().toString(36) + "-" + (++sequencia);
+  };
+  var etiquetaAtual = null;
+  function etiquetar(etiqueta) {
+    try {
+      var estado = (history.state && typeof history.state === "object")
+        ? Object.assign({}, history.state) : {};
+      estado.unlibNav = etiqueta;
+      history.replaceState(estado, "", location.href);
+    } catch (e) {}
+  }
+  if (history.state && history.state.unlibNav)
+    etiquetaAtual = history.state.unlibNav;
+  else {
+    etiquetaAtual = novaEtiqueta();
+    etiquetar(etiquetaAtual);
+  }
+  var reduzido = function () {
+    return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  };
+  var rotaDe = function (hash) {
+    return (hash || "").replace(/^#\/?/, "").split("/")[0];
+  };
+  var ehAncora = function (hash) {
+    return !!hash && hash[0] === "#" && hash[1] !== "/" && hash.length > 1;
+  };
+  var normalizar = function (hash) {
+    return (!hash || hash === "#" || hash === "#/") ? "#/" : hash;
+  };
+  function guardar() {
+    if (etiquetaAtual) posicoes[etiquetaAtual] = window.scrollY;
+  }
+  var pendente = false;
+  addEventListener("scroll", function () {
+    if (pendente) return;
+    pendente = true;
+    requestAnimationFrame(function () { pendente = false; guardar(); });
+  }, { passive: true });
+  addEventListener("pagehide", function () {
+    guardar();
+    try {
+      var chaves = Object.keys(posicoes).slice(-60);
+      var enxuto = {};
+      chaves.forEach(function (k) { enxuto[k] = posicoes[k]; });
+      sessionStorage.setItem("unlibrary-posicoes", JSON.stringify(enxuto));
+    } catch (e) {}
+  });
+  /* pulo seco, sem herdar o scroll-behavior:smooth do CSS: a pagina
+     nova ja entra com fade, nao precisa rolar o conteudo inteiro */
+  function pularPara(y) {
+    var html = document.documentElement;
+    var antes = html.style.scrollBehavior;
+    html.style.scrollBehavior = "auto";
+    window.scrollTo(0, y);
+    html.style.scrollBehavior = antes;
+  }
+  /* voltar/avancar: restaura, insistindo por um instante enquanto o
+     conteudo assincrono (catalogo, grade) ainda esta crescendo */
+  function restaurar(y) {
+    if (!(y > 0)) { pularPara(0); return; }
+    var mexeu = false, tentativas = 0;
+    var marcar = function () { mexeu = true; };
+    addEventListener("wheel", marcar, { passive: true, once: true });
+    addEventListener("touchstart", marcar, { passive: true, once: true });
+    addEventListener("keydown", marcar, { once: true });
+    var relogio = setInterval(function () {
+      if (mexeu || ++tentativas > 50) { clearInterval(relogio); return; }
+      if (Math.abs(window.scrollY - y) > 4) pularPara(y);
+      if (Math.abs(window.scrollY - y) <= 4 && tentativas > 6)
+        clearInterval(relogio);
+    }, 60);
+    pularPara(y);
+  }
+  addEventListener("hashchange", function () {
+    var etiquetaDestino = history.state && history.state.unlibNav;
+    var voltando = !!etiquetaDestino && etiquetaDestino !== etiquetaAtual;
+    if (!etiquetaDestino) {
+      etiquetaDestino = novaEtiqueta();
+      etiquetar(etiquetaDestino);
+    }
+    etiquetaAtual = etiquetaDestino;
+    if (ehAncora(location.hash)) {
+      var alvo = document.getElementById(
+        decodeURIComponent(location.hash.slice(1)));
+      if (alvo) alvo.scrollIntoView({
+        behavior: reduzido() ? "auto" : "smooth", block: "start" });
+      return;
+    }
+    if (rotaDe(location.hash) === "ler") return; /* o leitor retoma onde parou */
+    if (voltando) restaurar(posicoes[etiquetaDestino] || 0);
+    else pularPara(0);
+  });
+  /* clique em link da mesma pagina (logo, Inicio, Entrar ja aberto):
+     nao troca de pagina, entao rola pro topo com calma. Ancora da
+     mesma pagina rola ate o ponto sem passar pelo roteador. */
+  document.addEventListener("click", function (evento) {
+    var a = evento.target.closest && evento.target.closest("a[href]");
+    if (!a || evento.button !== 0 || evento.metaKey || evento.ctrlKey ||
+        evento.shiftKey || evento.altKey) return;
+    if (a.target && a.target !== "_self") return;
+    var url;
+    try { url = new URL(a.href, location.href); } catch (e) { return; }
+    if (url.origin !== location.origin) return;
+    guardar(); /* posicao da pagina que esta saindo, antes da troca */
+    /* se algum fluxo trocou o hash com replaceState sem etiqueta
+       (confirmacao de email), reetiqueta a entrada atual pra ela
+       continuar restauravel no voltar */
+    if (!(history.state && history.state.unlibNav)) etiquetar(etiquetaAtual);
+    if (url.pathname !== location.pathname) return; /* documento novo abre no topo */
+    if (ehAncora(url.hash)) {
+      if (a.hasAttribute("data-admin-ir")) return; /* o painel ja rola sozinho */
+      var alvo = document.getElementById(decodeURIComponent(url.hash.slice(1)));
+      if (!alvo) return;
+      evento.preventDefault();
+      etiquetaAtual = novaEtiqueta();
+      try {
+        history.pushState({ unlibNav: etiquetaAtual }, "", url.hash);
+      } catch (e) {}
+      alvo.scrollIntoView({
+        behavior: reduzido() ? "auto" : "smooth", block: "start" });
+      return;
+    }
+    if (normalizar(url.hash) === normalizar(location.hash) &&
+        rotaDe(url.hash) !== "ler") {
+      evento.preventDefault();
+      window.scrollTo({ top: 0, behavior: reduzido() ? "auto" : "smooth" });
+    }
+  }, true);
+  /* recarregar na mao ou voltar de um documento estatico: mesma
+     posicao de onde saiu (a atualizacao automatica tem o retomar
+     dela logo abaixo e cuida do caso dela) */
+  try {
+    var nav = performance.getEntriesByType("navigation")[0];
+    var retomando = !!sessionStorage.getItem("unlibrary-retomar");
+    if (nav && (nav.type === "reload" || nav.type === "back_forward") &&
+        !retomando && !ehAncora(location.hash) &&
+        rotaDe(location.hash) !== "ler" && posicoes[etiquetaAtual] > 0)
+      restaurar(posicoes[etiquetaAtual]);
+  } catch (e) {}
+})();
 </script>
 <script>
 /* Atualizacao automatica e silenciosa: abriu o site ou o PWA, esta na

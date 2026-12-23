@@ -146,6 +146,14 @@ footer nav a:hover{color:#fff;text-decoration:underline;text-underline-offset:5p
   .cartao-contato{padding:24px 20px}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+/* entre documentos da casa: fade calmo, sem salto */
+@view-transition{navigation:auto}
+::view-transition-old(root),::view-transition-new(root){
+  animation-duration:.28s;animation-timing-function:ease;
+}
+@media(prefers-reduced-motion:reduce){
+  @view-transition{navigation:none}
+}
 </style>
 </head>
 <body>
