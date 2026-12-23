@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="google-site-verification" content="D_zBtfDTcrhJIURleDHkSQRISozygxSeMiE0jfKStW8" />
-<meta name="unlibrary-versao" content="2026-12-23.13">
+<meta name="unlibrary-versao" content="2026-12-23.14">
 <meta name="google-adsense-account" content="ca-pub-8923037253221093">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>UnLibrary | 400 clássicos em EPUB e PDF, com ortografia atual</title>
@@ -3310,6 +3310,63 @@ footer{background:var(--verde-profundo);color:#fffdf7;margin-top:0}
   .kc-acoes-pagina .botao-conta-acao{flex:1 1 100%}
 }
 
+
+/* ---------- preenchimento automático do navegador ----------
+   Quando o Chrome preenche email e senha salvos, ele pinta o campo
+   de azul por cima do fundo da casa. A sombra interna abaixo cobre
+   essa pintura com o fundo de cada formulário, e o texto volta pra
+   cor da casa, no claro e no escuro (as variáveis já viram com o
+   tema). O foco continua verde: borda e anel por cima da sombra.
+   Cada contexto declara só o fundo que já usa em repouso. */
+.conta-painel input,.conta-bloco input,.conta-form input,
+.campo-comunidade input,.campo-comunidade textarea,
+.resenha-form input,.resenha-form textarea,
+.social-campo input,.social-campo textarea,
+.habito-meta-form input,.folha .criar-linha input[type="text"],
+.denuncia-form textarea,.clube-onde-estou input{--preenchido-fundo:var(--fundo)}
+.busca-form input,.nota-form textarea,.caderno-item textarea{
+  --preenchido-fundo:var(--ler-papel);--preenchido-texto:var(--ler-texto);
+  --preenchido-borda:var(--ler-verde);--preenchido-anel:0 0 0 0 transparent;
+}
+/* busca e Pix têm o anel de foco na caixa que envolve o campo */
+.hero-busca input,.barra-busca input,.apoiar-campo-valor input,.kc-campo input{
+  --preenchido-anel:0 0 0 0 transparent;
+}
+input:-webkit-autofill,textarea:-webkit-autofill,select:-webkit-autofill{
+  -webkit-text-fill-color:var(--preenchido-texto,var(--texto));
+  caret-color:var(--preenchido-texto,var(--texto));
+  -webkit-box-shadow:0 0 0 1000px var(--preenchido-fundo,var(--superficie)) inset;
+  box-shadow:0 0 0 1000px var(--preenchido-fundo,var(--superficie)) inset;
+  transition:background-color 999999s ease-out 0s,box-shadow .16s ease,border-color .16s ease;
+}
+input:-webkit-autofill:focus,textarea:-webkit-autofill:focus,select:-webkit-autofill:focus{
+  border-color:var(--preenchido-borda,var(--verde));
+  -webkit-box-shadow:0 0 0 1000px var(--preenchido-fundo,var(--superficie)) inset,
+    var(--preenchido-anel,0 0 0 4px color-mix(in srgb,var(--verde) 16%,transparent));
+  box-shadow:0 0 0 1000px var(--preenchido-fundo,var(--superficie)) inset,
+    var(--preenchido-anel,0 0 0 4px color-mix(in srgb,var(--verde) 16%,transparent));
+}
+input:-webkit-autofill-strong-password,
+input:-webkit-autofill-strong-password-viewable{
+  -webkit-text-fill-color:var(--preenchido-texto,var(--texto));
+  caret-color:var(--preenchido-texto,var(--texto));
+  -webkit-box-shadow:0 0 0 1000px var(--preenchido-fundo,var(--superficie)) inset;
+  box-shadow:0 0 0 1000px var(--preenchido-fundo,var(--superficie)) inset;
+}
+input:autofill,textarea:autofill,select:autofill{
+  -webkit-text-fill-color:var(--preenchido-texto,var(--texto));
+  caret-color:var(--preenchido-texto,var(--texto));
+  -webkit-box-shadow:0 0 0 1000px var(--preenchido-fundo,var(--superficie)) inset;
+  box-shadow:0 0 0 1000px var(--preenchido-fundo,var(--superficie)) inset;
+  transition:background-color 999999s ease-out 0s,box-shadow .16s ease,border-color .16s ease;
+}
+input:autofill:focus,textarea:autofill:focus,select:autofill:focus{
+  border-color:var(--preenchido-borda,var(--verde));
+  -webkit-box-shadow:0 0 0 1000px var(--preenchido-fundo,var(--superficie)) inset,
+    var(--preenchido-anel,0 0 0 4px color-mix(in srgb,var(--verde) 16%,transparent));
+  box-shadow:0 0 0 1000px var(--preenchido-fundo,var(--superficie)) inset,
+    var(--preenchido-anel,0 0 0 4px color-mix(in srgb,var(--verde) 16%,transparent));
+}
 </style>
 </head>
 <body>
