@@ -1,0 +1,1 @@
+{"name": "unlibrary", "private": true, "type": "module", "dependencies": {"kindle-api-ts": "0.2.0"}}

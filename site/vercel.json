@@ -5,7 +5,7 @@
       "headers": [
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://covers.openlibrary.org; connect-src 'self' https://ysfpkfqoxuzykftohzpg.supabase.co wss://ysfpkfqoxuzykftohzpg.supabase.co https://covers.openlibrary.org; media-src 'self' data: blob:; worker-src 'self' blob:; manifest-src 'self'; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'"
+          "value": "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://covers.openlibrary.org https://m.media-amazon.com https://images-na.ssl-images-amazon.com https://images-eu.ssl-images-amazon.com; connect-src 'self' https://ysfpkfqoxuzykftohzpg.supabase.co wss://ysfpkfqoxuzykftohzpg.supabase.co https://covers.openlibrary.org; media-src 'self' data: blob:; worker-src 'self' blob:; manifest-src 'self'; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'"
         },
         {
           "key": "X-Content-Type-Options",
@@ -169,6 +169,10 @@
     {
       "path": "/api/avisar-novidades",
       "schedule": "0 13 * * *"
+    },
+    {
+      "path": "/api/kindle-conta",
+      "schedule": "30 13 * * *"
     }
   ]
 }

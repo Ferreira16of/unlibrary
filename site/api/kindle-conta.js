@@ -1,0 +1,391 @@
+// Conta Kindle conectada — progresso real de leitura na estante.
+// Biblioteca: kindle-api-ts (MIT, nao oficial). Roda so no servidor.
+// A credencial da Amazon (refresh token + chave do dispositivo virtual)
+// fica cifrada com AES-256-GCM; a chave vive em KINDLE_CRED_KEY, fora do
+// banco. Nada disso chega ao navegador, a log ou a mensagem de erro.
+// Interruptor: KINDLE_CONTA_ATIVO=false desliga tudo sem quebrar o site.
+// O envio de livros pro Kindle nao passa por aqui e nao muda.
+
+import crypto from "node:crypto";
+
+const SUPA_URL = process.env.SUPABASE_URL || "https://ysfpkfqoxuzykftohzpg.supabase.co";
+const SUPA_ANON = "sb_publishable_dX50EJ1g8dDOIUnXpt5ZMQ_GOrvXbIQ"; // publishable, a mesma do front
+const SITE = process.env.SITE_URL || "https://unlib.vercel.app";
+
+function ativo() { return process.env.KINDLE_CONTA_ATIVO !== "false"; }
+function chaveCifra() {
+  const bruto = process.env.KINDLE_CRED_KEY || "";
+  const chave = Buffer.from(bruto, "base64");
+  if (chave.length !== 32) throw new Error("KINDLE_CRED_KEY ausente ou invalida");
+  return chave;
+}
+function cifrar(texto, usuarioId) {
+  const iv = crypto.randomBytes(12);
+  const cifra = crypto.createCipheriv("aes-256-gcm", chaveCifra(), iv);
+  cifra.setAAD(Buffer.from(String(usuarioId)));
+  const dados = Buffer.concat([cifra.update(texto, "utf8"), cifra.final()]);
+  return Buffer.concat([iv, cifra.getAuthTag(), dados]).toString("base64url");
+}
+function decifrar(pacote, usuarioId) {
+  const buf = Buffer.from(String(pacote), "base64url");
+  const decifra = crypto.createDecipheriv("aes-256-gcm", chaveCifra(), buf.subarray(0, 12));
+  decifra.setAAD(Buffer.from(String(usuarioId)));
+  decifra.setAuthTag(buf.subarray(12, 28));
+  return Buffer.concat([decifra.update(buf.subarray(28)), decifra.final()]).toString("utf8");
+}
+
+async function supa(caminho, opcoes = {}) {
+  const servico = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!servico) throw new Error("SUPABASE_SERVICE_ROLE_KEY ausente");
+  const r = await fetch(SUPA_URL + caminho, {
+    ...opcoes,
+    headers: {
+      apikey: servico,
+      Authorization: "Bearer " + servico,
+      "Content-Type": "application/json",
+      ...(opcoes.headers || {}),
+    },
+  });
+  const texto = await r.text();
+  let dados = null;
+  try { dados = texto ? JSON.parse(texto) : null; } catch { dados = null; }
+  if (!r.ok) throw new Error("supabase " + r.status);
+  return dados;
+}
+const supaGet = caminho => supa(caminho);
+const supaPost = (caminho, corpo, prefer) => supa(caminho, {
+  method: "POST",
+  headers: { Prefer: prefer || "resolution=merge-duplicates,return=minimal" },
+  body: JSON.stringify(corpo),
+});
+const supaDelete = caminho => supa(caminho, { method: "DELETE", headers: { Prefer: "return=minimal" } });
+
+async function kindle() {
+  return import("kindle-api-ts");
+}
+function localeBrasil(lib) {
+  const locais = lib.KINDLE_LOCALES || {};
+  const chaves = Object.keys(locais);
+  for (const candidato of ["br", "pt-BR", "pt_BR", "com.br", "brazil", "pt"]) {
+    if (chaves.includes(candidato)) return candidato;
+  }
+  return null;
+}
+function erroAmigavel(err) {
+  const tipo = err && err.kind;
+  if (tipo === "registration") return "A Amazon não aceitou concluir a conexão. Confere se você copiou o endereço inteiro da página final e tenta de novo.";
+  if (tipo === "cookie-exchange" || tipo === "csrf-missing") return "A Amazon recusou a sessão agora. Espera um minuto e tenta sincronizar de novo; seu progresso guardado continua aqui.";
+  if (tipo === "unexpected-shape") return "A Amazon mudou alguma coisa do lado dela e a leitura da biblioteca falhou desta vez. Seu progresso guardado continua aqui.";
+  if (tipo === "http") return "A Amazon não respondeu como esperado agora. Tenta de novo daqui a pouco; seu progresso guardado continua aqui.";
+  return "Não deu pra falar com a Amazon agora. Tenta de novo daqui a pouco; nada do que você já tem aqui se perde.";
+}
+
+async function lerCorpo(req) {
+  if (req.body && typeof req.body === "object") return req.body;
+  if (typeof req.body === "string") { try { return JSON.parse(req.body); } catch { return {}; } }
+  const partes = [];
+  for await (const parte of req) partes.push(parte);
+  try { return JSON.parse(Buffer.concat(partes).toString("utf8") || "{}"); } catch { return {}; }
+}
+async function usuarioDoToken(req) {
+  const token = String(req.headers.authorization || "").replace(/^Bearer\s+/i, "");
+  if (!token) return null;
+  const r = await fetch(SUPA_URL + "/auth/v1/user", {
+    headers: { apikey: SUPA_ANON, Authorization: "Bearer " + token },
+  });
+  if (!r.ok) return null;
+  const usuario = await r.json().catch(() => null);
+  return usuario && usuario.id ? usuario : null;
+}
+
+function normalizar(texto) {
+  return String(texto || "")
+    .normalize("NFD").replace(/[̀-ͯ]/g, "")
+    .toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+}
+async function catalogo() {
+  const r = await fetch(SITE + "/catalogo-leve.json");
+  if (!r.ok) return [];
+  const dados = await r.json().catch(() => []);
+  return Array.isArray(dados) ? dados : (dados.livros || []);
+}
+function casarComAcervo(titulo, livros, porTitulo) {
+  const chave = normalizar(titulo.title);
+  const candidatos = porTitulo.get(chave) || [];
+  if (!candidatos.length) return null;
+  if (candidatos.length === 1) return candidatos[0];
+  const autores = normalizar((titulo.authors || []).join(" "));
+  return candidatos.find(l => {
+    const partes = normalizar(l.autor).split(" ").filter(p => p.length > 2);
+    return partes.some(p => autores.includes(p));
+  }) || null;
+}
+function pctEstimado(posicao, livro) {
+  if (!posicao || posicao <= 0) return null;
+  // A Amazon entrega a posicao nas unidades internas do livro, sem o
+  // tamanho total. Estimativa calibrada pelo tempo de leitura do nosso
+  // catalogo (~190 palavras/min, ~6 caracteres por palavra). Exibida
+  // sempre como aproximada; READ e a unica verdade de 100%.
+  const minutos = Math.max(20, Number(livro && livro.tempo_leitura_min) || 300);
+  const totalEstimado = minutos * 1150;
+  return Math.min(99, Math.max(1, Math.round((posicao / totalEstimado) * 100)));
+}
+
+async function sincronizarUsuario(usuarioId) {
+  const conexoes = await supaGet("/rest/v1/kindle_conexoes?select=*&user_id=eq." + usuarioId);
+  const conexao = conexoes && conexoes[0];
+  if (!conexao) return { conectado: false };
+  const lib = await kindle();
+  const credenciais = JSON.parse(decifrar(conexao.credencial_cifrada, usuarioId));
+  let titulos;
+  try {
+    titulos = await lib.library(credenciais);
+  } catch (err) {
+    await supa("/rest/v1/kindle_conexoes?user_id=eq." + usuarioId, {
+      method: "PATCH", headers: { Prefer: "return=minimal" },
+      body: JSON.stringify({ ultimo_erro: erroAmigavel(err) }),
+    }).catch(() => {});
+    throw err;
+  }
+  titulos = (Array.isArray(titulos) ? titulos : []).slice(0, 2000);
+  const livros = await catalogo();
+  const porTitulo = new Map();
+  for (const livro of livros) {
+    const chave = normalizar(livro.titulo);
+    if (!porTitulo.has(chave)) porTitulo.set(chave, []);
+    porTitulo.get(chave).push(livro);
+  }
+  const agora = new Date().toISOString();
+  const linhas = titulos.map(t => {
+    const casado = casarComAcervo(t, livros, porTitulo);
+    return {
+      user_id: usuarioId,
+      asin: String(t.asin || "").slice(0, 40),
+      titulo: String(t.title || "Sem título").slice(0, 500),
+      autores: (t.authors || []).join(", ").slice(0, 500) || null,
+      capa_url: typeof t.cover === "string" && /^https:\/\//.test(t.cover) ? t.cover.slice(0, 1000) : null,
+      read_status: t.readStatus === "READ" ? "READ" : "UNKNOWN",
+      origin_type: t.originType ? String(t.originType).slice(0, 80) : null,
+      category: t.category ? String(t.category).slice(0, 80) : null,
+      adquirido_em: t.acquiredAt && !Number.isNaN(Date.parse(t.acquiredAt)) ? new Date(t.acquiredAt).toISOString() : null,
+      slug_unlibrary: casado ? casado.slug : null,
+      atualizado_em: agora,
+      _livro: casado,
+    };
+  }).filter(l => l.asin);
+
+  // Posicao de leitura so dos casados com o acervo, com teto e paralelismo curto.
+  const casados = linhas.filter(l => l.slug_unlibrary).slice(0, 80);
+  let indice = 0;
+  async function trabalhador() {
+    while (indice < casados.length) {
+      const linha = casados[indice++];
+      try {
+        let relogio;
+        const posicao = await Promise.race([
+          lib.readingPosition(credenciais, linha.asin),
+          new Promise((_, rejeita) => { relogio = setTimeout(() => rejeita(new Error("tempo")), 12000); }),
+        ]).finally(() => clearTimeout(relogio));
+        if (typeof posicao === "number" && posicao > 0) {
+          linha.posicao = posicao;
+          linha.pct_estimado = linha.read_status === "READ" ? 100 : pctEstimado(posicao, linha._livro);
+        } else if (linha.read_status === "READ") {
+          linha.pct_estimado = 100;
+        }
+      } catch { /* posicao e bonus: falhar nela nao derruba a sincronizacao */ }
+    }
+  }
+  await Promise.all([trabalhador(), trabalhador(), trabalhador(), trabalhador(), trabalhador()]);
+
+  const paraGravar = linhas.map(({ _livro, ...resto }) => resto);
+  for (let i = 0; i < paraGravar.length; i += 200) {
+    await supaPost("/rest/v1/kindle_biblioteca?on_conflict=user_id,asin", paraGravar.slice(i, i + 200));
+  }
+  if (paraGravar.length) {
+    const asins = paraGravar.map(l => '"' + l.asin.replace(/"/g, "") + '"').join(",");
+    await supaDelete("/rest/v1/kindle_biblioteca?user_id=eq." + usuarioId + "&asin=not.in.(" + asins + ")").catch(() => {});
+  }
+
+  // Progresso na estante: nunca diminui o que a pessoa marcou a mao.
+  const estante = await supaGet("/rest/v1/estante_usuario?select=slug,estado,progresso&user_id=eq." + usuarioId) || [];
+  const naEstante = new Map(estante.map(e => [e.slug, e]));
+  const subirEstante = [];
+  const concluidas = [];
+  for (const linha of casados) {
+    const atual = naEstante.get(linha.slug_unlibrary);
+    const lido = linha.read_status === "READ";
+    const pct = lido ? 100 : linha.pct_estimado;
+    if (!lido && !pct) continue;
+    if (atual && atual.estado === "lido") continue;
+    if (atual && !lido && (atual.progresso || 0) >= pct) continue;
+    subirEstante.push({
+      user_id: usuarioId,
+      slug: linha.slug_unlibrary,
+      estado: lido ? "lido" : "lendo",
+      progresso: pct,
+      atualizado_em: agora,
+    });
+    if (lido) concluidas.push({ user_id: usuarioId, slug: linha.slug_unlibrary, concluido_em: agora });
+  }
+  if (subirEstante.length)
+    await supaPost("/rest/v1/estante_usuario?on_conflict=user_id,slug", subirEstante);
+  if (concluidas.length)
+    await supaPost("/rest/v1/leituras_concluidas?on_conflict=user_id,slug", concluidas,
+      "resolution=ignore-duplicates,return=minimal");
+
+  await supa("/rest/v1/kindle_conexoes?user_id=eq." + usuarioId, {
+    method: "PATCH", headers: { Prefer: "return=minimal" },
+    body: JSON.stringify({ ultima_sync: agora, ultimo_erro: null }),
+  });
+  return {
+    conectado: true,
+    ultimaSync: agora,
+    total: linhas.length,
+    casados: casados.length,
+    progressoAtualizado: subirEstante.map(e => ({ slug: e.slug, estado: e.estado, progresso: e.progresso })),
+  };
+}
+
+async function estadoDoUsuario(usuarioId) {
+  const conexoes = await supaGet(
+    "/rest/v1/kindle_conexoes?select=conectado_em,ultima_sync,ultimo_erro,locale&user_id=eq." + usuarioId);
+  const conexao = conexoes && conexoes[0];
+  if (!conexao) return { conectado: false };
+  const biblioteca = await supaGet(
+    "/rest/v1/kindle_biblioteca?select=asin,slug_unlibrary&user_id=eq." + usuarioId) || [];
+  return {
+    conectado: true,
+    conectadoEm: conexao.conectado_em,
+    ultimaSync: conexao.ultima_sync,
+    ultimoErro: conexao.ultimo_erro,
+    total: biblioteca.length,
+    casados: biblioteca.filter(b => b.slug_unlibrary).length,
+  };
+}
+
+export default async function handler(req, res) {
+  res.setHeader("Cache-Control", "no-store");
+  if (!ativo()) return res.status(200).json({ ativo: false });
+
+  // Cron diario: sincroniza todo mundo que conectou, um por vez.
+  if (req.method === "GET") {
+    const esperado = process.env.CRON_SECRET || "";
+    const recebido = String(req.headers["x-cron-secret"] || req.headers.authorization || "").replace(/^Bearer\s+/i, "");
+    if (!esperado || recebido !== esperado) return res.status(401).json({ erro: "sem autorizacao" });
+    const conexoes = await supaGet("/rest/v1/kindle_conexoes?select=user_id&order=ultima_sync.asc.nullsfirst&limit=50") || [];
+    let ok = 0, falhas = 0;
+    for (const c of conexoes) {
+      try { await sincronizarUsuario(c.user_id); ok++; }
+      catch (err) { falhas++; console.error("kindle cron", err && err.kind || "erro"); }
+    }
+    return res.status(200).json({ ok: true, sincronizados: ok, falhas });
+  }
+
+  if (req.method !== "POST") return res.status(405).json({ erro: "metodo nao permitido" });
+  const usuario = await usuarioDoToken(req);
+  if (!usuario) return res.status(401).json({ erro: "Entre na sua conta pra continuar." });
+  const corpo = await lerCorpo(req);
+  const acao = corpo && corpo.acao;
+
+  try {
+    if (acao === "estado") {
+      return res.status(200).json({ ativo: true, ...(await estadoDoUsuario(usuario.id)) });
+    }
+
+    if (acao === "iniciar") {
+      const lib = await kindle();
+      const locale = localeBrasil(lib);
+      if (!locale) {
+        return res.status(200).json({ ativo: true, disponivel: false,
+          erro: "A conexão com a conta Kindle ainda não alcança a loja do Brasil. O envio de livros pro seu Kindle continua funcionando normalmente." });
+      }
+      const inicio = await lib.login(locale);
+      const sessao = inicio.session;
+      await supaPost("/rest/v1/kindle_sessoes_login?on_conflict=user_id", {
+        user_id: usuario.id,
+        sessao_cifrada: cifrar(JSON.stringify(sessao), usuario.id),
+        locale,
+        expira_em: new Date(Date.now() + 30 * 60 * 1000).toISOString(),
+      });
+      return res.status(200).json({
+        ativo: true, disponivel: true,
+        loginUrl: inicio.loginUrl,
+        landingUrl: typeof lib.landingUrlOf === "function" ? lib.landingUrlOf(locale) : null,
+      });
+    }
+
+    if (acao === "concluir") {
+      const bruto = String(corpo.codigo || "").trim();
+      let codigo = bruto;
+      try {
+        const url = new URL(bruto);
+        codigo = url.searchParams.get("openid.oa2.authorization_code")
+          || url.searchParams.get("authorization_code") || url.searchParams.get("code") || "";
+      } catch { /* nao era URL: trata como o codigo puro */ }
+      if (!codigo || codigo.length < 8)
+        return res.status(400).json({ erro: "Não achei o código nesse texto. Cola o endereço inteiro da página final da Amazon, do jeitinho que ele aparece na barra do navegador." });
+      const sessoes = await supaGet("/rest/v1/kindle_sessoes_login?select=*&user_id=eq." + usuario.id);
+      const sessaoLogin = sessoes && sessoes[0];
+      if (!sessaoLogin || Date.parse(sessaoLogin.expira_em) < Date.now())
+        return res.status(400).json({ erro: "Esse começo de conexão venceu. Toca em conectar de novo que a gente recomeça rapidinho." });
+      const lib = await kindle();
+      const sessao = JSON.parse(decifrar(sessaoLogin.sessao_cifrada, usuario.id));
+      const credenciais = await lib.register(codigo, sessao, { deviceName: "UnLibrary" });
+      await supaPost("/rest/v1/kindle_conexoes?on_conflict=user_id", {
+        user_id: usuario.id,
+        credencial_cifrada: cifrar(JSON.stringify(credenciais), usuario.id),
+        locale: sessaoLogin.locale,
+        conectado_em: new Date().toISOString(),
+        ultima_sync: null,
+        ultimo_erro: null,
+      });
+      await supaDelete("/rest/v1/kindle_sessoes_login?user_id=eq." + usuario.id).catch(() => {});
+      let sync = null, erroSync = null;
+      try { sync = await sincronizarUsuario(usuario.id); }
+      catch (err) { erroSync = erroAmigavel(err); }
+      return res.status(200).json({ ativo: true, conectado: true, sync, erroSync });
+    }
+
+    if (acao === "sincronizar") {
+      const estado = await estadoDoUsuario(usuario.id);
+      if (!estado.conectado) return res.status(400).json({ erro: "Sua conta Kindle ainda não está conectada aqui." });
+      if (estado.ultimaSync && Date.now() - Date.parse(estado.ultimaSync) < 60 * 1000)
+        return res.status(200).json({ ativo: true, ...estado, recente: true });
+      const sync = await sincronizarUsuario(usuario.id);
+      return res.status(200).json({ ativo: true, ...sync });
+    }
+
+    if (acao === "biblioteca") {
+      const estado = await estadoDoUsuario(usuario.id);
+      if (!estado.conectado) return res.status(200).json({ ativo: true, conectado: false, titulos: [] });
+      const titulos = await supaGet(
+        "/rest/v1/kindle_biblioteca?select=asin,titulo,autores,capa_url,read_status,origin_type,category,adquirido_em,slug_unlibrary,pct_estimado,atualizado_em"
+        + "&user_id=eq." + usuario.id + "&order=titulo.asc&limit=2000") || [];
+      return res.status(200).json({ ativo: true, ...estado, titulos });
+    }
+
+    if (acao === "desconectar") {
+      await supaDelete("/rest/v1/kindle_conexoes?user_id=eq." + usuario.id);
+      await supaDelete("/rest/v1/kindle_biblioteca?user_id=eq." + usuario.id);
+      await supaDelete("/rest/v1/kindle_sessoes_login?user_id=eq." + usuario.id).catch(() => {});
+      return res.status(200).json({ ativo: true, conectado: false });
+    }
+
+    if (acao === "diagnostico") {
+      // So nomes de locale e presenca de funcoes: nenhum dado de conta.
+      const lib = await kindle();
+      return res.status(200).json({
+        ativo: true,
+        locales: Object.keys(lib.KINDLE_LOCALES || {}),
+        localeBrasil: localeBrasil(lib),
+        funcoes: ["login", "register", "library", "readingPosition", "websiteCookies", "landingUrlOf"]
+          .filter(nome => typeof lib[nome] === "function"),
+      });
+    }
+
+    return res.status(400).json({ erro: "acao desconhecida" });
+  } catch (err) {
+    console.error("kindle-conta", acao, err && err.kind || (err && err.message) || "erro");
+    return res.status(502).json({ erro: erroAmigavel(err) });
+  }
+}

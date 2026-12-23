@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="google-site-verification" content="D_zBtfDTcrhJIURleDHkSQRISozygxSeMiE0jfKStW8" />
-<meta name="unlibrary-versao" content="2026-12-23.10">
+<meta name="unlibrary-versao" content="2026-12-23.11">
 <meta name="google-adsense-account" content="ca-pub-8923037253221093">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>UnLibrary | 400 clássicos em EPUB e PDF, com ortografia atual</title>
@@ -3250,6 +3250,52 @@ footer{background:var(--verde-profundo);color:#fffdf7;margin-top:0}
   .seletor-opcao{padding:11px 12px}
 }
 .prateleira-comeco{margin:22px 0 0;font-size:16.5px;color:var(--texto-suave,#5d685e)}.prateleira-comeco a{font-weight:750;color:var(--verde,#14532d);text-decoration:none}.prateleira-comeco a:hover{text-decoration:underline;text-underline-offset:5px}
+
+/* Conta Kindle conectada */
+.kc-texto{color:var(--texto-suave);line-height:1.65;margin:0 0 18px;max-width:62ch}
+.kc-consentimento{padding:24px;border-radius:18px;background:var(--superficie-2);border:1px solid var(--linha)}
+.kc-consentimento p{margin:0 0 10px}
+.kc-consentimento ul{margin:0 0 18px;padding-left:20px;display:grid;gap:8px;color:var(--texto-suave);line-height:1.6}
+.kc-consentimento li strong{color:var(--texto)}
+.kc-aceite{display:flex;gap:11px;align-items:flex-start;font-weight:700;line-height:1.5;cursor:pointer}
+.kc-aceite input{width:20px;height:20px;flex:none;margin-top:2px;accent-color:var(--verde-fundo)}
+.kc-passos{margin-top:24px}
+.kc-acao-linha{margin-top:14px}
+.kc-campo{display:grid;gap:8px;margin-top:22px;font-weight:750}
+.kc-campo input{min-height:50px;padding:12px 16px;border-radius:14px;border:1.5px solid var(--linha-forte);background:var(--superficie);color:var(--texto);font:inherit}
+.kc-campo input:focus{outline:2px solid var(--verde-2);outline-offset:2px}
+.kc-alerta{color:var(--erro)}
+.kc-ok{color:var(--verde)}
+.kc-nota-final{margin-top:16px}
+.kc-skeleton{display:grid;gap:12px;padding:8px 0}
+.kc-skeleton span{display:block;height:16px;border-radius:8px;background:linear-gradient(90deg,var(--superficie-2),var(--verde-suave),var(--superficie-2));background-size:200% 100%;animation:kc-pulsa 1.4s ease-in-out infinite}
+.kc-skeleton span.curta{width:46%}
+@keyframes kc-pulsa{0%{background-position:120% 0}100%{background-position:-80% 0}}
+@media (prefers-reduced-motion:reduce){.kc-skeleton span{animation:none}}
+.kc-pagina h1{margin:6px 0 14px}
+.kc-acoes-pagina{margin:22px 0 8px}
+.kc-grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px;margin-top:26px}
+.kc-livro{display:flex;gap:15px;padding:16px;border-radius:18px;background:var(--superficie);border:1px solid var(--linha);min-width:0}
+.kc-capa{flex:none;width:62px}
+.kc-capa img{width:62px;height:93px;object-fit:cover;border-radius:6px;display:block;background:var(--superficie-2)}
+.kc-capa-vazia{display:grid;place-items:center;width:62px;height:93px;border-radius:6px;background:var(--verde-suave);color:var(--verde);font-family:"Fraunces",serif;font-size:28px;font-weight:900}
+.kc-livro-corpo{min-width:0}
+.kc-livro-corpo h3{margin:2px 0 5px;font-size:17.5px;line-height:1.3}
+.kc-livro-corpo h3 a{color:var(--texto);text-decoration:none}
+.kc-livro-corpo h3 a:hover{color:var(--verde);text-decoration:underline}
+.kc-autor{margin:0;color:var(--texto-suave);font-size:14px;line-height:1.5}
+.kc-selos{display:flex;flex-wrap:wrap;gap:7px;margin:11px 0 0}
+.kc-selo{display:inline-flex;align-items:center;min-height:26px;padding:3px 10px;border-radius:999px;background:var(--superficie-2);border:1px solid var(--linha);color:var(--texto-suave);font-family:"IBM Plex Mono",monospace;font-size:11.5px;line-height:1;white-space:nowrap}
+.kc-selo.lido{background:var(--verde-suave);border-color:color-mix(in srgb,var(--verde) 38%,transparent);color:var(--verde)}
+.kc-selo.acervo{color:var(--ouro)}
+.kc-extras{margin-top:34px}
+.kc-extras summary{cursor:pointer;font-weight:750;color:var(--texto-suave);min-height:44px;display:flex;align-items:center}
+@media (max-width:560px){
+  .kc-consentimento{padding:20px 18px}
+  .kc-grade{grid-template-columns:1fr}
+  .kc-acoes-pagina .botao-conta-acao{flex:1 1 100%}
+}
+
 </style>
 </head>
 <body>
@@ -3593,6 +3639,13 @@ footer{background:var(--verde-profundo);color:#fffdf7;margin-top:0}
      comunidade, audiência, moderação e saúde. Fora do sitemap, sem
      metas do Google (ajustarMetasGoogle tira do DOM nesta rota) e com
      a trava de verdade no banco (painel_admin confere o email do JWT). -->
+<!-- ===================== MEU KINDLE (privado) ===================== -->
+<div class="pagina" id="pagina-meu-kindle">
+  <main class="envoltura respiro">
+    <div id="conteudo-meu-kindle" aria-live="polite"></div>
+  </main>
+</div>
+
 <div class="pagina" id="pagina-admin">
   <main class="envoltura respiro">
     <div id="conteudo-admin" aria-live="polite"></div>
@@ -8515,7 +8568,7 @@ function aplicarRota() {
   if (["entrar", "criar-conta"].includes(rotaAtual)) rotaAtual = "conta";
   if (rotaAtual === "confirmar") rotaAtual = "conta";
   if (rotaAtual === "moderacao" || rotaAtual === "numeros") rotaAtual = "admin";
-  if (!["inicio", "acervo", "estante", "livro", "ler", "conta", "admin", ...ROTAS_DESCOBERTA].includes(rotaAtual)) rotaAtual = "inicio";
+  if (!["inicio", "acervo", "estante", "livro", "ler", "conta", "admin", "meu-kindle", ...ROTAS_DESCOBERTA].includes(rotaAtual)) rotaAtual = "inicio";
   ajustarMetasGoogle(rotaAtual);
   document.querySelectorAll(".pagina").forEach(p =>
     p.classList.toggle("ativa", p.id === "pagina-" + (ROTAS_DESCOBERTA.includes(rotaAtual) ? "descoberta" : rotaAtual)));
@@ -8532,6 +8585,7 @@ function aplicarRota() {
   if (rotaAtual === "conta") desenharConta();
   if (ROTAS_DESCOBERTA.includes(rotaAtual)) desenharDescoberta(partes);
   if (rotaAtual === "admin") desenharAdmin();
+  if (rotaAtual === "meu-kindle" && typeof desenharMeuKindle === "function") desenharMeuKindle();
   if (rotaOriginal === "confirmar") confirmarEmail();
 }
 window.addEventListener("hashchange", aplicarRota);
@@ -9441,6 +9495,7 @@ async function desenharConta() {
     '<li><span class="num">3</span><div><strong class="passo-titulo">Cole aqui em cima e salve</strong><p>' +
     'Depois, em qualquer livro, toque em <strong>“Enviar pro meu Kindle”</strong>: o arquivo chega à biblioteca do aparelho em alguns minutos.</p></div></li>' +
     "</ol></div></div>" +
+        '<div class="conta-bloco" id="bloco-kindle-conta"></div>' +
         '<div class="conta-salvar-linha">' +
     '<p class="conta-erro" id="erro-perfil" role="alert"></p>' +
     '<button class="botao-principal botao-salvar" type="submit">Salvar</button></div>' +
@@ -15320,6 +15375,286 @@ if ("serviceWorker" in navigator) {
     }).catch(function () {});
   }
 })();
+</script>
+<script>
+
+/* ---------- Conta Kindle conectada: progresso real na estante ----------
+   Fluxo inteiro dentro da UnLibrary, pra qualquer pessoa logada:
+   consentimento aqui, login na Amazon, volta com o endereco final e
+   conclui aqui. A credencial nunca passa pelo navegador. */
+(function () {
+  const api = async (acao, extra) => {
+    const r = await fetchAutenticado("/api/kindle-conta", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ acao, ...(extra || {}) }),
+    });
+    const dados = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(dados.erro || "Não deu pra falar com o servidor agora. Tenta de novo daqui a pouco.");
+    return dados;
+  };
+  const quando = iso => iso
+    ? new Date(iso).toLocaleString("pt-BR", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" })
+    : "";
+  let estadoCache = null;
+
+  function blocoHTML(estado) {
+    if (estado && estado.ativo === false) return "";
+    if (!estado) {
+      return '<div class="kindle-cabeca"><h2>Progresso do seu Kindle</h2></div>' +
+        '<div class="kc-skeleton" aria-hidden="true"><span></span><span></span><span class="curta"></span></div>';
+    }
+    if (!estado.conectado) {
+      return '<div class="kindle-cabeca"><h2>Progresso do seu Kindle</h2>' +
+        '<span class="kindle-estado">não conectado</span></div>' +
+        '<p class="kc-texto">Conecte sua conta Kindle e a estante passa a acompanhar a leitura de verdade: ' +
+        'o progresso de quem lê no aparelho aparece aqui, e livro terminado vira “lido” sozinho, contando pra sua meta.</p>' +
+        '<div class="kc-consentimento">' +
+        '<p><strong>Antes de conectar, o combinado:</strong></p><ul>' +
+        '<li>Você entra com sua conta <strong>na Amazon</strong>, nunca aqui. Sua senha não passa pela UnLibrary.</li>' +
+        '<li>A Amazon registra um aparelho virtual chamado “UnLibrary” na sua conta. É ele que lê sua biblioteca e sua posição de leitura.</li>' +
+        '<li>A chave desse aparelho fica <strong>criptografada no nosso servidor</strong>, fora do banco de dados, e nunca aparece no navegador.</li>' +
+        '<li>A gente lê só a lista de livros e onde você parou. Não compramos, não baixamos e não mexemos em nada da sua conta.</li>' +
+        '<li>Desconectar aqui apaga a chave e a cópia da biblioteca. Pra encerrar de vez, cancele também o registro do aparelho “UnLibrary” em “Gerencie seu conteúdo e dispositivos”, na Amazon.</li>' +
+        '</ul>' +
+        '<label class="kc-aceite"><input type="checkbox" id="kc-aceite"> Entendi e quero conectar minha conta Kindle</label>' +
+        '<div class="kindle-acoes"><button class="botao-conta-acao principal" id="kc-conectar" type="button" disabled>Conectar conta Kindle</button></div>' +
+        '<div id="kc-fluxo"></div>' +
+        '<p class="conta-erro" id="kc-erro" role="alert"></p></div>';
+    }
+    return '<div class="kindle-cabeca"><h2>Progresso do seu Kindle</h2>' +
+      '<span class="kindle-estado conectado">conta conectada</span></div>' +
+      '<div class="kindle-conectado"><div class="kindle-selo" aria-hidden="true">✓</div>' +
+      '<div class="kindle-conectado-corpo"><strong>Sua leitura no Kindle conta aqui.</strong>' +
+      '<p>' + (estado.total
+        ? estado.total + (estado.total === 1 ? " título" : " títulos") + " na sua biblioteca Kindle" +
+          (estado.casados ? ", " + estado.casados + (estado.casados === 1 ? " também está" : " também estão") + " no nosso acervo" : "") + "."
+        : "A primeira sincronização traz sua biblioteca pra cá.") + '</p>' +
+      '<p>' + (estado.ultimaSync
+        ? "Última sincronização: " + escapar(quando(estado.ultimaSync)) + ". A gente sincroniza de novo todo dia, e você pode pedir agora."
+        : "Sincronizando pela primeira vez…") + '</p>' +
+      (estado.ultimoErro ? '<p class="kc-alerta">' + escapar(estado.ultimoErro) + '</p>' : "") +
+      '<div class="kindle-acoes">' +
+      '<button class="botao-conta-acao principal" id="kc-sincronizar" type="button">Sincronizar agora</button>' +
+      '<a class="botao-conta-acao" href="#/meu-kindle">Minha biblioteca Kindle</a>' +
+      '<button class="botao-conta-acao perigo" id="kc-desconectar" type="button">Desconectar</button>' +
+      '</div><p class="conta-erro" id="kc-erro" role="alert"></p>' +
+      '<p class="conta-erro kc-ok" id="kc-ok" role="status"></p></div></div>';
+  }
+
+  async function desenharBloco() {
+    const caixa = document.getElementById("bloco-kindle-conta");
+    if (!caixa || caixa.dataset.pronto === "1") return;
+    if (!sessao) return;
+    caixa.dataset.pronto = "1";
+    caixa.innerHTML = blocoHTML(null);
+    let estado;
+    try { estado = await api("estado"); }
+    catch { caixa.innerHTML = ""; caixa.dataset.pronto = ""; return; }
+    estadoCache = estado;
+    if (estado.ativo === false) { caixa.innerHTML = ""; return; }
+    caixa.innerHTML = blocoHTML(estado);
+    ligarBloco(caixa);
+  }
+
+  function ligarBloco(caixa) {
+    const erro = texto => { const e = caixa.querySelector("#kc-erro"); if (e) e.textContent = texto || ""; };
+    const aceite = caixa.querySelector("#kc-aceite");
+    const conectar = caixa.querySelector("#kc-conectar");
+    if (aceite && conectar) {
+      aceite.addEventListener("change", () => { conectar.disabled = !aceite.checked; });
+      conectar.addEventListener("click", async () => {
+        erro("");
+        conectar.disabled = true;
+        conectar.textContent = "Preparando a ida pra Amazon…";
+        try {
+          const inicio = await api("iniciar");
+          if (!inicio.disponivel) throw new Error(inicio.erro || "A conexão não está disponível agora.");
+          const fluxo = caixa.querySelector("#kc-fluxo");
+          fluxo.innerHTML =
+            '<ol class="passos-kindle kc-passos">' +
+            '<li><span class="num">1</span><div><strong class="passo-titulo">Entre na Amazon</strong>' +
+            '<p>Abre a página de login da Amazon numa aba nova. Entra com sua conta de lá, com código de verificação se ela pedir.</p>' +
+            '<p class="kc-acao-linha"><a class="botao-conta-acao principal" href="' + escapar(inicio.loginUrl) +
+            '" target="_blank" rel="noopener">Abrir login da Amazon</a></p></div></li>' +
+            '<li><span class="num">2</span><div><strong class="passo-titulo">Copie o endereço da página final</strong>' +
+            '<p>Depois de entrar, a Amazon te leva pra uma página dela. Copia o endereço inteiro da barra do navegador, do jeitinho que ele está.</p></div></li>' +
+            '<li><span class="num">3</span><div><strong class="passo-titulo">Cole aqui e conclua</strong>' +
+            '<p>É esse endereço que autoriza o aparelho “UnLibrary”. Ele vale uma vez só.</p></div></li></ol>' +
+            '<label class="kc-campo">Endereço da página final da Amazon' +
+            '<input id="kc-codigo" type="text" autocomplete="off" spellcheck="false" placeholder="https://www.amazon.com.br/…"></label>' +
+            '<div class="kindle-acoes"><button class="botao-conta-acao principal" id="kc-concluir" type="button">Concluir conexão</button></div>';
+          conectar.textContent = "Conectar conta Kindle";
+          conectar.disabled = false;
+          fluxo.querySelector("#kc-codigo").addEventListener("keydown", e => {
+            if (e.key === "Enter") { e.preventDefault(); fluxo.querySelector("#kc-concluir").click(); }
+          });
+          fluxo.querySelector("#kc-concluir").addEventListener("click", async evento => {
+            const botao = evento.currentTarget;
+            const codigo = fluxo.querySelector("#kc-codigo").value.trim();
+            if (!codigo) { erro("Cola o endereço da página final da Amazon no campo acima."); return; }
+            erro("");
+            botao.disabled = true;
+            botao.textContent = "Conectando e trazendo sua biblioteca…";
+            try {
+              const fim = await api("concluir", { codigo });
+              estadoCache = await api("estado");
+              caixa.innerHTML = blocoHTML(estadoCache);
+              ligarBloco(caixa);
+              const ok = caixa.querySelector("#kc-ok");
+              if (ok) ok.textContent = fim.erroSync
+                ? "Conta conectada. A primeira sincronização tropeçou: " + fim.erroSync
+                : "Conta conectada e biblioteca sincronizada. Seu progresso já está na estante.";
+              if (typeof sincronizarEstante === "function") sincronizarEstante().catch(() => {});
+            } catch (e) {
+              erro(e.message);
+              botao.disabled = false;
+              botao.textContent = "Concluir conexão";
+            }
+          });
+        } catch (e) {
+          erro(e.message);
+          conectar.disabled = false;
+          conectar.textContent = "Conectar conta Kindle";
+        }
+      });
+    }
+    const sincronizar = caixa.querySelector("#kc-sincronizar");
+    if (sincronizar) sincronizar.addEventListener("click", async () => {
+      erro("");
+      sincronizar.disabled = true;
+      sincronizar.textContent = "Sincronizando com a Amazon…";
+      try {
+        const sync = await api("sincronizar");
+        estadoCache = await api("estado");
+        caixa.innerHTML = blocoHTML(estadoCache);
+        ligarBloco(caixa);
+        const ok = caixa.querySelector("#kc-ok");
+        if (ok) ok.textContent = sync.recente
+          ? "Já estava sincronizado agorinha. Está tudo em dia."
+          : "Sincronizado. " + (sync.progressoAtualizado && sync.progressoAtualizado.length
+              ? sync.progressoAtualizado.length + (sync.progressoAtualizado.length === 1 ? " livro teve" : " livros tiveram") + " o progresso atualizado na estante."
+              : "Nenhum progresso novo desta vez.");
+        if (typeof sincronizarEstante === "function") sincronizarEstante().catch(() => {});
+      } catch (e) {
+        erro(e.message);
+        sincronizar.disabled = false;
+        sincronizar.textContent = "Sincronizar agora";
+      }
+    });
+    const desconectar = caixa.querySelector("#kc-desconectar");
+    if (desconectar) desconectar.addEventListener("click", async () => {
+      if (!confirm("Desconectar sua conta Kindle? A chave guardada e a cópia da biblioteca são apagadas daqui. Seu progresso já marcado na estante fica.")) return;
+      desconectar.disabled = true;
+      desconectar.textContent = "Desconectando…";
+      try {
+        await api("desconectar");
+        estadoCache = await api("estado");
+        caixa.innerHTML = blocoHTML(estadoCache) +
+          '<p class="conta-nota kc-nota-final">Desconectado. Pra encerrar de vez, cancele o registro do aparelho “UnLibrary” em “Gerencie seu conteúdo e dispositivos”, na Amazon.</p>';
+        ligarBloco(caixa);
+      } catch (e) {
+        erro(e.message);
+        desconectar.disabled = false;
+        desconectar.textContent = "Desconectar";
+      }
+    });
+  }
+
+  /* ---------- pagina privada: minha biblioteca Kindle ---------- */
+  const ehAmostraOuDicionario = t =>
+    t.category === "KindleEBookSample" || t.origin_type === "KindleDictionary";
+  function cartaoTitulo(t) {
+    const capa = t.capa_url
+      ? '<img src="' + escapar(t.capa_url) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">'
+      : '<span class="kc-capa-vazia" aria-hidden="true">' + escapar((t.titulo || "K").charAt(0).toUpperCase()) + '</span>';
+    const selos = [];
+    if (t.read_status === "READ") selos.push('<span class="kc-selo lido">Lido</span>');
+    else if (t.pct_estimado) selos.push('<span class="kc-selo">≈ ' + t.pct_estimado + '% lido</span>');
+    if (t.slug_unlibrary) selos.push('<span class="kc-selo acervo">Está na UnLibrary</span>');
+    const titulo = t.slug_unlibrary
+      ? '<a href="#/livro/' + escapar(t.slug_unlibrary) + '">' + escapar(t.titulo) + '</a>'
+      : escapar(t.titulo);
+    return '<article class="kc-livro"><div class="kc-capa">' + capa + '</div>' +
+      '<div class="kc-livro-corpo"><h3>' + titulo + '</h3>' +
+      (t.autores ? '<p class="kc-autor">' + escapar(t.autores) + '</p>' : "") +
+      (selos.length ? '<p class="kc-selos">' + selos.join("") + '</p>' : "") +
+      '</div></article>';
+  }
+  async function desenharMeuKindle() {
+    const caixa = document.getElementById("conteudo-meu-kindle");
+    if (!caixa) return;
+    document.title = "Minha biblioteca Kindle · UnLibrary";
+    if (!sessao) {
+      caixa.innerHTML = '<div class="kc-pagina"><p class="sobrelinha">Seu Kindle</p>' +
+        '<h1>Minha biblioteca <em>Kindle</em>.</h1>' +
+        '<p class="lede">Entre na sua conta pra conectar seu Kindle e ver sua biblioteca aqui, só pra você.</p>' +
+        '<p class="kc-acao-linha"><a class="botao-conta-acao principal" href="#/entrar">Entrar</a></p></div>';
+      return;
+    }
+    caixa.innerHTML = '<div class="kc-pagina"><p class="sobrelinha">Seu Kindle</p>' +
+      '<h1>Minha biblioteca <em>Kindle</em>.</h1>' +
+      '<div class="kc-skeleton" aria-hidden="true"><span></span><span></span><span class="curta"></span></div></div>';
+    let dados;
+    try { dados = await api("biblioteca"); }
+    catch (e) {
+      caixa.innerHTML = '<div class="kc-pagina"><p class="sobrelinha">Seu Kindle</p>' +
+        '<h1>Minha biblioteca <em>Kindle</em>.</h1><p class="lede">' + escapar(e.message) + '</p></div>';
+      return;
+    }
+    if (dados.ativo === false || !dados.conectado) {
+      caixa.innerHTML = '<div class="kc-pagina"><p class="sobrelinha">Seu Kindle</p>' +
+        '<h1>Minha biblioteca <em>Kindle</em>.</h1>' +
+        '<p class="lede">Conecte sua conta Kindle em Minha conta e sua biblioteca aparece aqui, com o progresso de leitura acompanhando a estante.</p>' +
+        '<p class="kc-acao-linha"><a class="botao-conta-acao principal" href="#/conta">Conectar em Minha conta</a></p></div>';
+      return;
+    }
+    const todos = dados.titulos || [];
+    const livros = todos.filter(t => !ehAmostraOuDicionario(t));
+    const extras = todos.filter(ehAmostraOuDicionario);
+    const noAcervo = livros.filter(t => t.slug_unlibrary);
+    caixa.innerHTML = '<div class="kc-pagina"><p class="sobrelinha">Seu Kindle · só você vê</p>' +
+      '<h1>Minha biblioteca <em>Kindle</em>.</h1>' +
+      '<p class="lede">' + livros.length + (livros.length === 1 ? " livro" : " livros") + " na sua conta" +
+      (noAcervo.length ? ", " + noAcervo.length + " também no nosso acervo, com o progresso acompanhando sua estante" : "") +
+      (dados.ultimaSync ? ". Última sincronização: " + escapar(quando(dados.ultimaSync)) : "") + '.</p>' +
+      '<div class="kindle-acoes kc-acoes-pagina">' +
+      '<button class="botao-conta-acao principal" id="kc-pagina-sincronizar" type="button">Sincronizar agora</button>' +
+      '<a class="botao-conta-acao" href="#/estante">Ver minha estante</a></div>' +
+      '<p class="conta-erro" id="kc-pagina-erro" role="alert"></p>' +
+      (livros.length
+        ? '<div class="kc-grade">' + livros.map(cartaoTitulo).join("") + '</div>'
+        : '<p class="lede">Nenhum livro apareceu na sua biblioteca Kindle ainda. Envia um livro daqui pro seu Kindle, ou sincroniza de novo daqui a pouco.</p>') +
+      (extras.length
+        ? '<details class="kc-extras"><summary>Amostras e dicionários (' + extras.length + ')</summary>' +
+          '<div class="kc-grade">' + extras.map(cartaoTitulo).join("") + '</div></details>'
+        : "") +
+      '<p class="conta-nota">As capas são exibidas direto da Amazon, só pra você reconhecer seus livros. ' +
+      'O percentual é uma estimativa a partir de onde o Kindle viu você parar; livro terminado é certeza.</p></div>';
+    const botao = caixa.querySelector("#kc-pagina-sincronizar");
+    if (botao) botao.addEventListener("click", async () => {
+      botao.disabled = true;
+      botao.textContent = "Sincronizando com a Amazon…";
+      try {
+        await api("sincronizar");
+        if (typeof sincronizarEstante === "function") sincronizarEstante().catch(() => {});
+        desenharMeuKindle();
+      } catch (e) {
+        const erro = caixa.querySelector("#kc-pagina-erro");
+        if (erro) erro.textContent = e.message;
+        botao.disabled = false;
+        botao.textContent = "Sincronizar agora";
+      }
+    });
+  }
+  window.desenharMeuKindle = desenharMeuKindle;
+
+  // O bloco da conta nasce com a pagina; observa e preenche quando aparecer.
+  const observador = new MutationObserver(() => { desenharBloco(); });
+  observador.observe(document.body, { childList: true, subtree: true });
+  desenharBloco();
+})();
+
 </script>
 </body>
 </html>
