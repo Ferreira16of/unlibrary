@@ -2,7 +2,7 @@
    Project Gutenberg. O navegador nao consegue buscar o texto direto
    (sem CORS na fonte), entao esta funcao busca no servidor, monta o
    PDF com capa, capitulos e numeracao, e devolve como download. */
-const zlib = require("zlib");
+import zlib from "node:zlib";
 
 function limparTextoBruto(bruto) {
   let texto = bruto.replace(/\r\n/g, "\n").replace(/\r/g, "\n");
