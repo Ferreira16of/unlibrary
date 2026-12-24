@@ -1,3 +1,30 @@
+/* Pagina unica do livro: quem abre /livro/<slug> (direto ou pelo
+   link curto /l/) cai na mesma pagina do app que o acervo abre.
+   A pagina estatica continua existindo pro Google e pra quem esta
+   sem JavaScript, com o mesmo conteudo. */
+(function () {
+  var m = location.pathname.match(/^\/livro\/([^/]+)\/?$/);
+  if (m && location.search.indexOf("estatica=1") === -1) {
+    location.replace("/livro/" + m[1] + "?app=1");
+    return;
+  }
+  /* Header identico ao padrao: marca a pagina atual no menu. */
+  var atual = location.pathname.replace(/^\//, "").split("/")[0];
+  var mapa = { livro: "acervo", autor: "acervo", genero: "colecoes",
+               generos: "colecoes", colecao: "colecoes", trilha: "trilhas",
+               "comece-aqui": "inicio", paises: "colecoes" };
+  var alvo = mapa[atual] || atual || "inicio";
+  document.querySelectorAll(".topo nav a[data-rota]").forEach(function (a) {
+    if (a.dataset.rota === alvo) a.setAttribute("aria-current", "page");
+  });
+  document.querySelectorAll(".topo nav a:not([data-rota])").forEach(function (a) {
+    var href = (a.getAttribute("href") || "").replace(/^\//, "").split("/")[0];
+    if ((href || "inicio") === alvo) a.setAttribute("aria-current", "page");
+  });
+  document.querySelectorAll('a[href="/contato"]').forEach(function (a) {
+    var li = a.closest("li"); if (li) li.remove(); else a.remove();
+  });
+})();
 /* UnLibrary — páginas estáticas: mesmo header, rodapé e tema do início.
    Menu, tema (claro/automático/escuro, salvo em unlibrary-tema) e estado
    da conta no topo e no rodapé, sem depender do app inteiro. */

@@ -5,7 +5,7 @@
    API e autenticação nunca passam pelo cache. EPUB/PDF: rede primeiro;
    só cai pro cache offline quando o leitor baixou o livro de propósito
    ("Baixar pra ler offline") e a rede falhou ou respondeu erro. */
-const VERSAO = "unlibrary-2026-12-24.2";
+const VERSAO = "unlibrary-2026-12-24.3";
 const CACHE_OFFLINE = "unlibrary-offline-v1";
 const ESSENCIAIS = ["/", "/catalogo-leve.json", "/favicon-v2.ico", "/icon-192-v2.png", "/icon-512-v2.png"];
 
@@ -67,7 +67,7 @@ self.addEventListener("fetch", evento => {
     evento.respondWith(
       caches.match(pedido).then(cacheado => {
         const rede = fetch(pedido, { cache: "no-store" })
-          .then(resposta => guardar(pedido, resposta))
+          .then(resposta => resposta.redirected ? resposta : guardar(pedido, resposta))
           .catch(() => cacheado || caches.match("/"));
         /* a espera de 3,5s com cache so vale pra home: pagina de livro
            ou link /l/ nunca pode cair no HTML da home guardado */

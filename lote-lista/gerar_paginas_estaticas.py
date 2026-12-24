@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Gera as páginas estáticas indexáveis da UnLibrary.
 
-Fonte de verdade: site/catalogo.json (400 livros, com sinopse, temas,
+Fonte de verdade: site/catalogo.json (396 livros, com sinopse, temas,
 personagens, FAQ e bio do autor) e site/descobertas.json (coleções).
 Nada aqui inventa texto de livro: cada página monta o que já existe no
 catálogo. As páginas institucionais (sobre/contato/privacidade/termos)
@@ -11,7 +11,7 @@ e Vercel como processadores).
 
 Saídas:
   site/livro/<slug>.html   página substancial de cada livro (sem redirect)
-  site/sobre.html, site/contato.html, site/privacidade.html, site/termos.html
+  site/sobre.html, site/privacidade.html, site/termos.html (sem pagina de contato, decisao do dono)
   site/sitemap.xml         estendido (nunca remove URL que já estava lá)
 
 Uso: python3 lote-lista/gerar_paginas_estaticas.py [--raiz <repo>]
@@ -724,8 +724,7 @@ def pagina_livro(livro, catalogo, colecoes_do_livro, total):
       <p class="meta-linha">{esc(meta)}</p>
       {citacao}
       <div class="acoes">
-        <a class="botao" href="/livro/{esc(slug)}">Abrir na UnLibrary</a>
-        <a class="botao claro" href="/ler/{esc(slug)}">Ler aqui no navegador</a>
+        <a class="botao" href="/ler/{esc(slug)}">Ler agora</a>
         {botoes_download}
       </div>
       <p class="nota-acoes">Na página do livro, guarde na estante, avalie, comente e envie ao seu Kindle.</p>
