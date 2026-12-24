@@ -50,7 +50,12 @@ async function supa(caminho, opcoes = {}) {
   const texto = await r.text();
   let dados = null;
   try { dados = texto ? JSON.parse(texto) : null; } catch { dados = null; }
-  if (!r.ok) throw new Error("supabase " + r.status);
+  if (!r.ok) {
+    const err = new Error("supabase " + r.status + (dados && dados.code ? " " + dados.code : ""));
+    err.kind = "guardar";
+    err.status = r.status;
+    throw err;
+  }
   return dados;
 }
 const supaGet = caminho => supa(caminho);
@@ -91,6 +96,18 @@ function localeBrasil(lib) {
     ? LOCALE_BRASIL
     : null;
 }
+function tipoDoErro(err) {
+  const tipo = err && err.kind;
+  const status = err && err.status;
+  if (status === 429 || status === 503) return "protecao";
+  if (status === 401 || status === 403 || tipo === "cookie-exchange") return "sessao";
+  if (tipo === "csrf-missing") return "pagina-incompleta";
+  if (tipo === "unexpected-shape") return "mudanca-amazon";
+  if (err && (err.name === "TimeoutError" || err.name === "AbortError")) return "demora";
+  if (tipo === "guardar") return "guardar";
+  if (tipo === "registration") return "registro";
+  return "outro";
+}
 function erroAmigavel(err) {
   const tipo = err && err.kind;
   const status = err && err.status;
@@ -103,13 +120,15 @@ function erroAmigavel(err) {
   if (tipo === "unexpected-shape") return "A Amazon mudou alguma coisa do lado dela e a leitura da biblioteca falhou desta vez. Seu progresso guardado continua aqui.";
   if (err && (err.name === "TimeoutError" || err.name === "AbortError"))
     return "A Amazon demorou demais pra responder agora. A gente tenta de novo sozinho daqui a pouco; nada do que você já tem aqui se perde.";
+  if (tipo === "guardar") return "A gente leu sua biblioteca Kindle, mas não conseguiu guardar o resultado aqui agora. Nada se perdeu: a próxima sincronização traz tudo de novo.";
   if (tipo === "http") return "A Amazon respondeu com erro " + (status || "") + " agora. A gente tenta de novo sozinho daqui a pouco; seu progresso guardado continua aqui.";
   return "Não deu pra falar com a Amazon agora. A gente tenta de novo sozinho daqui a pouco; nada do que você já tem aqui se perde.";
 }
 function registrarErro(acao, err) {
   console.error("kindle-conta", acao,
     (err && err.kind) || (err && err.name) || "erro",
-    (err && err.status) || "", (err && err.etapa) || "");
+    (err && err.status) || "", (err && err.etapa) || "",
+    String((err && err.message) || "").slice(0, 160));
 }
 
 async function lerCorpo(req) {
@@ -204,6 +223,18 @@ async function posicaoDeLeitura(lib, credenciais, linha) {
 }
 
 async function sincronizarUsuario(usuarioId) {
+  try {
+    return await sincronizarUsuarioInterno(usuarioId);
+  } catch (err) {
+    registrarErro("sincronizar", err);
+    await supa("/rest/v1/kindle_conexoes?user_id=eq." + usuarioId, {
+      method: "PATCH", headers: { Prefer: "return=minimal" },
+      body: JSON.stringify({ ultimo_erro: erroAmigavel(err), ultimo_erro_tipo: tipoDoErro(err) }),
+    }).catch(() => {});
+    throw err;
+  }
+}
+async function sincronizarUsuarioInterno(usuarioId) {
   const conexoes = await supaGet("/rest/v1/kindle_conexoes?select=*&user_id=eq." + usuarioId);
   const conexao = conexoes && conexoes[0];
   if (!conexao) return { conectado: false };
@@ -225,14 +256,17 @@ async function sincronizarUsuario(usuarioId) {
     titulos = listagem.titulos;
     importados = listagem.importados;
   } catch (err) {
-    registrarErro("sincronizar", err);
-    await supa("/rest/v1/kindle_conexoes?user_id=eq." + usuarioId, {
-      method: "PATCH", headers: { Prefer: "return=minimal" },
-      body: JSON.stringify({ ultimo_erro: erroAmigavel(err) }),
-    }).catch(() => {});
-    throw err;
+    throw err; // quem grava ultimo_erro e o sincronizarUsuario, pra toda etapa
   }
-  titulos = (Array.isArray(titulos) ? titulos : []).slice(0, 2000);
+  // Mesmo ASIN duas vezes no lote derruba o upsert inteiro
+  // (ON CONFLICT nao pode afetar a mesma linha duas vezes).
+  const asinsVistos = new Set();
+  titulos = (Array.isArray(titulos) ? titulos : []).filter(t => {
+    const asin = String((t && t.asin) || "");
+    if (!asin || asinsVistos.has(asin)) return false;
+    asinsVistos.add(asin);
+    return true;
+  }).slice(0, 2000);
   const livros = await catalogo();
   const porTitulo = new Map();
   for (const livro of livros) {
@@ -255,6 +289,11 @@ async function sincronizarUsuario(usuarioId) {
       category: t.category ? String(t.category).slice(0, 80) : null,
       adquirido_em: t.acquiredAt && !Number.isNaN(Date.parse(t.acquiredAt)) ? new Date(t.acquiredAt).toISOString() : null,
       slug_unlibrary: casado ? casado.slug : null,
+      // posicao/pct em TODA linha, nem que nulos: o PostgREST recusa
+      // lote com chaves diferentes entre objetos (PGRST102) e era isso
+      // que derrubava a sincronizacao inteira sem gravar titulo nenhum.
+      posicao: null,
+      pct_estimado: null,
       atualizado_em: agora,
       _livro: casado,
       _importado: !!t.importado,
@@ -314,15 +353,25 @@ async function sincronizarUsuario(usuarioId) {
     });
     if (lido) concluidas.push({ user_id: usuarioId, slug: linha.slug_unlibrary, concluido_em: agora });
   }
-  if (subirEstante.length)
-    await supaPost("/rest/v1/estante_usuario?on_conflict=user_id,slug", subirEstante);
-  if (concluidas.length)
-    await supaPost("/rest/v1/leituras_concluidas?on_conflict=user_id,slug", concluidas,
+  // Comprado + importado do mesmo livro casam com o mesmo slug:
+  // um lote com slug repetido derruba o upsert inteiro. Fica o maior
+  // progresso (lido ganha de lendo).
+  const estantePorSlug = new Map();
+  for (const e of subirEstante) {
+    const antes = estantePorSlug.get(e.slug);
+    if (!antes || e.progresso > antes.progresso) estantePorSlug.set(e.slug, e);
+  }
+  const subirEstanteFinal = [...estantePorSlug.values()];
+  const concluidasFinal = [...new Map(concluidas.map(c => [c.slug, c])).values()];
+  if (subirEstanteFinal.length)
+    await supaPost("/rest/v1/estante_usuario?on_conflict=user_id,slug", subirEstanteFinal);
+  if (concluidasFinal.length)
+    await supaPost("/rest/v1/leituras_concluidas?on_conflict=user_id,slug", concluidasFinal,
       "resolution=ignore-duplicates,return=minimal");
 
   await supa("/rest/v1/kindle_conexoes?user_id=eq." + usuarioId, {
     method: "PATCH", headers: { Prefer: "return=minimal" },
-    body: JSON.stringify({ ultima_sync: agora, ultimo_erro: null }),
+    body: JSON.stringify({ ultima_sync: agora, ultimo_erro: null, ultimo_erro_tipo: null }),
   });
   return {
     conectado: true,
@@ -330,13 +379,21 @@ async function sincronizarUsuario(usuarioId) {
     total: linhas.length,
     importados,
     casados: casados.length,
-    progressoAtualizado: subirEstante.map(e => ({ slug: e.slug, estado: e.estado, progresso: e.progresso })),
+    progressoAtualizado: subirEstanteFinal.map(e => ({ slug: e.slug, estado: e.estado, progresso: e.progresso })),
   };
 }
 
+function janelaEm(conexao, janelaMs) {
+  const ultima = Math.max(
+    Date.parse(conexao.ultima_sync || "") || 0,
+    Date.parse(conexao.ultima_tentativa || "") || 0);
+  if (!ultima) return null;
+  const quando = ultima + janelaMs;
+  return quando > Date.now() ? new Date(quando).toISOString() : null;
+}
 async function estadoDoUsuario(usuarioId) {
   const conexoes = await supaGet(
-    "/rest/v1/kindle_conexoes?select=conectado_em,ultima_sync,ultima_tentativa,ultimo_erro,locale&user_id=eq." + usuarioId);
+    "/rest/v1/kindle_conexoes?select=conectado_em,ultima_sync,ultima_tentativa,ultimo_erro,ultimo_erro_tipo,locale&user_id=eq." + usuarioId);
   const conexao = conexoes && conexoes[0];
   if (!conexao) return { conectado: false };
   const biblioteca = await supaGet(
@@ -347,6 +404,12 @@ async function estadoDoUsuario(usuarioId) {
     ultimaSync: conexao.ultima_sync,
     ultimaTentativa: conexao.ultima_tentativa,
     ultimoErro: conexao.ultimo_erro,
+    ultimoErroTipo: conexao.ultimo_erro_tipo || null,
+    // Janela do freio anti-bloqueio, pra tela mostrar a espera como
+    // estado normal (nunca como erro): automatica so depois de 10 min
+    // da ultima atividade, manual depois de 60s.
+    proximaAutomaticaEm: janelaEm(conexao, 10 * 60 * 1000),
+    proximaManualEm: janelaEm(conexao, 60 * 1000),
     total: biblioteca.length,
     casados: biblioteca.filter(b => b.slug_unlibrary).length,
   };
@@ -429,12 +492,13 @@ export default async function handler(req, res) {
         ultima_sync: null,
         ultima_tentativa: null,
         ultimo_erro: null,
+        ultimo_erro_tipo: null,
       });
       await supaDelete("/rest/v1/kindle_sessoes_login?user_id=eq." + usuario.id).catch(() => {});
-      let sync = null, erroSync = null;
+      let sync = null, erroSync = null, erroSyncTipo = null;
       try { sync = await sincronizarUsuario(usuario.id); }
-      catch (err) { erroSync = erroAmigavel(err); }
-      return res.status(200).json({ ativo: true, conectado: true, sync, erroSync });
+      catch (err) { erroSync = erroAmigavel(err); erroSyncTipo = tipoDoErro(err); }
+      return res.status(200).json({ ativo: true, conectado: true, sync, erroSync, erroSyncTipo });
     }
 
     if (acao === "sincronizar") {
@@ -449,7 +513,11 @@ export default async function handler(req, res) {
         Date.parse(estado.ultimaSync || "") || 0,
         Date.parse(estado.ultimaTentativa || "") || 0);
       if (ultimaAtividade && Date.now() - ultimaAtividade < janela)
-        return res.status(200).json({ ativo: true, ...estado, recente: true, progressoAtualizado: [] });
+        return res.status(200).json({
+          ativo: true, ...estado, recente: true, freio: true,
+          proximaEm: new Date(ultimaAtividade + janela).toISOString(),
+          progressoAtualizado: [],
+        });
       const sync = await sincronizarUsuario(usuario.id);
       return res.status(200).json({ ativo: true, ...sync });
     }
@@ -485,6 +553,6 @@ export default async function handler(req, res) {
     return res.status(400).json({ erro: "acao desconhecida" });
   } catch (err) {
     registrarErro(acao, err);
-    return res.status(502).json({ erro: erroAmigavel(err) });
+    return res.status(502).json({ erro: erroAmigavel(err), erroTipo: tipoDoErro(err) });
   }
 }

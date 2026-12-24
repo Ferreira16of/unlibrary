@@ -55,3 +55,10 @@ grant select on public.kindle_biblioteca to authenticated;
 drop policy if exists kindle_biblioteca_propria on public.kindle_biblioteca;
 create policy kindle_biblioteca_propria on public.kindle_biblioteca
   for select to authenticated using (auth.uid() = user_id);
+
+-- Tipo do ultimo erro (protecao/sessao/guardar/...): a tela usa pra
+-- mostrar um aviso so, com o motivo real, e oferecer reconectar
+-- quando a sessao guardada foi recusada. 2026-12-24.
+alter table public.kindle_conexoes
+  add column if not exists ultimo_erro_tipo text
+  check (ultimo_erro_tipo is null or char_length(ultimo_erro_tipo) <= 40);
