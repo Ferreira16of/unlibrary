@@ -388,6 +388,7 @@ def cabecalho(titulo, descricao, canonical, og_tipo="website", og_imagem=None, j
 <meta property="og:type" content="{og_tipo}">
 <meta property="og:site_name" content="UnLibrary">
 <meta name="application-name" content="UnLibrary">
+<meta name="color-scheme" content="light dark">
 <meta name="apple-mobile-web-app-title" content="UnLibrary">
 <meta property="og:locale" content="pt_BR">
 <meta property="og:title" content="{esc(titulo)}">
@@ -688,10 +689,13 @@ def pagina_livro(livro, catalogo, colecoes_do_livro, total):
     epub = livro.get("epub_url") or ""
     pdf = livro.get("pdf_url") or ""
     botoes_download = ""
+    nome_arquivo = " - ".join(x for x in [livro.get("titulo"), livro.get("autor"), "UnLibrary"] if x)
     if epub:
-        botoes_download += f'<a class="botao claro" href="{esc(epub)}" download>Baixar EPUB</a>'
+        botoes_download += (f'<a class="botao claro" href="/api/baixar?livro={slug}&amp;formato=epub" '
+                            f'download="{esc(nome_arquivo)}.epub">Baixar EPUB</a>')
     if pdf:
-        botoes_download += f'<a class="botao claro" href="{esc(pdf)}" download>Baixar PDF</a>'
+        botoes_download += (f'<a class="botao claro" href="/api/baixar?livro={slug}&amp;formato=pdf" '
+                            f'download="{esc(nome_arquivo)}.pdf">Baixar PDF</a>')
 
     return (
         cabecalho(titulo_pagina, descricao, url, og_tipo="book",

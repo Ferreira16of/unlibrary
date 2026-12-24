@@ -247,10 +247,6 @@
   ],
   "rewrites": [
     {
-      "source": "/l/:slug",
-      "destination": "/livro/:slug"
-    },
-    {
       "source": "/entrar",
       "destination": "/"
     },
@@ -332,6 +328,11 @@
     }
   ],
   "redirects": [
+    {
+      "source": "/l/:slug",
+      "destination": "/livro/:slug",
+      "permanent": true
+    },
     {
       "source": "/l",
       "destination": "/acervo",

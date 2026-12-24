@@ -843,7 +843,8 @@ def gerar_pdf(livro, caps, capa_jpg, destino):
         conteudo="\n".join("BT /%s %s Tf 0.13 0.13 0.11 rg %s %s Td (%s) Tj ET"%(f,tam,x,yy,esc(tx)) for f,tam,x,yy,tx in linhas)
         nova_pagina(conteudo)
     objetos[paginas_id-1]=("<< /Type /Pages /Kids [%s] /Count %d >>"%(" ".join(f"{i} 0 R" for i in ids),len(ids))).encode()
-    info=add("<< /Title (%s) /Author (%s) /Creator (UnLibrary) >>"%(esc(titulo+" — edição modernizada"),esc(autor)))
+    catalogo=add("<< /Type /Catalog /Pages %d 0 R /Lang (pt-BR) >>"%paginas_id)
+    info=add("<< /Title (%s) /Author (%s) /Subject (%s) /Creator (UnLibrary) /Producer (UnLibrary) >>"%(esc(titulo+" - "+autor+" - UnLibrary"),esc(autor),esc("Edição UnLibrary com a ortografia atual")))
     saida=bytearray(b"%PDF-1.4\n"); offsets=[]
     for i,obj in enumerate(objetos,1):
         offsets.append(len(saida))
@@ -851,7 +852,7 @@ def gerar_pdf(livro, caps, capa_jpg, destino):
     xref=len(saida)
     saida+=b"xref\n0 %d\n0000000000 65535 f \n"%(len(objetos)+1)
     for o in offsets: saida+=b"%010d 00000 n \n"%o
-    saida+=b"trailer\n<< /Size %d /Root %d 0 R /Info %d 0 R >>\nstartxref\n%d\n%%%%EOF"%(len(objetos)+1,paginas_id,info,xref)
+    saida+=b"trailer\n<< /Size %d /Root %d 0 R /Info %d 0 R >>\nstartxref\n%d\n%%%%EOF"%(len(objetos)+1,catalogo,info,xref)
     # Root precisa ser Catalog: corrige usando objeto extra
     # (reconstrói trailer apontando pra catalog criado antes do xref não é possível aqui;
     #  então paginas_id vira catalog+pages combinados abaixo)
