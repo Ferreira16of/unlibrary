@@ -1,1 +1,1 @@
-const VERSAO = "2026-12-24.11";
+const VERSAO = "unlibrary-2026-12-24.12";
