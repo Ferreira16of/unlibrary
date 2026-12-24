@@ -296,6 +296,58 @@ border-top:1px solid rgba(255,255,255,.15);color:rgba(255,253,247,.58);font-size
 .linha-rodape{gap:28px 20px;padding-block:40px 32px}
 .rodape-org-marca{grid-column:1/-1}}
 @media(prefers-reduced-motion:reduce){.topo,.topo nav a,.topo .botao-conta{transition:none}}
+
+/* ===== Navegacao enxuta (2026-12-24): header com o essencial,
+   Minha leitura num painel rotulado, rodape em tres grupos. ===== */
+.topo-inner{min-height:70px}
+.nav-leitura{position:relative}
+.nav-abrir{display:inline-flex;align-items:center;gap:5px;border:0;background:transparent;cursor:pointer;
+  font:inherit;font-weight:650;font-size:14.5px;line-height:1;color:var(--texto-suave);
+  padding:10px 8px;border-radius:999px;white-space:nowrap;
+  transition:color .16s ease,background .16s ease}
+.nav-abrir svg{width:14px;height:14px;flex:none;transition:transform .18s ease}
+.nav-abrir:hover{color:var(--texto);background:var(--superficie-2)}
+.nav-leitura.aberto .nav-abrir{color:var(--texto);background:var(--superficie-2)}
+.nav-leitura.aberto .nav-abrir svg{transform:rotate(180deg)}
+.nav-leitura:has(.nav-painel a[aria-current="page"]) .nav-abrir{background:var(--verde-fundo);color:#fff}
+.nav-painel{position:absolute;top:calc(100% + 14px);right:0;width:308px;max-width:calc(100vw - 32px);
+  display:grid;gap:2px;padding:8px;background:var(--superficie);border:1px solid var(--linha);
+  border-radius:18px;box-shadow:0 34px 54px -28px rgba(10,30,18,.5);z-index:70;
+  opacity:0;visibility:hidden;transform:translateY(-5px);
+  transition:opacity .18s ease,transform .18s ease,visibility .18s}
+.nav-leitura.aberto .nav-painel{opacity:1;visibility:visible;transform:none}
+.nav-painel a{display:grid;gap:2px;padding:10px 12px;border-radius:12px;text-decoration:none;
+  transition:background .14s ease}
+.nav-painel a:hover{background:var(--superficie-2)}
+.nav-item-nome{font-weight:700;font-size:15px;color:var(--texto);line-height:1.25}
+.nav-item-desc{font-size:13px;color:var(--texto-suave);line-height:1.4}
+.nav-painel a[aria-current="page"]{background:var(--verde-suave)}
+.nav-painel a[aria-current="page"] .nav-item-nome{color:var(--verde)}
+.linha-rodape{grid-template-columns:minmax(240px,1.5fr) 1fr 1fr 1fr;gap:36px 40px}
+.rodape-org-marca{grid-column:auto}
+.rodape-org-grupo h2{border-bottom:0;padding-bottom:0;margin-bottom:10px}
+.rodape-org-grupo li:has(>a[hidden]){display:none}
+@media(max-width:1024px){
+  .topo-inner{min-height:64px}
+  .nav-abrir{display:none}
+  .nav-painel{position:static;width:auto;max-width:none;padding:0;background:transparent;border:0;
+    border-radius:0;box-shadow:none;opacity:1;visibility:visible;transform:none;gap:2px}
+  .nav-painel a{min-height:50px;padding:9px 12px;border-radius:14px;gap:1px}
+  .nav-item-nome{font-family:Fraunces,Georgia,serif;font-size:21px;font-weight:700}
+  .nav-item-desc{font-size:13.5px}
+  .nav-painel a:hover{background:var(--superficie-2)}
+  .linha-rodape{grid-template-columns:1fr 1fr;gap:30px 24px;padding-block:38px 30px}
+  .rodape-org-marca{grid-column:1/-1}
+  .linha-rodape>.rodape-org-grupo:last-child{grid-column:1/-1}
+  .linha-rodape>.rodape-org-grupo:last-child ul{grid-template-columns:1fr 1fr;column-gap:24px}
+}
+@media(max-width:430px){
+  .linha-rodape{gap:26px 18px}
+  .rodape-org-grupo a{font-size:14.5px}
+}
+@media(prefers-reduced-motion:reduce){
+  .nav-painel,.nav-abrir,.nav-abrir svg{transition:none}
+}
 </style>
 <script src="/capa-reserva.js"></script>
 </head>
@@ -315,17 +367,19 @@ border-top:1px solid rgba(255,255,255,.15);color:rgba(255,253,247,.58);font-size
     <nav aria-label="Navegação principal" id="menu-principal">
       <div class="nav-grupo">
         <span class="nav-rotulo" aria-hidden="true">Explorar</span>
-        <a href="/" data-rota="inicio">Início</a>
         <a href="/acervo" data-rota="acervo">Acervo</a>
         <a href="/colecoes" data-rota="colecoes">Coleções</a>
         <a href="/trilhas" data-rota="trilhas">Trilhas</a>
       </div>
-      <div class="nav-grupo">
+      <div class="nav-grupo nav-leitura">
         <span class="nav-rotulo" aria-hidden="true">Minha leitura</span>
-        <a href="/estante" data-rota="estante">Estante</a>
-        <a href="/listas" data-rota="listas">Listas</a>
-        <a href="/grupos" data-rota="grupos">Grupos</a>
-        <a href="/pedidos" data-rota="pedidos">Pedidos</a>
+        <button type="button" class="nav-abrir" id="nav-abrir-leitura" aria-expanded="false" aria-haspopup="true" aria-controls="nav-painel-leitura">Minha leitura <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+        <div class="nav-painel" id="nav-painel-leitura">
+          <a href="/estante" data-rota="estante"><span class="nav-item-nome">Estante</span><span class="nav-item-desc">Seus livros e o progresso do Kindle</span></a>
+          <a href="/listas" data-rota="listas"><span class="nav-item-nome">Listas</span><span class="nav-item-desc">Coleções montadas por você</span></a>
+          <a href="/grupos" data-rota="grupos"><span class="nav-item-nome">Grupos</span><span class="nav-item-desc">Leitura com outras pessoas</span></a>
+          <a href="/pedidos" data-rota="pedidos"><span class="nav-item-nome">Pedidos</span><span class="nav-item-desc">Peça um livro pro acervo</span></a>
+        </div>
       </div>
       <div class="topo-acoes">
         <a href="/apoiar" data-rota="apoiar" class="botao-conta botao-apoiar" aria-label="Apoiar a UnLibrary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 12.6 12 20l-7.5-7.4A5 5 0 1 1 12 6.2a5 5 0 1 1 7.5 6.4z"/></svg>Apoiar</a>
@@ -414,12 +468,11 @@ border-top:1px solid rgba(255,255,255,.15);color:rgba(255,253,247,.58);font-size
     <div class="rodape-org-marca">
       <span class="marca-rodape"><em>Un</em>Library</span>
       <p class="rodape-org-frase">Clássicos na grafia de hoje, para ler onde você estiver.</p>
-      <p class="rodape-org-formatos">396 livros · 151 autores</p>
+      <p class="rodape-org-formatos">416 livros · 152 autores</p>
     </div>
     <nav class="rodape-org-grupo" aria-label="Explorar">
-      <h2><span class="rodape-org-num">01</span>Explorar</h2>
+      <h2>Explorar</h2>
       <ul>
-        <li><a href="/">Início</a></li>
         <li><a href="/acervo">Acervo</a></li>
         <li><a href="/colecoes">Coleções</a></li>
         <li><a href="/trilhas">Trilhas de leitura</a></li>
@@ -429,28 +482,22 @@ border-top:1px solid rgba(255,255,255,.15);color:rgba(255,253,247,.58);font-size
       </ul>
     </nav>
     <nav class="rodape-org-grupo" aria-label="Sua leitura">
-      <h2><span class="rodape-org-num">02</span>Sua leitura</h2>
+      <h2>Sua leitura</h2>
       <ul>
         <li><a href="/estante">Estante</a></li>
         <li><a href="/listas">Listas</a></li>
+        <li><a href="/grupos">Grupos de leitura</a></li>
         <li><a href="/pedidos">Pedir um livro</a></li>
         <li><a href="/entrar" data-rodape-deslogado>Entrar</a></li>
         <li><a href="/criar-conta" data-rodape-deslogado>Criar conta</a></li>
         <li><a href="/conta" data-rodape-logado hidden>Minha conta</a></li>
       </ul>
     </nav>
-    <nav class="rodape-org-grupo" aria-label="Comunidade">
-      <h2><span class="rodape-org-num">03</span>Comunidade</h2>
-      <ul>
-        <li><a href="/grupos">Grupos de leitura</a></li>
-        <li><a href="/apoiar">Apoiar a UnLibrary</a></li>
-      </ul>
-    </nav>
-    <nav class="rodape-org-grupo" aria-label="Institucional">
-      <h2><span class="rodape-org-num">04</span>Institucional</h2>
+    <nav class="rodape-org-grupo" aria-label="A UnLibrary">
+      <h2>A UnLibrary</h2>
       <ul>
         <li><a href="/sobre">Sobre</a></li>
-        <li><a href="/contato">Contato</a></li>
+        <li><a href="/apoiar">Apoiar a UnLibrary</a></li>
         <li><a href="/privacidade">Privacidade</a></li>
         <li><a href="/termos">Termos e Condições</a></li>
       </ul>

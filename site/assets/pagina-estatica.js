@@ -12,7 +12,7 @@
   var atual = location.pathname.replace(/^\//, "").split("/")[0];
   var mapa = { livro: "acervo", autor: "acervo", genero: "colecoes",
                generos: "colecoes", colecao: "colecoes", trilha: "trilhas",
-               "comece-aqui": "inicio", paises: "colecoes" };
+               paises: "colecoes", sobre: "sobre" };
   var alvo = mapa[atual] || atual || "inicio";
   document.querySelectorAll(".topo nav a[data-rota]").forEach(function (a) {
     if (a.dataset.rota === alvo) a.setAttribute("aria-current", "page");
@@ -20,9 +20,6 @@
   document.querySelectorAll(".topo nav a:not([data-rota])").forEach(function (a) {
     var href = (a.getAttribute("href") || "").replace(/^\//, "").split("/")[0];
     if ((href || "inicio") === alvo) a.setAttribute("aria-current", "page");
-  });
-  document.querySelectorAll('a[href="/contato"]').forEach(function (a) {
-    var li = a.closest("li"); if (li) li.remove(); else a.remove();
   });
 })();
 /* UnLibrary — páginas estáticas: mesmo header, rodapé e tema do início.
@@ -51,6 +48,27 @@
         botaoMenu.focus();
       }
     });
+    var leitura = topo.querySelector(".nav-leitura");
+    var abrirLeitura = document.getElementById("nav-abrir-leitura");
+    if (leitura && abrirLeitura) {
+      var fecharLeitura = function () {
+        leitura.classList.remove("aberto");
+        abrirLeitura.setAttribute("aria-expanded", "false");
+      };
+      abrirLeitura.addEventListener("click", function () {
+        var aberto = leitura.classList.toggle("aberto");
+        abrirLeitura.setAttribute("aria-expanded", String(aberto));
+      });
+      document.addEventListener("click", function (e) {
+        if (leitura.classList.contains("aberto") && !leitura.contains(e.target)) fecharLeitura();
+      });
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && leitura.classList.contains("aberto")) {
+          fecharLeitura();
+          abrirLeitura.focus();
+        }
+      });
+    }
     var aoRolar = function () {
       topo.classList.toggle("rolado", window.scrollY > 8);
     };

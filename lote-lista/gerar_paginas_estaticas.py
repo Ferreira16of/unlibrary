@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Gera as páginas estáticas indexáveis da UnLibrary.
 
-Fonte de verdade: site/catalogo.json (396 livros, com sinopse, temas,
+Fonte de verdade: site/catalogo.json (416 livros, com sinopse, temas,
 personagens, FAQ e bio do autor) e site/descobertas.json (coleções).
 Nada aqui inventa texto de livro: cada página monta o que já existe no
-catálogo. As páginas institucionais (sobre/contato/privacidade/termos)
+catálogo. As páginas institucionais (sobre/privacidade/termos)
 têm copy própria neste arquivo, escrita a partir do que o site faz de
 verdade (conta, estante, progresso, comentários, localStorage, Supabase
 e Vercel como processadores).
@@ -53,7 +53,7 @@ a{color:var(--verde)}img{max-width:100%}
 .topo nav a:hover{color:var(--verde);text-decoration:underline;text-underline-offset:5px}
 .migalha{font-family:"IBM Plex Mono",monospace;font-size:12px;letter-spacing:.08em;
 text-transform:uppercase;color:var(--suave);margin:26px 0 0;overflow-wrap:anywhere}
-.migalha a{color:var(--verde);text-decoration:none}.migalha a:hover{text-decoration:underline}
+.migalha a{color:var(--verde);text-decoration:underline;text-underline-offset:3px}.migalha a:hover{text-decoration:underline}
 .sobrelinha{font-family:"IBM Plex Mono",monospace;font-size:11.5px;font-weight:500;
 letter-spacing:.18em;text-transform:uppercase;color:var(--verde);margin:0 0 12px}
 h1,h2,h3{font-family:Fraunces,Georgia,serif;letter-spacing:-.025em;text-wrap:balance}
@@ -276,6 +276,58 @@ border-top:1px solid rgba(255,255,255,.15);color:rgba(255,253,247,.58);font-size
 .linha-rodape{gap:28px 20px;padding-block:40px 32px}
 .rodape-org-marca{grid-column:1/-1}}
 @media(prefers-reduced-motion:reduce){.topo,.topo nav a,.topo .botao-conta{transition:none}}
+
+/* ===== Navegacao enxuta (2026-12-24): header com o essencial,
+   Minha leitura num painel rotulado, rodape em tres grupos. ===== */
+.topo-inner{min-height:70px}
+.nav-leitura{position:relative}
+.nav-abrir{display:inline-flex;align-items:center;gap:5px;border:0;background:transparent;cursor:pointer;
+  font:inherit;font-weight:650;font-size:14.5px;line-height:1;color:var(--texto-suave);
+  padding:10px 8px;border-radius:999px;white-space:nowrap;
+  transition:color .16s ease,background .16s ease}
+.nav-abrir svg{width:14px;height:14px;flex:none;transition:transform .18s ease}
+.nav-abrir:hover{color:var(--texto);background:var(--superficie-2)}
+.nav-leitura.aberto .nav-abrir{color:var(--texto);background:var(--superficie-2)}
+.nav-leitura.aberto .nav-abrir svg{transform:rotate(180deg)}
+.nav-leitura:has(.nav-painel a[aria-current="page"]) .nav-abrir{background:var(--verde-fundo);color:#fff}
+.nav-painel{position:absolute;top:calc(100% + 14px);right:0;width:308px;max-width:calc(100vw - 32px);
+  display:grid;gap:2px;padding:8px;background:var(--superficie);border:1px solid var(--linha);
+  border-radius:18px;box-shadow:0 34px 54px -28px rgba(10,30,18,.5);z-index:70;
+  opacity:0;visibility:hidden;transform:translateY(-5px);
+  transition:opacity .18s ease,transform .18s ease,visibility .18s}
+.nav-leitura.aberto .nav-painel{opacity:1;visibility:visible;transform:none}
+.nav-painel a{display:grid;gap:2px;padding:10px 12px;border-radius:12px;text-decoration:none;
+  transition:background .14s ease}
+.nav-painel a:hover{background:var(--superficie-2)}
+.nav-item-nome{font-weight:700;font-size:15px;color:var(--texto);line-height:1.25}
+.nav-item-desc{font-size:13px;color:var(--texto-suave);line-height:1.4}
+.nav-painel a[aria-current="page"]{background:var(--verde-suave)}
+.nav-painel a[aria-current="page"] .nav-item-nome{color:var(--verde)}
+.linha-rodape{grid-template-columns:minmax(240px,1.5fr) 1fr 1fr 1fr;gap:36px 40px}
+.rodape-org-marca{grid-column:auto}
+.rodape-org-grupo h2{border-bottom:0;padding-bottom:0;margin-bottom:10px}
+.rodape-org-grupo li:has(>a[hidden]){display:none}
+@media(max-width:1024px){
+  .topo-inner{min-height:64px}
+  .nav-abrir{display:none}
+  .nav-painel{position:static;width:auto;max-width:none;padding:0;background:transparent;border:0;
+    border-radius:0;box-shadow:none;opacity:1;visibility:visible;transform:none;gap:2px}
+  .nav-painel a{min-height:50px;padding:9px 12px;border-radius:14px;gap:1px}
+  .nav-item-nome{font-family:Fraunces,Georgia,serif;font-size:21px;font-weight:700}
+  .nav-item-desc{font-size:13.5px}
+  .nav-painel a:hover{background:var(--superficie-2)}
+  .linha-rodape{grid-template-columns:1fr 1fr;gap:30px 24px;padding-block:38px 30px}
+  .rodape-org-marca{grid-column:1/-1}
+  .linha-rodape>.rodape-org-grupo:last-child{grid-column:1/-1}
+  .linha-rodape>.rodape-org-grupo:last-child ul{grid-template-columns:1fr 1fr;column-gap:24px}
+}
+@media(max-width:430px){
+  .linha-rodape{gap:26px 18px}
+  .rodape-org-grupo a{font-size:14.5px}
+}
+@media(prefers-reduced-motion:reduce){
+  .nav-painel,.nav-abrir,.nav-abrir svg{transition:none}
+}
 """.strip()
 
 
@@ -420,17 +472,19 @@ def cabecalho(titulo, descricao, canonical, og_tipo="website", og_imagem=None, j
     <nav aria-label="Navegação principal" id="menu-principal">
       <div class="nav-grupo">
         <span class="nav-rotulo" aria-hidden="true">Explorar</span>
-        <a href="/" data-rota="inicio">Início</a>
         <a href="/acervo" data-rota="acervo">Acervo</a>
         <a href="/colecoes" data-rota="colecoes">Coleções</a>
         <a href="/trilhas" data-rota="trilhas">Trilhas</a>
       </div>
-      <div class="nav-grupo">
+      <div class="nav-grupo nav-leitura">
         <span class="nav-rotulo" aria-hidden="true">Minha leitura</span>
-        <a href="/estante" data-rota="estante">Estante</a>
-        <a href="/listas" data-rota="listas">Listas</a>
-        <a href="/grupos" data-rota="grupos">Grupos</a>
-        <a href="/pedidos" data-rota="pedidos">Pedidos</a>
+        <button type="button" class="nav-abrir" id="nav-abrir-leitura" aria-expanded="false" aria-haspopup="true" aria-controls="nav-painel-leitura">Minha leitura <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+        <div class="nav-painel" id="nav-painel-leitura">
+          <a href="/estante" data-rota="estante"><span class="nav-item-nome">Estante</span><span class="nav-item-desc">Seus livros e o progresso do Kindle</span></a>
+          <a href="/listas" data-rota="listas"><span class="nav-item-nome">Listas</span><span class="nav-item-desc">Coleções montadas por você</span></a>
+          <a href="/grupos" data-rota="grupos"><span class="nav-item-nome">Grupos</span><span class="nav-item-desc">Leitura com outras pessoas</span></a>
+          <a href="/pedidos" data-rota="pedidos"><span class="nav-item-nome">Pedidos</span><span class="nav-item-desc">Peça um livro pro acervo</span></a>
+        </div>
       </div>
       <div class="topo-acoes">
         <a href="/apoiar" data-rota="apoiar" class="botao-conta botao-apoiar" aria-label="Apoiar a UnLibrary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 12.6 12 20l-7.5-7.4A5 5 0 1 1 12 6.2a5 5 0 1 1 7.5 6.4z"/></svg>Apoiar</a>
@@ -461,12 +515,11 @@ def rodape(total):
     <div class="rodape-org-marca">
       <span class="marca-rodape"><em>Un</em>Library</span>
       <p class="rodape-org-frase">Clássicos na grafia de hoje, para ler onde você estiver.</p>
-      <p class="rodape-org-formatos">396 livros · 151 autores</p>
+      <p class="rodape-org-formatos">416 livros · 152 autores</p>
     </div>
     <nav class="rodape-org-grupo" aria-label="Explorar">
-      <h2><span class="rodape-org-num">01</span>Explorar</h2>
+      <h2>Explorar</h2>
       <ul>
-        <li><a href="/">Início</a></li>
         <li><a href="/acervo">Acervo</a></li>
         <li><a href="/colecoes">Coleções</a></li>
         <li><a href="/trilhas">Trilhas de leitura</a></li>
@@ -476,28 +529,22 @@ def rodape(total):
       </ul>
     </nav>
     <nav class="rodape-org-grupo" aria-label="Sua leitura">
-      <h2><span class="rodape-org-num">02</span>Sua leitura</h2>
+      <h2>Sua leitura</h2>
       <ul>
         <li><a href="/estante">Estante</a></li>
         <li><a href="/listas">Listas</a></li>
+        <li><a href="/grupos">Grupos de leitura</a></li>
         <li><a href="/pedidos">Pedir um livro</a></li>
         <li><a href="/entrar" data-rodape-deslogado>Entrar</a></li>
         <li><a href="/criar-conta" data-rodape-deslogado>Criar conta</a></li>
         <li><a href="/conta" data-rodape-logado hidden>Minha conta</a></li>
       </ul>
     </nav>
-    <nav class="rodape-org-grupo" aria-label="Comunidade">
-      <h2><span class="rodape-org-num">03</span>Comunidade</h2>
-      <ul>
-        <li><a href="/grupos">Grupos de leitura</a></li>
-        <li><a href="/apoiar">Apoiar a UnLibrary</a></li>
-      </ul>
-    </nav>
-    <nav class="rodape-org-grupo" aria-label="Institucional">
-      <h2><span class="rodape-org-num">04</span>Institucional</h2>
+    <nav class="rodape-org-grupo" aria-label="A UnLibrary">
+      <h2>A UnLibrary</h2>
       <ul>
         <li><a href="/sobre">Sobre</a></li>
-        <li><a href="/contato">Contato</a></li>
+        <li><a href="/apoiar">Apoiar a UnLibrary</a></li>
         <li><a href="/privacidade">Privacidade</a></li>
         <li><a href="/termos">Termos e Condições</a></li>
       </ul>
@@ -808,8 +855,7 @@ def paginas_institucionais(catalogo, descobertas):
              "dobrada, pontuação de época. A história, as frases e o vocabulário do autor "
              "ficam como ele escreveu.</p>"
              "<p>Se você encontrar um erro de grafia ou um trecho estranho numa edição, "
-             f'conta pra gente pelo <a href="/contato">contato</a>: é assim que a casa '
-             "melhora, livro por livro.</p>"),
+             "a revisão da casa corrige: é assim que ela melhora, livro por livro.</p>"),
             ("De onde os livros vêm",
              "<p>São obras clássicas, de autores que já não estão entre nós há muito tempo, "
              f"reunidas numa edição só da casa: mesma cara, mesma grafia atual e mesmo "
@@ -823,56 +869,13 @@ def paginas_institucionais(catalogo, descobertas):
              "“olhos de ressaca”, e perdoa erro de digitação no nome do autor.</p>"
              '<p>Também dá pra navegar <a href="/paises">pelos países dos autores</a> e '
              "chegar em cada livro pela página do autor dele.</p>"),
-            ("Falar com a casa",
-             f'<p>Dúvida, erro num livro, pedido ou qualquer assunto da sua conta: escreve '
-             f'pra <a href="mailto:{EMAIL}">{EMAIL}</a> ou passa na '
-             '<a href="/contato">página de contato</a>. As regras do site estão nos '
-             '<a href="/termos">termos de uso</a> e o que a gente guarda de dados, na '
-             '<a href="/privacidade">política de privacidade</a>.</p>'),
+            ("As regras da casa",
+             '<p>As regras do site estão nos <a href="/termos">termos de uso</a> e o '
+             'que a gente guarda de dados, na <a href="/privacidade">política de '
+             'privacidade</a>. Pedido de clássico que ainda não está no acervo é pela '
+             'página de <a href="/pedidos">pedidos</a>, com conta.</p>'),
         ]), total)
 
-    contato = pagina_texto(
-        "contato",
-        "Contato | UnLibrary",
-        f"Fala com a UnLibrary pelo email {EMAIL}: erro num livro, dúvida de conta, "
-        "envio ao Kindle, pedido de clássico ou assunto de privacidade.",
-        "Contato",
-        "Fala <em>com a casa</em>.",
-        "A UnLibrary é um projeto pequeno e o contato é direto, por email. "
-        "Sem formulário, sem robô de atendimento fingindo ser gente.",
-        f"""
-<div class="cartao-contato">
-  <p>Escreve pra gente:</p>
-  <a class="email" href="mailto:{EMAIL}">{EMAIL}</a>
-  <p style="margin-top:16px">Conta o assunto já no título do email — ajuda a gente a
-  achar sua mensagem depois. A gente lê tudo; nem sempre dá pra responder na hora,
-  mas nenhuma mensagem fica sem leitura.</p>
-</div>
-"""
-        + secoes_texto([
-            ("Assuntos que chegam por aqui",
-             "<ul>"
-             "<li><strong>Erro num livro:</strong> grafia estranha, trecho cortado, capa "
-             "trocada, sinopse errada. Diz o título e, se der, o capítulo ou a página.</li>"
-             "<li><strong>Conta e Kindle:</strong> confirmação que não chegou, envio que "
-             "não apareceu na biblioteca do Kindle, troca do email do aparelho.</li>"
-             "<li><strong>Pedido de livro:</strong> se é um clássico que você quer ver na "
-             'casa, também dá pra <a href="/pedidos">pedir e votar nos pedidos</a> '
-             "direto no site, com conta.</li>"
-             "<li><strong>Privacidade e seus dados:</strong> pedir uma cópia do que a gente "
-             "guarda sobre você, corrigir ou excluir sua conta e seus dados. É por este "
-             'email, como explica a <a href="/privacidade">política de privacidade</a>.</li>'
-             "<li><strong>Direitos:</strong> se você detém direitos sobre alguma obra, capa "
-             "ou texto que está no site e acha que algo está errado, escreve contando o "
-             "caso que a gente examina e responde.</li>"
-             "</ul>"),
-            ("Antes de escrever",
-             "<p>Se o email de confirmação ou o livro enviado ao Kindle não apareceu, olha "
-             "primeiro a caixa de spam e confirma se o remetente está nos seus contatos — "
-             "endereço novo costuma cair lá. Pro Kindle receber, o email de envio precisa "
-             "estar na lista de remetentes aprovados da sua conta Amazon; o passo a passo "
-             'fica em <a href="/conta">Minha conta</a>, depois de entrar.</p>'),
-        ]), total)
 
     privacidade = pagina_texto(
         "privacidade",
@@ -941,9 +944,8 @@ def paginas_institucionais(catalogo, descobertas):
             ("Seus direitos e como exercer",
              "<p>Você pode pedir, a qualquer momento, pra ver os dados que a gente guarda "
              "sobre você, corrigir o que estiver errado, exportar o que for seu ou excluir "
-             "sua conta e seus dados. Comentário seu você mesmo apaga na página do livro; "
-             "pro resto, escreve do email da sua conta pra "
-             f'<a href="mailto:{EMAIL}">{EMAIL}</a> dizendo o que você quer. '
+             "sua conta e seus dados. Comentário seu você mesmo apaga na página do livro "
+             "e os dados da sua conta você apaga na própria conta. " 
              "A gente confirma que o pedido veio de você e faz a exclusão dos dados da "
              "conta — incluindo perfil, estante, progresso, avaliações, comentários, "
              "listas, pedidos e histórico de envios.</p>"
@@ -976,7 +978,7 @@ def paginas_institucionais(catalogo, descobertas):
              "amostragem — não é uma releitura humana palavra por palavra. A gente trabalha "
              "pra edição sair fiel e limpa, mas não promete perfeição: um erro de grafia ou "
              "de formatação pode escapar. Achou um? "
-             f'Conta pra gente em <a href="mailto:{EMAIL}">{EMAIL}</a> que a gente corrige.</p>'
+             'A revisão da casa corrige, edição por edição.</p>'
              "<p>Sinopses, temas, personagens, perguntas frequentes e apresentações de "
              "autor são textos de apresentação da casa, feitos pra ajudar você a escolher "
              "e entender a obra — não substituem a leitura do livro.</p>"),
@@ -991,7 +993,8 @@ def paginas_institucionais(catalogo, descobertas):
              "sua conta. O email do Kindle que você cadastra precisa ser o do seu "
              "aparelho, e o envio depende de o remetente da casa estar aprovado na sua "
              "conta Amazon. Se algo sair errado — livro que não chegou, conta que você não "
-             f'reconhece — escreve pra <a href="mailto:{EMAIL}">{EMAIL}</a>.</p>'),
+             "reconhece — troque a senha em Minha conta e confira os aparelhos "
+             "conectados.</p>"),
             ("Comentários, listas e pedidos",
              "<p>Comentário é pra falar do livro: conta o que achou, sem entregar o final "
              "pra quem ainda vai ler. Não vale spam, propaganda, ofensa a outras pessoas, "
@@ -1009,9 +1012,8 @@ def paginas_institucionais(catalogo, descobertas):
             ("Direitos sobre as obras",
              "<p>As obras do acervo são clássicos de autores mortos há muito tempo, "
              "reunidos em edição da casa. Se você detém direitos sobre alguma obra, capa ou "
-             "texto presente no site e entende que algo está incorreto, escreve pra "
-             f'<a href="mailto:{EMAIL}">{EMAIL}</a> contando o caso: a gente examina e '
-             "responde.</p>"),
+             "texto presente no site e entende que algo está incorreto, o caso é "
+             "examinado pela casa e a edição é corrigida ou retirada.</p>"),
             ("Mudanças nestes termos",
              "<p>Se as regras mudarem, esta página é atualizada e a data de revisão muda. "
              "Continuar usando o site depois da mudança significa aceitar a versão nova. "
@@ -1019,7 +1021,7 @@ def paginas_institucionais(catalogo, descobertas):
              "de privacidade</a>.</p>"),
         ]), total)
 
-    return {"sobre": sobre, "contato": contato,
+    return {"sobre": sobre,
             "privacidade": privacidade, "termos": termos}
 
 
