@@ -93,11 +93,23 @@ function localeBrasil(lib) {
 }
 function erroAmigavel(err) {
   const tipo = err && err.kind;
+  const status = err && err.status;
   if (tipo === "registration") return "A Amazon não aceitou concluir a conexão. Confere se você copiou o endereço inteiro da página final e tenta de novo.";
-  if (tipo === "cookie-exchange" || tipo === "csrf-missing") return "A Amazon recusou a sessão agora. Espera um minuto e tenta sincronizar de novo; seu progresso guardado continua aqui.";
+  if (status === 429 || status === 503)
+    return "A Amazon pediu uma pausa nas consultas agora (proteção dela contra excesso de pedidos). A gente tenta de novo sozinho daqui a pouco; seu progresso guardado continua aqui.";
+  if (status === 401 || status === 403 || tipo === "cookie-exchange")
+    return "A Amazon recusou a sessão guardada. Desconecta e conecta de novo pra renovar; seu progresso guardado continua aqui.";
+  if (tipo === "csrf-missing") return "A Amazon entregou uma página incompleta agora. A gente tenta de novo sozinho daqui a pouco; seu progresso guardado continua aqui.";
   if (tipo === "unexpected-shape") return "A Amazon mudou alguma coisa do lado dela e a leitura da biblioteca falhou desta vez. Seu progresso guardado continua aqui.";
-  if (tipo === "http") return "A Amazon não respondeu como esperado agora. Tenta de novo daqui a pouco; seu progresso guardado continua aqui.";
-  return "Não deu pra falar com a Amazon agora. Tenta de novo daqui a pouco; nada do que você já tem aqui se perde.";
+  if (err && (err.name === "TimeoutError" || err.name === "AbortError"))
+    return "A Amazon demorou demais pra responder agora. A gente tenta de novo sozinho daqui a pouco; nada do que você já tem aqui se perde.";
+  if (tipo === "http") return "A Amazon respondeu com erro " + (status || "") + " agora. A gente tenta de novo sozinho daqui a pouco; seu progresso guardado continua aqui.";
+  return "Não deu pra falar com a Amazon agora. A gente tenta de novo sozinho daqui a pouco; nada do que você já tem aqui se perde.";
+}
+function registrarErro(acao, err) {
+  console.error("kindle-conta", acao,
+    (err && err.kind) || (err && err.name) || "erro",
+    (err && err.status) || "", (err && err.etapa) || "");
 }
 
 async function lerCorpo(req) {
@@ -197,6 +209,14 @@ async function sincronizarUsuario(usuarioId) {
   if (!conexao) return { conectado: false };
   const lib = await kindle();
   const credenciais = JSON.parse(decifrar(conexao.credencial_cifrada, usuarioId));
+  // Marca a tentativa antes de falar com a Amazon: e ela que segura o
+  // ritmo das sincronizacoes automaticas quando uma falha. Antes o
+  // freio olhava so a ultima que deu certo, entao conta recem-conectada
+  // ou com erro tentava de novo a cada abertura e a Amazon bloqueava.
+  await supa("/rest/v1/kindle_conexoes?user_id=eq." + usuarioId, {
+    method: "PATCH", headers: { Prefer: "return=minimal" },
+    body: JSON.stringify({ ultima_tentativa: new Date().toISOString() }),
+  }).catch(() => {});
   let titulos, importados = 0;
   try {
     // Comprados E importados: a library() da kindle-api-ts so pede
@@ -205,6 +225,7 @@ async function sincronizarUsuario(usuarioId) {
     titulos = listagem.titulos;
     importados = listagem.importados;
   } catch (err) {
+    registrarErro("sincronizar", err);
     await supa("/rest/v1/kindle_conexoes?user_id=eq." + usuarioId, {
       method: "PATCH", headers: { Prefer: "return=minimal" },
       body: JSON.stringify({ ultimo_erro: erroAmigavel(err) }),
@@ -315,7 +336,7 @@ async function sincronizarUsuario(usuarioId) {
 
 async function estadoDoUsuario(usuarioId) {
   const conexoes = await supaGet(
-    "/rest/v1/kindle_conexoes?select=conectado_em,ultima_sync,ultimo_erro,locale&user_id=eq." + usuarioId);
+    "/rest/v1/kindle_conexoes?select=conectado_em,ultima_sync,ultima_tentativa,ultimo_erro,locale&user_id=eq." + usuarioId);
   const conexao = conexoes && conexoes[0];
   if (!conexao) return { conectado: false };
   const biblioteca = await supaGet(
@@ -324,6 +345,7 @@ async function estadoDoUsuario(usuarioId) {
     conectado: true,
     conectadoEm: conexao.conectado_em,
     ultimaSync: conexao.ultima_sync,
+    ultimaTentativa: conexao.ultima_tentativa,
     ultimoErro: conexao.ultimo_erro,
     total: biblioteca.length,
     casados: biblioteca.filter(b => b.slug_unlibrary).length,
@@ -343,7 +365,7 @@ export default async function handler(req, res) {
     let ok = 0, falhas = 0;
     for (const c of conexoes) {
       try { await sincronizarUsuario(c.user_id); ok++; }
-      catch (err) { falhas++; console.error("kindle cron", err && err.kind || "erro"); }
+      catch (err) { falhas++; registrarErro("cron", err); }
     }
     return res.status(200).json({ ok: true, sincronizados: ok, falhas });
   }
@@ -405,6 +427,7 @@ export default async function handler(req, res) {
         locale: sessaoLogin.locale,
         conectado_em: new Date().toISOString(),
         ultima_sync: null,
+        ultima_tentativa: null,
         ultimo_erro: null,
       });
       await supaDelete("/rest/v1/kindle_sessoes_login?user_id=eq." + usuario.id).catch(() => {});
@@ -422,7 +445,10 @@ export default async function handler(req, res) {
       // varias abas/aparelhos nao virarem loop contra a Amazon.
       // Manual continua com a janela curta de 60 segundos.
       const janela = corpo.automatico ? 10 * 60 * 1000 : 60 * 1000;
-      if (estado.ultimaSync && Date.now() - Date.parse(estado.ultimaSync) < janela)
+      const ultimaAtividade = Math.max(
+        Date.parse(estado.ultimaSync || "") || 0,
+        Date.parse(estado.ultimaTentativa || "") || 0);
+      if (ultimaAtividade && Date.now() - ultimaAtividade < janela)
         return res.status(200).json({ ativo: true, ...estado, recente: true, progressoAtualizado: [] });
       const sync = await sincronizarUsuario(usuario.id);
       return res.status(200).json({ ativo: true, ...sync });
@@ -458,7 +484,7 @@ export default async function handler(req, res) {
 
     return res.status(400).json({ erro: "acao desconhecida" });
   } catch (err) {
-    console.error("kindle-conta", acao, err && err.kind || (err && err.message) || "erro");
+    registrarErro(acao, err);
     return res.status(502).json({ erro: erroAmigavel(err) });
   }
 }

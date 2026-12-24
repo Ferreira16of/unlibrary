@@ -12,6 +12,11 @@ create table if not exists public.kindle_conexoes (
   ultima_sync timestamptz,
   ultimo_erro text check (ultimo_erro is null or char_length(ultimo_erro) <= 300)
 );
+-- Freio das sincronizacoes automaticas tambem quando uma falha:
+-- sem isto, conta recem-conectada tentava a cada abertura e a
+-- Amazon respondia com protecao (503).
+alter table public.kindle_conexoes
+  add column if not exists ultima_tentativa timestamptz;
 alter table public.kindle_conexoes enable row level security;
 revoke all on public.kindle_conexoes from anon, authenticated;
 

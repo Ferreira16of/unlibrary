@@ -65,20 +65,41 @@ export function tituloDe(item, importado) {
   };
 }
 
-function erroTipo(kind, mensagem) {
+function erroTipo(kind, mensagem, status, etapa) {
   const err = new Error(mensagem);
   err.kind = kind;
+  if (status) err.status = status;
+  if (etapa) err.etapa = etapa;
   return err;
 }
 
+// Toda chamada pra Amazon tem teto de tempo: sem isso uma resposta
+// travada segura a funcao ate o limite da Vercel e a pessoa ve erro
+// generico sem saber o motivo.
+const TEMPO_LIMITE_MS = 15000;
+function comTempo(buscar) {
+  return (url, opcoes = {}) => buscar(url, {
+    ...opcoes,
+    signal: opcoes.signal || AbortSignal.timeout(TEMPO_LIMITE_MS),
+  });
+}
+function transitorio(err) {
+  if (!err) return false;
+  if (err.kind === "http") return err.status === 429 || err.status >= 500;
+  if (err.kind === "csrf-missing") return true;
+  // Rede/timeout do fetch nao tem kind nosso.
+  return err.name === "TimeoutError" || err.name === "AbortError" || err instanceof TypeError;
+}
+const esperar = ms => new Promise(r => setTimeout(r, ms));
+
 async function csrfDaPagina(origem, headers, buscar) {
   const r = await buscar(origem + "/hz/mycd/digital-console/contentlist/booksAll/dateDsc/", { headers });
-  if (!r.ok) throw erroTipo("http", "Content list failed: " + r.status);
-  if (r.url && r.url.includes("/ap/signin")) throw erroTipo("cookie-exchange", "Amazon asked to sign in again");
+  if (!r.ok) throw erroTipo("http", "Content list failed: " + r.status, r.status, "lista-de-conteudo");
+  if (r.url && r.url.includes("/ap/signin")) throw erroTipo("cookie-exchange", "Amazon asked to sign in again", r.status, "lista-de-conteudo");
   const html = await r.text();
   const token = (html.match(/csrfToken\s*=\s*["']([^"']+)["']/) || [])[1]
     || (html.match(/name=["']csrfToken["'][^>]*value=["']([^"']+)["']/) || [])[1];
-  if (!token) throw erroTipo("csrf-missing", "No CSRF token on the content list page");
+  if (!token) throw erroTipo("csrf-missing", "No CSRF token on the content list page", r.status, "lista-de-conteudo");
   return token;
 }
 
@@ -104,10 +125,10 @@ async function paginaAjax(origem, headers, csrfToken, contentType, categoria, st
     headers: { ...headers, "Content-Type": "application/x-www-form-urlencoded" },
     body: corpo.toString(),
   });
-  if (!r.ok) throw erroTipo("http", "Content ownership failed: " + r.status);
+  if (!r.ok) throw erroTipo("http", "Content ownership failed: " + r.status, r.status, "ajax-" + contentType);
   const dados = await r.json().catch(() => null);
   const bloco = dados && dados.GetContentOwnershipData;
-  if (!bloco || !Array.isArray(bloco.items)) throw erroTipo("unexpected-shape", "Content ownership answered without items");
+  if (!bloco || !Array.isArray(bloco.items)) throw erroTipo("unexpected-shape", "Content ownership answered without items", r.status, "ajax-" + contentType);
   return { items: bloco.items, total: typeof bloco.numberOfItems === "number" ? bloco.numberOfItems : null };
 }
 
@@ -143,35 +164,29 @@ async function coletarAntigo(origem, headers, csrfToken, buscar) {
       headers: { ...headers, "Content-Type": "application/x-www-form-urlencoded" },
       body: corpo.toString(),
     });
-    if (!r.ok) throw erroTipo("http", "OwnershipData failed: " + r.status);
+    if (!r.ok) throw erroTipo("http", "OwnershipData failed: " + r.status, r.status, "ajax-antigo");
     const dados = await r.json().catch(() => null);
     const bloco = dados && dados.OwnershipData;
-    if (!bloco || !Array.isArray(bloco.items)) throw erroTipo("unexpected-shape", "OwnershipData answered without items");
+    if (!bloco || !Array.isArray(bloco.items)) throw erroTipo("unexpected-shape", "OwnershipData answered without items", r.status, "ajax-antigo");
     itens.push(...bloco.items);
     if (!bloco.hasMoreItems || bloco.items.length < lote) break;
   }
   return itens.slice(0, TETO);
 }
 
-// lib: kindle-api-ts ja com o locale Brasil registrado.
-// Devolve { titulos, importados, importadosOk }.
-export async function listarBibliotecaCompleta(lib, credenciais, buscar = fetch) {
-  const config = (lib.KINDLE_LOCALES || {})[credenciais.locale] || {};
-  const origem = "https://www.amazon." + (config.domain || "com.br");
-  const cookies = await lib.websiteCookies(credenciais);
-  const headers = { Cookie: lib.cookieHeaderOf(cookies), "User-Agent": UA };
+// Uma tentativa completa: comprados + importados com os mesmos cookies.
+// Importados: uma categoria so (pdocsAll) e, se ela nao trouxer nada, o
+// endpoint antigo uma vez. Antes eram tres categorias + antigo em
+// sequencia a cada sincronizacao — chamada demais contra a Amazon,
+// que responde com protecao (503) e derrubava a sincronizacao inteira.
+async function tentativaCompleta(lib, credenciais, origem, headers, buscar) {
   const csrfToken = await csrfDaPagina(origem, headers, buscar);
-
   const comprados = await coletarAjax(origem, headers, csrfToken, "Ebook", "booksAll", buscar);
 
   let importadosBrutos = null;
-  for (const categoria of ["pdocsAll", "pdocs", "docsAll"]) {
-    try {
-      const itens = await coletarAjax(origem, headers, csrfToken, "KindlePDoc", categoria, buscar);
-      if (itens.length) { importadosBrutos = itens; break; }
-      if (importadosBrutos === null) importadosBrutos = itens;
-    } catch { /* tenta a proxima categoria */ }
-  }
+  try {
+    importadosBrutos = await coletarAjax(origem, headers, csrfToken, "KindlePDoc", "pdocsAll", buscar);
+  } catch { /* cai pro endpoint antigo abaixo */ }
   if (!importadosBrutos || !importadosBrutos.length) {
     try {
       const itens = await coletarAntigo(origem, headers, csrfToken, buscar);
@@ -196,4 +211,43 @@ export async function listarBibliotecaCompleta(lib, credenciais, buscar = fetch)
     importados++;
   }
   return { titulos, importados, importadosOk: importadosBrutos !== null };
+}
+
+// lib: kindle-api-ts ja com o locale Brasil registrado.
+// Devolve { titulos, importados, importadosOk }.
+// Falha passageira da Amazon (429/5xx, rede, pagina sem CSRF) tenta de
+// novo com pausa crescente. Se mesmo assim nao for, cai pra library()
+// da propria biblioteca — o caminho que ja provou funcionar — pra
+// pelo menos os comprados sincronizarem; importados voltam na proxima.
+export async function listarBibliotecaCompleta(lib, credenciais, buscarBruto = fetch) {
+  const buscar = comTempo(buscarBruto);
+  const config = (lib.KINDLE_LOCALES || {})[credenciais.locale] || {};
+  const origem = "https://www.amazon." + (config.domain || "com.br");
+  const cookies = await lib.websiteCookies(credenciais);
+  const headers = { Cookie: lib.cookieHeaderOf(cookies), "User-Agent": UA };
+
+  let ultimoErro = null;
+  for (let tentativa = 1; tentativa <= 3; tentativa++) {
+    try {
+      return await tentativaCompleta(lib, credenciais, origem, headers, buscar);
+    } catch (err) {
+      ultimoErro = err;
+      console.error("kindle biblioteca tentativa", tentativa,
+        (err && err.kind) || (err && err.name) || "erro",
+        (err && err.status) || "", (err && err.etapa) || "");
+      if (!transitorio(err) || tentativa === 3) break;
+      await esperar(1500 * tentativa * tentativa);
+    }
+  }
+
+  try {
+    const comprados = await lib.library(credenciais);
+    return {
+      titulos: (comprados || []).map(t => ({ ...t, importado: false })),
+      importados: 0,
+      importadosOk: false,
+    };
+  } catch {
+    throw ultimoErro;
+  }
 }
