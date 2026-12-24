@@ -1,7 +1,7 @@
 {
   "name": "UnLibrary — Clássicos com a ortografia de hoje",
   "short_name": "UnLibrary",
-  "description": "406 clássicos da literatura com a ortografia atualizada: leia no navegador, baixe em EPUB e PDF ou envie direto ao seu Kindle.",
+  "description": "416 clássicos da literatura com a ortografia atualizada: leia no navegador, baixe em EPUB e PDF ou envie direto ao seu Kindle.",
   "id": "/",
   "start_url": "/",
   "scope": "/",
@@ -57,7 +57,7 @@
     {
       "name": "Acervo",
       "short_name": "Acervo",
-      "description": "Os 406 clássicos da casa",
+      "description": "Os 416 clássicos da casa",
       "url": "/acervo",
       "icons": [
         {
