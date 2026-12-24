@@ -387,6 +387,8 @@ def cabecalho(titulo, descricao, canonical, og_tipo="website", og_imagem=None, j
 <meta name="theme-color" content="#123524">
 <meta property="og:type" content="{og_tipo}">
 <meta property="og:site_name" content="UnLibrary">
+<meta name="application-name" content="UnLibrary">
+<meta name="apple-mobile-web-app-title" content="UnLibrary">
 <meta property="og:locale" content="pt_BR">
 <meta property="og:title" content="{esc(titulo)}">
 <meta property="og:description" content="{esc(descricao)}">
