@@ -13,7 +13,6 @@
 <link rel="icon" href="/favicon-v2.ico" sizes="48x48">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32-v2.png">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon-v2.png">
-<link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#123524">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="UnLibrary">
@@ -329,6 +328,36 @@ border-top:1px solid rgba(255,255,255,.15);color:rgba(255,253,247,.58);font-size
 @media(prefers-reduced-motion:reduce){
   .nav-painel,.nav-abrir,.nav-abrir svg{transition:none}
 }
+
+/* ===== Pagina de autor rica (2026-12-25): por onde comecar + linha do tempo ===== */
+.comeco-grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin-top:18px}
+.comeco-passo{background:var(--superficie);border:1px solid var(--linha);border-radius:16px;padding:20px;display:grid;gap:8px;align-content:start}
+.comeco-passo.primeiro{border-color:var(--verde);box-shadow:inset 0 0 0 1px var(--verde)}
+.comeco-rotulo{font-family:"IBM Plex Mono",monospace;font-size:11px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--verde);margin:0}
+.comeco-passo h3{font-size:23px;line-height:1.15;margin:0}
+.comeco-passo h3 a{text-decoration:none;color:var(--texto)}
+.comeco-passo h3 a:hover{color:var(--verde);text-decoration:underline;text-underline-offset:4px}
+.comeco-meta{color:var(--suave);font-size:14px;margin:0}
+.comeco-porque{font-size:15.5px;line-height:1.55;margin:0}
+.comeco-passo .botao{justify-self:start;margin-top:6px;min-height:44px;padding:10px 18px}
+.linha-tempo{list-style:none;margin:22px 0 0;padding:0;position:relative}
+.linha-tempo:before{content:"";position:absolute;left:74px;top:8px;bottom:8px;width:2px;background:var(--linha-forte)}
+.linha-tempo li{position:relative;display:grid;grid-template-columns:58px 32px minmax(0,1fr);gap:0;align-items:baseline;padding:9px 0}
+.linha-ano{font-family:"IBM Plex Mono",monospace;font-size:14px;font-weight:600;color:var(--verde);text-align:right;padding-right:2px}
+.linha-ponto{justify-self:center;width:11px;height:11px;border-radius:50%;background:var(--fundo);border:3px solid var(--verde);transform:translateY(1px);position:relative;z-index:1}
+.linha-obra{min-width:0}
+.linha-obra a{font-family:Fraunces,Georgia,serif;font-size:19px;font-weight:700;color:var(--texto);text-decoration:none}
+.linha-obra a:hover{color:var(--verde);text-decoration:underline;text-underline-offset:4px}
+.linha-obra span{display:block;color:var(--suave);font-size:14px;margin-top:1px}
+.linha-decada{font-family:"IBM Plex Mono",monospace;font-size:11.5px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--suave);margin:26px 0 4px 106px}
+.linha-decada:first-of-type{margin-top:18px}
+@media(max-width:560px){
+.linha-tempo:before{left:52px}
+.linha-tempo li{grid-template-columns:40px 24px minmax(0,1fr);padding:8px 0}
+.linha-ano{font-size:12.5px}
+.linha-obra a{font-size:17.5px}
+.linha-decada{margin-left:76px}
+}
 </style>
 </head>
 <body>
@@ -396,7 +425,15 @@ border-top:1px solid rgba(255,255,255,.15);color:rgba(255,253,247,.58);font-size
   <section class="secao"><h2><span class="num">01</span>Quem foi</h2>
 <p>Friedrich Nietzsche (1844–1900), filósofo alemão, foi professor de filologia clássica em Basileia antes dos 25 anos e abandonou a cátedra por doença. Escreveu em retiros na Suíça e na Itália, em aforismos e prosa poética, a crítica mais radical da moral, da religião e dos valores herdados do Ocidente. Morreu em Weimar, depois de uma década de colapso mental, sem ver a fama que viria.</p>
   </section>
-  <section class="secao" style="max-width:none"><h2><span class="num">02</span>Na estante da casa</h2>
+  <section class="secao" style="max-width:none"><h2><span class="num">02</span>Por onde começar</h2>
+    <p>Não precisa encarar a obra inteira de uma vez. Este é o caminho que a casa recomenda, do primeiro passo à fase madura: </p><div class="comeco-grade"><article class="comeco-passo primeiro"><p class="comeco-rotulo">Comece por este</p><h3><a href="/livro/crepusculo-dos-idolos">Crepúsculo dos Ídolos</a></h3><p class="comeco-meta">1888 · Filosofia · cerca de 2h37</p><p class="comeco-porque">Para quem quer conhecer Nietzsche pelo livro mais direto, engraçado e demolidor que ele escreveu</p><a class="botao" href="/livro/crepusculo-dos-idolos">Ler este primeiro</a></article><article class="comeco-passo"><p class="comeco-rotulo">Depois, sem pressa</p><h3><a href="/livro/o-anticristo">O Anticristo</a></h3><p class="comeco-meta">1895 · Filosofia · cerca de 2h28</p><p class="comeco-porque">Para quem quer o Nietzsche mais radical e está disposto a ver os próprios valores colocados no banco dos réus</p><a class="botao claro" href="/livro/o-anticristo">Ver o livro</a></article><article class="comeco-passo"><p class="comeco-rotulo">Quando já estiver dentro</p><h3><a href="/livro/ecce-homo">Ecce Homo</a></h3><p class="comeco-meta">1908 · Autobiografia / filosofia · cerca de 3h07</p><p class="comeco-porque">Para quem quer Nietzsche por ele mesmo: a vida, os livros e o ego em estado puro É de 1908, já na fase madura do que a casa tem dele.</p><a class="botao claro" href="/livro/ecce-homo">Ver o livro</a></article></div>
+  </section>
+  <section class="secao"><h2><span class="num">03</span>Linha do tempo da obra</h2>
+    <p>As obras de Friedrich Nietzsche que estão no acervo, na ordem em que foram publicadas.</p>
+    <p class="linha-decada">Anos 1870</p><ol class="linha-tempo"><li><span class="linha-ano">1872</span><span class="linha-ponto" aria-hidden="true"></span><span class="linha-obra"><a href="/livro/o-nascimento-da-tragedia">O Nascimento da Tragédia</a><span>Filosofia · cerca de 4h12</span></span></li></ol><p class="linha-decada">Anos 1880</p><ol class="linha-tempo"><li><span class="linha-ano">1882</span><span class="linha-ponto" aria-hidden="true"></span><span class="linha-obra"><a href="/livro/a-gaia-ciencia">A Gaia Ciência</a><span>Filosofia · cerca de 7h49</span></span></li><li><span class="linha-ano">1885</span><span class="linha-ponto" aria-hidden="true"></span><span class="linha-obra"><a href="/livro/assim-falou-zaratustra">Assim Falou Zaratustra</a><span>Filosofia · cerca de 8h25</span></span></li><li><span class="linha-ano">1886</span><span class="linha-ponto" aria-hidden="true"></span><span class="linha-obra"><a href="/livro/alem-do-bem-e-do-mal">Além do Bem e do Mal</a><span>Filosofia · cerca de 5h51</span></span></li><li><span class="linha-ano">1887</span><span class="linha-ponto" aria-hidden="true"></span><span class="linha-obra"><a href="/livro/genealogia-da-moral">Genealogia da Moral</a><span>Filosofia · cerca de 4h40</span></span></li><li><span class="linha-ano">1888</span><span class="linha-ponto" aria-hidden="true"></span><span class="linha-obra"><a href="/livro/crepusculo-dos-idolos">Crepúsculo dos Ídolos</a><span>Filosofia · cerca de 2h37</span></span></li></ol><p class="linha-decada">Anos 1890</p><ol class="linha-tempo"><li><span class="linha-ano">1895</span><span class="linha-ponto" aria-hidden="true"></span><span class="linha-obra"><a href="/livro/o-anticristo">O Anticristo</a><span>Filosofia · cerca de 2h28</span></span></li></ol><p class="linha-decada">Anos 1900</p><ol class="linha-tempo"><li><span class="linha-ano">1908</span><span class="linha-ponto" aria-hidden="true"></span><span class="linha-obra"><a href="/livro/ecce-homo">Ecce Homo</a><span>Autobiografia / filosofia · cerca de 3h07</span></span></li></ol>
+    <p style="margin-top:22px"><a href="/colecoes">Coleções da casa</a> · <a href="/paises">Livros por país</a></p>
+  </section>
+  <section class="secao" style="max-width:none"><h2><span class="num">04</span>Na estante da casa</h2>
     <div class="relacionados"><a class="rel-card" href="/livro/o-nascimento-da-tragedia"><img src="https://covers.openlibrary.org/b/id/15166245-L.jpg" alt="Capa de O Nascimento da Tragédia" width="400" height="600" loading="lazy" decoding="async"><strong>O Nascimento da Tragédia</strong><span>Friedrich Nietzsche · 1872</span></a>
 <a class="rel-card" href="/livro/a-gaia-ciencia"><img src="https://covers.openlibrary.org/b/id/15117297-L.jpg" alt="Capa de A Gaia Ciência" width="400" height="600" loading="lazy" decoding="async"><strong>A Gaia Ciência</strong><span>Friedrich Nietzsche · 1882</span></a>
 <a class="rel-card" href="/livro/assim-falou-zaratustra"><img src="https://covers.openlibrary.org/b/id/14367830-L.jpg" alt="Capa de Assim Falou Zaratustra" width="400" height="600" loading="lazy" decoding="async"><strong>Assim Falou Zaratustra</strong><span>Friedrich Nietzsche · 1885</span></a>
@@ -406,17 +443,6 @@ border-top:1px solid rgba(255,255,255,.15);color:rgba(255,253,247,.58);font-size
 <a class="rel-card" href="/livro/o-anticristo"><img src="https://covers.openlibrary.org/b/id/14925340-L.jpg" alt="Capa de O Anticristo" width="400" height="600" loading="lazy" decoding="async"><strong>O Anticristo</strong><span>Friedrich Nietzsche · 1895</span></a>
 <a class="rel-card" href="/livro/ecce-homo"><img src="https://covers.openlibrary.org/b/id/11245155-L.jpg" alt="Capa de Ecce Homo" width="400" height="600" loading="lazy" decoding="async"><strong>Ecce Homo</strong><span>Friedrich Nietzsche · 1908</span></a></div>
   </section>
-  <section class="secao"><h2><span class="num">03</span>Lista completa</h2>
-    <ul class="lista-links"><li><a href="/livro/o-nascimento-da-tragedia">O Nascimento da Tragédia</a> <span>1872 · Filosofia</span></li>
-<li><a href="/livro/a-gaia-ciencia">A Gaia Ciência</a> <span>1882 · Filosofia</span></li>
-<li><a href="/livro/assim-falou-zaratustra">Assim Falou Zaratustra</a> <span>1885 · Filosofia</span></li>
-<li><a href="/livro/alem-do-bem-e-do-mal">Além do Bem e do Mal</a> <span>1886 · Filosofia</span></li>
-<li><a href="/livro/genealogia-da-moral">Genealogia da Moral</a> <span>1887 · Filosofia</span></li>
-<li><a href="/livro/crepusculo-dos-idolos">Crepúsculo dos Ídolos</a> <span>1888 · Filosofia</span></li>
-<li><a href="/livro/o-anticristo">O Anticristo</a> <span>1895 · Filosofia</span></li>
-<li><a href="/livro/ecce-homo">Ecce Homo</a> <span>1908 · Autobiografia / filosofia</span></li></ul>
-    <p><a href="/colecoes">Coleções da casa</a> · <a href="/paises">Livros por país</a></p>
-  </section>
 </main>
 
 <footer>
@@ -424,7 +450,7 @@ border-top:1px solid rgba(255,255,255,.15);color:rgba(255,253,247,.58);font-size
     <div class="rodape-org-marca">
       <span class="marca-rodape"><em>Un</em>Library</span>
       <p class="rodape-org-frase">Clássicos na grafia de hoje, para ler onde você estiver.</p>
-      <p class="rodape-org-formatos">416 livros · 152 autores</p>
+      <p class="rodape-org-formatos">512 livros · 177 autores</p>
     </div>
     <nav class="rodape-org-grupo" aria-label="Explorar">
       <h2>Explorar</h2>

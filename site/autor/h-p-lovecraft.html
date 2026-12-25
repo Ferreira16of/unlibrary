@@ -13,7 +13,6 @@
 <link rel="icon" href="/favicon-v2.ico" sizes="48x48">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32-v2.png">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon-v2.png">
-<link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#123524">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="UnLibrary">
@@ -329,6 +328,36 @@ border-top:1px solid rgba(255,255,255,.15);color:rgba(255,253,247,.58);font-size
 @media(prefers-reduced-motion:reduce){
   .nav-painel,.nav-abrir,.nav-abrir svg{transition:none}
 }
+
+/* ===== Pagina de autor rica (2026-12-25): por onde comecar + linha do tempo ===== */
+.comeco-grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin-top:18px}
+.comeco-passo{background:var(--superficie);border:1px solid var(--linha);border-radius:16px;padding:20px;display:grid;gap:8px;align-content:start}
+.comeco-passo.primeiro{border-color:var(--verde);box-shadow:inset 0 0 0 1px var(--verde)}
+.comeco-rotulo{font-family:"IBM Plex Mono",monospace;font-size:11px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--verde);margin:0}
+.comeco-passo h3{font-size:23px;line-height:1.15;margin:0}
+.comeco-passo h3 a{text-decoration:none;color:var(--texto)}
+.comeco-passo h3 a:hover{color:var(--verde);text-decoration:underline;text-underline-offset:4px}
+.comeco-meta{color:var(--suave);font-size:14px;margin:0}
+.comeco-porque{font-size:15.5px;line-height:1.55;margin:0}
+.comeco-passo .botao{justify-self:start;margin-top:6px;min-height:44px;padding:10px 18px}
+.linha-tempo{list-style:none;margin:22px 0 0;padding:0;position:relative}
+.linha-tempo:before{content:"";position:absolute;left:74px;top:8px;bottom:8px;width:2px;background:var(--linha-forte)}
+.linha-tempo li{position:relative;display:grid;grid-template-columns:58px 32px minmax(0,1fr);gap:0;align-items:baseline;padding:9px 0}
+.linha-ano{font-family:"IBM Plex Mono",monospace;font-size:14px;font-weight:600;color:var(--verde);text-align:right;padding-right:2px}
+.linha-ponto{justify-self:center;width:11px;height:11px;border-radius:50%;background:var(--fundo);border:3px solid var(--verde);transform:translateY(1px);position:relative;z-index:1}
+.linha-obra{min-width:0}
+.linha-obra a{font-family:Fraunces,Georgia,serif;font-size:19px;font-weight:700;color:var(--texto);text-decoration:none}
+.linha-obra a:hover{color:var(--verde);text-decoration:underline;text-underline-offset:4px}
+.linha-obra span{display:block;color:var(--suave);font-size:14px;margin-top:1px}
+.linha-decada{font-family:"IBM Plex Mono",monospace;font-size:11.5px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--suave);margin:26px 0 4px 106px}
+.linha-decada:first-of-type{margin-top:18px}
+@media(max-width:560px){
+.linha-tempo:before{left:52px}
+.linha-tempo li{grid-template-columns:40px 24px minmax(0,1fr);padding:8px 0}
+.linha-ano{font-size:12.5px}
+.linha-obra a{font-size:17.5px}
+.linha-decada{margin-left:76px}
+}
 </style>
 </head>
 <body>
@@ -396,7 +425,15 @@ border-top:1px solid rgba(255,255,255,.15);color:rgba(255,253,247,.58);font-size
   <section class="secao"><h2><span class="num">01</span>Quem foi</h2>
 <p>H. P. Lovecraft (1890–1937) nasceu em Providence, nos Estados Unidos, e viveu quase toda a vida nessa cidade, entre problemas de saúde, pobreza e uma intensa correspondência com outros escritores. Publicou seus contos em revistas populares de ficção, como a Weird Tales, sem alcançar fama em vida. Criou o horror cósmico — o medo de um universo indiferente, povoado por deuses antigos e criaturas anteriores à humanidade — e influenciou profundamente a literatura de terror, o cinema e os jogos das décadas seguintes.</p>
   </section>
-  <section class="secao" style="max-width:none"><h2><span class="num">02</span>Na estante da casa</h2>
+  <section class="secao" style="max-width:none"><h2><span class="num">02</span>Por onde começar</h2>
+    <p>Não precisa encarar a obra inteira de uma vez. Este é o caminho que a casa recomenda, do primeiro passo à fase madura: </p><div class="comeco-grade"><article class="comeco-passo primeiro"><p class="comeco-rotulo">Comece por este</p><h3><a href="/livro/a-musica-de-erich-zann">A Música de Erich Zann</a></h3><p class="comeco-meta">1922 · Conto de horror cósmico · cerca de 19 min</p><p class="comeco-porque">Pra quem quer o Lovecraft mais poético e um dos finais mais arrepiantes dele.</p><a class="botao" href="/livro/a-musica-de-erich-zann">Ler este primeiro</a></article><article class="comeco-passo"><p class="comeco-rotulo">Depois, sem pressa</p><h3><a href="/livro/o-quadro-na-casa">O Quadro na Casa</a></h3><p class="comeco-meta">1924 · Conto de horror · cerca de 18 min</p><p class="comeco-porque">Pra quem quer um Lovecraft curto, rural e com final de gelar.</p><a class="botao claro" href="/livro/o-quadro-na-casa">Ver o livro</a></article><article class="comeco-passo"><p class="comeco-rotulo">Quando já estiver dentro</p><h3><a href="/livro/a-sombra-sobre-innsmouth">A Sombra sobre Innsmouth</a></h3><p class="comeco-meta">1936 · Novela · cerca de 1h34</p><p class="comeco-porque">Para quem quer perseguição, cidade maldita e um final que gruda É de 1936, já na fase madura do que a casa tem dele.</p><a class="botao claro" href="/livro/a-sombra-sobre-innsmouth">Ver o livro</a></article></div>
+  </section>
+  <section class="secao"><h2><span class="num">03</span>Linha do tempo da obra</h2>
+    <p>As obras de H. P. Lovecraft que estão no acervo, na ordem em que foram publicadas.</p>
+    <ol class="linha-tempo"><li><span class="linha-ano">1919</span><span class="linha-ponto" aria-hidden="true"></span><span class="linha-obra"><a href="/livro/dagon">Dagon</a><span>Conto de terror · cerca de 9 min</span></span></li><li><span class="linha-ano">1922</span><span class="linha-ponto" aria-hidden="true"></span><span class="linha-obra"><a href="/livro/a-musica-de-erich-zann">A Música de Erich Zann</a><span>Conto de horror cósmico · cerca de 19 min</span></span></li><li><span class="linha-ano">1924</span><span class="linha-ponto" aria-hidden="true"></span><span class="linha-obra"><a href="/livro/o-quadro-na-casa">O Quadro na Casa</a><span>Conto de horror · cerca de 18 min</span></span></li><li><span class="linha-ano">1924</span><span class="linha-ponto" aria-hidden="true"></span><span class="linha-obra"><a href="/livro/os-ratos-nas-paredes">Os Ratos nas Paredes</a><span>Conto · cerca de 43 min</span></span></li><li><span class="linha-ano">1925</span><span class="linha-ponto" aria-hidden="true"></span><span class="linha-obra"><a href="/livro/o-festival">O Festival</a><span>Conto de horror cósmico · cerca de 20 min</span></span></li><li><span class="linha-ano">1926</span><span class="linha-ponto" aria-hidden="true"></span><span class="linha-obra"><a href="/livro/o-estranho">O Estranho</a><span>Conto de terror · cerca de 10 min</span></span></li><li><span class="linha-ano">1927</span><span class="linha-ponto" aria-hidden="true"></span><span class="linha-obra"><a href="/livro/a-cor-que-caiu-do-espaco">A Cor Que Caiu do Espaço</a><span>Terror cósmico · cerca de 1h07</span></span></li><li><span class="linha-ano">1927</span><span class="linha-ponto" aria-hidden="true"></span><span class="linha-obra"><a href="/livro/o-modelo-de-pickman">O Modelo de Pickman</a><span>Conto de horror · cerca de 31 min</span></span></li><li><span class="linha-ano">1928</span><span class="linha-ponto" aria-hidden="true"></span><span class="linha-obra"><a href="/livro/ar-frio">Ar Frio</a><span>Conto de horror · cerca de 19 min</span></span></li><li><span class="linha-ano">1928</span><span class="linha-ponto" aria-hidden="true"></span><span class="linha-obra"><a href="/livro/o-chamado-de-cthulhu">O Chamado de Cthulhu</a><span>Conto · cerca de 1h06</span></span></li><li><span class="linha-ano">1929</span><span class="linha-ponto" aria-hidden="true"></span><span class="linha-obra"><a href="/livro/o-horror-de-dunwich">O Horror de Dunwich</a><span>Terror cósmico · cerca de 1h38</span></span></li><li><span class="linha-ano">1936</span><span class="linha-ponto" aria-hidden="true"></span><span class="linha-obra"><a href="/livro/a-sombra-sobre-innsmouth">A Sombra sobre Innsmouth</a><span>Novela · cerca de 1h34</span></span></li></ol>
+    <p style="margin-top:22px"><a href="/colecoes">Coleções da casa</a> · <a href="/paises">Livros por país</a></p>
+  </section>
+  <section class="secao" style="max-width:none"><h2><span class="num">04</span>Na estante da casa</h2>
     <div class="relacionados"><a class="rel-card" href="/livro/dagon"><img src="https://covers.openlibrary.org/b/id/10354559-L.jpg" alt="Capa de Dagon" width="400" height="600" loading="lazy" decoding="async"><strong>Dagon</strong><span>H. P. Lovecraft · 1919</span></a>
 <a class="rel-card" href="/livro/a-musica-de-erich-zann"><img src="/edicoes/a-musica-de-erich-zann-capa.jpg" alt="Capa de A Música de Erich Zann" width="400" height="600" loading="lazy" decoding="async"><strong>A Música de Erich Zann</strong><span>H. P. Lovecraft · 1922</span></a>
 <a class="rel-card" href="/livro/o-quadro-na-casa"><img src="/edicoes/o-quadro-na-casa-capa.jpg" alt="Capa de O Quadro na Casa" width="400" height="600" loading="lazy" decoding="async"><strong>O Quadro na Casa</strong><span>H. P. Lovecraft · 1924</span></a>
@@ -410,21 +447,6 @@ border-top:1px solid rgba(255,255,255,.15);color:rgba(255,253,247,.58);font-size
 <a class="rel-card" href="/livro/o-horror-de-dunwich"><img src="/edicoes/o-horror-de-dunwich-capa.jpg" alt="Capa de O Horror de Dunwich" width="400" height="600" loading="lazy" decoding="async"><strong>O Horror de Dunwich</strong><span>H. P. Lovecraft · 1929</span></a>
 <a class="rel-card" href="/livro/a-sombra-sobre-innsmouth"><img src="/edicoes/a-sombra-sobre-innsmouth-capa.jpg" alt="Capa de A Sombra sobre Innsmouth" width="400" height="600" loading="lazy" decoding="async"><strong>A Sombra sobre Innsmouth</strong><span>H. P. Lovecraft · 1936</span></a></div>
   </section>
-  <section class="secao"><h2><span class="num">03</span>Lista completa</h2>
-    <ul class="lista-links"><li><a href="/livro/dagon">Dagon</a> <span>1919 · Conto de terror</span></li>
-<li><a href="/livro/a-musica-de-erich-zann">A Música de Erich Zann</a> <span>1922 · Conto de horror cósmico</span></li>
-<li><a href="/livro/o-quadro-na-casa">O Quadro na Casa</a> <span>1924 · Conto de horror</span></li>
-<li><a href="/livro/os-ratos-nas-paredes">Os Ratos nas Paredes</a> <span>1924 · Conto</span></li>
-<li><a href="/livro/o-festival">O Festival</a> <span>1925 · Conto de horror cósmico</span></li>
-<li><a href="/livro/o-estranho">O Estranho</a> <span>1926 · Conto de terror</span></li>
-<li><a href="/livro/a-cor-que-caiu-do-espaco">A Cor Que Caiu do Espaço</a> <span>1927 · Terror cósmico</span></li>
-<li><a href="/livro/o-modelo-de-pickman">O Modelo de Pickman</a> <span>1927 · Conto de horror</span></li>
-<li><a href="/livro/ar-frio">Ar Frio</a> <span>1928 · Conto de horror</span></li>
-<li><a href="/livro/o-chamado-de-cthulhu">O Chamado de Cthulhu</a> <span>1928 · Conto</span></li>
-<li><a href="/livro/o-horror-de-dunwich">O Horror de Dunwich</a> <span>1929 · Terror cósmico</span></li>
-<li><a href="/livro/a-sombra-sobre-innsmouth">A Sombra sobre Innsmouth</a> <span>1936 · Novela</span></li></ul>
-    <p><a href="/colecoes">Coleções da casa</a> · <a href="/paises">Livros por país</a></p>
-  </section>
 </main>
 
 <footer>
@@ -432,7 +454,7 @@ border-top:1px solid rgba(255,255,255,.15);color:rgba(255,253,247,.58);font-size
     <div class="rodape-org-marca">
       <span class="marca-rodape"><em>Un</em>Library</span>
       <p class="rodape-org-frase">Clássicos na grafia de hoje, para ler onde você estiver.</p>
-      <p class="rodape-org-formatos">416 livros · 152 autores</p>
+      <p class="rodape-org-formatos">512 livros · 177 autores</p>
     </div>
     <nav class="rodape-org-grupo" aria-label="Explorar">
       <h2>Explorar</h2>

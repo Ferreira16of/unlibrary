@@ -328,6 +328,36 @@ border-top:1px solid rgba(255,255,255,.15);color:rgba(255,253,247,.58);font-size
 @media(prefers-reduced-motion:reduce){
   .nav-painel,.nav-abrir,.nav-abrir svg{transition:none}
 }
+
+/* ===== Pagina de autor rica (2026-12-25): por onde comecar + linha do tempo ===== */
+.comeco-grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin-top:18px}
+.comeco-passo{background:var(--superficie);border:1px solid var(--linha);border-radius:16px;padding:20px;display:grid;gap:8px;align-content:start}
+.comeco-passo.primeiro{border-color:var(--verde);box-shadow:inset 0 0 0 1px var(--verde)}
+.comeco-rotulo{font-family:"IBM Plex Mono",monospace;font-size:11px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--verde);margin:0}
+.comeco-passo h3{font-size:23px;line-height:1.15;margin:0}
+.comeco-passo h3 a{text-decoration:none;color:var(--texto)}
+.comeco-passo h3 a:hover{color:var(--verde);text-decoration:underline;text-underline-offset:4px}
+.comeco-meta{color:var(--suave);font-size:14px;margin:0}
+.comeco-porque{font-size:15.5px;line-height:1.55;margin:0}
+.comeco-passo .botao{justify-self:start;margin-top:6px;min-height:44px;padding:10px 18px}
+.linha-tempo{list-style:none;margin:22px 0 0;padding:0;position:relative}
+.linha-tempo:before{content:"";position:absolute;left:74px;top:8px;bottom:8px;width:2px;background:var(--linha-forte)}
+.linha-tempo li{position:relative;display:grid;grid-template-columns:58px 32px minmax(0,1fr);gap:0;align-items:baseline;padding:9px 0}
+.linha-ano{font-family:"IBM Plex Mono",monospace;font-size:14px;font-weight:600;color:var(--verde);text-align:right;padding-right:2px}
+.linha-ponto{justify-self:center;width:11px;height:11px;border-radius:50%;background:var(--fundo);border:3px solid var(--verde);transform:translateY(1px);position:relative;z-index:1}
+.linha-obra{min-width:0}
+.linha-obra a{font-family:Fraunces,Georgia,serif;font-size:19px;font-weight:700;color:var(--texto);text-decoration:none}
+.linha-obra a:hover{color:var(--verde);text-decoration:underline;text-underline-offset:4px}
+.linha-obra span{display:block;color:var(--suave);font-size:14px;margin-top:1px}
+.linha-decada{font-family:"IBM Plex Mono",monospace;font-size:11.5px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--suave);margin:26px 0 4px 106px}
+.linha-decada:first-of-type{margin-top:18px}
+@media(max-width:560px){
+.linha-tempo:before{left:52px}
+.linha-tempo li{grid-template-columns:40px 24px minmax(0,1fr);padding:8px 0}
+.linha-ano{font-size:12.5px}
+.linha-obra a{font-size:17.5px}
+.linha-decada{margin-left:76px}
+}
 """.strip()
 
 
@@ -508,14 +538,14 @@ def cabecalho(titulo, descricao, canonical, og_tipo="website", og_imagem=None, j
 """
 
 
-def rodape(total):
+def rodape(total, autores=None):
     return f"""
 <footer>
   <div class="envoltura linha-rodape">
     <div class="rodape-org-marca">
       <span class="marca-rodape"><em>Un</em>Library</span>
       <p class="rodape-org-frase">Clássicos na grafia de hoje, para ler onde você estiver.</p>
-      <p class="rodape-org-formatos">416 livros · 152 autores</p>
+      <p class="rodape-org-formatos">{total} livros{(" · " + str(autores) + " autores") if autores else ""}</p>
     </div>
     <nav class="rodape-org-grupo" aria-label="Explorar">
       <h2>Explorar</h2>
@@ -1035,7 +1065,121 @@ def cartoes_livros(livros):
         for x in livros)
 
 
-def pagina_autor(nome, livros, pais, total):
+
+def _pontos_comeco(livro):
+    pontos = 0
+    if livro.get("destaque"):
+        pontos += 60
+    nivel = sem_acento(livro.get("nivel") or "")
+    if "facil" in nivel or "iniciante" in nivel:
+        pontos += 25
+    elif "medio" in nivel:
+        pontos += 12
+    tempo = livro.get("tempo_leitura_min") or 9999
+    if tempo <= 90:
+        pontos += 20
+    elif tempo <= 240:
+        pontos += 12
+    elif tempo <= 420:
+        pontos += 5
+    ordem = livro.get("ordem") or 9999
+    pontos += max(0, 20 - min(ordem, 200) // 10)
+    if livro.get("indicado"):
+        pontos += 5
+    return pontos
+
+
+def caminho_comeco(nome, livros):
+    """Por onde comecar: porta de entrada, segundo passo e obra de folego,
+    escolhidos so com dados reais do catalogo (destaque, nivel, tempo,
+    ordem da casa e o campo indicado de cada livro)."""
+    if not livros:
+        return ""
+    ordenados = sorted(livros, key=lambda x: (-_pontos_comeco(x), x.get("ordem") or 9999, x["titulo"]))
+    passos = []
+    primeiro = ordenados[0]
+    passos.append(("Comece por este", primeiro,
+                   primeiro.get("indicado") or
+                   "É a porta de entrada que a casa indica pra conhecer " + nome + "."))
+    restantes = [x for x in ordenados[1:]]
+    if restantes:
+        # segundo passo: leitura curta de verdade, a melhor pontuada entre as curtas
+        curtos = [x for x in restantes if (x.get("tempo_leitura_min") or 9999) <= 120]
+        segundo = (max(curtos, key=lambda x: (_pontos_comeco(x), -(x.get("tempo_leitura_min") or 9999)))
+                   if curtos else min(restantes, key=lambda x: x.get("tempo_leitura_min") or 9999))
+        passos.append(("Depois, sem pressa", segundo,
+                       segundo.get("indicado") or
+                       "Continua o caminho sem exigir fôlego de romance longo."))
+        restantes = [x for x in restantes if x["slug"] != segundo["slug"]]
+    if restantes:
+        # terceiro: obra madura/tardia de destaque, ou a mais tardia do acervo
+        tardios = [x for x in restantes if isinstance(x.get("ano"), int)]
+        terceiro = max(tardios, key=lambda x: (bool(x.get("destaque")), x["ano"])) if tardios else restantes[0]
+        ano = ano_texto(terceiro.get("ano"))
+        passos.append(("Quando já estiver dentro", terceiro,
+                       (terceiro.get("indicado") or
+                        "Pra ler com o autor já conhecido.") +
+                       (f" É de {ano}, já na fase madura do que a casa tem dele." if ano else "")))
+    cartoes = []
+    for i, (rotulo, livro, porque) in enumerate(passos):
+        meta = " · ".join(x for x in [ano_texto(livro.get("ano")), livro.get("genero") or "",
+                                       tempo_texto(livro.get("tempo_leitura_min"))] if x)
+        cartoes.append(
+            f'<article class="comeco-passo{" primeiro" if i == 0 else ""}">'
+            f'<p class="comeco-rotulo">{esc(rotulo)}</p>'
+            f'<h3><a href="/livro/{esc(livro["slug"])}">{esc(livro["titulo"])}</a></h3>'
+            f'<p class="comeco-meta">{esc(meta)}</p>'
+            f'<p class="comeco-porque">{esc(porque)}</p>'
+            f'<a class="botao{" claro" if i else ""}" href="/livro/{esc(livro["slug"])}">'
+            f'{"Ler este primeiro" if i == 0 else "Ver o livro"}</a></article>')
+    intro = ("Um livro só no acervo, e é por ele mesmo: " if len(livros) == 1 else
+             "Não precisa encarar a obra inteira de uma vez. Este é o caminho "
+             "que a casa recomenda, do primeiro passo à fase madura: ")
+    return (f'<p>{esc(intro)}</p><div class="comeco-grade">{"".join(cartoes)}</div>')
+
+
+def linha_do_tempo(livros):
+    """Linha do tempo verdadeira: so obras do acervo, agrupadas por decada
+    quando a obra atravessa tempo suficiente pra isso fazer sentido."""
+    com_ano = [x for x in livros if isinstance(x.get("ano"), int)]
+    sem_ano = [x for x in livros if not isinstance(x.get("ano"), int)]
+    amplitude = (max(x["ano"] for x in com_ano) - min(x["ano"] for x in com_ano)) if len(com_ano) > 1 else 0
+    agrupar = amplitude >= 25 and len(com_ano) >= 6
+    partes = []
+    decada_atual = None
+    itens = []
+    def fechar():
+        if itens:
+            partes.append(f'<ol class="linha-tempo">{"".join(itens)}</ol>')
+            itens.clear()
+    for x in com_ano:
+        if agrupar:
+            decada = (x["ano"] // 10) * 10
+            if decada != decada_atual:
+                fechar()
+                decada_atual = decada
+                rotulo = f"Anos {decada}" if decada >= 1000 else ano_texto(decada)
+                partes.append(f'<p class="linha-decada">{esc(rotulo)}</p>')
+        meta = " · ".join(v for v in [x.get("genero") or "",
+                                       tempo_texto(x.get("tempo_leitura_min"))] if v)
+        itens.append(
+            f'<li><span class="linha-ano">{esc(ano_texto(x["ano"]))}</span>'
+            f'<span class="linha-ponto" aria-hidden="true"></span>'
+            f'<span class="linha-obra"><a href="/livro/{esc(x["slug"])}">{esc(x["titulo"])}</a>'
+            f'<span>{esc(meta)}</span></span></li>')
+    fechar()
+    for x in sem_ano:
+        meta = " · ".join(v for v in [x.get("genero") or "",
+                                       tempo_texto(x.get("tempo_leitura_min"))] if v)
+        partes.append(
+            f'<ol class="linha-tempo"><li><span class="linha-ano">s/d</span>'
+            f'<span class="linha-ponto" aria-hidden="true"></span>'
+            f'<span class="linha-obra"><a href="/livro/{esc(x["slug"])}">{esc(x["titulo"])}</a>'
+            f'<span>{esc(meta)}</span></span></li></ol>')
+    return "".join(partes)
+
+
+def pagina_autor(nome, livros, pais, total, autores=None):
     slug = slug_autor(nome)
     url = f"{BASE}/autor/{slug}"
     livros = sorted(livros, key=lambda x: (x.get("ano") if isinstance(x.get("ano"), int) else 9999,
@@ -1082,16 +1226,20 @@ def pagina_autor(nome, livros, pais, total):
   <section class="secao"><h2><span class="num">01</span>Quem foi</h2>
 {paragrafos(bio) if bio else '<p>Os livros abaixo são o que a casa tem deste autor.</p>'}
   </section>
-  <section class="secao" style="max-width:none"><h2><span class="num">02</span>Na estante da casa</h2>
-    <div class="relacionados">{cartoes_livros(livros)}</div>
+  <section class="secao" style="max-width:none"><h2><span class="num">02</span>Por onde começar</h2>
+    {caminho_comeco(nome, livros)}
   </section>
-  <section class="secao"><h2><span class="num">03</span>Lista completa</h2>
-    <ul class="lista-links">{lista}</ul>
-    <p><a href="/colecoes">Coleções da casa</a> · <a href="/paises">Livros por país</a></p>
+  <section class="secao"><h2><span class="num">03</span>Linha do tempo da obra</h2>
+    <p>As obras de {esc(nome)} que estão no acervo, na ordem em que foram publicadas.</p>
+    {linha_do_tempo(livros)}
+    <p style="margin-top:22px"><a href="/colecoes">Coleções da casa</a> · <a href="/paises">Livros por país</a></p>
+  </section>
+  <section class="secao" style="max-width:none"><h2><span class="num">04</span>Na estante da casa</h2>
+    <div class="relacionados">{cartoes_livros(livros)}</div>
   </section>
 </main>
 """
-        + rodape(total))
+        + rodape(total, autores))
 
 
 def pagina_colecao(colecao, catalogo, total):
@@ -1317,7 +1465,7 @@ def main():
     for nome, livros in por_autor.items():
         slug = slug_autor(nome)
         (site / "autor" / f"{slug}.html").write_text(
-            pagina_autor(nome, livros, pais_por_autor.get(nome), total), encoding="utf-8")
+            pagina_autor(nome, livros, pais_por_autor.get(nome), total, len(por_autor)), encoding="utf-8")
         urls.append(f"{BASE}/autor/{slug}")
     (site / "colecao").mkdir(parents=True, exist_ok=True)
     for colecao in colecoes:

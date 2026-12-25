@@ -13,7 +13,6 @@
 <link rel="icon" href="/favicon-v2.ico" sizes="48x48">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32-v2.png">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon-v2.png">
-<link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#123524">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="UnLibrary">
@@ -329,6 +328,36 @@ border-top:1px solid rgba(255,255,255,.15);color:rgba(255,253,247,.58);font-size
 @media(prefers-reduced-motion:reduce){
   .nav-painel,.nav-abrir,.nav-abrir svg{transition:none}
 }
+
+/* ===== Pagina de autor rica (2026-12-25): por onde comecar + linha do tempo ===== */
+.comeco-grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin-top:18px}
+.comeco-passo{background:var(--superficie);border:1px solid var(--linha);border-radius:16px;padding:20px;display:grid;gap:8px;align-content:start}
+.comeco-passo.primeiro{border-color:var(--verde);box-shadow:inset 0 0 0 1px var(--verde)}
+.comeco-rotulo{font-family:"IBM Plex Mono",monospace;font-size:11px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--verde);margin:0}
+.comeco-passo h3{font-size:23px;line-height:1.15;margin:0}
+.comeco-passo h3 a{text-decoration:none;color:var(--texto)}
+.comeco-passo h3 a:hover{color:var(--verde);text-decoration:underline;text-underline-offset:4px}
+.comeco-meta{color:var(--suave);font-size:14px;margin:0}
+.comeco-porque{font-size:15.5px;line-height:1.55;margin:0}
+.comeco-passo .botao{justify-self:start;margin-top:6px;min-height:44px;padding:10px 18px}
+.linha-tempo{list-style:none;margin:22px 0 0;padding:0;position:relative}
+.linha-tempo:before{content:"";position:absolute;left:74px;top:8px;bottom:8px;width:2px;background:var(--linha-forte)}
+.linha-tempo li{position:relative;display:grid;grid-template-columns:58px 32px minmax(0,1fr);gap:0;align-items:baseline;padding:9px 0}
+.linha-ano{font-family:"IBM Plex Mono",monospace;font-size:14px;font-weight:600;color:var(--verde);text-align:right;padding-right:2px}
+.linha-ponto{justify-self:center;width:11px;height:11px;border-radius:50%;background:var(--fundo);border:3px solid var(--verde);transform:translateY(1px);position:relative;z-index:1}
+.linha-obra{min-width:0}
+.linha-obra a{font-family:Fraunces,Georgia,serif;font-size:19px;font-weight:700;color:var(--texto);text-decoration:none}
+.linha-obra a:hover{color:var(--verde);text-decoration:underline;text-underline-offset:4px}
+.linha-obra span{display:block;color:var(--suave);font-size:14px;margin-top:1px}
+.linha-decada{font-family:"IBM Plex Mono",monospace;font-size:11.5px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--suave);margin:26px 0 4px 106px}
+.linha-decada:first-of-type{margin-top:18px}
+@media(max-width:560px){
+.linha-tempo:before{left:52px}
+.linha-tempo li{grid-template-columns:40px 24px minmax(0,1fr);padding:8px 0}
+.linha-ano{font-size:12.5px}
+.linha-obra a{font-size:17.5px}
+.linha-decada{margin-left:76px}
+}
 </style>
 </head>
 <body>
@@ -396,30 +425,25 @@ border-top:1px solid rgba(255,255,255,.15);color:rgba(255,253,247,.58);font-size
   <section class="secao"><h2><span class="num">01</span>Quem foi</h2>
 <p>William Shakespeare (1564–1616), dramaturgo e poeta inglês, escreveu as peças mais encenadas do mundo. O Mercador de Veneza, comédia escrita por volta de 1596–1597, mistura o romance dos cofres de Belmonte com o contrato de uma libra de carne em Veneza — e coloca no centro Shylock, o agiota judeu que a peça ao mesmo tempo condena e faz falar como ninguém sobre a humilhação de ser tratado como menos que humano.</p>
   </section>
-  <section class="secao" style="max-width:none"><h2><span class="num">02</span>Na estante da casa</h2>
-    <div class="relacionados"><a class="rel-card" href="/livro/a-megera-domada"><img src="/capas-mini/a-megera-domada-640.56a3297f.webp" alt="Capa de A Megera Domada" width="400" height="600" loading="lazy" decoding="async"><strong>A Megera Domada</strong><span>William Shakespeare · 1594</span></a>
-<a class="rel-card" href="/livro/romeu-e-julieta"><img src="/capas-mini/romeu-e-julieta-640.5b40cc17.webp" alt="Capa de Romeu e Julieta" width="400" height="600" loading="lazy" decoding="async"><strong>Romeu e Julieta</strong><span>William Shakespeare · 1595</span></a>
-<a class="rel-card" href="/livro/o-mercador-de-veneza"><img src="/capas-mini/o-mercador-de-veneza-640.28cf703b.webp" alt="Capa de O Mercador de Veneza" width="400" height="600" loading="lazy" decoding="async"><strong>O Mercador de Veneza</strong><span>William Shakespeare · 1597</span></a>
+  <section class="secao" style="max-width:none"><h2><span class="num">02</span>Por onde começar</h2>
+    <p>Não precisa encarar a obra inteira de uma vez. Este é o caminho que a casa recomenda, do primeiro passo à fase madura: </p><div class="comeco-grade"><article class="comeco-passo primeiro"><p class="comeco-rotulo">Comece por este</p><h3><a href="/livro/ser-ou-nao-ser">Ser ou Não Ser</a></h3><p class="comeco-meta">1603 · Teatro (trecho) · cerca de 2 min</p><p class="comeco-porque">quem quer o monólogo mais famoso do teatro, sozinho</p><a class="botao" href="/livro/ser-ou-nao-ser">Ler este primeiro</a></article><article class="comeco-passo"><p class="comeco-rotulo">Depois, sem pressa</p><h3><a href="/livro/sonho-de-uma-noite-de-verao">Sonho de uma Noite de Verão</a></h3><p class="comeco-meta">1600 · Teatro · cerca de 1h25</p><p class="comeco-porque">quem quer fadas, amantes trocados e um homem com cabeça de burro</p><a class="botao claro" href="/livro/sonho-de-uma-noite-de-verao">Ver o livro</a></article><article class="comeco-passo"><p class="comeco-rotulo">Quando já estiver dentro</p><h3><a href="/livro/a-tempestade">A Tempestade</a></h3><p class="comeco-meta">1611 · Teatro · cerca de 1h28</p><p class="comeco-porque">quem quer magia, perdão e a despedida de Shakespeare do palco É de 1611, já na fase madura do que a casa tem dele.</p><a class="botao claro" href="/livro/a-tempestade">Ver o livro</a></article></div>
+  </section>
+  <section class="secao"><h2><span class="num">03</span>Linha do tempo da obra</h2>
+    <p>As obras de William Shakespeare que estão no acervo, na ordem em que foram publicadas.</p>
+    <ol class="linha-tempo"><li><span class="linha-ano">1594</span><span class="linha-ponto" aria-hidden="true"></span><span class="linha-obra"><a href="/livro/a-megera-domada">A Megera Domada</a><span>Teatro · cerca de 2h03</span></span></li><li><span class="linha-ano">1595</span><span class="linha-ponto" aria-hidden="true"></span><span class="linha-obra"><a href="/livro/romeu-e-julieta">Romeu e Julieta</a><span>Teatro · cerca de 2h25</span></span></li><li><span class="linha-ano">1597</span><span class="linha-ponto" aria-hidden="true"></span><span class="linha-obra"><a href="/livro/o-mercador-de-veneza">O Mercador de Veneza</a><span>Teatro · cerca de 1h59</span></span></li><li><span class="linha-ano">1600</span><span class="linha-ponto" aria-hidden="true"></span><span class="linha-obra"><a href="/livro/sonho-de-uma-noite-de-verao">Sonho de uma Noite de Verão</a><span>Teatro · cerca de 1h25</span></span></li><li><span class="linha-ano">1603</span><span class="linha-ponto" aria-hidden="true"></span><span class="linha-obra"><a href="/livro/hamlet">Hamlet</a><span>Teatro · cerca de 2h59</span></span></li><li><span class="linha-ano">1603</span><span class="linha-ponto" aria-hidden="true"></span><span class="linha-obra"><a href="/livro/otelo">Otelo</a><span>Teatro · cerca de 2h32</span></span></li><li><span class="linha-ano">1603</span><span class="linha-ponto" aria-hidden="true"></span><span class="linha-obra"><a href="/livro/ser-ou-nao-ser">Ser ou Não Ser</a><span>Teatro (trecho) · cerca de 2 min</span></span></li><li><span class="linha-ano">1605</span><span class="linha-ponto" aria-hidden="true"></span><span class="linha-obra"><a href="/livro/rei-lear">Rei Lear</a><span>Teatro · cerca de 2h34</span></span></li><li><span class="linha-ano">1606</span><span class="linha-ponto" aria-hidden="true"></span><span class="linha-obra"><a href="/livro/macbeth">Macbeth</a><span>Teatro · cerca de 1h37</span></span></li><li><span class="linha-ano">1611</span><span class="linha-ponto" aria-hidden="true"></span><span class="linha-obra"><a href="/livro/a-tempestade">A Tempestade</a><span>Teatro · cerca de 1h28</span></span></li></ol>
+    <p style="margin-top:22px"><a href="/colecoes">Coleções da casa</a> · <a href="/paises">Livros por país</a></p>
+  </section>
+  <section class="secao" style="max-width:none"><h2><span class="num">04</span>Na estante da casa</h2>
+    <div class="relacionados"><a class="rel-card" href="/livro/a-megera-domada"><img src="/edicoes/a-megera-domada-capa.jpg" alt="Capa de A Megera Domada" width="400" height="600" loading="lazy" decoding="async"><strong>A Megera Domada</strong><span>William Shakespeare · 1594</span></a>
+<a class="rel-card" href="/livro/romeu-e-julieta"><img src="/edicoes/romeu-e-julieta-capa.jpg" alt="Capa de Romeu e Julieta" width="400" height="600" loading="lazy" decoding="async"><strong>Romeu e Julieta</strong><span>William Shakespeare · 1595</span></a>
+<a class="rel-card" href="/livro/o-mercador-de-veneza"><img src="/edicoes/o-mercador-de-veneza-capa.jpg" alt="Capa de O Mercador de Veneza" width="400" height="600" loading="lazy" decoding="async"><strong>O Mercador de Veneza</strong><span>William Shakespeare · 1597</span></a>
 <a class="rel-card" href="/livro/sonho-de-uma-noite-de-verao"><img src="/edicoes/sonho-de-uma-noite-de-verao-capa.jpg" alt="Capa de Sonho de uma Noite de Verão" width="400" height="600" loading="lazy" decoding="async"><strong>Sonho de uma Noite de Verão</strong><span>William Shakespeare · 1600</span></a>
-<a class="rel-card" href="/livro/hamlet"><img src="/capas-mini/hamlet-640.ca499b32.webp" alt="Capa de Hamlet" width="400" height="600" loading="lazy" decoding="async"><strong>Hamlet</strong><span>William Shakespeare · 1603</span></a>
-<a class="rel-card" href="/livro/otelo"><img src="/capas-mini/otelo-640.e1079f32.webp" alt="Capa de Otelo" width="400" height="600" loading="lazy" decoding="async"><strong>Otelo</strong><span>William Shakespeare · 1603</span></a>
+<a class="rel-card" href="/livro/hamlet"><img src="/edicoes/hamlet-capa.jpg" alt="Capa de Hamlet" width="400" height="600" loading="lazy" decoding="async"><strong>Hamlet</strong><span>William Shakespeare · 1603</span></a>
+<a class="rel-card" href="/livro/otelo"><img src="/edicoes/otelo-capa.jpg" alt="Capa de Otelo" width="400" height="600" loading="lazy" decoding="async"><strong>Otelo</strong><span>William Shakespeare · 1603</span></a>
 <a class="rel-card" href="/livro/ser-ou-nao-ser"><img src="/edicoes/ser-ou-nao-ser-capa.jpg" alt="Capa de Ser ou Não Ser" width="400" height="600" loading="lazy" decoding="async"><strong>Ser ou Não Ser</strong><span>William Shakespeare · 1603</span></a>
 <a class="rel-card" href="/livro/rei-lear"><img src="/edicoes/rei-lear-capa.jpg" alt="Capa de Rei Lear" width="400" height="600" loading="lazy" decoding="async"><strong>Rei Lear</strong><span>William Shakespeare · 1605</span></a>
-<a class="rel-card" href="/livro/macbeth"><img src="/capas-mini/macbeth-640.cb083241.webp" alt="Capa de Macbeth" width="400" height="600" loading="lazy" decoding="async"><strong>Macbeth</strong><span>William Shakespeare · 1606</span></a>
+<a class="rel-card" href="/livro/macbeth"><img src="/edicoes/macbeth-capa.jpg" alt="Capa de Macbeth" width="400" height="600" loading="lazy" decoding="async"><strong>Macbeth</strong><span>William Shakespeare · 1606</span></a>
 <a class="rel-card" href="/livro/a-tempestade"><img src="/edicoes/a-tempestade-capa.jpg" alt="Capa de A Tempestade" width="400" height="600" loading="lazy" decoding="async"><strong>A Tempestade</strong><span>William Shakespeare · 1611</span></a></div>
-  </section>
-  <section class="secao"><h2><span class="num">03</span>Lista completa</h2>
-    <ul class="lista-links"><li><a href="/livro/a-megera-domada">A Megera Domada</a> <span>1594 · Teatro</span></li>
-<li><a href="/livro/romeu-e-julieta">Romeu e Julieta</a> <span>1595 · Teatro</span></li>
-<li><a href="/livro/o-mercador-de-veneza">O Mercador de Veneza</a> <span>1597 · Teatro</span></li>
-<li><a href="/livro/sonho-de-uma-noite-de-verao">Sonho de uma Noite de Verão</a> <span>1600 · Teatro</span></li>
-<li><a href="/livro/hamlet">Hamlet</a> <span>1603 · Teatro</span></li>
-<li><a href="/livro/otelo">Otelo</a> <span>1603 · Teatro</span></li>
-<li><a href="/livro/ser-ou-nao-ser">Ser ou Não Ser</a> <span>1603 · Teatro (trecho)</span></li>
-<li><a href="/livro/rei-lear">Rei Lear</a> <span>1605 · Teatro</span></li>
-<li><a href="/livro/macbeth">Macbeth</a> <span>1606 · Teatro</span></li>
-<li><a href="/livro/a-tempestade">A Tempestade</a> <span>1611 · Teatro</span></li></ul>
-    <p><a href="/colecoes">Coleções da casa</a> · <a href="/paises">Livros por país</a></p>
   </section>
 </main>
 
@@ -428,7 +452,7 @@ border-top:1px solid rgba(255,255,255,.15);color:rgba(255,253,247,.58);font-size
     <div class="rodape-org-marca">
       <span class="marca-rodape"><em>Un</em>Library</span>
       <p class="rodape-org-frase">Clássicos na grafia de hoje, para ler onde você estiver.</p>
-      <p class="rodape-org-formatos">416 livros · 152 autores</p>
+      <p class="rodape-org-formatos">512 livros · 177 autores</p>
     </div>
     <nav class="rodape-org-grupo" aria-label="Explorar">
       <h2>Explorar</h2>

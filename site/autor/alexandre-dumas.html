@@ -13,7 +13,6 @@
 <link rel="icon" href="/favicon-v2.ico" sizes="48x48">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32-v2.png">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon-v2.png">
-<link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#123524">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="UnLibrary">
@@ -329,6 +328,36 @@ border-top:1px solid rgba(255,255,255,.15);color:rgba(255,253,247,.58);font-size
 @media(prefers-reduced-motion:reduce){
   .nav-painel,.nav-abrir,.nav-abrir svg{transition:none}
 }
+
+/* ===== Pagina de autor rica (2026-12-25): por onde comecar + linha do tempo ===== */
+.comeco-grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin-top:18px}
+.comeco-passo{background:var(--superficie);border:1px solid var(--linha);border-radius:16px;padding:20px;display:grid;gap:8px;align-content:start}
+.comeco-passo.primeiro{border-color:var(--verde);box-shadow:inset 0 0 0 1px var(--verde)}
+.comeco-rotulo{font-family:"IBM Plex Mono",monospace;font-size:11px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--verde);margin:0}
+.comeco-passo h3{font-size:23px;line-height:1.15;margin:0}
+.comeco-passo h3 a{text-decoration:none;color:var(--texto)}
+.comeco-passo h3 a:hover{color:var(--verde);text-decoration:underline;text-underline-offset:4px}
+.comeco-meta{color:var(--suave);font-size:14px;margin:0}
+.comeco-porque{font-size:15.5px;line-height:1.55;margin:0}
+.comeco-passo .botao{justify-self:start;margin-top:6px;min-height:44px;padding:10px 18px}
+.linha-tempo{list-style:none;margin:22px 0 0;padding:0;position:relative}
+.linha-tempo:before{content:"";position:absolute;left:74px;top:8px;bottom:8px;width:2px;background:var(--linha-forte)}
+.linha-tempo li{position:relative;display:grid;grid-template-columns:58px 32px minmax(0,1fr);gap:0;align-items:baseline;padding:9px 0}
+.linha-ano{font-family:"IBM Plex Mono",monospace;font-size:14px;font-weight:600;color:var(--verde);text-align:right;padding-right:2px}
+.linha-ponto{justify-self:center;width:11px;height:11px;border-radius:50%;background:var(--fundo);border:3px solid var(--verde);transform:translateY(1px);position:relative;z-index:1}
+.linha-obra{min-width:0}
+.linha-obra a{font-family:Fraunces,Georgia,serif;font-size:19px;font-weight:700;color:var(--texto);text-decoration:none}
+.linha-obra a:hover{color:var(--verde);text-decoration:underline;text-underline-offset:4px}
+.linha-obra span{display:block;color:var(--suave);font-size:14px;margin-top:1px}
+.linha-decada{font-family:"IBM Plex Mono",monospace;font-size:11.5px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--suave);margin:26px 0 4px 106px}
+.linha-decada:first-of-type{margin-top:18px}
+@media(max-width:560px){
+.linha-tempo:before{left:52px}
+.linha-tempo li{grid-template-columns:40px 24px minmax(0,1fr);padding:8px 0}
+.linha-ano{font-size:12.5px}
+.linha-obra a{font-size:17.5px}
+.linha-decada{margin-left:76px}
+}
 </style>
 </head>
 <body>
@@ -387,7 +416,7 @@ border-top:1px solid rgba(255,255,255,.15);color:rgba(255,253,247,.58);font-size
   <div style="padding-block:34px 10px;max-width:78ch">
     <p class="sobrelinha">Autor no acervo · França</p>
     <h1>Alexandre Dumas</h1>
-    <p class="meta-linha">França · 6 livros no acervo · de 1844 a 1850 · Romance de aventura · Romance · Romance histórico · Romance histórico de aventura</p>
+    <p class="meta-linha">França · 6 livros no acervo · de 1844 a 1850 · Romance de aventura · Romance histórico · Romance · Romance histórico de aventura</p>
     <div class="acoes">
       <a class="botao" href="/autor/alexandre-dumas">Abrir no site</a>
       <a class="botao claro" href="/acervo">Explorar o acervo</a>
@@ -396,20 +425,21 @@ border-top:1px solid rgba(255,255,255,.15);color:rgba(255,253,247,.58);font-size
   <section class="secao"><h2><span class="num">01</span>Quem foi</h2>
 <p>Alexandre Dumas, pai (1802–1870), foi o rei do romance de capa e espada: escrevia em ritmo industrial, com colaboradores, e transformou a história da França em aventura pura. Os Três Mosqueteiros e O Conde de Monte Cristo fizeram dele um dos autores mais lidos do mundo.</p>
   </section>
-  <section class="secao" style="max-width:none"><h2><span class="num">02</span>Na estante da casa</h2>
+  <section class="secao" style="max-width:none"><h2><span class="num">02</span>Por onde começar</h2>
+    <p>Não precisa encarar a obra inteira de uma vez. Este é o caminho que a casa recomenda, do primeiro passo à fase madura: </p><div class="comeco-grade"><article class="comeco-passo primeiro"><p class="comeco-rotulo">Comece por este</p><h3><a href="/livro/os-tres-mosqueteiros">Os Três Mosqueteiros</a></h3><p class="comeco-meta">1844 · Romance de aventura · cerca de 19h56</p><p class="comeco-porque">Pra quem quer capa e espada, amizade e intriga de corte sem parar pra respirar.</p><a class="botao" href="/livro/os-tres-mosqueteiros">Ler este primeiro</a></article><article class="comeco-passo"><p class="comeco-rotulo">Depois, sem pressa</p><h3><a href="/livro/a-tulipa-negra">A Tulipa Negra</a></h3><p class="comeco-meta">1850 · Romance · cerca de 6h23</p><p class="comeco-porque">Pra quem quer Dumas rápido e charmoso: intriga, prisão, amor e uma flor impossível.</p><a class="botao claro" href="/livro/a-tulipa-negra">Ver o livro</a></article><article class="comeco-passo"><p class="comeco-rotulo">Quando já estiver dentro</p><h3><a href="/livro/o-homem-da-mascara-de-ferro">O Homem da Máscara de Ferro</a></h3><p class="comeco-meta">1850 · Romance histórico de aventura · cerca de 15h30</p><p class="comeco-porque">Para quem quer o fim da história de d&#x27;Artagnan, Athos, Porthos e Aramis: um prisioneiro idêntico ao rei, uma troca impossível e a última grande conspiração. É de 1850, já na fase madura do que a casa tem dele.</p><a class="botao claro" href="/livro/o-homem-da-mascara-de-ferro">Ver o livro</a></article></div>
+  </section>
+  <section class="secao"><h2><span class="num">03</span>Linha do tempo da obra</h2>
+    <p>As obras de Alexandre Dumas que estão no acervo, na ordem em que foram publicadas.</p>
+    <ol class="linha-tempo"><li><span class="linha-ano">1844</span><span class="linha-ponto" aria-hidden="true"></span><span class="linha-obra"><a href="/livro/o-conde-de-monte-cristo">O Conde de Monte Cristo</a><span>Romance de aventura · cerca de 42h19</span></span></li><li><span class="linha-ano">1844</span><span class="linha-ponto" aria-hidden="true"></span><span class="linha-obra"><a href="/livro/os-tres-mosqueteiros">Os Três Mosqueteiros</a><span>Romance de aventura · cerca de 19h56</span></span></li><li><span class="linha-ano">1845</span><span class="linha-ponto" aria-hidden="true"></span><span class="linha-obra"><a href="/livro/a-rainha-margot">A Rainha Margot</a><span>Romance histórico · cerca de 18h37</span></span></li><li><span class="linha-ano">1845</span><span class="linha-ponto" aria-hidden="true"></span><span class="linha-obra"><a href="/livro/vinte-anos-depois">Vinte Anos Depois</a><span>Romance · cerca de 25h18</span></span></li><li><span class="linha-ano">1850</span><span class="linha-ponto" aria-hidden="true"></span><span class="linha-obra"><a href="/livro/a-tulipa-negra">A Tulipa Negra</a><span>Romance · cerca de 6h23</span></span></li><li><span class="linha-ano">1850</span><span class="linha-ponto" aria-hidden="true"></span><span class="linha-obra"><a href="/livro/o-homem-da-mascara-de-ferro">O Homem da Máscara de Ferro</a><span>Romance histórico de aventura · cerca de 15h30</span></span></li></ol>
+    <p style="margin-top:22px"><a href="/colecoes">Coleções da casa</a> · <a href="/paises">Livros por país</a></p>
+  </section>
+  <section class="secao" style="max-width:none"><h2><span class="num">04</span>Na estante da casa</h2>
     <div class="relacionados"><a class="rel-card" href="/livro/o-conde-de-monte-cristo"><img src="https://covers.openlibrary.org/b/id/15200645-L.jpg" alt="Capa de O Conde de Monte Cristo" width="400" height="600" loading="lazy" decoding="async"><strong>O Conde de Monte Cristo</strong><span>Alexandre Dumas · 1844</span></a>
 <a class="rel-card" href="/livro/os-tres-mosqueteiros"><img src="/edicoes/os-tres-mosqueteiros-capa.jpg" alt="Capa de Os Três Mosqueteiros" width="400" height="600" loading="lazy" decoding="async"><strong>Os Três Mosqueteiros</strong><span>Alexandre Dumas · 1844</span></a>
-<a class="rel-card" href="/livro/vinte-anos-depois"><img src="https://covers.openlibrary.org/b/id/12375316-L.jpg" alt="Capa de Vinte Anos Depois" width="400" height="600" loading="lazy" decoding="async"><strong>Vinte Anos Depois</strong><span>Alexandre Dumas · 1845</span></a>
 <a class="rel-card" href="/livro/a-rainha-margot"><img src="/edicoes/a-rainha-margot-capa.jpg" alt="Capa de A Rainha Margot" width="400" height="600" loading="lazy" decoding="async"><strong>A Rainha Margot</strong><span>Alexandre Dumas · 1845</span></a>
+<a class="rel-card" href="/livro/vinte-anos-depois"><img src="https://covers.openlibrary.org/b/id/12375316-L.jpg" alt="Capa de Vinte Anos Depois" width="400" height="600" loading="lazy" decoding="async"><strong>Vinte Anos Depois</strong><span>Alexandre Dumas · 1845</span></a>
 <a class="rel-card" href="/livro/a-tulipa-negra"><img src="/edicoes/a-tulipa-negra-capa.jpg" alt="Capa de A Tulipa Negra" width="400" height="600" loading="lazy" decoding="async"><strong>A Tulipa Negra</strong><span>Alexandre Dumas · 1850</span></a>
 <a class="rel-card" href="/livro/o-homem-da-mascara-de-ferro"><img src="/edicoes/o-homem-da-mascara-de-ferro-capa.jpg" alt="Capa de O Homem da Máscara de Ferro" width="400" height="600" loading="lazy" decoding="async"><strong>O Homem da Máscara de Ferro</strong><span>Alexandre Dumas · 1850</span></a></div>
-  </section>
-  <section class="secao"><h2><span class="num">03</span>Lista completa</h2>
-    <ul class="lista-links"><li><a href="/livro/o-conde-de-monte-cristo">O Conde de Monte Cristo</a> <span>1844 · Romance de aventura</span></li>
-<li><a href="/livro/os-tres-mosqueteiros">Os Três Mosqueteiros</a> <span>1844 · Romance de aventura</span></li>
-<li><a href="/livro/vinte-anos-depois">Vinte Anos Depois</a> <span>1845 · Romance</span></li>
-<li><a href="/livro/a-tulipa-negra">A Tulipa Negra</a> <span>1850 · Romance</span></li></ul>
-    <p><a href="/colecoes">Coleções da casa</a> · <a href="/paises">Livros por país</a></p>
   </section>
 </main>
 

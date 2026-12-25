@@ -13,7 +13,6 @@
 <link rel="icon" href="/favicon-v2.ico" sizes="48x48">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32-v2.png">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon-v2.png">
-<link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#123524">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="UnLibrary">
@@ -329,6 +328,36 @@ border-top:1px solid rgba(255,255,255,.15);color:rgba(255,253,247,.58);font-size
 @media(prefers-reduced-motion:reduce){
   .nav-painel,.nav-abrir,.nav-abrir svg{transition:none}
 }
+
+/* ===== Pagina de autor rica (2026-12-25): por onde comecar + linha do tempo ===== */
+.comeco-grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin-top:18px}
+.comeco-passo{background:var(--superficie);border:1px solid var(--linha);border-radius:16px;padding:20px;display:grid;gap:8px;align-content:start}
+.comeco-passo.primeiro{border-color:var(--verde);box-shadow:inset 0 0 0 1px var(--verde)}
+.comeco-rotulo{font-family:"IBM Plex Mono",monospace;font-size:11px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--verde);margin:0}
+.comeco-passo h3{font-size:23px;line-height:1.15;margin:0}
+.comeco-passo h3 a{text-decoration:none;color:var(--texto)}
+.comeco-passo h3 a:hover{color:var(--verde);text-decoration:underline;text-underline-offset:4px}
+.comeco-meta{color:var(--suave);font-size:14px;margin:0}
+.comeco-porque{font-size:15.5px;line-height:1.55;margin:0}
+.comeco-passo .botao{justify-self:start;margin-top:6px;min-height:44px;padding:10px 18px}
+.linha-tempo{list-style:none;margin:22px 0 0;padding:0;position:relative}
+.linha-tempo:before{content:"";position:absolute;left:74px;top:8px;bottom:8px;width:2px;background:var(--linha-forte)}
+.linha-tempo li{position:relative;display:grid;grid-template-columns:58px 32px minmax(0,1fr);gap:0;align-items:baseline;padding:9px 0}
+.linha-ano{font-family:"IBM Plex Mono",monospace;font-size:14px;font-weight:600;color:var(--verde);text-align:right;padding-right:2px}
+.linha-ponto{justify-self:center;width:11px;height:11px;border-radius:50%;background:var(--fundo);border:3px solid var(--verde);transform:translateY(1px);position:relative;z-index:1}
+.linha-obra{min-width:0}
+.linha-obra a{font-family:Fraunces,Georgia,serif;font-size:19px;font-weight:700;color:var(--texto);text-decoration:none}
+.linha-obra a:hover{color:var(--verde);text-decoration:underline;text-underline-offset:4px}
+.linha-obra span{display:block;color:var(--suave);font-size:14px;margin-top:1px}
+.linha-decada{font-family:"IBM Plex Mono",monospace;font-size:11.5px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--suave);margin:26px 0 4px 106px}
+.linha-decada:first-of-type{margin-top:18px}
+@media(max-width:560px){
+.linha-tempo:before{left:52px}
+.linha-tempo li{grid-template-columns:40px 24px minmax(0,1fr);padding:8px 0}
+.linha-ano{font-size:12.5px}
+.linha-obra a{font-size:17.5px}
+.linha-decada{margin-left:76px}
+}
 </style>
 </head>
 <body>
@@ -396,7 +425,15 @@ border-top:1px solid rgba(255,255,255,.15);color:rgba(255,253,247,.58);font-size
   <section class="secao"><h2><span class="num">01</span>Quem foi</h2>
 <p>Joaquim Maria Machado de Assis (1839–1908) nasceu pobre no Rio de Janeiro, filho de um pintor de paredes e de uma lavadeira, aprendeu línguas praticamente sozinho e virou o maior nome da literatura brasileira. Cronista, jornalista, poeta e romancista, fundou a Academia Brasileira de Letras e escreveu, já maduro e com a saúde frágil, os romances que mudaram o jeito de narrar no país, sempre com ironia fina e desconfiança de qualquer certeza.</p>
   </section>
-  <section class="secao" style="max-width:none"><h2><span class="num">02</span>Na estante da casa</h2>
+  <section class="secao" style="max-width:none"><h2><span class="num">02</span>Por onde começar</h2>
+    <p>Não precisa encarar a obra inteira de uma vez. Este é o caminho que a casa recomenda, do primeiro passo à fase madura: </p><div class="comeco-grade"><article class="comeco-passo primeiro"><p class="comeco-rotulo">Comece por este</p><h3><a href="/livro/helena">Helena</a></h3><p class="comeco-meta">1876 · Romance · cerca de 5h15</p><p class="comeco-porque">Pra quem quer começar no Machado pelo romance de segredo de família, antes da fase irônica.</p><a class="botao" href="/livro/helena">Ler este primeiro</a></article><article class="comeco-passo"><p class="comeco-rotulo">Depois, sem pressa</p><h3><a href="/livro/o-caso-da-vara">O Caso da Vara</a></h3><p class="comeco-meta">1891 · Conto · cerca de 14 min</p><p class="comeco-porque">Para um seminarista fugido, uma vara e uma escolha impossível</p><a class="botao claro" href="/livro/o-caso-da-vara">Ver o livro</a></article><article class="comeco-passo"><p class="comeco-rotulo">Quando já estiver dentro</p><h3><a href="/livro/dom-casmurro">Dom Casmurro</a></h3><p class="comeco-meta">1899 · Romance · cerca de 6h10</p><p class="comeco-porque">Pra quem gosta de mistério sem detetive: o enigma é uma pessoa contando a própria vida. É de 1899, já na fase madura do que a casa tem dele.</p><a class="botao claro" href="/livro/dom-casmurro">Ver o livro</a></article></div>
+  </section>
+  <section class="secao"><h2><span class="num">03</span>Linha do tempo da obra</h2>
+    <p>As obras de Machado de Assis que estão no acervo, na ordem em que foram publicadas.</p>
+    <p class="linha-decada">Anos 1870</p><ol class="linha-tempo"><li><span class="linha-ano">1872</span><span class="linha-ponto" aria-hidden="true"></span><span class="linha-obra"><a href="/livro/ressurreicao">Ressurreição</a><span>Romance · cerca de 3h25</span></span></li><li><span class="linha-ano">1873</span><span class="linha-ponto" aria-hidden="true"></span><span class="linha-obra"><a href="/livro/historias-da-meia-noite">Histórias da Meia-Noite</a><span>Contos · cerca de 3h55</span></span></li><li><span class="linha-ano">1874</span><span class="linha-ponto" aria-hidden="true"></span><span class="linha-obra"><a href="/livro/a-mao-e-a-luva">A Mão e a Luva</a><span>Romance · cerca de 3h16</span></span></li><li><span class="linha-ano">1876</span><span class="linha-ponto" aria-hidden="true"></span><span class="linha-obra"><a href="/livro/helena">Helena</a><span>Romance · cerca de 5h15</span></span></li><li><span class="linha-ano">1878</span><span class="linha-ponto" aria-hidden="true"></span><span class="linha-obra"><a href="/livro/iaia-garcia">Iaiá Garcia</a><span>Romance · cerca de 5h13</span></span></li></ol><p class="linha-decada">Anos 1880</p><ol class="linha-tempo"><li><span class="linha-ano">1881</span><span class="linha-ponto" aria-hidden="true"></span><span class="linha-obra"><a href="/livro/memorias-postumas-de-bras-cubas">Memórias póstumas de Brás Cubas</a><span>Romance · cerca de 5h47</span></span></li><li><span class="linha-ano">1881</span><span class="linha-ponto" aria-hidden="true"></span><span class="linha-obra"><a href="/livro/teoria-do-medalhao">Teoria do Medalhão</a><span>Conto · cerca de 16 min</span></span></li><li><span class="linha-ano">1882</span><span class="linha-ponto" aria-hidden="true"></span><span class="linha-obra"><a href="/livro/o-alienista">O Alienista</a><span>Novela · cerca de 1h32</span></span></li><li><span class="linha-ano">1882</span><span class="linha-ponto" aria-hidden="true"></span><span class="linha-obra"><a href="/livro/o-espelho">O Espelho</a><span>Conto · cerca de 18 min</span></span></li><li><span class="linha-ano">1882</span><span class="linha-ponto" aria-hidden="true"></span><span class="linha-obra"><a href="/livro/papeis-avulsos">Papéis avulsos</a><span>Contos · cerca de 5h02</span></span></li><li><span class="linha-ano">1884</span><span class="linha-ponto" aria-hidden="true"></span><span class="linha-obra"><a href="/livro/a-cartomante">A Cartomante</a><span>Conto · cerca de 17 min</span></span></li><li><span class="linha-ano">1884</span><span class="linha-ponto" aria-hidden="true"></span><span class="linha-obra"><a href="/livro/a-igreja-do-diabo">A Igreja do Diabo</a><span>Conto · cerca de 15 min</span></span></li><li><span class="linha-ano">1884</span><span class="linha-ponto" aria-hidden="true"></span><span class="linha-obra"><a href="/livro/conto-de-escola">Conto de Escola</a><span>Conto · cerca de 16 min</span></span></li><li><span class="linha-ano">1884</span><span class="linha-ponto" aria-hidden="true"></span><span class="linha-obra"><a href="/livro/historias-sem-data">Histórias sem data</a><span>Contos · cerca de 4h42</span></span></li><li><span class="linha-ano">1884</span><span class="linha-ponto" aria-hidden="true"></span><span class="linha-obra"><a href="/livro/o-enfermeiro">O Enfermeiro</a><span>Conto · cerca de 17 min</span></span></li><li><span class="linha-ano">1884</span><span class="linha-ponto" aria-hidden="true"></span><span class="linha-obra"><a href="/livro/singular-ocorrencia">Singular Ocorrência</a><span>Conto · cerca de 14 min</span></span></li><li><span class="linha-ano">1885</span><span class="linha-ponto" aria-hidden="true"></span><span class="linha-obra"><a href="/livro/a-causa-secreta">A Causa Secreta</a><span>Conto · cerca de 19 min</span></span></li><li><span class="linha-ano">1885</span><span class="linha-ponto" aria-hidden="true"></span><span class="linha-obra"><a href="/livro/casa-velha">Casa Velha</a><span>Romance · cerca de 2h03</span></span></li><li><span class="linha-ano">1885</span><span class="linha-ponto" aria-hidden="true"></span><span class="linha-obra"><a href="/livro/uns-bracos">Uns Braços</a><span>Conto · cerca de 18 min</span></span></li><li><span class="linha-ano">1888</span><span class="linha-ponto" aria-hidden="true"></span><span class="linha-obra"><a href="/livro/um-homem-celebre">Um Homem Célebre</a><span>Conto · cerca de 18 min</span></span></li></ol><p class="linha-decada">Anos 1890</p><ol class="linha-tempo"><li><span class="linha-ano">1891</span><span class="linha-ponto" aria-hidden="true"></span><span class="linha-obra"><a href="/livro/o-caso-da-vara">O Caso da Vara</a><span>Conto · cerca de 14 min</span></span></li><li><span class="linha-ano">1891</span><span class="linha-ponto" aria-hidden="true"></span><span class="linha-obra"><a href="/livro/quincas-borba">Quincas Borba</a><span>Romance · cerca de 7h11</span></span></li><li><span class="linha-ano">1894</span><span class="linha-ponto" aria-hidden="true"></span><span class="linha-obra"><a href="/livro/missa-do-galo">Missa do Galo</a><span>Conto · cerca de 14 min</span></span></li><li><span class="linha-ano">1896</span><span class="linha-ponto" aria-hidden="true"></span><span class="linha-obra"><a href="/livro/varias-historias">Várias Histórias</a><span>Contos · cerca de 4h04</span></span></li><li><span class="linha-ano">1899</span><span class="linha-ponto" aria-hidden="true"></span><span class="linha-obra"><a href="/livro/dom-casmurro">Dom Casmurro</a><span>Romance · cerca de 6h10</span></span></li></ol><p class="linha-decada">Anos 1900</p><ol class="linha-tempo"><li><span class="linha-ano">1904</span><span class="linha-ponto" aria-hidden="true"></span><span class="linha-obra"><a href="/livro/esau-e-jaco">Esaú e Jacó</a><span>Romance · cerca de 6h39</span></span></li><li><span class="linha-ano">1906</span><span class="linha-ponto" aria-hidden="true"></span><span class="linha-obra"><a href="/livro/pai-contra-mae">Pai contra Mãe</a><span>Conto · cerca de 22 min</span></span></li><li><span class="linha-ano">1908</span><span class="linha-ponto" aria-hidden="true"></span><span class="linha-obra"><a href="/livro/memorial-de-aires">Memorial de Aires</a><span>Romance — diário · cerca de 4h41</span></span></li></ol>
+    <p style="margin-top:22px"><a href="/colecoes">Coleções da casa</a> · <a href="/paises">Livros por país</a></p>
+  </section>
+  <section class="secao" style="max-width:none"><h2><span class="num">04</span>Na estante da casa</h2>
     <div class="relacionados"><a class="rel-card" href="/livro/ressurreicao"><img src="https://covers.openlibrary.org/b/id/2664647-L.jpg" alt="Capa de Ressurreição" width="400" height="600" loading="lazy" decoding="async"><strong>Ressurreição</strong><span>Machado de Assis · 1872</span></a>
 <a class="rel-card" href="/livro/historias-da-meia-noite"><img src="/edicoes/historias-da-meia-noite-capa.jpg" alt="Capa de Histórias da Meia-Noite" width="400" height="600" loading="lazy" decoding="async"><strong>Histórias da Meia-Noite</strong><span>Machado de Assis · 1873</span></a>
 <a class="rel-card" href="/livro/a-mao-e-a-luva"><img src="https://covers.openlibrary.org/b/id/7390388-L.jpg" alt="Capa de A Mão e a Luva" width="400" height="600" loading="lazy" decoding="async"><strong>A Mão e a Luva</strong><span>Machado de Assis · 1874</span></a>
@@ -404,57 +441,27 @@ border-top:1px solid rgba(255,255,255,.15);color:rgba(255,253,247,.58);font-size
 <a class="rel-card" href="/livro/iaia-garcia"><img src="https://covers.openlibrary.org/b/id/2664648-L.jpg" alt="Capa de Iaiá Garcia" width="400" height="600" loading="lazy" decoding="async"><strong>Iaiá Garcia</strong><span>Machado de Assis · 1878</span></a>
 <a class="rel-card" href="/livro/memorias-postumas-de-bras-cubas"><img src="https://covers.openlibrary.org/b/id/14631343-L.jpg" alt="Capa de Memórias póstumas de Brás Cubas" width="400" height="600" loading="lazy" decoding="async"><strong>Memórias póstumas de Brás Cubas</strong><span>Machado de Assis · 1881</span></a>
 <a class="rel-card" href="/livro/teoria-do-medalhao"><img src="/edicoes/teoria-do-medalhao-capa.jpg" alt="Capa de Teoria do Medalhão" width="400" height="600" loading="lazy" decoding="async"><strong>Teoria do Medalhão</strong><span>Machado de Assis · 1881</span></a>
-<a class="rel-card" href="/livro/papeis-avulsos"><img src="https://covers.openlibrary.org/b/id/8571696-L.jpg" alt="Capa de Papéis avulsos" width="400" height="600" loading="lazy" decoding="async"><strong>Papéis avulsos</strong><span>Machado de Assis · 1882</span></a>
 <a class="rel-card" href="/livro/o-alienista"><img src="https://covers.openlibrary.org/b/id/647504-L.jpg" alt="Capa de O Alienista" width="400" height="600" loading="lazy" decoding="async"><strong>O Alienista</strong><span>Machado de Assis · 1882</span></a>
 <a class="rel-card" href="/livro/o-espelho"><img src="/edicoes/o-espelho-capa.jpg" alt="Capa de O Espelho" width="400" height="600" loading="lazy" decoding="async"><strong>O Espelho</strong><span>Machado de Assis · 1882</span></a>
-<a class="rel-card" href="/livro/historias-sem-data"><img src="/edicoes/historias-sem-data-capa.jpg" alt="Capa de Histórias sem data" width="400" height="600" loading="lazy" decoding="async"><strong>Histórias sem data</strong><span>Machado de Assis · 1884</span></a>
+<a class="rel-card" href="/livro/papeis-avulsos"><img src="https://covers.openlibrary.org/b/id/8571696-L.jpg" alt="Capa de Papéis avulsos" width="400" height="600" loading="lazy" decoding="async"><strong>Papéis avulsos</strong><span>Machado de Assis · 1882</span></a>
 <a class="rel-card" href="/livro/a-cartomante"><img src="https://covers.openlibrary.org/b/id/12032460-L.jpg" alt="Capa de A Cartomante" width="400" height="600" loading="lazy" decoding="async"><strong>A Cartomante</strong><span>Machado de Assis · 1884</span></a>
 <a class="rel-card" href="/livro/a-igreja-do-diabo"><img src="https://covers.openlibrary.org/b/id/15212002-L.jpg" alt="Capa de A Igreja do Diabo" width="400" height="600" loading="lazy" decoding="async"><strong>A Igreja do Diabo</strong><span>Machado de Assis · 1884</span></a>
 <a class="rel-card" href="/livro/conto-de-escola"><img src="https://covers.openlibrary.org/b/id/12191499-L.jpg" alt="Capa de Conto de Escola" width="400" height="600" loading="lazy" decoding="async"><strong>Conto de Escola</strong><span>Machado de Assis · 1884</span></a>
+<a class="rel-card" href="/livro/historias-sem-data"><img src="/edicoes/historias-sem-data-capa.jpg" alt="Capa de Histórias sem data" width="400" height="600" loading="lazy" decoding="async"><strong>Histórias sem data</strong><span>Machado de Assis · 1884</span></a>
 <a class="rel-card" href="/livro/o-enfermeiro"><img src="/edicoes/o-enfermeiro-capa.jpg" alt="Capa de O Enfermeiro" width="400" height="600" loading="lazy" decoding="async"><strong>O Enfermeiro</strong><span>Machado de Assis · 1884</span></a>
 <a class="rel-card" href="/livro/singular-ocorrencia"><img src="/edicoes/singular-ocorrencia-capa.jpg" alt="Capa de Singular Ocorrência" width="400" height="600" loading="lazy" decoding="async"><strong>Singular Ocorrência</strong><span>Machado de Assis · 1884</span></a>
 <a class="rel-card" href="/livro/a-causa-secreta"><img src="https://covers.openlibrary.org/b/id/15253348-L.jpg" alt="Capa de A Causa Secreta" width="400" height="600" loading="lazy" decoding="async"><strong>A Causa Secreta</strong><span>Machado de Assis · 1885</span></a>
 <a class="rel-card" href="/livro/casa-velha"><img src="/edicoes/casa-velha-capa.jpg" alt="Capa de Casa Velha" width="400" height="600" loading="lazy" decoding="async"><strong>Casa Velha</strong><span>Machado de Assis · 1885</span></a>
 <a class="rel-card" href="/livro/uns-bracos"><img src="/edicoes/uns-bracos-capa.jpg" alt="Capa de Uns Braços" width="400" height="600" loading="lazy" decoding="async"><strong>Uns Braços</strong><span>Machado de Assis · 1885</span></a>
 <a class="rel-card" href="/livro/um-homem-celebre"><img src="/edicoes/um-homem-celebre-capa.jpg" alt="Capa de Um Homem Célebre" width="400" height="600" loading="lazy" decoding="async"><strong>Um Homem Célebre</strong><span>Machado de Assis · 1888</span></a>
-<a class="rel-card" href="/livro/quincas-borba"><img src="https://covers.openlibrary.org/b/id/123420-L.jpg" alt="Capa de Quincas Borba" width="400" height="600" loading="lazy" decoding="async"><strong>Quincas Borba</strong><span>Machado de Assis · 1891</span></a>
 <a class="rel-card" href="/livro/o-caso-da-vara"><img src="/edicoes/o-caso-da-vara-capa.jpg" alt="Capa de O Caso da Vara" width="400" height="600" loading="lazy" decoding="async"><strong>O Caso da Vara</strong><span>Machado de Assis · 1891</span></a>
+<a class="rel-card" href="/livro/quincas-borba"><img src="https://covers.openlibrary.org/b/id/123420-L.jpg" alt="Capa de Quincas Borba" width="400" height="600" loading="lazy" decoding="async"><strong>Quincas Borba</strong><span>Machado de Assis · 1891</span></a>
 <a class="rel-card" href="/livro/missa-do-galo"><img src="https://covers.openlibrary.org/b/id/12054139-L.jpg" alt="Capa de Missa do Galo" width="400" height="600" loading="lazy" decoding="async"><strong>Missa do Galo</strong><span>Machado de Assis · 1894</span></a>
 <a class="rel-card" href="/livro/varias-historias"><img src="/edicoes/varias-historias-capa.jpg" alt="Capa de Várias Histórias" width="400" height="600" loading="lazy" decoding="async"><strong>Várias Histórias</strong><span>Machado de Assis · 1896</span></a>
 <a class="rel-card" href="/livro/dom-casmurro"><img src="/edicoes/dom-casmurro-capa.jpg" alt="Capa de Dom Casmurro" width="400" height="600" loading="lazy" decoding="async"><strong>Dom Casmurro</strong><span>Machado de Assis · 1899</span></a>
 <a class="rel-card" href="/livro/esau-e-jaco"><img src="https://covers.openlibrary.org/b/id/1600274-L.jpg" alt="Capa de Esaú e Jacó" width="400" height="600" loading="lazy" decoding="async"><strong>Esaú e Jacó</strong><span>Machado de Assis · 1904</span></a>
 <a class="rel-card" href="/livro/pai-contra-mae"><img src="/edicoes/pai-contra-mae-capa.jpg" alt="Capa de Pai contra Mãe" width="400" height="600" loading="lazy" decoding="async"><strong>Pai contra Mãe</strong><span>Machado de Assis · 1906</span></a>
 <a class="rel-card" href="/livro/memorial-de-aires"><img src="https://covers.openlibrary.org/b/id/15184296-L.jpg" alt="Capa de Memorial de Aires" width="400" height="600" loading="lazy" decoding="async"><strong>Memorial de Aires</strong><span>Machado de Assis · 1908</span></a></div>
-  </section>
-  <section class="secao"><h2><span class="num">03</span>Lista completa</h2>
-    <ul class="lista-links"><li><a href="/livro/ressurreicao">Ressurreição</a> <span>1872 · Romance</span></li>
-<li><a href="/livro/historias-da-meia-noite">Histórias da Meia-Noite</a> <span>1873 · Contos</span></li>
-<li><a href="/livro/a-mao-e-a-luva">A Mão e a Luva</a> <span>1874 · Romance</span></li>
-<li><a href="/livro/helena">Helena</a> <span>1876 · Romance</span></li>
-<li><a href="/livro/iaia-garcia">Iaiá Garcia</a> <span>1878 · Romance</span></li>
-<li><a href="/livro/memorias-postumas-de-bras-cubas">Memórias póstumas de Brás Cubas</a> <span>1881 · Romance</span></li>
-<li><a href="/livro/teoria-do-medalhao">Teoria do Medalhão</a> <span>1881 · Conto</span></li>
-<li><a href="/livro/o-alienista">O Alienista</a> <span>1882 · Novela</span></li>
-<li><a href="/livro/o-espelho">O Espelho</a> <span>1882 · Conto</span></li>
-<li><a href="/livro/papeis-avulsos">Papéis avulsos</a> <span>1882 · Contos</span></li>
-<li><a href="/livro/a-cartomante">A Cartomante</a> <span>1884 · Conto</span></li>
-<li><a href="/livro/a-igreja-do-diabo">A Igreja do Diabo</a> <span>1884 · Conto</span></li>
-<li><a href="/livro/conto-de-escola">Conto de Escola</a> <span>1884 · Conto</span></li>
-<li><a href="/livro/historias-sem-data">Histórias sem data</a> <span>1884 · Contos</span></li>
-<li><a href="/livro/o-enfermeiro">O Enfermeiro</a> <span>1884 · Conto</span></li>
-<li><a href="/livro/singular-ocorrencia">Singular Ocorrência</a> <span>1884 · Conto</span></li>
-<li><a href="/livro/a-causa-secreta">A Causa Secreta</a> <span>1885 · Conto</span></li>
-<li><a href="/livro/casa-velha">Casa Velha</a> <span>1885 · Romance</span></li>
-<li><a href="/livro/uns-bracos">Uns Braços</a> <span>1885 · Conto</span></li>
-<li><a href="/livro/um-homem-celebre">Um Homem Célebre</a> <span>1888 · Conto</span></li>
-<li><a href="/livro/o-caso-da-vara">O Caso da Vara</a> <span>1891 · Conto</span></li>
-<li><a href="/livro/quincas-borba">Quincas Borba</a> <span>1891 · Romance</span></li>
-<li><a href="/livro/missa-do-galo">Missa do Galo</a> <span>1894 · Conto</span></li>
-<li><a href="/livro/dom-casmurro">Dom Casmurro</a> <span>1899 · Romance</span></li>
-<li><a href="/livro/esau-e-jaco">Esaú e Jacó</a> <span>1904 · Romance</span></li>
-<li><a href="/livro/pai-contra-mae">Pai contra Mãe</a> <span>1906 · Conto</span></li>
-<li><a href="/livro/memorial-de-aires">Memorial de Aires</a> <span>1908 · Romance — diário</span></li></ul>
-    <p><a href="/colecoes">Coleções da casa</a> · <a href="/paises">Livros por país</a></p>
   </section>
 </main>
 
@@ -463,7 +470,7 @@ border-top:1px solid rgba(255,255,255,.15);color:rgba(255,253,247,.58);font-size
     <div class="rodape-org-marca">
       <span class="marca-rodape"><em>Un</em>Library</span>
       <p class="rodape-org-frase">Clássicos na grafia de hoje, para ler onde você estiver.</p>
-      <p class="rodape-org-formatos">416 livros · 152 autores</p>
+      <p class="rodape-org-formatos">512 livros · 177 autores</p>
     </div>
     <nav class="rodape-org-grupo" aria-label="Explorar">
       <h2>Explorar</h2>

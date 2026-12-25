@@ -13,7 +13,6 @@
 <link rel="icon" href="/favicon-v2.ico" sizes="48x48">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32-v2.png">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon-v2.png">
-<link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#123524">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="UnLibrary">
@@ -329,6 +328,36 @@ border-top:1px solid rgba(255,255,255,.15);color:rgba(255,253,247,.58);font-size
 @media(prefers-reduced-motion:reduce){
   .nav-painel,.nav-abrir,.nav-abrir svg{transition:none}
 }
+
+/* ===== Pagina de autor rica (2026-12-25): por onde comecar + linha do tempo ===== */
+.comeco-grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin-top:18px}
+.comeco-passo{background:var(--superficie);border:1px solid var(--linha);border-radius:16px;padding:20px;display:grid;gap:8px;align-content:start}
+.comeco-passo.primeiro{border-color:var(--verde);box-shadow:inset 0 0 0 1px var(--verde)}
+.comeco-rotulo{font-family:"IBM Plex Mono",monospace;font-size:11px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--verde);margin:0}
+.comeco-passo h3{font-size:23px;line-height:1.15;margin:0}
+.comeco-passo h3 a{text-decoration:none;color:var(--texto)}
+.comeco-passo h3 a:hover{color:var(--verde);text-decoration:underline;text-underline-offset:4px}
+.comeco-meta{color:var(--suave);font-size:14px;margin:0}
+.comeco-porque{font-size:15.5px;line-height:1.55;margin:0}
+.comeco-passo .botao{justify-self:start;margin-top:6px;min-height:44px;padding:10px 18px}
+.linha-tempo{list-style:none;margin:22px 0 0;padding:0;position:relative}
+.linha-tempo:before{content:"";position:absolute;left:74px;top:8px;bottom:8px;width:2px;background:var(--linha-forte)}
+.linha-tempo li{position:relative;display:grid;grid-template-columns:58px 32px minmax(0,1fr);gap:0;align-items:baseline;padding:9px 0}
+.linha-ano{font-family:"IBM Plex Mono",monospace;font-size:14px;font-weight:600;color:var(--verde);text-align:right;padding-right:2px}
+.linha-ponto{justify-self:center;width:11px;height:11px;border-radius:50%;background:var(--fundo);border:3px solid var(--verde);transform:translateY(1px);position:relative;z-index:1}
+.linha-obra{min-width:0}
+.linha-obra a{font-family:Fraunces,Georgia,serif;font-size:19px;font-weight:700;color:var(--texto);text-decoration:none}
+.linha-obra a:hover{color:var(--verde);text-decoration:underline;text-underline-offset:4px}
+.linha-obra span{display:block;color:var(--suave);font-size:14px;margin-top:1px}
+.linha-decada{font-family:"IBM Plex Mono",monospace;font-size:11.5px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--suave);margin:26px 0 4px 106px}
+.linha-decada:first-of-type{margin-top:18px}
+@media(max-width:560px){
+.linha-tempo:before{left:52px}
+.linha-tempo li{grid-template-columns:40px 24px minmax(0,1fr);padding:8px 0}
+.linha-ano{font-size:12.5px}
+.linha-obra a{font-size:17.5px}
+.linha-decada{margin-left:76px}
+}
 </style>
 </head>
 <body>
@@ -396,7 +425,15 @@ border-top:1px solid rgba(255,255,255,.15);color:rgba(255,253,247,.58);font-size
   <section class="secao"><h2><span class="num">01</span>Quem foi</h2>
 <p>Platão (c. 428–348 a.C.), ateniense de família aristocrática, foi discípulo de Sócrates e mestre de Aristóteles. Depois da condenação e morte do mestre, fundou a Academia, a primeira instituição de ensino superior do Ocidente, e escreveu diálogos em que Sócrates é quase sempre a voz principal. A República, sua obra mais influente, atravessou a Antiguidade, a Idade Média e a filosofia moderna sem perder a atualidade.</p>
   </section>
-  <section class="secao" style="max-width:none"><h2><span class="num">02</span>Na estante da casa</h2>
+  <section class="secao" style="max-width:none"><h2><span class="num">02</span>Por onde começar</h2>
+    <p>Não precisa encarar a obra inteira de uma vez. Este é o caminho que a casa recomenda, do primeiro passo à fase madura: </p><div class="comeco-grade"><article class="comeco-passo primeiro"><p class="comeco-rotulo">Comece por este</p><h3><a href="/livro/criton">Críton</a></h3><p class="comeco-meta">395 a.C. · Filosofia · cerca de 24 min</p><p class="comeco-porque">Para quem quer ver Sócrates decidir entre fugir da prisão e morrer pelas próprias ideias — em poucas páginas.</p><a class="botao" href="/livro/criton">Ler este primeiro</a></article><article class="comeco-passo"><p class="comeco-rotulo">Depois, sem pressa</p><h3><a href="/livro/o-mito-da-caverna">O Mito da Caverna</a></h3><p class="comeco-meta">375 a.C. · Filosofia (trecho) · cerca de 8 min</p><p class="comeco-porque">quem quer a alegoria mais famosa da filosofia, completa e dialogada</p><a class="botao claro" href="/livro/o-mito-da-caverna">Ver o livro</a></article><article class="comeco-passo"><p class="comeco-rotulo">Quando já estiver dentro</p><h3><a href="/livro/fedon">Fédon</a></h3><p class="comeco-meta">360 a.C. · Filosofia · cerca de 2h18</p><p class="comeco-porque">Para quem quer a cena mais famosa da filosofia: Sócrates conversando sobre a alma no dia da própria morte É de 360 a.C., já na fase madura do que a casa tem dele.</p><a class="botao claro" href="/livro/fedon">Ver o livro</a></article></div>
+  </section>
+  <section class="secao"><h2><span class="num">03</span>Linha do tempo da obra</h2>
+    <p>As obras de Platão que estão no acervo, na ordem em que foram publicadas.</p>
+    <p class="linha-decada">400 a.C.</p><ol class="linha-tempo"><li><span class="linha-ano">399 a.C.</span><span class="linha-ponto" aria-hidden="true"></span><span class="linha-obra"><a href="/livro/apologia-de-socrates">Apologia de Sócrates</a><span>Filosofia · cerca de 52 min</span></span></li><li><span class="linha-ano">395 a.C.</span><span class="linha-ponto" aria-hidden="true"></span><span class="linha-obra"><a href="/livro/criton">Críton</a><span>Filosofia · cerca de 24 min</span></span></li></ol><p class="linha-decada">390 a.C.</p><ol class="linha-tempo"><li><span class="linha-ano">385 a.C.</span><span class="linha-ponto" aria-hidden="true"></span><span class="linha-obra"><a href="/livro/o-banquete">O Banquete</a><span>Filosofia · cerca de 1h52</span></span></li></ol><p class="linha-decada">380 a.C.</p><ol class="linha-tempo"><li><span class="linha-ano">375 a.C.</span><span class="linha-ponto" aria-hidden="true"></span><span class="linha-obra"><a href="/livro/a-republica">A República</a><span>Filosofia · cerca de 10h25</span></span></li><li><span class="linha-ano">375 a.C.</span><span class="linha-ponto" aria-hidden="true"></span><span class="linha-obra"><a href="/livro/o-mito-da-caverna">O Mito da Caverna</a><span>Filosofia (trecho) · cerca de 8 min</span></span></li></ol><p class="linha-decada">370 a.C.</p><ol class="linha-tempo"><li><span class="linha-ano">370 a.C.</span><span class="linha-ponto" aria-hidden="true"></span><span class="linha-obra"><a href="/livro/fedro">Fedro</a><span>Filosofia · cerca de 1h54</span></span></li></ol><p class="linha-decada">360 a.C.</p><ol class="linha-tempo"><li><span class="linha-ano">360 a.C.</span><span class="linha-ponto" aria-hidden="true"></span><span class="linha-obra"><a href="/livro/fedon">Fédon</a><span>Filosofia · cerca de 2h18</span></span></li></ol>
+    <p style="margin-top:22px"><a href="/colecoes">Coleções da casa</a> · <a href="/paises">Livros por país</a></p>
+  </section>
+  <section class="secao" style="max-width:none"><h2><span class="num">04</span>Na estante da casa</h2>
     <div class="relacionados"><a class="rel-card" href="/livro/apologia-de-socrates"><img src="https://covers.openlibrary.org/b/id/15111082-L.jpg" alt="Capa de Apologia de Sócrates" width="400" height="600" loading="lazy" decoding="async"><strong>Apologia de Sócrates</strong><span>Platão · 399 a.C.</span></a>
 <a class="rel-card" href="/livro/criton"><img src="/edicoes/criton-capa.jpg" alt="Capa de Críton" width="400" height="600" loading="lazy" decoding="async"><strong>Críton</strong><span>Platão · 395 a.C.</span></a>
 <a class="rel-card" href="/livro/o-banquete"><img src="https://covers.openlibrary.org/b/id/13519721-L.jpg" alt="Capa de O Banquete" width="400" height="600" loading="lazy" decoding="async"><strong>O Banquete</strong><span>Platão · 385 a.C.</span></a>
@@ -405,16 +442,6 @@ border-top:1px solid rgba(255,255,255,.15);color:rgba(255,253,247,.58);font-size
 <a class="rel-card" href="/livro/fedro"><img src="/edicoes/fedro-capa.jpg" alt="Capa de Fedro" width="400" height="600" loading="lazy" decoding="async"><strong>Fedro</strong><span>Platão · 370 a.C.</span></a>
 <a class="rel-card" href="/livro/fedon"><img src="/edicoes/fedon-capa.jpg" alt="Capa de Fédon" width="400" height="600" loading="lazy" decoding="async"><strong>Fédon</strong><span>Platão · 360 a.C.</span></a></div>
   </section>
-  <section class="secao"><h2><span class="num">03</span>Lista completa</h2>
-    <ul class="lista-links"><li><a href="/livro/apologia-de-socrates">Apologia de Sócrates</a> <span>399 a.C. · Filosofia</span></li>
-<li><a href="/livro/criton">Críton</a> <span>395 a.C. · Filosofia</span></li>
-<li><a href="/livro/o-banquete">O Banquete</a> <span>385 a.C. · Filosofia</span></li>
-<li><a href="/livro/a-republica">A República</a> <span>375 a.C. · Filosofia</span></li>
-<li><a href="/livro/o-mito-da-caverna">O Mito da Caverna</a> <span>375 a.C. · Filosofia (trecho)</span></li>
-<li><a href="/livro/fedro">Fedro</a> <span>370 a.C. · Filosofia</span></li>
-<li><a href="/livro/fedon">Fédon</a> <span>360 a.C. · Filosofia</span></li></ul>
-    <p><a href="/colecoes">Coleções da casa</a> · <a href="/paises">Livros por país</a></p>
-  </section>
 </main>
 
 <footer>
@@ -422,7 +449,7 @@ border-top:1px solid rgba(255,255,255,.15);color:rgba(255,253,247,.58);font-size
     <div class="rodape-org-marca">
       <span class="marca-rodape"><em>Un</em>Library</span>
       <p class="rodape-org-frase">Clássicos na grafia de hoje, para ler onde você estiver.</p>
-      <p class="rodape-org-formatos">416 livros · 152 autores</p>
+      <p class="rodape-org-formatos">512 livros · 177 autores</p>
     </div>
     <nav class="rodape-org-grupo" aria-label="Explorar">
       <h2>Explorar</h2>

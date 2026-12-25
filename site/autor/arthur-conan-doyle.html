@@ -7,13 +7,12 @@
 <meta name="google-adsense-account" content="ca-pub-8923037253221093">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Arthur Conan Doyle | UnLibrary</title>
-<meta name="description" content="Arthur Conan Doyle (1859–1930), médico e escritor escocês, ficou famoso por Sherlock Holmes, mas escreveu também romances históricos, ficção científica e…">
+<meta name="description" content="Arthur Conan Doyle (1859–1930), médico escocês, ficou famoso por Sherlock Holmes, mas escreveu de tudo: romances históricos, contos de terror e a série do…">
 <link rel="canonical" href="https://unlib.vercel.app/autor/arthur-conan-doyle">
 <meta name="robots" content="index, follow">
 <link rel="icon" href="/favicon-v2.ico" sizes="48x48">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32-v2.png">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon-v2.png">
-<link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#123524">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="UnLibrary">
@@ -22,16 +21,16 @@
 <meta name="apple-mobile-web-app-title" content="UnLibrary">
 <meta property="og:locale" content="pt_BR">
 <meta property="og:title" content="Arthur Conan Doyle | UnLibrary">
-<meta property="og:description" content="Arthur Conan Doyle (1859–1930), médico e escritor escocês, ficou famoso por Sherlock Holmes, mas escreveu também romances históricos, ficção científica e…">
+<meta property="og:description" content="Arthur Conan Doyle (1859–1930), médico escocês, ficou famoso por Sherlock Holmes, mas escreveu de tudo: romances históricos, contos de terror e a série do…">
 <meta property="og:url" content="https://unlib.vercel.app/autor/arthur-conan-doyle">
 <meta property="og:image" content="https://unlib.vercel.app/compartilhar.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Arthur Conan Doyle | UnLibrary">
-<meta name="twitter:description" content="Arthur Conan Doyle (1859–1930), médico e escritor escocês, ficou famoso por Sherlock Holmes, mas escreveu também romances históricos, ficção científica e…">
+<meta name="twitter:description" content="Arthur Conan Doyle (1859–1930), médico escocês, ficou famoso por Sherlock Holmes, mas escreveu de tudo: romances históricos, contos de terror e a série do…">
 <meta name="twitter:image" content="https://unlib.vercel.app/compartilhar.jpg">
-<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Person", "name": "Arthur Conan Doyle", "url": "https://unlib.vercel.app/autor/arthur-conan-doyle", "description": "Arthur Conan Doyle (1859–1930), médico e escritor escocês, ficou famoso por Sherlock Holmes, mas escreveu também romances históricos, ficção científica e…"}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "UnLibrary", "item": "https://unlib.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "Autores", "item": "https://unlib.vercel.app/paises"}, {"@type": "ListItem", "position": 3, "name": "Arthur Conan Doyle", "item": "https://unlib.vercel.app/autor/arthur-conan-doyle"}]}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Person", "name": "Arthur Conan Doyle", "url": "https://unlib.vercel.app/autor/arthur-conan-doyle", "description": "Arthur Conan Doyle (1859–1930), médico escocês, ficou famoso por Sherlock Holmes, mas escreveu de tudo: romances históricos, contos de terror e a série do…"}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "UnLibrary", "item": "https://unlib.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "Autores", "item": "https://unlib.vercel.app/paises"}, {"@type": "ListItem", "position": 3, "name": "Arthur Conan Doyle", "item": "https://unlib.vercel.app/autor/arthur-conan-doyle"}]}]}</script>
 <style>
 :root{--fundo:#f6f1e6;--superficie:#fffdf7;--superficie2:#f0e8d7;--texto:#17211a;
 --suave:#5d685e;--linha:rgba(23,33,26,.16);--verde:#14532d;--verde2:#1f6a3d;
@@ -329,6 +328,36 @@ border-top:1px solid rgba(255,255,255,.15);color:rgba(255,253,247,.58);font-size
 @media(prefers-reduced-motion:reduce){
   .nav-painel,.nav-abrir,.nav-abrir svg{transition:none}
 }
+
+/* ===== Pagina de autor rica (2026-12-25): por onde comecar + linha do tempo ===== */
+.comeco-grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin-top:18px}
+.comeco-passo{background:var(--superficie);border:1px solid var(--linha);border-radius:16px;padding:20px;display:grid;gap:8px;align-content:start}
+.comeco-passo.primeiro{border-color:var(--verde);box-shadow:inset 0 0 0 1px var(--verde)}
+.comeco-rotulo{font-family:"IBM Plex Mono",monospace;font-size:11px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--verde);margin:0}
+.comeco-passo h3{font-size:23px;line-height:1.15;margin:0}
+.comeco-passo h3 a{text-decoration:none;color:var(--texto)}
+.comeco-passo h3 a:hover{color:var(--verde);text-decoration:underline;text-underline-offset:4px}
+.comeco-meta{color:var(--suave);font-size:14px;margin:0}
+.comeco-porque{font-size:15.5px;line-height:1.55;margin:0}
+.comeco-passo .botao{justify-self:start;margin-top:6px;min-height:44px;padding:10px 18px}
+.linha-tempo{list-style:none;margin:22px 0 0;padding:0;position:relative}
+.linha-tempo:before{content:"";position:absolute;left:74px;top:8px;bottom:8px;width:2px;background:var(--linha-forte)}
+.linha-tempo li{position:relative;display:grid;grid-template-columns:58px 32px minmax(0,1fr);gap:0;align-items:baseline;padding:9px 0}
+.linha-ano{font-family:"IBM Plex Mono",monospace;font-size:14px;font-weight:600;color:var(--verde);text-align:right;padding-right:2px}
+.linha-ponto{justify-self:center;width:11px;height:11px;border-radius:50%;background:var(--fundo);border:3px solid var(--verde);transform:translateY(1px);position:relative;z-index:1}
+.linha-obra{min-width:0}
+.linha-obra a{font-family:Fraunces,Georgia,serif;font-size:19px;font-weight:700;color:var(--texto);text-decoration:none}
+.linha-obra a:hover{color:var(--verde);text-decoration:underline;text-underline-offset:4px}
+.linha-obra span{display:block;color:var(--suave);font-size:14px;margin-top:1px}
+.linha-decada{font-family:"IBM Plex Mono",monospace;font-size:11.5px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--suave);margin:26px 0 4px 106px}
+.linha-decada:first-of-type{margin-top:18px}
+@media(max-width:560px){
+.linha-tempo:before{left:52px}
+.linha-tempo li{grid-template-columns:40px 24px minmax(0,1fr);padding:8px 0}
+.linha-ano{font-size:12.5px}
+.linha-obra a{font-size:17.5px}
+.linha-decada{margin-left:76px}
+}
 </style>
 </head>
 <body>
@@ -394,9 +423,17 @@ border-top:1px solid rgba(255,255,255,.15);color:rgba(255,253,247,.58);font-size
     </div>
   </div>
   <section class="secao"><h2><span class="num">01</span>Quem foi</h2>
-<p>Arthur Conan Doyle (1859–1930), médico e escritor escocês, ficou famoso por Sherlock Holmes, mas escreveu também romances históricos, ficção científica e relatos de guerra. A Companhia Branca (1891), ambientado na Guerra dos Cem Anos, era o livro de que ele mais se orgulhava.</p>
+<p>Arthur Conan Doyle (1859–1930), médico escocês, ficou famoso por Sherlock Holmes, mas escreveu de tudo: romances históricos, contos de terror e a série do professor Challenger, que ajudou a fundar a ficção científica de aventura. Espiritualista convicto nos últimos anos, foi também um dos autores mais populares e bem pagos do seu tempo.</p>
   </section>
-  <section class="secao" style="max-width:none"><h2><span class="num">02</span>Na estante da casa</h2>
+  <section class="secao" style="max-width:none"><h2><span class="num">02</span>Por onde começar</h2>
+    <p>Não precisa encarar a obra inteira de uma vez. Este é o caminho que a casa recomenda, do primeiro passo à fase madura: </p><div class="comeco-grade"><article class="comeco-passo primeiro"><p class="comeco-rotulo">Comece por este</p><h3><a href="/livro/um-estudo-em-vermelho">Um Estudo em Vermelho</a></h3><p class="comeco-meta">1887 · Romance policial · cerca de 3h57</p><p class="comeco-porque">Pra conhecer o começo de tudo: o primeiro encontro de Holmes e Watson e o primeiro caso da Baker Street.</p><a class="botao" href="/livro/um-estudo-em-vermelho">Ler este primeiro</a></article><article class="comeco-passo"><p class="comeco-rotulo">Depois, sem pressa</p><h3><a href="/livro/o-signo-dos-quatro">O Signo dos Quatro</a></h3><p class="comeco-meta">1890 · Romance policial · cerca de 3h54</p><p class="comeco-porque">Pra quem quer Holmes em ritmo de aventura: tesouro da Índia, perseguição no Tâmisa e o encontro com Mary Morstan.</p><a class="botao claro" href="/livro/o-signo-dos-quatro">Ver o livro</a></article><article class="comeco-passo"><p class="comeco-rotulo">Quando já estiver dentro</p><h3><a href="/livro/as-aventuras-do-professor-challenger">As Aventuras do Professor Challenger</a></h3><p class="comeco-meta">1928 · Ficção científica · cerca de 3h59</p><p class="comeco-porque">Pra quem só conhece o Conan Doyle do Sherlock Holmes: aqui ele inventa a ficção científica de aventura, com um professor gênio, bruto e impossível de parar. É de 1928, já na fase madura do que a casa tem dele.</p><a class="botao claro" href="/livro/as-aventuras-do-professor-challenger">Ver o livro</a></article></div>
+  </section>
+  <section class="secao"><h2><span class="num">03</span>Linha do tempo da obra</h2>
+    <p>As obras de Arthur Conan Doyle que estão no acervo, na ordem em que foram publicadas.</p>
+    <p class="linha-decada">Anos 1880</p><ol class="linha-tempo"><li><span class="linha-ano">1887</span><span class="linha-ponto" aria-hidden="true"></span><span class="linha-obra"><a href="/livro/um-estudo-em-vermelho">Um Estudo em Vermelho</a><span>Romance policial · cerca de 3h57</span></span></li></ol><p class="linha-decada">Anos 1890</p><ol class="linha-tempo"><li><span class="linha-ano">1890</span><span class="linha-ponto" aria-hidden="true"></span><span class="linha-obra"><a href="/livro/o-signo-dos-quatro">O Signo dos Quatro</a><span>Romance policial · cerca de 3h54</span></span></li><li><span class="linha-ano">1891</span><span class="linha-ponto" aria-hidden="true"></span><span class="linha-obra"><a href="/livro/a-companhia-branca">A Companhia Branca</a><span>Romance · cerca de 13h45</span></span></li><li><span class="linha-ano">1892</span><span class="linha-ponto" aria-hidden="true"></span><span class="linha-obra"><a href="/livro/as-aventuras-de-sherlock-holmes">As Aventuras de Sherlock Holmes</a><span>Contos · cerca de 9h30</span></span></li><li><span class="linha-ano">1894</span><span class="linha-ponto" aria-hidden="true"></span><span class="linha-obra"><a href="/livro/as-memorias-de-sherlock-holmes">As Memórias de Sherlock Holmes</a><span>Contos · cerca de 7h51</span></span></li></ol><p class="linha-decada">Anos 1900</p><ol class="linha-tempo"><li><span class="linha-ano">1902</span><span class="linha-ponto" aria-hidden="true"></span><span class="linha-obra"><a href="/livro/o-cao-dos-baskervilles">O Cão dos Baskervilles</a><span>Romance policial · cerca de 5h22</span></span></li><li><span class="linha-ano">1905</span><span class="linha-ponto" aria-hidden="true"></span><span class="linha-obra"><a href="/livro/o-retorno-de-sherlock-holmes">O Retorno de Sherlock Holmes</a><span>Contos · cerca de 10h09</span></span></li></ol><p class="linha-decada">Anos 1910</p><ol class="linha-tempo"><li><span class="linha-ano">1912</span><span class="linha-ponto" aria-hidden="true"></span><span class="linha-obra"><a href="/livro/o-mundo-perdido">O Mundo Perdido</a><span>Romance · cerca de 6h37</span></span></li><li><span class="linha-ano">1915</span><span class="linha-ponto" aria-hidden="true"></span><span class="linha-obra"><a href="/livro/o-vale-do-medo">O Vale do Medo</a><span>Mistério · cerca de 5h02</span></span></li></ol><p class="linha-decada">Anos 1920</p><ol class="linha-tempo"><li><span class="linha-ano">1928</span><span class="linha-ponto" aria-hidden="true"></span><span class="linha-obra"><a href="/livro/as-aventuras-do-professor-challenger">As Aventuras do Professor Challenger</a><span>Ficção científica · cerca de 3h59</span></span></li></ol>
+    <p style="margin-top:22px"><a href="/colecoes">Coleções da casa</a> · <a href="/paises">Livros por país</a></p>
+  </section>
+  <section class="secao" style="max-width:none"><h2><span class="num">04</span>Na estante da casa</h2>
     <div class="relacionados"><a class="rel-card" href="/livro/um-estudo-em-vermelho"><img src="/edicoes/um-estudo-em-vermelho-capa.jpg" alt="Capa de Um Estudo em Vermelho" width="400" height="600" loading="lazy" decoding="async"><strong>Um Estudo em Vermelho</strong><span>Arthur Conan Doyle · 1887</span></a>
 <a class="rel-card" href="/livro/o-signo-dos-quatro"><img src="/edicoes/o-signo-dos-quatro-capa.jpg" alt="Capa de O Signo dos Quatro" width="400" height="600" loading="lazy" decoding="async"><strong>O Signo dos Quatro</strong><span>Arthur Conan Doyle · 1890</span></a>
 <a class="rel-card" href="/livro/a-companhia-branca"><img src="/edicoes/a-companhia-branca-capa.jpg" alt="Capa de A Companhia Branca" width="400" height="600" loading="lazy" decoding="async"><strong>A Companhia Branca</strong><span>Arthur Conan Doyle · 1891</span></a>
@@ -408,18 +445,6 @@ border-top:1px solid rgba(255,255,255,.15);color:rgba(255,253,247,.58);font-size
 <a class="rel-card" href="/livro/o-vale-do-medo"><img src="/edicoes/o-vale-do-medo-capa.jpg" alt="Capa de O Vale do Medo" width="400" height="600" loading="lazy" decoding="async"><strong>O Vale do Medo</strong><span>Arthur Conan Doyle · 1915</span></a>
 <a class="rel-card" href="/livro/as-aventuras-do-professor-challenger"><img src="/edicoes/as-aventuras-do-professor-challenger-capa.jpg" alt="Capa de As Aventuras do Professor Challenger" width="400" height="600" loading="lazy" decoding="async"><strong>As Aventuras do Professor Challenger</strong><span>Arthur Conan Doyle · 1928</span></a></div>
   </section>
-  <section class="secao"><h2><span class="num">03</span>Lista completa</h2>
-    <ul class="lista-links"><li><a href="/livro/um-estudo-em-vermelho">Um Estudo em Vermelho</a> <span>1887 · Romance policial</span></li>
-<li><a href="/livro/o-signo-dos-quatro">O Signo dos Quatro</a> <span>1890 · Romance policial</span></li>
-<li><a href="/livro/a-companhia-branca">A Companhia Branca</a> <span>1891 · Romance</span></li>
-<li><a href="/livro/as-aventuras-de-sherlock-holmes">As Aventuras de Sherlock Holmes</a> <span>1892 · Contos</span></li>
-<li><a href="/livro/as-memorias-de-sherlock-holmes">As Memórias de Sherlock Holmes</a> <span>1894 · Contos</span></li>
-<li><a href="/livro/o-cao-dos-baskervilles">O Cão dos Baskervilles</a> <span>1902 · Romance policial</span></li>
-<li><a href="/livro/o-retorno-de-sherlock-holmes">O Retorno de Sherlock Holmes</a> <span>1905 · Contos</span></li>
-<li><a href="/livro/o-mundo-perdido">O Mundo Perdido</a> <span>1912 · Romance</span></li>
-<li><a href="/livro/o-vale-do-medo">O Vale do Medo</a> <span>1915 · Mistério</span></li></ul>
-    <p><a href="/colecoes">Coleções da casa</a> · <a href="/paises">Livros por país</a></p>
-  </section>
 </main>
 
 <footer>
@@ -427,7 +452,7 @@ border-top:1px solid rgba(255,255,255,.15);color:rgba(255,253,247,.58);font-size
     <div class="rodape-org-marca">
       <span class="marca-rodape"><em>Un</em>Library</span>
       <p class="rodape-org-frase">Clássicos na grafia de hoje, para ler onde você estiver.</p>
-      <p class="rodape-org-formatos">465 livros · 165 autores</p>
+      <p class="rodape-org-formatos">512 livros · 177 autores</p>
     </div>
     <nav class="rodape-org-grupo" aria-label="Explorar">
       <h2>Explorar</h2>

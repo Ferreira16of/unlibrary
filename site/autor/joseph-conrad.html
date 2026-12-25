@@ -7,13 +7,12 @@
 <meta name="google-adsense-account" content="ca-pub-8923037253221093">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Joseph Conrad | UnLibrary</title>
-<meta name="description" content="Joseph Conrad (1857–1924), escritor polonês naturalizado britânico, passou vinte anos no mar antes de virar romancista em inglês, sua terceira língua.…">
+<meta name="description" content="Joseph Conrad (1857–1924), nascido Józef Teodor Konrad Korzeniowski na Polônia então ocupada pela Rússia, foi marinheiro por vinte anos antes de virar…">
 <link rel="canonical" href="https://unlib.vercel.app/autor/joseph-conrad">
 <meta name="robots" content="index, follow">
 <link rel="icon" href="/favicon-v2.ico" sizes="48x48">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32-v2.png">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon-v2.png">
-<link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#123524">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="UnLibrary">
@@ -22,16 +21,16 @@
 <meta name="apple-mobile-web-app-title" content="UnLibrary">
 <meta property="og:locale" content="pt_BR">
 <meta property="og:title" content="Joseph Conrad | UnLibrary">
-<meta property="og:description" content="Joseph Conrad (1857–1924), escritor polonês naturalizado britânico, passou vinte anos no mar antes de virar romancista em inglês, sua terceira língua.…">
+<meta property="og:description" content="Joseph Conrad (1857–1924), nascido Józef Teodor Konrad Korzeniowski na Polônia então ocupada pela Rússia, foi marinheiro por vinte anos antes de virar…">
 <meta property="og:url" content="https://unlib.vercel.app/autor/joseph-conrad">
 <meta property="og:image" content="https://unlib.vercel.app/compartilhar.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Joseph Conrad | UnLibrary">
-<meta name="twitter:description" content="Joseph Conrad (1857–1924), escritor polonês naturalizado britânico, passou vinte anos no mar antes de virar romancista em inglês, sua terceira língua.…">
+<meta name="twitter:description" content="Joseph Conrad (1857–1924), nascido Józef Teodor Konrad Korzeniowski na Polônia então ocupada pela Rússia, foi marinheiro por vinte anos antes de virar…">
 <meta name="twitter:image" content="https://unlib.vercel.app/compartilhar.jpg">
-<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Person", "name": "Joseph Conrad", "url": "https://unlib.vercel.app/autor/joseph-conrad", "description": "Joseph Conrad (1857–1924), escritor polonês naturalizado britânico, passou vinte anos no mar antes de virar romancista em inglês, sua terceira língua.…"}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "UnLibrary", "item": "https://unlib.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "Autores", "item": "https://unlib.vercel.app/paises"}, {"@type": "ListItem", "position": 3, "name": "Joseph Conrad", "item": "https://unlib.vercel.app/autor/joseph-conrad"}]}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Person", "name": "Joseph Conrad", "url": "https://unlib.vercel.app/autor/joseph-conrad", "description": "Joseph Conrad (1857–1924), nascido Józef Teodor Konrad Korzeniowski na Polônia então ocupada pela Rússia, foi marinheiro por vinte anos antes de virar…"}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "UnLibrary", "item": "https://unlib.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "Autores", "item": "https://unlib.vercel.app/paises"}, {"@type": "ListItem", "position": 3, "name": "Joseph Conrad", "item": "https://unlib.vercel.app/autor/joseph-conrad"}]}]}</script>
 <style>
 :root{--fundo:#f6f1e6;--superficie:#fffdf7;--superficie2:#f0e8d7;--texto:#17211a;
 --suave:#5d685e;--linha:rgba(23,33,26,.16);--verde:#14532d;--verde2:#1f6a3d;
@@ -329,6 +328,36 @@ border-top:1px solid rgba(255,255,255,.15);color:rgba(255,253,247,.58);font-size
 @media(prefers-reduced-motion:reduce){
   .nav-painel,.nav-abrir,.nav-abrir svg{transition:none}
 }
+
+/* ===== Pagina de autor rica (2026-12-25): por onde comecar + linha do tempo ===== */
+.comeco-grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin-top:18px}
+.comeco-passo{background:var(--superficie);border:1px solid var(--linha);border-radius:16px;padding:20px;display:grid;gap:8px;align-content:start}
+.comeco-passo.primeiro{border-color:var(--verde);box-shadow:inset 0 0 0 1px var(--verde)}
+.comeco-rotulo{font-family:"IBM Plex Mono",monospace;font-size:11px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--verde);margin:0}
+.comeco-passo h3{font-size:23px;line-height:1.15;margin:0}
+.comeco-passo h3 a{text-decoration:none;color:var(--texto)}
+.comeco-passo h3 a:hover{color:var(--verde);text-decoration:underline;text-underline-offset:4px}
+.comeco-meta{color:var(--suave);font-size:14px;margin:0}
+.comeco-porque{font-size:15.5px;line-height:1.55;margin:0}
+.comeco-passo .botao{justify-self:start;margin-top:6px;min-height:44px;padding:10px 18px}
+.linha-tempo{list-style:none;margin:22px 0 0;padding:0;position:relative}
+.linha-tempo:before{content:"";position:absolute;left:74px;top:8px;bottom:8px;width:2px;background:var(--linha-forte)}
+.linha-tempo li{position:relative;display:grid;grid-template-columns:58px 32px minmax(0,1fr);gap:0;align-items:baseline;padding:9px 0}
+.linha-ano{font-family:"IBM Plex Mono",monospace;font-size:14px;font-weight:600;color:var(--verde);text-align:right;padding-right:2px}
+.linha-ponto{justify-self:center;width:11px;height:11px;border-radius:50%;background:var(--fundo);border:3px solid var(--verde);transform:translateY(1px);position:relative;z-index:1}
+.linha-obra{min-width:0}
+.linha-obra a{font-family:Fraunces,Georgia,serif;font-size:19px;font-weight:700;color:var(--texto);text-decoration:none}
+.linha-obra a:hover{color:var(--verde);text-decoration:underline;text-underline-offset:4px}
+.linha-obra span{display:block;color:var(--suave);font-size:14px;margin-top:1px}
+.linha-decada{font-family:"IBM Plex Mono",monospace;font-size:11.5px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--suave);margin:26px 0 4px 106px}
+.linha-decada:first-of-type{margin-top:18px}
+@media(max-width:560px){
+.linha-tempo:before{left:52px}
+.linha-tempo li{grid-template-columns:40px 24px minmax(0,1fr);padding:8px 0}
+.linha-ano{font-size:12.5px}
+.linha-obra a{font-size:17.5px}
+.linha-decada{margin-left:76px}
+}
 </style>
 </head>
 <body>
@@ -387,25 +416,29 @@ border-top:1px solid rgba(255,255,255,.15);color:rgba(255,253,247,.58);font-size
   <div style="padding-block:34px 10px;max-width:78ch">
     <p class="sobrelinha">Autor no acervo</p>
     <h1>Joseph Conrad</h1>
-    <p class="meta-linha">1 livro no acervo · 5 livros no acervo · de 1899 a 1919 · Novela · Romance</p>
+    <p class="meta-linha">5 livros no acervo · de 1899 a 1919 · Novela · Romance</p>
     <div class="acoes">
       <a class="botao" href="/autor/joseph-conrad">Abrir no site</a>
       <a class="botao claro" href="/acervo">Explorar o acervo</a>
     </div>
   </div>
   <section class="secao"><h2><span class="num">01</span>Quem foi</h2>
-<p>Joseph Conrad (1857–1924), escritor polonês naturalizado britânico, passou vinte anos no mar antes de virar romancista em inglês, sua terceira língua. Coração das Trevas nasceu da viagem real que fez ao Congo em 1890.</p>
+<p>Joseph Conrad (1857–1924), nascido Józef Teodor Konrad Korzeniowski na Polônia então ocupada pela Rússia, foi marinheiro por vinte anos antes de virar escritor em inglês, sua terceira língua. Do convés dos navios trouxe o mar, os portos coloniais e os homens postos à prova; da escrita, uma frase densa e moralmente implacável. O Coração das Trevas, Lord Jim, Nostromo e O Agente Secreto fizeram dele um dos fundadores do romance moderno.</p>
   </section>
-  <section class="secao" style="max-width:none"><h2><span class="num">02</span>Na estante da casa</h2>
+  <section class="secao" style="max-width:none"><h2><span class="num">02</span>Por onde começar</h2>
+    <p>Não precisa encarar a obra inteira de uma vez. Este é o caminho que a casa recomenda, do primeiro passo à fase madura: </p><div class="comeco-grade"><article class="comeco-passo primeiro"><p class="comeco-rotulo">Comece por este</p><h3><a href="/livro/coracao-das-trevas">Coração das Trevas</a></h3><p class="comeco-meta">1899 · Novela · cerca de 3h04</p><p class="comeco-porque">Para quem quer o clássico que desmonta o colonialismo por dentro</p><a class="botao" href="/livro/coracao-das-trevas">Ler este primeiro</a></article><article class="comeco-passo"><p class="comeco-rotulo">Depois, sem pressa</p><h3><a href="/livro/o-agente-secreto">O Agente Secreto</a></h3><p class="comeco-meta">1907 · Romance · cerca de 8h12</p><p class="comeco-porque">Pra quem quer o avô de todos os romances de espionagem: terrorismo, polícia e uma família comum esmagada no meio.</p><a class="botao claro" href="/livro/o-agente-secreto">Ver o livro</a></article><article class="comeco-passo"><p class="comeco-rotulo">Quando já estiver dentro</p><h3><a href="/livro/a-flecha-de-ouro">A Flecha de Ouro</a></h3><p class="comeco-meta">1919 · Romance · cerca de 9h32</p><p class="comeco-porque">Pra quem quer o Conrad romântico: contrabando de armas, Marselha antiga e uma mulher que nenhum homem consegue decifrar. É de 1919, já na fase madura do que a casa tem dele.</p><a class="botao claro" href="/livro/a-flecha-de-ouro">Ver o livro</a></article></div>
+  </section>
+  <section class="secao"><h2><span class="num">03</span>Linha do tempo da obra</h2>
+    <p>As obras de Joseph Conrad que estão no acervo, na ordem em que foram publicadas.</p>
+    <ol class="linha-tempo"><li><span class="linha-ano">1899</span><span class="linha-ponto" aria-hidden="true"></span><span class="linha-obra"><a href="/livro/coracao-das-trevas">Coração das Trevas</a><span>Novela · cerca de 3h04</span></span></li><li><span class="linha-ano">1900</span><span class="linha-ponto" aria-hidden="true"></span><span class="linha-obra"><a href="/livro/lord-jim">Lord Jim</a><span>Romance · cerca de 11h33</span></span></li><li><span class="linha-ano">1904</span><span class="linha-ponto" aria-hidden="true"></span><span class="linha-obra"><a href="/livro/nostromo">Nostromo</a><span>Romance · cerca de 15h16</span></span></li><li><span class="linha-ano">1907</span><span class="linha-ponto" aria-hidden="true"></span><span class="linha-obra"><a href="/livro/o-agente-secreto">O Agente Secreto</a><span>Romance · cerca de 8h12</span></span></li><li><span class="linha-ano">1919</span><span class="linha-ponto" aria-hidden="true"></span><span class="linha-obra"><a href="/livro/a-flecha-de-ouro">A Flecha de Ouro</a><span>Romance · cerca de 9h32</span></span></li></ol>
+    <p style="margin-top:22px"><a href="/colecoes">Coleções da casa</a> · <a href="/paises">Livros por país</a></p>
+  </section>
+  <section class="secao" style="max-width:none"><h2><span class="num">04</span>Na estante da casa</h2>
     <div class="relacionados"><a class="rel-card" href="/livro/coracao-das-trevas"><img src="https://covers.openlibrary.org/b/id/9221270-L.jpg" alt="Capa de Coração das Trevas" width="400" height="600" loading="lazy" decoding="async"><strong>Coração das Trevas</strong><span>Joseph Conrad · 1899</span></a>
 <a class="rel-card" href="/livro/lord-jim"><img src="/edicoes/lord-jim-capa.jpg" alt="Capa de Lord Jim" width="400" height="600" loading="lazy" decoding="async"><strong>Lord Jim</strong><span>Joseph Conrad · 1900</span></a>
 <a class="rel-card" href="/livro/nostromo"><img src="/edicoes/nostromo-capa.jpg" alt="Capa de Nostromo" width="400" height="600" loading="lazy" decoding="async"><strong>Nostromo</strong><span>Joseph Conrad · 1904</span></a>
 <a class="rel-card" href="/livro/o-agente-secreto"><img src="/edicoes/o-agente-secreto-capa.jpg" alt="Capa de O Agente Secreto" width="400" height="600" loading="lazy" decoding="async"><strong>O Agente Secreto</strong><span>Joseph Conrad · 1907</span></a>
 <a class="rel-card" href="/livro/a-flecha-de-ouro"><img src="/edicoes/a-flecha-de-ouro-capa.jpg" alt="Capa de A Flecha de Ouro" width="400" height="600" loading="lazy" decoding="async"><strong>A Flecha de Ouro</strong><span>Joseph Conrad · 1919</span></a></div>
-  </section>
-  <section class="secao"><h2><span class="num">03</span>Lista completa</h2>
-    <ul class="lista-links"><li><a href="/livro/coracao-das-trevas">Coração das Trevas</a> <span>1899 · Novela</span></li></ul>
-    <p><a href="/colecoes">Coleções da casa</a> · <a href="/paises">Livros por país</a></p>
   </section>
 </main>
 
@@ -414,7 +447,7 @@ border-top:1px solid rgba(255,255,255,.15);color:rgba(255,253,247,.58);font-size
     <div class="rodape-org-marca">
       <span class="marca-rodape"><em>Un</em>Library</span>
       <p class="rodape-org-frase">Clássicos na grafia de hoje, para ler onde você estiver.</p>
-      <p class="rodape-org-formatos">493 livros · 171 autores</p>
+      <p class="rodape-org-formatos">512 livros · 177 autores</p>
     </div>
     <nav class="rodape-org-grupo" aria-label="Explorar">
       <h2>Explorar</h2>

@@ -13,7 +13,6 @@
 <link rel="icon" href="/favicon-v2.ico" sizes="48x48">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32-v2.png">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon-v2.png">
-<link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#123524">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="UnLibrary">
@@ -329,6 +328,36 @@ border-top:1px solid rgba(255,255,255,.15);color:rgba(255,253,247,.58);font-size
 @media(prefers-reduced-motion:reduce){
   .nav-painel,.nav-abrir,.nav-abrir svg{transition:none}
 }
+
+/* ===== Pagina de autor rica (2026-12-25): por onde comecar + linha do tempo ===== */
+.comeco-grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin-top:18px}
+.comeco-passo{background:var(--superficie);border:1px solid var(--linha);border-radius:16px;padding:20px;display:grid;gap:8px;align-content:start}
+.comeco-passo.primeiro{border-color:var(--verde);box-shadow:inset 0 0 0 1px var(--verde)}
+.comeco-rotulo{font-family:"IBM Plex Mono",monospace;font-size:11px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--verde);margin:0}
+.comeco-passo h3{font-size:23px;line-height:1.15;margin:0}
+.comeco-passo h3 a{text-decoration:none;color:var(--texto)}
+.comeco-passo h3 a:hover{color:var(--verde);text-decoration:underline;text-underline-offset:4px}
+.comeco-meta{color:var(--suave);font-size:14px;margin:0}
+.comeco-porque{font-size:15.5px;line-height:1.55;margin:0}
+.comeco-passo .botao{justify-self:start;margin-top:6px;min-height:44px;padding:10px 18px}
+.linha-tempo{list-style:none;margin:22px 0 0;padding:0;position:relative}
+.linha-tempo:before{content:"";position:absolute;left:74px;top:8px;bottom:8px;width:2px;background:var(--linha-forte)}
+.linha-tempo li{position:relative;display:grid;grid-template-columns:58px 32px minmax(0,1fr);gap:0;align-items:baseline;padding:9px 0}
+.linha-ano{font-family:"IBM Plex Mono",monospace;font-size:14px;font-weight:600;color:var(--verde);text-align:right;padding-right:2px}
+.linha-ponto{justify-self:center;width:11px;height:11px;border-radius:50%;background:var(--fundo);border:3px solid var(--verde);transform:translateY(1px);position:relative;z-index:1}
+.linha-obra{min-width:0}
+.linha-obra a{font-family:Fraunces,Georgia,serif;font-size:19px;font-weight:700;color:var(--texto);text-decoration:none}
+.linha-obra a:hover{color:var(--verde);text-decoration:underline;text-underline-offset:4px}
+.linha-obra span{display:block;color:var(--suave);font-size:14px;margin-top:1px}
+.linha-decada{font-family:"IBM Plex Mono",monospace;font-size:11.5px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--suave);margin:26px 0 4px 106px}
+.linha-decada:first-of-type{margin-top:18px}
+@media(max-width:560px){
+.linha-tempo:before{left:52px}
+.linha-tempo li{grid-template-columns:40px 24px minmax(0,1fr);padding:8px 0}
+.linha-ano{font-size:12.5px}
+.linha-obra a{font-size:17.5px}
+.linha-decada{margin-left:76px}
+}
 </style>
 </head>
 <body>
@@ -396,50 +425,40 @@ border-top:1px solid rgba(255,255,255,.15);color:rgba(255,253,247,.58);font-size
   <section class="secao"><h2><span class="num">01</span>Quem foi</h2>
 <p>Jacob Grimm (1785–1863) e Wilhelm Grimm (1786–1859), nascidos em Hanau, na Alemanha, foram filólogos e estudiosos da língua e da cultura germânicas. Percorreram aldeias ouvindo contadores de histórias e reuniram esses relatos na coletânea Contos de Fadas para Crianças e Adultos, publicada a partir de 1812, que se tornou a base de boa parte do imaginário infantil do Ocidente. Também iniciaram um monumental dicionário da língua alemã, obra tão vasta que só foi concluída mais de um século depois da morte dos dois.</p>
   </section>
-  <section class="secao" style="max-width:none"><h2><span class="num">02</span>Na estante da casa</h2>
-    <div class="relacionados"><a class="rel-card" href="/livro/a-bela-adormecida"><img src="/edicoes/a-bela-adormecida-capa.jpg" alt="Capa de A Bela Adormecida" width="400" height="600" loading="lazy" decoding="async"><strong>A Bela Adormecida</strong><span>Irmãos Grimm · 1812</span></a>
+  <section class="secao" style="max-width:none"><h2><span class="num">02</span>Por onde começar</h2>
+    <p>Não precisa encarar a obra inteira de uma vez. Este é o caminho que a casa recomenda, do primeiro passo à fase madura: </p><div class="comeco-grade"><article class="comeco-passo primeiro"><p class="comeco-rotulo">Comece por este</p><h3><a href="/livro/a-bela-adormecida">A Bela Adormecida</a></h3><p class="comeco-meta">1812 · Conto de fadas · cerca de 6 min</p><p class="comeco-porque">Para conhecer o conto dos Grimm, com cerca de espinhos e cem anos de sono, sem enfeites de desenho animado.</p><a class="botao" href="/livro/a-bela-adormecida">Ler este primeiro</a></article><article class="comeco-passo"><p class="comeco-rotulo">Depois, sem pressa</p><h3><a href="/livro/a-chuva-de-estrelas">A Chuva de Estrelas</a></h3><p class="comeco-meta">1819 · Conto de fadas · cerca de 1 min</p><p class="comeco-porque">Um dos contos mais curtos e luminosos dos Grimm, perfeito para ler com crianças antes de dormir.</p><a class="botao claro" href="/livro/a-chuva-de-estrelas">Ver o livro</a></article><article class="comeco-passo"><p class="comeco-rotulo">Quando já estiver dentro</p><h3><a href="/livro/joao-felizardo">João Felizardo</a></h3><p class="comeco-meta">1819 · Conto de fadas · cerca de 9 min</p><p class="comeco-porque">Para quem desconfia que felicidade tem pouco a ver com posses: a história do homem que troca ouro por pedras e termina radiante. É de 1819, já na fase madura do que a casa tem dele.</p><a class="botao claro" href="/livro/joao-felizardo">Ver o livro</a></article></div>
+  </section>
+  <section class="secao"><h2><span class="num">03</span>Linha do tempo da obra</h2>
+    <p>As obras de Irmãos Grimm que estão no acervo, na ordem em que foram publicadas.</p>
+    <ol class="linha-tempo"><li><span class="linha-ano">1812</span><span class="linha-ponto" aria-hidden="true"></span><span class="linha-obra"><a href="/livro/a-abelha-rainha">A Abelha Rainha</a><span>Conto de fadas · cerca de 4 min</span></span></li><li><span class="linha-ano">1812</span><span class="linha-ponto" aria-hidden="true"></span><span class="linha-obra"><a href="/livro/a-bela-adormecida">A Bela Adormecida</a><span>Conto de fadas · cerca de 6 min</span></span></li><li><span class="linha-ano">1812</span><span class="linha-ponto" aria-hidden="true"></span><span class="linha-obra"><a href="/livro/a-gata-borralheira">A Gata Borralheira</a><span>Conto de fadas · cerca de 12 min</span></span></li><li><span class="linha-ano">1812</span><span class="linha-ponto" aria-hidden="true"></span><span class="linha-obra"><a href="/livro/a-serpente-branca">A Serpente Branca</a><span>Conto de fadas · cerca de 8 min</span></span></li><li><span class="linha-ano">1812</span><span class="linha-ponto" aria-hidden="true"></span><span class="linha-obra"><a href="/livro/branca-de-neve">Branca de Neve</a><span>Conto de fadas · cerca de 15 min</span></span></li><li><span class="linha-ano">1812</span><span class="linha-ponto" aria-hidden="true"></span><span class="linha-obra"><a href="/livro/chapeuzinho-vermelho">Chapeuzinho Vermelho</a><span>Conto de fadas · cerca de 6 min</span></span></li><li><span class="linha-ano">1812</span><span class="linha-ponto" aria-hidden="true"></span><span class="linha-obra"><a href="/livro/dona-holle">Dona Holle</a><span>Conto de fadas · cerca de 5 min</span></span></li><li><span class="linha-ano">1812</span><span class="linha-ponto" aria-hidden="true"></span><span class="linha-obra"><a href="/livro/irmaozinho-e-irmazinha">Irmãozinho e Irmãzinha</a><span>Conto de fadas · cerca de 10 min</span></span></li><li><span class="linha-ano">1812</span><span class="linha-ponto" aria-hidden="true"></span><span class="linha-obra"><a href="/livro/joao-e-maria">João e Maria</a><span>Conto de fadas · cerca de 14 min</span></span></li><li><span class="linha-ano">1812</span><span class="linha-ponto" aria-hidden="true"></span><span class="linha-obra"><a href="/livro/o-ganso-de-ouro">O Ganso de Ouro</a><span>Conto de fadas · cerca de 6 min</span></span></li><li><span class="linha-ano">1812</span><span class="linha-ponto" aria-hidden="true"></span><span class="linha-obra"><a href="/livro/o-lobo-e-os-sete-cabritinhos">O Lobo e os Sete Cabritinhos</a><span>Conto de fadas · cerca de 5 min</span></span></li><li><span class="linha-ano">1812</span><span class="linha-ponto" aria-hidden="true"></span><span class="linha-obra"><a href="/livro/o-passaro-de-ouro">O Pássaro de Ouro</a><span>Conto de fadas · cerca de 16 min</span></span></li><li><span class="linha-ano">1812</span><span class="linha-ponto" aria-hidden="true"></span><span class="linha-obra"><a href="/livro/o-rei-barba-de-tordo">O Rei Barba de Tordo</a><span>Conto de fadas · cerca de 9 min</span></span></li><li><span class="linha-ano">1812</span><span class="linha-ponto" aria-hidden="true"></span><span class="linha-obra"><a href="/livro/o-rei-sapo">O Rei Sapo</a><span>Conto de fadas · cerca de 7 min</span></span></li><li><span class="linha-ano">1812</span><span class="linha-ponto" aria-hidden="true"></span><span class="linha-obra"><a href="/livro/os-doze-irmaos">Os Doze Irmãos</a><span>Conto de fadas · cerca de 10 min</span></span></li><li><span class="linha-ano">1812</span><span class="linha-ponto" aria-hidden="true"></span><span class="linha-obra"><a href="/livro/os-sete-corvos">Os Sete Corvos</a><span>Conto de fadas · cerca de 5 min</span></span></li><li><span class="linha-ano">1812</span><span class="linha-ponto" aria-hidden="true"></span><span class="linha-obra"><a href="/livro/rapunzel">Rapunzel</a><span>Conto de fadas · cerca de 7 min</span></span></li><li><span class="linha-ano">1812</span><span class="linha-ponto" aria-hidden="true"></span><span class="linha-obra"><a href="/livro/rumpelstilzchen">Rumpelstilzchen</a><span>Conto de fadas · cerca de 5 min</span></span></li><li><span class="linha-ano">1815</span><span class="linha-ponto" aria-hidden="true"></span><span class="linha-obra"><a href="/livro/a-guardadora-de-gansos">A Guardadora de Gansos</a><span>Conto de fadas · cerca de 12 min</span></span></li><li><span class="linha-ano">1815</span><span class="linha-ponto" aria-hidden="true"></span><span class="linha-obra"><a href="/livro/as-doze-princesas-dancarinas">As Doze Princesas Dançarinas</a><span>Conto de fadas · cerca de 8 min</span></span></li><li><span class="linha-ano">1815</span><span class="linha-ponto" aria-hidden="true"></span><span class="linha-obra"><a href="/livro/o-mingau-doce">O Mingau Doce</a><span>Conto de fadas · cerca de 1 min</span></span></li><li><span class="linha-ano">1819</span><span class="linha-ponto" aria-hidden="true"></span><span class="linha-obra"><a href="/livro/a-chuva-de-estrelas">A Chuva de Estrelas</a><span>Conto de fadas · cerca de 1 min</span></span></li><li><span class="linha-ano">1819</span><span class="linha-ponto" aria-hidden="true"></span><span class="linha-obra"><a href="/livro/a-agua-da-vida">A Água da Vida</a><span>Conto de fadas · cerca de 12 min</span></span></li><li><span class="linha-ano">1819</span><span class="linha-ponto" aria-hidden="true"></span><span class="linha-obra"><a href="/livro/joao-felizardo">João Felizardo</a><span>Conto de fadas · cerca de 9 min</span></span></li><li><span class="linha-ano">1819</span><span class="linha-ponto" aria-hidden="true"></span><span class="linha-obra"><a href="/livro/os-musicos-de-bremen">Os Músicos de Bremen</a><span>Conto de fadas · cerca de 6 min</span></span></li></ol>
+    <p style="margin-top:22px"><a href="/colecoes">Coleções da casa</a> · <a href="/paises">Livros por país</a></p>
+  </section>
+  <section class="secao" style="max-width:none"><h2><span class="num">04</span>Na estante da casa</h2>
+    <div class="relacionados"><a class="rel-card" href="/livro/a-abelha-rainha"><img src="/edicoes/a-abelha-rainha-capa.jpg" alt="Capa de A Abelha Rainha" width="400" height="600" loading="lazy" decoding="async"><strong>A Abelha Rainha</strong><span>Irmãos Grimm · 1812</span></a>
+<a class="rel-card" href="/livro/a-bela-adormecida"><img src="/edicoes/a-bela-adormecida-capa.jpg" alt="Capa de A Bela Adormecida" width="400" height="600" loading="lazy" decoding="async"><strong>A Bela Adormecida</strong><span>Irmãos Grimm · 1812</span></a>
 <a class="rel-card" href="/livro/a-gata-borralheira"><img src="/edicoes/a-gata-borralheira-capa.jpg" alt="Capa de A Gata Borralheira" width="400" height="600" loading="lazy" decoding="async"><strong>A Gata Borralheira</strong><span>Irmãos Grimm · 1812</span></a>
+<a class="rel-card" href="/livro/a-serpente-branca"><img src="/edicoes/a-serpente-branca-capa.jpg" alt="Capa de A Serpente Branca" width="400" height="600" loading="lazy" decoding="async"><strong>A Serpente Branca</strong><span>Irmãos Grimm · 1812</span></a>
 <a class="rel-card" href="/livro/branca-de-neve"><img src="https://covers.openlibrary.org/b/id/13835874-L.jpg" alt="Capa de Branca de Neve" width="400" height="600" loading="lazy" decoding="async"><strong>Branca de Neve</strong><span>Irmãos Grimm · 1812</span></a>
 <a class="rel-card" href="/livro/chapeuzinho-vermelho"><img src="/edicoes/chapeuzinho-vermelho-capa.jpg" alt="Capa de Chapeuzinho Vermelho" width="400" height="600" loading="lazy" decoding="async"><strong>Chapeuzinho Vermelho</strong><span>Irmãos Grimm · 1812</span></a>
 <a class="rel-card" href="/livro/dona-holle"><img src="/edicoes/dona-holle-capa.jpg" alt="Capa de Dona Holle" width="400" height="600" loading="lazy" decoding="async"><strong>Dona Holle</strong><span>Irmãos Grimm · 1812</span></a>
 <a class="rel-card" href="/livro/irmaozinho-e-irmazinha"><img src="/edicoes/irmaozinho-e-irmazinha-capa.jpg" alt="Capa de Irmãozinho e Irmãzinha" width="400" height="600" loading="lazy" decoding="async"><strong>Irmãozinho e Irmãzinha</strong><span>Irmãos Grimm · 1812</span></a>
 <a class="rel-card" href="/livro/joao-e-maria"><img src="https://covers.openlibrary.org/b/id/15622404-L.jpg" alt="Capa de João e Maria" width="400" height="600" loading="lazy" decoding="async"><strong>João e Maria</strong><span>Irmãos Grimm · 1812</span></a>
+<a class="rel-card" href="/livro/o-ganso-de-ouro"><img src="/edicoes/o-ganso-de-ouro-capa.jpg" alt="Capa de O Ganso de Ouro" width="400" height="600" loading="lazy" decoding="async"><strong>O Ganso de Ouro</strong><span>Irmãos Grimm · 1812</span></a>
 <a class="rel-card" href="/livro/o-lobo-e-os-sete-cabritinhos"><img src="https://covers.openlibrary.org/b/id/15633151-L.jpg" alt="Capa de O Lobo e os Sete Cabritinhos" width="400" height="600" loading="lazy" decoding="async"><strong>O Lobo e os Sete Cabritinhos</strong><span>Irmãos Grimm · 1812</span></a>
+<a class="rel-card" href="/livro/o-passaro-de-ouro"><img src="/edicoes/o-passaro-de-ouro-capa.jpg" alt="Capa de O Pássaro de Ouro" width="400" height="600" loading="lazy" decoding="async"><strong>O Pássaro de Ouro</strong><span>Irmãos Grimm · 1812</span></a>
+<a class="rel-card" href="/livro/o-rei-barba-de-tordo"><img src="/edicoes/o-rei-barba-de-tordo-capa.jpg" alt="Capa de O Rei Barba de Tordo" width="400" height="600" loading="lazy" decoding="async"><strong>O Rei Barba de Tordo</strong><span>Irmãos Grimm · 1812</span></a>
 <a class="rel-card" href="/livro/o-rei-sapo"><img src="/edicoes/o-rei-sapo-capa.jpg" alt="Capa de O Rei Sapo" width="400" height="600" loading="lazy" decoding="async"><strong>O Rei Sapo</strong><span>Irmãos Grimm · 1812</span></a>
+<a class="rel-card" href="/livro/os-doze-irmaos"><img src="/edicoes/os-doze-irmaos-capa.jpg" alt="Capa de Os Doze Irmãos" width="400" height="600" loading="lazy" decoding="async"><strong>Os Doze Irmãos</strong><span>Irmãos Grimm · 1812</span></a>
+<a class="rel-card" href="/livro/os-sete-corvos"><img src="/edicoes/os-sete-corvos-capa.jpg" alt="Capa de Os Sete Corvos" width="400" height="600" loading="lazy" decoding="async"><strong>Os Sete Corvos</strong><span>Irmãos Grimm · 1812</span></a>
 <a class="rel-card" href="/livro/rapunzel"><img src="https://covers.openlibrary.org/b/id/109926-L.jpg" alt="Capa de Rapunzel" width="400" height="600" loading="lazy" decoding="async"><strong>Rapunzel</strong><span>Irmãos Grimm · 1812</span></a>
 <a class="rel-card" href="/livro/rumpelstilzchen"><img src="/edicoes/rumpelstilzchen-capa.jpg" alt="Capa de Rumpelstilzchen" width="400" height="600" loading="lazy" decoding="async"><strong>Rumpelstilzchen</strong><span>Irmãos Grimm · 1812</span></a>
-<a class="rel-card" href="/livro/o-passaro-de-ouro"><img src="/edicoes/o-passaro-de-ouro-capa.jpg" alt="Capa de O Pássaro de Ouro" width="400" height="600" loading="lazy" decoding="async"><strong>O Pássaro de Ouro</strong><span>Irmãos Grimm · 1812</span></a>
-<a class="rel-card" href="/livro/o-ganso-de-ouro"><img src="/edicoes/o-ganso-de-ouro-capa.jpg" alt="Capa de O Ganso de Ouro" width="400" height="600" loading="lazy" decoding="async"><strong>O Ganso de Ouro</strong><span>Irmãos Grimm · 1812</span></a>
-<a class="rel-card" href="/livro/os-sete-corvos"><img src="/edicoes/os-sete-corvos-capa.jpg" alt="Capa de Os Sete Corvos" width="400" height="600" loading="lazy" decoding="async"><strong>Os Sete Corvos</strong><span>Irmãos Grimm · 1812</span></a>
-<a class="rel-card" href="/livro/a-serpente-branca"><img src="/edicoes/a-serpente-branca-capa.jpg" alt="Capa de A Serpente Branca" width="400" height="600" loading="lazy" decoding="async"><strong>A Serpente Branca</strong><span>Irmãos Grimm · 1812</span></a>
-<a class="rel-card" href="/livro/a-abelha-rainha"><img src="/edicoes/a-abelha-rainha-capa.jpg" alt="Capa de A Abelha Rainha" width="400" height="600" loading="lazy" decoding="async"><strong>A Abelha Rainha</strong><span>Irmãos Grimm · 1812</span></a>
-<a class="rel-card" href="/livro/o-rei-barba-de-tordo"><img src="/edicoes/o-rei-barba-de-tordo-capa.jpg" alt="Capa de O Rei Barba de Tordo" width="400" height="600" loading="lazy" decoding="async"><strong>O Rei Barba de Tordo</strong><span>Irmãos Grimm · 1812</span></a>
-<a class="rel-card" href="/livro/os-doze-irmaos"><img src="/edicoes/os-doze-irmaos-capa.jpg" alt="Capa de Os Doze Irmãos" width="400" height="600" loading="lazy" decoding="async"><strong>Os Doze Irmãos</strong><span>Irmãos Grimm · 1812</span></a>
-<a class="rel-card" href="/livro/o-mingau-doce"><img src="/edicoes/o-mingau-doce-capa.jpg" alt="Capa de O Mingau Doce" width="400" height="600" loading="lazy" decoding="async"><strong>O Mingau Doce</strong><span>Irmãos Grimm · 1815</span></a>
-<a class="rel-card" href="/livro/as-doze-princesas-dancarinas"><img src="/edicoes/as-doze-princesas-dancarinas-capa.jpg" alt="Capa de As Doze Princesas Dançarinas" width="400" height="600" loading="lazy" decoding="async"><strong>As Doze Princesas Dançarinas</strong><span>Irmãos Grimm · 1815</span></a>
 <a class="rel-card" href="/livro/a-guardadora-de-gansos"><img src="/edicoes/a-guardadora-de-gansos-capa.jpg" alt="Capa de A Guardadora de Gansos" width="400" height="600" loading="lazy" decoding="async"><strong>A Guardadora de Gansos</strong><span>Irmãos Grimm · 1815</span></a>
+<a class="rel-card" href="/livro/as-doze-princesas-dancarinas"><img src="/edicoes/as-doze-princesas-dancarinas-capa.jpg" alt="Capa de As Doze Princesas Dançarinas" width="400" height="600" loading="lazy" decoding="async"><strong>As Doze Princesas Dançarinas</strong><span>Irmãos Grimm · 1815</span></a>
+<a class="rel-card" href="/livro/o-mingau-doce"><img src="/edicoes/o-mingau-doce-capa.jpg" alt="Capa de O Mingau Doce" width="400" height="600" loading="lazy" decoding="async"><strong>O Mingau Doce</strong><span>Irmãos Grimm · 1815</span></a>
 <a class="rel-card" href="/livro/a-chuva-de-estrelas"><img src="/edicoes/a-chuva-de-estrelas-capa.jpg" alt="Capa de A Chuva de Estrelas" width="400" height="600" loading="lazy" decoding="async"><strong>A Chuva de Estrelas</strong><span>Irmãos Grimm · 1819</span></a>
+<a class="rel-card" href="/livro/a-agua-da-vida"><img src="/edicoes/a-agua-da-vida-capa.jpg" alt="Capa de A Água da Vida" width="400" height="600" loading="lazy" decoding="async"><strong>A Água da Vida</strong><span>Irmãos Grimm · 1819</span></a>
 <a class="rel-card" href="/livro/joao-felizardo"><img src="/edicoes/joao-felizardo-capa.jpg" alt="Capa de João Felizardo" width="400" height="600" loading="lazy" decoding="async"><strong>João Felizardo</strong><span>Irmãos Grimm · 1819</span></a>
-<a class="rel-card" href="/livro/os-musicos-de-bremen"><img src="/edicoes/os-musicos-de-bremen-capa.jpg" alt="Capa de Os Músicos de Bremen" width="400" height="600" loading="lazy" decoding="async"><strong>Os Músicos de Bremen</strong><span>Irmãos Grimm · 1819</span></a>
-<a class="rel-card" href="/livro/a-agua-da-vida"><img src="/edicoes/a-agua-da-vida-capa.jpg" alt="Capa de A Água da Vida" width="400" height="600" loading="lazy" decoding="async"><strong>A Água da Vida</strong><span>Irmãos Grimm · 1819</span></a></div>
-  </section>
-  <section class="secao"><h2><span class="num">03</span>Lista completa</h2>
-    <ul class="lista-links"><li><a href="/livro/a-bela-adormecida">A Bela Adormecida</a> <span>1812 · Conto de fadas</span></li>
-<li><a href="/livro/a-gata-borralheira">A Gata Borralheira</a> <span>1812 · Conto de fadas</span></li>
-<li><a href="/livro/branca-de-neve">Branca de Neve</a> <span>1812 · Conto de fadas</span></li>
-<li><a href="/livro/chapeuzinho-vermelho">Chapeuzinho Vermelho</a> <span>1812 · Conto de fadas</span></li>
-<li><a href="/livro/dona-holle">Dona Holle</a> <span>1812 · Conto de fadas</span></li>
-<li><a href="/livro/irmaozinho-e-irmazinha">Irmãozinho e Irmãzinha</a> <span>1812 · Conto de fadas</span></li>
-<li><a href="/livro/joao-e-maria">João e Maria</a> <span>1812 · Conto de fadas</span></li>
-<li><a href="/livro/o-lobo-e-os-sete-cabritinhos">O Lobo e os Sete Cabritinhos</a> <span>1812 · Conto de fadas</span></li>
-<li><a href="/livro/o-rei-sapo">O Rei Sapo</a> <span>1812 · Conto de fadas</span></li>
-<li><a href="/livro/rapunzel">Rapunzel</a> <span>1812 · Conto de fadas</span></li>
-<li><a href="/livro/rumpelstilzchen">Rumpelstilzchen</a> <span>1812 · Conto de fadas</span></li>
-<li><a href="/livro/o-mingau-doce">O Mingau Doce</a> <span>1815 · Conto de fadas</span></li>
-<li><a href="/livro/a-chuva-de-estrelas">A Chuva de Estrelas</a> <span>1819 · Conto de fadas</span></li>
-<li><a href="/livro/joao-felizardo">João Felizardo</a> <span>1819 · Conto de fadas</span></li>
-<li><a href="/livro/os-musicos-de-bremen">Os Músicos de Bremen</a> <span>1819 · Conto de fadas</span></li></ul>
-    <p><a href="/colecoes">Coleções da casa</a> · <a href="/paises">Livros por país</a></p>
+<a class="rel-card" href="/livro/os-musicos-de-bremen"><img src="/edicoes/os-musicos-de-bremen-capa.jpg" alt="Capa de Os Músicos de Bremen" width="400" height="600" loading="lazy" decoding="async"><strong>Os Músicos de Bremen</strong><span>Irmãos Grimm · 1819</span></a></div>
   </section>
 </main>
 
@@ -448,7 +467,7 @@ border-top:1px solid rgba(255,255,255,.15);color:rgba(255,253,247,.58);font-size
     <div class="rodape-org-marca">
       <span class="marca-rodape"><em>Un</em>Library</span>
       <p class="rodape-org-frase">Clássicos na grafia de hoje, para ler onde você estiver.</p>
-      <p class="rodape-org-formatos">435 livros · 155 autores</p>
+      <p class="rodape-org-formatos">512 livros · 177 autores</p>
     </div>
     <nav class="rodape-org-grupo" aria-label="Explorar">
       <h2>Explorar</h2>
