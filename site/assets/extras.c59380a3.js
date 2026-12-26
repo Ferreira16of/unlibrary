@@ -68,7 +68,7 @@
     if (avisoOk) return { fase: "ok", texto: avisoOk };
     if (estado.ultimaSync)
       return { fase, texto: "Sincronizado " + quandoFoi(estado.ultimaSync) + "." };
-    return { fase, texto: "A primeira sincronização traz sua biblioteca pra cá, em instantes." };
+    return { fase, texto: "A primeira sincronização já alinha o progresso dos seus livros daqui." };
   }
   function htmlStatus() {
     const { fase, texto, reconectar } = textoStatus();
@@ -140,8 +140,8 @@
       };
       ultimoEstadoEm = Date.now();
       const novos = Array.isArray(r.progressoAtualizado) ? r.progressoAtualizado.length : 0;
-      avisoOk = "Sincronizado agora" + (r.total ? " · " + r.total + (r.total === 1 ? " título" : " títulos") : "") +
-        (novos ? " · progresso atualizado em " + novos + (novos === 1 ? " livro da estante" : " livros da estante") : "") + ".";
+      avisoOk = "Progresso sincronizado com seu Kindle" +
+        (novos ? " · atualizado em " + novos + (novos === 1 ? " livro da sua estante" : " livros da sua estante") : "") + ".";
       biblioteca = null;
       setTimeout(() => { avisoOk = ""; pintarStatus(); }, 2 * 60 * 1000);
       if (typeof sincronizarEstante === "function") await sincronizarEstante().catch(() => {});
@@ -201,17 +201,13 @@
     if (estado.ativo === false) return "";
     if (!estado.conectado)
       return '<div class="kindle-cabeca"><h2>Progresso do seu Kindle</h2><span class="kindle-estado">não conectado</span></div>' +
-        '<p class="kc-texto">Leia no Kindle e a estante acompanha: o progresso aparece aqui, e livro terminado vira “lido” sozinho, contando pra sua meta. O login é na Amazon, a leitura é só da sua biblioteca e você desconecta quando quiser — o combinado inteiro está nos <a href="/termos" target="_blank" rel="noopener">Termos e Condições</a>.</p>' +
+        '<p class="kc-texto">Leia no Kindle e a estante acompanha: o progresso dos livros da UnLibrary aparece aqui, e livro terminado vira “lido” sozinho, contando pra sua meta. Só isso é sincronizado — sua biblioteca da Amazon não aparece aqui. O login é na Amazon e você desconecta quando quiser; o combinado inteiro está nos <a href="/termos" target="_blank" rel="noopener">Termos e Condições</a>.</p>' +
         '<div class="kindle-acoes kc-conectar-linha"><button class="botao-conta-acao principal" id="kc-conectar" type="button">Conectar conta Kindle</button></div>' +
         '<div id="kc-fluxo"></div><p class="conta-erro" id="kc-erro" role="alert"></p>';
     return '<div class="kindle-cabeca"><h2>Progresso do seu Kindle</h2><span class="kindle-estado conectado">conta conectada</span></div>' +
       '<div class="kindle-conectado"><div class="kindle-selo" aria-hidden="true">✓</div><div class="kindle-conectado-corpo">' +
       '<strong>Sua leitura no Kindle conta aqui.</strong>' +
-      '<p>' + (estado.total
-        ? estado.total + (estado.total === 1 ? " título" : " títulos") + " na sua biblioteca Kindle" +
-          (estado.casados ? ", " + estado.casados + (estado.casados === 1 ? " também está" : " também estão") + " no nosso acervo" : "") +
-          ", com o progresso dentro da sua estante."
-        : "Sua biblioteca Kindle aparece dentro da sua estante, com o progresso de leitura acompanhando.") + "</p>" +
+      '<p>O progresso dos livros da UnLibrary sincroniza sozinho entre o Kindle e esta estante. Nada da sua biblioteca da Amazon aparece aqui.</p>' +
       '<div data-kc-status></div>' +
       '<div class="kindle-acoes"><a class="botao-conta-acao principal" href="/estante">Ver na sua estante</a>' +
       '<button class="botao-conta-acao" type="button" data-kc-sincronizar>Sincronizar agora</button>' +
@@ -242,7 +238,7 @@
     sync && sync.addEventListener("click", () => sincronizar(true).catch(() => {}));
     const desconectar = bloco.querySelector("#kc-desconectar");
     desconectar && desconectar.addEventListener("click", async () => {
-      if (!confirm("Desconectar sua conta Kindle? A chave guardada e a cópia da biblioteca são apagadas daqui. Seu progresso já marcado na estante fica.")) return;
+      if (!confirm("Desconectar sua conta Kindle? A chave guardada é apagada daqui e a sincronização para. Seu progresso já marcado na estante fica.")) return;
       desconectar.disabled = true; desconectar.textContent = "Desconectando…";
       try {
         await chamar("desconectar");
@@ -305,7 +301,7 @@
       if (!bruto) { mostrarErro("Cola o endereço da página final da Amazon, aquela do cachorro, no campo acima."); return; }
       concluindo = true; mostrarErro("");
       const btn = fluxo.querySelector("#kc-concluir");
-      btn.disabled = true; btn.textContent = "Conectando e trazendo sua biblioteca…";
+      btn.disabled = true; btn.textContent = "Conectando e sincronizando seu progresso…";
       try {
         const r = await chamar("concluir", { codigo: bruto });
         biblioteca = null;
@@ -315,10 +311,7 @@
         }
         if (!r.erroSync) {
           const total = estado && estado.total;
-          avisoOk = "Conta conectada e biblioteca sincronizada" +
-            (total ? " · " + total + (total === 1 ? " título" : " títulos") : "") +
-            (r.sync && r.sync.importados ? ", incluindo " + r.sync.importados + (r.sync.importados === 1 ? " livro importado" : " livros importados") : "") +
-            ". Seu progresso já está na estante.";
+          avisoOk = "Conta conectada. O progresso dos seus livros da UnLibrary já sincroniza com o Kindle.";
         }
         const blocoAtual = document.getElementById("bloco-kindle-conta");
         if (blocoAtual) { blocoAtual.dataset.kcMontado = ""; desenharBlocoConta(); }
@@ -367,24 +360,6 @@
   }
 
   /* ---------- Estante unificada: biblioteca Kindle dentro ---------- */
-  const ehAmostra = t => t.category === "KindleEBookSample" || t.origin_type === "KindleDictionary";
-  function htmlLivroKindle(t) {
-    const capa = t.capa_url
-      ? '<img src="' + escapar(t.capa_url) + '" alt="" loading="lazy" referrerpolicy="no-referrer" data-remove-se-erro="1">'
-      : '<span class="kc-capa-vazia" aria-hidden="true">' + escapar((t.titulo || "K").charAt(0).toUpperCase()) + "</span>";
-    const selos = [];
-    if (t.read_status === "READ") selos.push('<span class="kc-selo lido">Lido</span>');
-    else if (t.pct_estimado) selos.push('<span class="kc-selo">≈ ' + t.pct_estimado + "% lido</span>");
-    if (t.origin_type === "KindlePDoc") selos.push('<span class="kc-selo">Importado</span>');
-    else if (t.origin_type === "Purchase") selos.push('<span class="kc-selo">Comprado na Amazon</span>');
-    if (t.slug_unlibrary) selos.push('<span class="kc-selo acervo">Está na UnLibrary</span>');
-    const titulo = t.slug_unlibrary
-      ? '<a href="/livro/' + escapar(t.slug_unlibrary) + '">' + escapar(t.titulo) + "</a>"
-      : escapar(t.titulo);
-    return '<article class="kc-livro"><div class="kc-capa">' + capa + '</div><div class="kc-livro-corpo"><h3>' + titulo + "</h3>" +
-      (t.autores ? '<p class="kc-autor">' + escapar(t.autores) + "</p>" : "") +
-      (selos.length ? '<p class="kc-selos">' + selos.join("") + "</p>" : "") + "</div></article>";
-  }
   function secaoEstante() {
     let secao = document.getElementById("kc-estante");
     if (secao) return secao;
@@ -403,45 +378,16 @@
     secao.hidden = false;
     if (!estado.conectado) {
       secao.innerHTML =
-        '<div class="kc-estante-convite"><div><h2>Seu Kindle, <em>dentro da estante</em>.</h2>' +
-        '<p>Conecte sua conta Kindle e sua biblioteca aparece aqui mesmo, com o progresso de leitura acompanhando — sem outro lugar pra procurar.</p></div>' +
-        '<a class="botao-conta-acao principal" href="/conta">Conectar conta Kindle</a></div>';
+        '<div class="kc-estante-convite"><div><h2>Leia no Kindle, <em>continue aqui</em>.</h2>' +
+        '<p>Conecte sua conta Amazon e o progresso dos livros da UnLibrary sincroniza sozinho entre o Kindle e esta estante — parou lá, continua aqui; terminou lá, vira “lido” aqui.</p></div>' +
+        '<a class="botao-conta-acao principal" href="/conta">Conectar conta Amazon</a></div>';
       return;
     }
-    if (!biblioteca && !sincronizando) {
-      try {
-        const r = await chamar("biblioteca");
-        biblioteca = r.titulos || [];
-        estado = { ...estado, total: r.total, casados: r.casados, ultimaSync: r.ultimaSync,
-          ultimoErro: r.ultimoErro, ultimoErroTipo: r.ultimoErroTipo,
-          proximaAutomaticaEm: r.proximaAutomaticaEm, proximaManualEm: r.proximaManualEm };
-      } catch { biblioteca = biblioteca || []; }
-    }
-    const titulos = biblioteca || [];
-    const livros = titulos.filter(t => !ehAmostra(t));
-    const amostras = titulos.filter(ehAmostra);
-    const noAcervo = livros.filter(t => t.slug_unlibrary).length;
-    const carregando = sincronizando && !livros.length;
     secao.innerHTML =
-      '<div class="kc-estante-cabeca"><div><p class="sobrelinha">Seu Kindle · só você vê</p>' +
-      '<h2>Sua biblioteca <em>Kindle</em>.</h2>' +
-      '<p class="kc-estante-resumo">' + (livros.length
-        ? livros.length + (livros.length === 1 ? " livro" : " livros") + " na sua conta" +
-          (noAcervo ? ", " + noAcervo + " também no nosso acervo, com o progresso acompanhando esta estante" : "") + "."
-        : carregando ? "Trazendo sua biblioteca da Amazon…" : "Sua biblioteca Kindle mora aqui, junto da estante.") + "</p></div>" +
-      '<button class="botao-conta-acao" type="button" data-kc-sincronizar>Sincronizar agora</button></div>' +
-      '<div data-kc-status></div>' +
-      (carregando
-        ? '<div class="kc-skeleton" aria-hidden="true"><span></span><span></span><span class="curta"></span></div>'
-        : livros.length
-          ? '<div class="kc-grade">' + livros.map(htmlLivroKindle).join("") + "</div>"
-          : '<p class="kc-estante-vazia">Nenhum título apareceu ainda. Assim que a sincronização concluir, sua biblioteca entra aqui — comprados e importados, com selo de cada um.</p>') +
-      (amostras.length
-        ? '<details class="kc-extras"><summary>Amostras e dicionários (' + amostras.length + ')</summary><div class="kc-grade">' + amostras.map(htmlLivroKindle).join("") + "</div></details>"
-        : "") +
-      (livros.length
-        ? '<p class="conta-nota">As capas são exibidas direto da Amazon, só pra você reconhecer seus livros. O percentual é uma estimativa a partir de onde o Kindle viu você parar; livro terminado é certeza.</p>'
-        : "");
+      '<div class="kc-estante-convite kc-estante-sincronizado"><div><h2>Progresso <em>sincronizado</em> com seu Kindle.</h2>' +
+      '<p>Os livros da UnLibrary acompanham sua leitura no Kindle automaticamente. Sua biblioteca da Amazon não aparece aqui — só o progresso dos livros daqui.</p>' +
+      '<div data-kc-status></div></div>' +
+      '<button class="botao-conta-acao" type="button" data-kc-sincronizar>Sincronizar agora</button></div>';
     const sync = secao.querySelector("[data-kc-sincronizar]");
     sync && sync.addEventListener("click", () => sincronizar(true).catch(() => {}));
     pintarStatus();
