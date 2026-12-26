@@ -414,3 +414,136 @@
   }).observe(document.body, { childList: true, subtree: true });
   aoAbrirLogo();
 })();
+
+/* Avatar da conta, foto de perfil e pesquisa no header (v2026-12-26.3) */
+(function(){
+  if(window.__unlibAvatarBusca)return; window.__unlibAvatarBusca=true;
+  const MOTIVOS=[
+    ['livro-aberto','#0e3b2a','#f3e7cd','<path d="M32 20c-6-4-14-5-20-3v28c6-2 14-1 20 3 6-4 14-5 20-3V17c-6-2-14-1-20 3Z" fill="none" stroke="#c99a4a" stroke-width="3"/><path d="M32 20v28" stroke="#c99a4a" stroke-width="3"/>'],
+    ['lua','#14231c','#f3e7cd','<path d="M42 14a18 18 0 1 0 8 30A20 20 0 0 1 42 14Z" fill="#c99a4a"/><circle cx="46" cy="18" r="2.4" fill="#f3e7cd"/>'],
+    ['pena','#f3e7cd','#0e3b2a','<path d="M46 12C32 16 20 30 17 48l-2 6 6-2C39 49 50 34 46 12Z" fill="#1d6b4a"/><path d="M18 52C26 38 36 26 46 16" stroke="#f3e7cd" stroke-width="2.6" fill="none"/>'],
+    ['marcador','#1d6b4a','#f3e7cd','<path d="M24 10h16v38l-8-7-8 7Z" fill="#c99a4a"/>'],
+    ['coruja','#0e3b2a','#f3e7cd','<circle cx="24" cy="28" r="7" fill="none" stroke="#f3e7cd" stroke-width="3"/><circle cx="40" cy="28" r="7" fill="none" stroke="#f3e7cd" stroke-width="3"/><circle cx="24" cy="28" r="2.4" fill="#c99a4a"/><circle cx="40" cy="28" r="2.4" fill="#c99a4a"/><path d="M28 42h8l-4 5Z" fill="#c99a4a"/>'],
+    ['chave','#f3e7cd','#0e3b2a','<circle cx="24" cy="32" r="11" fill="none" stroke="#1d6b4a" stroke-width="4"/><path d="M33 25 50 10M42 18l6 6M36 24l5 5" stroke="#c99a4a" stroke-width="4" stroke-linecap="round"/>'],
+    ['vela','#14231c','#f3e7cd','<path d="M32 10c5 7 5 12 0 17-5-5-5-10 0-17Z" fill="#c99a4a"/><rect x="25" y="30" width="14" height="22" rx="3" fill="#f3e7cd"/>'],
+    ['estrela','#1d6b4a','#f3e7cd','<path d="m32 10 6 14 15 2-11 10 3 15-13-8-13 8 3-15L11 26l15-2Z" fill="#c99a4a"/>']
+  ];
+  const presetURI=m=>'data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="'+m[1]+'"/>'+m[3]+'</svg>');
+  const BRANCO='data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="#e9e2d2"/><circle cx="32" cy="25" r="11" fill="#b9c4bb"/><path d="M10 58c3-12 12-17 22-17s19 5 22 17Z" fill="#b9c4bb"/></svg>');
+  let meuAvatar=null, buscando=false;
+  async function carregarAvatar(){
+    if(!window.sessao||buscando)return; buscando=true;
+    try{
+      const r=await fetchAutenticado(SUPA_URL+'/rest/v1/perfis_publicos?select=avatar&user_id=eq.'+sessao.user.id);
+      if(r.ok){const j=await r.json(); meuAvatar=(j[0]&&j[0].avatar)||''; pintarHeader();}
+    }catch{} buscando=false;
+  }
+  function pintarHeader(){
+    const a=document.getElementById('link-conta'); if(!a)return;
+    if(window.sessao){
+      a.classList.add('botao-avatar'); a.setAttribute('aria-label','Minha conta'); a.title='Minha conta';
+      a.innerHTML='<img class="avatar-header" alt="" src="'+(meuAvatar||BRANCO)+'">';
+    }else{a.classList.remove('botao-avatar');}
+  }
+  async function salvarAvatar(valor){
+    const r=await fetchAutenticado(SUPA_URL+'/rest/v1/perfis_publicos?user_id=eq.'+sessao.user.id,{
+      method:'PATCH',headers:{'Content-Type':'application/json',Prefer:'return=representation'},
+      body:JSON.stringify({avatar:valor,atualizado_em:new Date().toISOString()})});
+    if(!r.ok)throw new Error('Não deu pra salvar agora.');
+    const j=await r.json().catch(()=>[]);
+    if(!j.length)throw new Error('Complete seu @ em Minha conta primeiro.');
+    meuAvatar=valor; pintarHeader();
+  }
+  function montarBusca(){
+    const acoes=document.querySelector('.topo-acoes'); if(!acoes||document.getElementById('botao-pesquisa'))return;
+    const b=document.createElement('button'); b.type='button'; b.id='botao-pesquisa'; b.className='botao-pesquisa';
+    b.setAttribute('aria-label','Pesquisar no acervo (Ctrl+K)'); b.title='Pesquisar (Ctrl+K)';
+    b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>';
+    acoes.prepend(b);
+    const fundo=document.createElement('div'); fundo.className='busca-fundo'; fundo.hidden=true;
+    fundo.innerHTML='<div class="busca-caixa" role="dialog" aria-modal="true" aria-label="Pesquisar no acervo">'+
+      '<label class="busca-rotulo">Pesquisar no acervo</label>'+
+      '<input id="busca-header-campo" type="search" placeholder="Título, autor ou tema — pode errar a grafia" autocomplete="off">'+
+      '<p class="busca-dica">Enter pra buscar · Esc pra fechar · “machaGo de assi” também acha</p></div>';
+    document.body.appendChild(fundo);
+    const campo=fundo.querySelector('input');
+    const fechar=()=>{fundo.hidden=true; b.focus();};
+    const abrir=()=>{fundo.hidden=false; campo.value=''; setTimeout(()=>campo.focus(),30);};
+    b.addEventListener('click',abrir);
+    fundo.addEventListener('click',e=>{if(e.target===fundo)fechar();});
+    campo.addEventListener('keydown',e=>{
+      if(e.key==='Escape')fechar();
+      if(e.key==='Enter'&&campo.value.trim()){const q=campo.value.trim(); fechar();
+        if(typeof irParaBusca==='function')irParaBusca(q); else location.href='/acervo?q='+encodeURIComponent(q);}
+    });
+    document.addEventListener('keydown',e=>{
+      if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault(); fundo.hidden?abrir():fechar();}
+    });
+  }
+  function montarPicker(){
+    if(location.pathname.replace(/\/+$/,'')!=='/conta'||!window.sessao)return;
+    const alvo=document.getElementById('conteudo-conta'); if(!alvo||document.getElementById('bloco-avatar'))return;
+    const bloco=document.createElement('section'); bloco.id='bloco-avatar'; bloco.className='bloco-avatar';
+    bloco.innerHTML='<h2>Sua foto de perfil</h2><p>É a foto que a comunidade vê nos seus comentários e no seu perfil. Escolhe um avatar da casa ou importa a sua.</p>'+
+      '<div class="avatar-atual"><img alt="Sua foto atual" src="'+(meuAvatar||BRANCO)+'"></div>'+
+      '<div class="avatar-galeria" role="group" aria-label="Avatares da UnLibrary">'+
+      MOTIVOS.map((m,i)=>'<button type="button" class="avatar-opcao" data-avatar="'+i+'" aria-label="Avatar '+m[0]+'"><img alt="" src="'+presetURI(m)+'"></button>').join('')+
+      '</div><label class="botao-conta-acao avatar-importar">Importar minha foto<input type="file" accept="image/*" hidden></label>'+
+      '<div class="avatar-corte" hidden><div class="corte-palco"><canvas width="280" height="280"></canvas><span class="corte-circulo" aria-hidden="true"></span></div>'+
+      '<label class="corte-zoom">Zoom <input type="range" min="1" max="3" step="0.01" value="1"></label>'+
+      '<p class="busca-dica">Arrasta a foto pra enquadrar no círculo.</p>'+
+      '<div class="kindle-acoes"><button type="button" class="botao-conta-acao principal" data-corte-salvar>Usar esta foto</button>'+
+      '<button type="button" class="botao-conta-acao" data-corte-cancelar>Cancelar</button></div></div>'+
+      '<p class="conta-erro" role="alert"></p><p class="kc-nota-final" role="status"></p>';
+    alvo.prepend(bloco);
+    const erro=bloco.querySelector('.conta-erro'), ok=bloco.querySelector('.kc-nota-final');
+    const concluir=async v=>{try{await salvarAvatar(v); bloco.querySelector('.avatar-atual img').src=v||BRANCO; ok.textContent='Foto de perfil atualizada.'; erro.textContent='';}
+      catch(e){erro.textContent=e.message;}};
+    bloco.querySelectorAll('[data-avatar]').forEach(btn=>btn.addEventListener('click',()=>concluir(presetURI(MOTIVOS[+btn.dataset.avatar]))));
+    const input=bloco.querySelector('input[type=file]'), corte=bloco.querySelector('.avatar-corte'),
+      canvas=bloco.querySelector('canvas'), zoom=bloco.querySelector('.corte-zoom input');
+    let img=null,dx=0,dy=0,arrastando=null;
+    const desenhar=()=>{
+      if(!img)return; const ctx=canvas.getContext('2d'),z=+zoom.value;
+      const base=Math.max(280/img.width,280/img.height)*z,w=img.width*base,h=img.height*base;
+      dx=Math.min(0,Math.max(280-w,dx)); dy=Math.min(0,Math.max(280-h,dy));
+      ctx.clearRect(0,0,280,280); ctx.drawImage(img,dx,dy,w,h);
+    };
+    input.addEventListener('change',()=>{
+      const f=input.files[0]; if(!f)return;
+      const url=URL.createObjectURL(f); img=new Image();
+      img.onload=()=>{corte.hidden=false; zoom.value=1;
+        const base=Math.max(280/img.width,280/img.height);
+        dx=(280-img.width*base)/2; dy=(280-img.height*base)/2; desenhar();};
+      img.src=url;
+    });
+    zoom.addEventListener('input',desenhar);
+    canvas.addEventListener('pointerdown',e=>{arrastando={x:e.clientX-dx,y:e.clientY-dy}; canvas.setPointerCapture(e.pointerId);});
+    canvas.addEventListener('pointermove',e=>{if(arrastando){dx=e.clientX-arrastando.x; dy=e.clientY-arrastando.y; desenhar();}});
+    canvas.addEventListener('pointerup',()=>arrastando=null);
+    bloco.querySelector('[data-corte-cancelar]').addEventListener('click',()=>{corte.hidden=true; input.value='';});
+    bloco.querySelector('[data-corte-salvar]').addEventListener('click',()=>{
+      const saida=document.createElement('canvas'); saida.width=saida.height=256;
+      saida.getContext('2d').drawImage(canvas,0,0,256,256);
+      concluir(saida.toDataURL('image/webp',0.85)).then(()=>{corte.hidden=true;});
+    });
+  }
+  async function pintarComunidade(){
+    const alvos=document.querySelectorAll('.comentario-avatar:not([data-avatar-feito]),.clube-avatar:not([data-avatar-feito])');
+    if(!alvos.length)return;
+    try{
+      const r=await fetch(SUPA_URL+'/rest/v1/perfis_publicos?select=nome,avatar&avatar=not.is.null&limit=200',
+        {headers:{apikey:SUPA_KEY,Authorization:'Bearer '+SUPA_KEY}});
+      if(!r.ok)return; const mapa=new Map((await r.json()).filter(p=>p.nome&&p.avatar).map(p=>[p.nome.trim(),p.avatar]));
+      alvos.forEach(el=>{
+        el.dataset.avatarFeito='1';
+        const nome=(el.closest('article,li')?.querySelector('.comentario-nome,.quem')?.textContent||'').trim();
+        const foto=mapa.get(nome);
+        if(foto)el.innerHTML='<img class="avatar-comunidade" alt="" src="'+foto.replace(/"/g,'&quot;')+'">';
+      });
+    }catch{}
+  }
+  const ciclo=()=>{montarBusca(); pintarHeader(); if(window.sessao&&meuAvatar===null)carregarAvatar(); montarPicker(); pintarComunidade();};
+  new MutationObserver(()=>setTimeout(ciclo,120)).observe(document.body,{childList:true,subtree:true});
+  ciclo();
+})();

@@ -6,3 +6,16 @@
 .livro .autores{min-height:1.35em;line-height:1.35}
 .livro .genero-tag{min-height:17px;display:inline-flex;align-items:center}
 .livro .rodape{margin-top:auto;min-height:1.4em}
+
+/* Header: pesquisa e avatar */
+.botao-pesquisa{display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:999px;border:1.5px solid var(--linha-forte);background:var(--superficie);color:var(--texto-suave);cursor:pointer}
+.botao-pesquisa svg{width:19px;height:19px}
+.botao-pesquisa:hover{color:var(--verde);border-color:var(--verde)}
+.botao-avatar{padding:2px!important;border-radius:999px;overflow:hidden;line-height:0}
+.avatar-header{width:38px;height:38px;border-radius:50%;object-fit:cover;display:block}
+.busca-fundo{position:fixed;inset:0;background:rgba(10,18,14,.55);backdrop-filter:blur(3px);z-index:90;display:grid;place-items:start center;padding:12vh 16px 16px}
+.busca-fundo[hidden]{display:none}
+.busca-caixa{width:min(560px,100%);background:var(--superficie);border:1px solid var(--linha);border-radius:18px;padding:20px;box-shadow:0 24px 60px rgba(0,0,0,.28)}
+.busca-rotulo{font-family:Fraunces,Georgia,serif;font-size:20px;font-weight:700;display:block;margin-bottom:12px}
+.busca-caixa input{width:100%;box-sizing:border-box;padding:14px 16px;border-radius:12px;border:1.5px solid var(--linha-forte);background:var(--fundo);color:var(--texto);font-size:16px}
+.busca-dica{font-size:12.5px;color:var(--texto-suave);margin:10px 0 0}

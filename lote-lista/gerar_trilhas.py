@@ -542,13 +542,13 @@ def cabeca(titulo, descricao, url, ld):
         <span class="nav-rotulo" aria-hidden="true">Explorar</span>
         <a href="/acervo" data-rota="acervo">Acervo</a>
         <a href="/colecoes" data-rota="colecoes">Coleções</a>
-        <a href="/trilhas" data-rota="trilhas">Trilhas</a>
+        <a href="/estante" data-rota="estante">Estante</a>
       </div>
       <div class="nav-grupo nav-leitura">
         <span class="nav-rotulo" aria-hidden="true">Minha leitura</span>
         <button type="button" class="nav-abrir" id="nav-abrir-leitura" aria-expanded="false" aria-haspopup="true" aria-controls="nav-painel-leitura">Minha leitura <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
         <div class="nav-painel" id="nav-painel-leitura">
-          <a href="/estante" data-rota="estante"><span class="nav-item-nome">Estante</span><span class="nav-item-desc">Seus livros e o progresso do Kindle</span></a>
+          <a href="/trilhas" data-rota="trilhas"><span class="nav-item-nome">Trilhas</span><span class="nav-item-desc">Caminhos de leitura com ordem e progresso</span></a>
           <a href="/listas" data-rota="listas"><span class="nav-item-nome">Listas</span><span class="nav-item-desc">Coleções montadas por você</span></a>
           <a href="/grupos" data-rota="grupos"><span class="nav-item-nome">Grupos</span><span class="nav-item-desc">Leitura com outras pessoas</span></a>
           <a href="/pedidos" data-rota="pedidos"><span class="nav-item-nome">Pedidos</span><span class="nav-item-desc">Peça um livro pro acervo</span></a>

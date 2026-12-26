@@ -129,3 +129,16 @@
     });
   }
 })();
+
+/* Header atual: Estante aparente, Trilhas dentro de Minha leitura. */
+(function(){
+  document.querySelectorAll('.topo .nav-grupo > a[href="/trilhas"]').forEach(function(a){
+    a.href='/estante'; a.dataset.rota='estante'; a.textContent='Estante';
+  });
+  document.querySelectorAll('.topo .nav-painel > a[href="/estante"]').forEach(function(a){
+    a.href='/trilhas'; a.dataset.rota='trilhas';
+    var nome=a.querySelector('.nav-item-nome'), desc=a.querySelector('.nav-item-desc');
+    if(nome)nome.textContent='Trilhas';
+    if(desc)desc.textContent='Caminhos de leitura com ordem e progresso';
+  });
+})();
