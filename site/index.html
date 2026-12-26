@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="google-site-verification" content="D_zBtfDTcrhJIURleDHkSQRISozygxSeMiE0jfKStW8" />
-<meta name="unlibrary-versao" content="2026-12-26.7">
+<meta name="unlibrary-versao" content="2026-12-26.8">
 <script>try{var t=localStorage.getItem("unlibrary-tema");if(t==="claro"||t==="escuro")document.documentElement.dataset.tema=t}catch(e){}</script>
 
 <script>
@@ -147,17 +147,7 @@ html:not(.pronto)[data-pagina-inicial="grupo"] #pagina-grupo,
 html:not(.pronto)[data-pagina-inicial="meu-kindle"] #pagina-meu-kindle,
 html:not(.pronto)[data-pagina-inicial="admin"] #pagina-admin{display:block}
 </style>
-<script>
-(function(){var p=location.pathname.replace(/^\//,"").split("/")[0];
-var mapa={"":"inicio",entrar:"conta","criar-conta":"conta",confirmar:"conta",
-moderacao:"admin",numeros:"admin",colecoes:"descoberta",colecao:"descoberta",
-autor:"descoberta",paises:"descoberta",sobre:"descoberta",trilhas:"descoberta",
-trilha:"descoberta",apoiar:"inicio"};
-var pagina=mapa[p]||p;
-if(p.charAt(0)==="@")pagina="leitor";
-if(!/^(inicio|acervo|estante|livro|ler|conta|descoberta|listas|lista|pedidos|leitor|grupos|grupo|meu-kindle|admin)$/.test(pagina))pagina="inicio";
-document.documentElement.dataset.paginaInicial=pagina;if(/^(apoiar|grupos|grupo|leitor|conta|estante|meu-kindle|sobre)$/.test(pagina)||p.charAt(0)==="@"){var l=document.createElement("link");l.rel="preload";l.as="script";l.href="/assets/extras.87b878fd.js";document.head.appendChild(l);}})();
-</script>
+<script src="/assets/carregador.js?v=1" data-modo="cabeca" data-extras="/assets/extras.87b878fd.js"></script>
 
 <meta name="google-adsense-account" content="ca-pub-8923037253221093">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -642,102 +632,7 @@ document.documentElement.dataset.paginaInicial=pagina;if(/^(apoiar|grupos|grupo|
 </footer>
 
 
-<script>
-/* CSS e JS por rota: inicio.css vem sempre; rotas.css e app.js carregam
-   na hora fora da home e no desktop. Na home mobile, sob demanda
-   (toque, tecla, rolagem ou ocioso), pra primeira tela pintar so com
-   o essencial. Menu, tema e busca antes do app.js ficam na fila e
-   acontecem assim que ele chega; navegar pra outra rota espera o
-   rotas.css pra nao piscar sem estilo. */
-(function () {
-  var APP = "/assets/app.dc1831eb.js", ROTAS = "/assets/rotas.7532a53e.css";
-  var rota = location.pathname.replace(/\/$/, "") || "/";
-  var naHome = rota === "/";
-  var movel = matchMedia("(max-width:860px)").matches;
-  var appPedindo = false, appPronto = false, rotasPedindo = false, rotasPronto = false;
-  var fila = [], filaRotas = [];
-  function carregarRotas(depois) {
-    if (depois) filaRotas.push(depois);
-    if (rotasPronto) { filaRotas.splice(0).forEach(function (f) { f(); }); return; }
-    if (rotasPedindo) return;
-    rotasPedindo = true;
-    var l = document.createElement("link");
-    l.rel = "stylesheet"; l.href = ROTAS;
-    var fim = function () {
-      if (rotasPronto) return;
-      rotasPronto = true;
-      filaRotas.splice(0).forEach(function (f) { f(); });
-    };
-    l.onload = fim; l.onerror = fim;
-    setTimeout(fim, 1500);
-    document.head.appendChild(l);
-  }
-  function carregarApp() {
-    if (appPedindo) return;
-    appPedindo = true;
-    var s = document.createElement("script");
-    s.src = APP;
-    s.onload = function () {
-      appPronto = true;
-      fila.splice(0).forEach(function (f) { f(); });
-    };
-    document.body.appendChild(s);
-  }
-  var ROTAS_SPA = /^(\/(acervo|estante|listas|lista\/|grupos|grupo\/|pedidos|apoiar|entrar|criar-conta|conta|confirmar|admin|moderacao|numeros|clube|ler\/|leitor\/|@))/;
-  document.addEventListener("click", function (e) {
-    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-    var alvo = e.target.closest && e.target.closest("#botao-menu,[data-tema-modo]");
-    if (alvo && !appPronto) {
-      e.preventDefault(); e.stopPropagation();
-      fila.push(function () { alvo.click(); });
-      carregarApp();
-      return;
-    }
-    var a = e.target.closest && e.target.closest('a[href^="/"]');
-    if (!a || a.target === "_blank" || a.hasAttribute("download")) return;
-    var destino = a.getAttribute("href");
-    if (!ROTAS_SPA.test(destino)) return;
-    carregarApp();
-    if (!rotasPronto && window.irParaRota) {
-      e.preventDefault(); e.stopPropagation();
-      carregarRotas(function () { window.irParaRota(destino.replace(/^\//, "")); });
-    }
-  }, true);
-  document.addEventListener("submit", function (e) {
-    if (appPronto || e.target.id !== "form-busca-hero") return;
-    e.preventDefault(); e.stopPropagation();
-    var campo = document.getElementById("campo-hero");
-    var q = campo ? campo.value.trim() : "";
-    carregarRotas();
-    fila.push(function () {
-      if (window.irParaRota) window.irParaRota("acervo" + (q ? "?q=" + encodeURIComponent(q) : ""));
-    });
-    carregarApp();
-  }, true);
-  if (!naHome || !movel) { carregarRotas(); carregarApp(); return; }
-  ["pointerdown", "keydown", "touchstart"].forEach(function (ev) {
-    addEventListener(ev, carregarApp, { once: true, passive: true });
-  });
-  addEventListener("scroll", function () {
-    if (scrollY > 240) carregarApp();
-  }, { passive: true });
-  addEventListener("popstate", function () {
-    if (location.pathname !== "/") { carregarRotas(); carregarApp(); }
-  });
-  function ocioso() {
-    /* Atraso de proposito: a hero pinta e fica interativa (links reais,
-       menu/tema/busca na fila) antes do JS pesado; toque, tecla ou
-       rolagem chamam na hora. */
-    setTimeout(function () {
-      if ("requestIdleCallback" in window) requestIdleCallback(carregarApp, { timeout: 2000 });
-      else carregarApp();
-    }, 4000);
-    setTimeout(carregarRotas, 12000);
-  }
-  if (document.readyState === "complete") ocioso();
-  else addEventListener("load", ocioso);
-})();
-</script>
+<script src="/assets/carregador.js?v=1" data-modo="corpo" data-app="/assets/app.dc1831eb.js" data-rotas="/assets/rotas.7532a53e.css"></script>
 <!-- ===================== APOIAR (Pix) ===================== -->
 
 
