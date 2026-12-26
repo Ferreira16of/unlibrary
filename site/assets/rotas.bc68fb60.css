@@ -30,3 +30,22 @@
 .corte-zoom{display:flex;align-items:center;gap:12px;justify-content:center}
 .avatar-comunidade{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
 .comentario-avatar,.clube-avatar{overflow:hidden}
+
+/* Admin organizado: grade regular, alturas iguais por linha, respiro unico */
+.admin-secao{margin:0 0 56px}
+.admin-secao-cabeca{align-items:center;margin:0 0 4px}
+.admin-secao .explica{margin:0 0 22px}
+.admin-fichas{grid-template-columns:repeat(4,1fr);gap:14px;align-items:stretch}
+.admin-ficha{display:flex;flex-direction:column;min-height:138px}
+.admin-ficha .rotulo{min-height:2.2em}
+.admin-ficha .valor{line-height:1.05}
+.admin-ficha .nota{margin-top:auto;padding-top:10px}
+.admin-grade{grid-template-columns:repeat(2,1fr);gap:16px;align-items:stretch}
+.admin-cartao,.admin-grafico{display:flex;flex-direction:column;height:100%;box-sizing:border-box}
+.admin-cartao h3,.admin-grafico h3{min-height:1.25em}
+.admin-cartao .sub{min-height:2.9em}
+.admin-ranking li{min-height:52px;box-sizing:border-box}
+.admin-lista-simples li{min-height:50px;box-sizing:border-box;align-items:center}
+.admin-tabela th,.admin-tabela td{height:44px;box-sizing:border-box;vertical-align:middle}
+@media(max-width:980px){.admin-grade{grid-template-columns:1fr}.admin-fichas{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:520px){.admin-fichas{grid-template-columns:repeat(2,1fr);gap:10px}.admin-ficha{min-height:124px}.admin-secao{margin-bottom:42px}.admin-cartao .sub{min-height:0}}
