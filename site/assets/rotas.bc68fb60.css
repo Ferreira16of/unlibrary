@@ -12,3 +12,5 @@
 .envio-convite-amazon strong{font-family:Fraunces,serif;font-size:19px;line-height:1.25;display:block}
 .envio-convite-amazon p{margin:8px 0 14px;font-size:14.5px;line-height:1.55;color:var(--texto-suave)}
 .kc-estante-sincronizado{align-items:center}
+.na-prateleira h3{min-height:2.5em}
+.livro .genero-tag:empty{visibility:hidden}
