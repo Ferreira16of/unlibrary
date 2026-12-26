@@ -547,3 +547,65 @@
   new MutationObserver(()=>setTimeout(ciclo,120)).observe(document.body,{childList:true,subtree:true});
   ciclo();
 })();
+
+/* Ritmo de leitura: gamificacao gentil (autonomia, protecao, sem punicao) */
+(function(){
+  if(window.__unlibRitmo)return; window.__unlibRitmo=true;
+  const CHAVE='unlibrary-ritmo';
+  const FRASES=[
+    '“A leitura é uma conversa com os homens mais ilustres dos séculos passados.” — Descartes',
+    '“Um leitor vive mil vidas antes de morrer.” — George R. R. Martin',
+    '“Ler é sonhar pela mão de outrem.” — Fernando Pessoa',
+    '“Os livros são espelhos: só se vê neles o que já se tem dentro.” — Carlos Ruiz Zafón',
+    '“Quem lê vive mais.” — dito de biblioteca, e a ciência concorda',
+    '“Um capítulo por dia e o calhamaço vira companhia.” — da casa',
+    '“A pressa é inimiga da última página.” — da casa'
+  ];
+  const ler=()=>{try{return JSON.parse(localStorage.getItem(CHAVE)||'{}')}catch{return{}}};
+  const gravar=v=>{try{localStorage.setItem(CHAVE,JSON.stringify(v))}catch{}};
+  const hojeISO=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+  function diasLidos(){try{return new Set(typeof lerDiasLeitura==='function'?lerDiasLeitura():[])}catch{return new Set()}}
+  function sequenciaProtegida(){
+    const dias=diasLidos(); let seq=0,protecoes=2,usadas=0;
+    const d=new Date();
+    if(!dias.has(hojeISO()))d.setDate(d.getDate()-1);
+    for(let i=0;i<365;i++){
+      const iso=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+      if(dias.has(iso)){seq++;}
+      else if(seq>0&&usadas<protecoes){usadas++;}
+      else break;
+      d.setDate(d.getDate()-1);
+    }
+    return {seq,protecoes:protecoes-usadas,leuHoje:dias.has(hojeISO())};
+  }
+  function montar(){
+    if(location.pathname.replace(/\/+$/,'')!=='/estante')return;
+    const conteudo=document.getElementById('conteudo-estante');
+    if(!conteudo||document.getElementById('ritmo-leitura'))return;
+    const cfg=ler(), meta=cfg.meta||'capitulo', momento=cfg.momento||'noite';
+    const s=sequenciaProtegida();
+    const frase=FRASES[new Date().getDate()%FRASES.length];
+    const sec=document.createElement('section'); sec.id='ritmo-leitura'; sec.className='ritmo-leitura';
+    sec.innerHTML=
+      '<div class="ritmo-cabeca"><div><p class="sobrelinha">Seu ritmo</p><h2>'+(s.leuHoje?'Hoje já teve leitura.':'Um capítulo mantém o fio.')+'</h2>'+
+      '<p>'+(s.seq>1?s.seq+' dias de leitura com proteção: pular um dia não apaga nada, você tem '+s.protecoes+' proteções guardadas.':
+        'Sem cobrança e sem perder nada por pular um dia: aqui o ritmo é seu, e ler no Kindle conta igual.')+'</p></div>'+
+      '<div class="ritmo-anel" role="img" aria-label="'+(s.leuHoje?'Meta de hoje cumprida':'Meta de hoje em aberto')+'"><strong>'+(s.leuHoje?'✓':s.seq)+'</strong><span>'+(s.leuHoje?'hoje feito':'dias de ritmo')+'</span></div></div>'+
+      '<div class="ritmo-escolhas"><div><span class="ritmo-rotulo">Minha meta de cada dia</span><div class="ritmo-opcoes" role="group" aria-label="Meta diária">'+
+      [['5min','5 minutos'],['10min','10 minutos'],['20min','20 minutos'],['capitulo','1 capítulo']].map(o=>
+        '<button type="button" data-ritmo-meta="'+o[0]+'" aria-pressed="'+(meta===o[0])+'" class="'+(meta===o[0]?'ativo':'')+'">'+o[1]+'</button>').join('')+
+      '</div></div><div><span class="ritmo-rotulo">Meu momento de ler</span><div class="ritmo-opcoes" role="group" aria-label="Momento de leitura">'+
+      [['manha','De manhã'],['almoco','No almoço'],['noite','À noite']].map(o=>
+        '<button type="button" data-ritmo-momento="'+o[0]+'" aria-pressed="'+(momento===o[0])+'" class="'+(momento===o[0]?'ativo':'')+'">'+o[1]+'</button>').join('')+
+      '</div></div></div>'+
+      '<p class="ritmo-plano">Seu plano: <strong>'+({ '5min':'5 minutos','10min':'10 minutos','20min':'20 minutos','capitulo':'1 capítulo'})[meta]+
+      ' '+({manha:'de manhã',almoco:'no almoço',noite:'à noite'})[momento]+'</strong>. Quem escolhe a meta cumpre mais — e mudar de ideia também vale, a qualquer hora.</p>'+
+      (s.leuHoje?'<blockquote class="ritmo-recompensa">'+frase+'<span>Recompensa de hoje, por ter lido.</span></blockquote>':'')+
+      '<p class="ritmo-lembrete">Quer um lembrete gentil no seu momento de ler? <a href="/conta">Ativar avisos em Minha conta</a> — só se você quiser, e desliga quando quiser.</p>';
+    conteudo.prepend(sec);
+    sec.querySelectorAll('[data-ritmo-meta]').forEach(b=>b.addEventListener('click',()=>{const c=ler();c.meta=b.dataset.ritmoMeta;gravar(c);sec.remove();montar();}));
+    sec.querySelectorAll('[data-ritmo-momento]').forEach(b=>b.addEventListener('click',()=>{const c=ler();c.momento=b.dataset.ritmoMomento;gravar(c);sec.remove();montar();}));
+  }
+  new MutationObserver(()=>setTimeout(montar,150)).observe(document.body,{childList:true,subtree:true});
+  montar();
+})();
