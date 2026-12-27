@@ -118,6 +118,7 @@ document.documentElement.dataset.paginaInicial=pagina;if(/^(apoiar|grupos|grupo|
     setTimeout(fim, 1500);
     document.head.appendChild(l);
   }
+  var destinoPendente = null;
   function carregarApp() {
     if (appPedindo) return;
     appPedindo = true;
@@ -126,6 +127,11 @@ document.documentElement.dataset.paginaInicial=pagina;if(/^(apoiar|grupos|grupo|
     s.onload = function () {
       appPronto = true;
       fila.splice(0).forEach(function (f) { f(); });
+    };
+    s.onerror = function () {
+      /* Bundle nao chegou (rede, cache velho, CSP): clique nenhum
+         pode morrer na pagina. Navega de verdade pro destino. */
+      if (destinoPendente) location.assign(destinoPendente);
     };
     document.body.appendChild(s);
   }
@@ -143,6 +149,24 @@ document.documentElement.dataset.paginaInicial=pagina;if(/^(apoiar|grupos|grupo|
     if (!a || a.target === "_blank" || a.hasAttribute("download")) return;
     var destino = a.getAttribute("href");
     if (!ROTAS_SPA.test(destino)) return;
+    if (!appPronto && window.irParaRota) {
+      /* Sem o app, o roteador inline so troca a URL e a pagina nao
+         muda (avatar clicado e nada acontece). Segura o clique,
+         chama o app e navega quando ele chegar; se nao chegar em
+         5s, navegacao de verdade pro destino. */
+      e.preventDefault(); e.stopPropagation();
+      destinoPendente = destino;
+      carregarRotas();
+      fila.push(function () {
+        destinoPendente = null;
+        window.irParaRota(destino.replace(/^\//, ""));
+      });
+      carregarApp();
+      setTimeout(function () {
+        if (destinoPendente === destino) location.assign(destino);
+      }, 5000);
+      return;
+    }
     carregarApp();
     if (!rotasPronto && window.irParaRota) {
       e.preventDefault(); e.stopPropagation();
