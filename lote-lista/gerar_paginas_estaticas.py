@@ -1289,9 +1289,9 @@ def pagina_colecao(colecao, catalogo, total):
 
 def pagina_colecoes(colecoes, catalogo, total):
     url = f"{BASE}/colecoes"
-    descricao = ("Seis prateleiras montadas à mão na UnLibrary: pra começar, Machado "
-                 "completo, terror clássico, contos de fadas, Monteiro Lobato inteiro "
-                 "e quem matou. Cada coleção diz o critério dela.")
+    descricao = ("Nove prateleiras montadas à mão na UnLibrary: pra começar, Machado "
+                 "completo, terror clássico e três recortes por época, de antes de 1800 "
+                 "ao século 20. Cada coleção diz o critério dela.")
     blocos = []
     for c in colecoes:
         blocos.append(
@@ -1306,7 +1306,7 @@ def pagina_colecoes(colecoes, catalogo, total):
   <nav class="migalha" aria-label="Você está aqui"><a href="/">Início</a> / Coleções</nav>
   <p class="sobrelinha" style="margin-top:26px">Coleções</p>
   <h1>Prateleiras <em>montadas à mão</em>.</h1>
-  <p class="lede">Seis recortes do acervo pra você não precisar encarar os {total} livros
+  <p class="lede">Nove recortes do acervo pra você não precisar encarar os {total} livros
   de uma vez. Cada coleção diz o critério dela, sem número inventado.</p>
   <section class="secao"><div class="temas">{''.join(blocos)}</div>
   <p style="margin-top:20px">Quer outro recorte? <a href="/paises">Vê os livros por país</a>

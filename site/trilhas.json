@@ -311,6 +311,78 @@
      "repare": "Preste atenção no final, quando Wendy volta adulta: Barrie escreve a frase mais melancólica da literatura infantil sem levantar a voz."
     }
    ]
+  },
+  {
+   "id": "tres-pra-comecar-hoje",
+   "titulo": "Três pra começar hoje",
+   "chamada": "Três leituras curtas, três mundos: um conto que morde, uma fábula que consola e uma novela que não sai da cabeça. Dá pra fechar a trilha numa semana sem pressa.",
+   "para_quem": "Para quem quer voltar a ler e precisa de vitória rápida antes do romance de 600 páginas.",
+   "ordem": "Do mais curto ao mais estranho: primeiro a ironia, depois a ternura, por último o absurdo.",
+   "passos": [
+    {
+     "slug": "a-cartomante",
+     "porque": "Vinte minutos e um final que ninguém esquece: a porta de entrada do Machado.",
+     "repare": "Repare em como o narrador não avisa nada. A última frase só funciona porque você quis acreditar junto."
+    },
+    {
+     "slug": "o-pequeno-principe",
+     "porque": "A pausa lírica no meio: curto, ilustrado e menos infantil do que parece.",
+     "repare": "Repare nas perguntas que o principezinho faz e os adultos não respondem. É ali que o livro mora."
+    },
+    {
+     "slug": "a-metamorfose",
+     "porque": "Fecha com o estranho: Gregor acorda inseto e a família é o verdadeiro monstro.",
+     "repare": "Repare em quem muda de verdade na história. Não é o Gregor."
+    }
+   ]
+  },
+  {
+   "id": "tres-mulheres-que-narram",
+   "titulo": "Três mulheres que narram",
+   "chamada": "Três narradoras que não pedem licença: a que guarda o segredo, a que desafia a sociedade e a que escreve a própria liberdade.",
+   "para_quem": "Para quem só leu clássico narrado por homem e quer ouvir o outro lado da estante.",
+   "ordem": "Da confissão íntima ao manifesto: cada uma amplia o que a anterior ousou dizer.",
+   "passos": [
+    {
+     "slug": "helena",
+     "porque": "Machado pelo segredo de família: Helena guarda mais do que conta.",
+     "repare": "Repare no que Helena não diz nas cartas. O silêncio dela é a trama."
+    },
+    {
+     "slug": "orgulho-e-preconceito",
+     "porque": "Elizabeth Bennet desmonta a sociedade inglesa com uma frase por vez.",
+     "repare": "Repare em como cada diálogo é um duelo: quem perde a compostura, perde a cena."
+    },
+    {
+     "slug": "jane-eyre",
+     "porque": "Jane narra a própria vida sem pedir desculpa: o fecho mais forte das três.",
+     "repare": "Repare no 'leitor, eu me casei com ele': ela é sujeito da frase, não prêmio de ninguém."
+    }
+   ]
+  },
+  {
+   "id": "tres-noites-de-terror",
+   "titulo": "Três noites de terror",
+   "chamada": "Um conto, uma novela e um romance de cartas: o terror clássico em três doses, da casa que respira ao conde que viaja.",
+   "para_quem": "Para quem gosta de medo bem escrito, sem susto barato.",
+   "ordem": "Cresce em tamanho e em ameaça: primeiro o clima, depois a criatura, por último o mito.",
+   "passos": [
+    {
+     "slug": "a-queda-da-casa-de-usher",
+     "porque": "Poe em estado puro: a casa é o personagem e ela está doente.",
+     "repare": "Repare como a descrição da casa e a do dono usam as mesmas palavras."
+    },
+    {
+     "slug": "o-medico-e-o-monstro",
+     "porque": "Stevenson divide um homem em dois e pergunta qual metade manda.",
+     "repare": "Repare em quem conta a história: quase nunca é quem viveu o pior dela."
+    },
+    {
+     "slug": "dracula",
+     "porque": "O romance de cartas que inventou o vampiro moderno, na íntegra.",
+     "repare": "Repare no formato: diários e cartas fazem você montar o monstro sozinho, peça por peça."
+    }
+   ]
   }
  ]
 }
