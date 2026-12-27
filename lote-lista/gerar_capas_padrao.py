@@ -1,15 +1,17 @@
 #!/usr/bin/env python3
 """
 Gera todas as capas da UnLibrary no estilo da referência
-(O Mercador de Veneza): fundo verde escuro #15524B com padrão sutil de
-círculos concêntricos, moldura fina creme, caixa creme central com
-moldura interna fina, autor em caixa alta espaçada, fio curto vermelho,
-título serifado pesado, frase do livro em itálico e ano embaixo.
-Mesmo verde para todas — padrão permanente da coleção.
+(O Mercador de Veneza): padrão sutil de círculos concêntricos, moldura
+fina creme, caixa creme central com moldura interna fina, autor em
+caixa alta espaçada, fio curto vermelho, título serifado pesado, frase
+do livro em itálico e ano embaixo. Estrutura e tipografia sempre
+iguais; só a cor de fundo varia — paleta editorial profunda por família
+de gênero, com o tom de cada livro escolhido de forma determinística
+pelo slug (mesmo livro, mesma cor, pra sempre).
 
 Uso:
-    python3 gerar_capas.py              # gera todas em /tmp/capas-novas/
-    python3 gerar_capas.py --amostra    # só a folha de contato (12 capas)
+    python3 gerar_capas_padrao.py              # gera todas em /tmp/capas-novas/
+    python3 gerar_capas_padrao.py --amostra    # só a folha de contato (12 capas)
 
 Catálogo: https://unlib.vercel.app/catalogo-leve.json (baixado se faltar).
 Fontes: Fraunces + Archivo do próprio site
@@ -17,6 +19,7 @@ Fontes: Fraunces + Archivo do próprio site
 e instanciadas para TTF em /tmp/capas-novas/fontes/ na primeira execução.
 Saída: JPG 1600x2400 em /tmp/capas-novas/<slug>.jpg
 """
+import hashlib
 import json
 import os
 import re
@@ -33,10 +36,79 @@ FONTES_SITE = os.path.expanduser(
 FONTES_TTF = os.path.join(BASE, "fontes")
 
 W, H = 1600, 2400
-VERDE = (21, 82, 75)          # #15524B, amostrado da referência
-VERDE_PADRAO = (30, 95, 87)   # círculos, um tom acima do fundo
 CREME = (248, 244, 233)       # #F8F4E9, caixa central
-CREME_LINHA = (198, 210, 200)  # moldura externa fina
+
+# Paleta editorial profunda (decisão de Anthony, 2026-12-27: variar só
+# a cor de fundo; estrutura e tipografia intocadas). Todos os tons são
+# escuros o bastante pra caixa creme e a moldura fina lerem igual em
+# qualquer cor. O verde #15524B da referência continua na paleta.
+CORES = {
+    "verde": (21, 82, 75),        # #15524B, o da referência
+    "vinho": (107, 34, 55),       # #6B2237
+    "azul": (31, 58, 95),         # #1F3A5F
+    "ameixa": (67, 40, 79),       # #43284F
+    "terracota": (138, 59, 38),   # #8A3B26
+    "ocre": (122, 88, 26),        # #7A581A
+    "oliva": (74, 86, 34),        # #4A5622
+    "petroleo": (23, 82, 99),     # #175263
+    "rosa": (122, 51, 72),        # #7A3348
+    "cafe": (78, 52, 40),         # #4E3428
+    "ardosia": (51, 65, 85),      # #334155
+    "noite": (43, 33, 53),        # #2B2135
+}
+
+# Família de gênero -> cores possíveis. Dentro da família, o slug
+# escolhe o tom: livros vizinhos na grade não repetem a mesma cor,
+# e o mesmo livro nunca muda de cor entre gerações.
+FAMILIAS = [
+    (("terror", "horror", "gótico", "gotico", "mistério", "misterio"),
+     ("noite", "vinho", "ardosia", "ameixa")),
+    (("ficção científica", "ficcao cientifica", "científica"),
+     ("azul", "petroleo", "ardosia", "noite")),
+    (("fantasia",),
+     ("ameixa", "petroleo", "verde", "azul", "vinho")),
+    (("fadas", "infantil", "infantojuvenil", "fábula", "fabula"),
+     ("verde", "ocre", "terracota", "azul", "ameixa", "rosa")),
+    (("poesia", "poema", "epopeia", "épica", "epica"),
+     ("ameixa", "vinho", "azul", "oliva", "rosa")),
+    (("filosofia", "ensaio", "tratado", "psicanálise", "espiritismo",
+      "espírita", "hermética", "estratégia", "autoajuda",
+      "desenvolvimento", "não-ficção", "sermão", "panfleto", "carta"),
+     ("ardosia", "cafe", "azul", "verde", "oliva")),
+    (("teatro", "tragédia", "tragedia", "comédia", "comedia"),
+     ("verde", "vinho", "ocre", "terracota")),
+    (("aventura", "policial", "cavalaria"),
+     ("terracota", "petroleo", "cafe", "azul", "oliva")),
+    (("conto", "novela", "crônica", "cronica", "sátira", "satira"),
+     ("petroleo", "oliva", "vinho", "ardosia", "terracota", "ameixa")),
+    (("romance",),
+     ("vinho", "azul", "ameixa", "terracota", "verde", "rosa", "cafe")),
+]
+CORES_PADRAO = tuple(CORES)
+
+
+def cor_do_livro(livro):
+    """Cor de fundo determinística: família do gênero + hash do slug."""
+    texto = ((livro.get("genero") or "") + " " +
+             (livro.get("subgenero") or "")).lower()
+    opcoes = CORES_PADRAO
+    for chaves, cores in FAMILIAS:
+        if any(chave in texto for chave in chaves):
+            opcoes = cores
+            break
+    indice = int(hashlib.md5(livro["slug"].encode()).hexdigest(), 16)
+    return CORES[opcoes[indice % len(opcoes)]]
+
+
+def clarear(cor, fator=0.14):
+    """Um tom acima do fundo, para os círculos do padrão."""
+    return tuple(round(c + (255 - c) * fator) for c in cor)
+
+
+def moldura(cor):
+    """Moldura externa: creme tingido levemente pela cor do fundo."""
+    return tuple(round(creme * 0.78 + c * 0.22)
+                 for creme, c in zip((198, 210, 200), cor))
 CREME_INTERNA = (186, 177, 158)  # moldura interna da caixa
 TINTA = (36, 33, 29)          # título/autor
 TINTA_SUAVE = (82, 76, 68)    # frase e ano
@@ -214,19 +286,21 @@ def formatar_ano(ano):
 
 # ---------------------------------------------------------------- capa
 def gerar_capa(livro):
-    img = Image.new("RGB", (W, H), VERDE)
+    fundo = cor_do_livro(livro)
+    padrao = clarear(fundo)
+    img = Image.new("RGB", (W, H), fundo)
     draw = ImageDraw.Draw(img)
 
     # padrão sutil de círculos concêntricos
     for cy in range(130, H, 200):
         for cx in range(130, W, 200):
             draw.ellipse([cx - 37, cy - 37, cx + 37, cy + 37],
-                         outline=VERDE_PADRAO, width=3)
+                         outline=padrao, width=3)
             draw.ellipse([cx - 26, cy - 26, cx + 26, cy + 26],
-                         outline=VERDE_PADRAO, width=2)
+                         outline=padrao, width=2)
 
     # moldura fina externa
-    draw.rectangle([64, 64, W - 64, H - 64], outline=CREME_LINHA, width=3)
+    draw.rectangle([64, 64, W - 64, H - 64], outline=moldura(fundo), width=3)
 
     # caixa creme central + moldura interna fina
     draw.rectangle(CAIXA, fill=CREME)
