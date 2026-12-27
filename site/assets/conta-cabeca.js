@@ -39,7 +39,8 @@
       'background-image:var(--avatar-cache,none);background-size:cover;background-position:center}' +
       '@media(max-width:1024px){html[data-logado="1"] #link-conta{width:50px;height:50px}}' +
       '.botao-avatar{padding:2px!important;border-radius:999px;overflow:hidden;line-height:0}' +
-      '.avatar-header{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}'
+      '.avatar-header{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}' +
+      '*{-webkit-tap-highlight-color:transparent}'
     );
     document.adoptedStyleSheets = document.adoptedStyleSheets.concat(folha);
   } catch (e) {}
@@ -51,11 +52,11 @@
       conta.setAttribute("aria-label", "Minha conta");
       conta.title = "Minha conta";
       conta.classList.add("logado", "botao-avatar");
-      if (avatar && !conta.querySelector("img")) {
+      if (!conta.querySelector("img")) {
         var img = document.createElement("img");
         img.className = "avatar-header";
         img.alt = "";
-        img.src = avatar;
+        img.src = avatar || "data:image/svg+xml;utf8,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2064%2064%27%3E%3Crect%20width=%2764%27%20height=%2764%27%20fill=%27%23e9e2d2%27/%3E%3Ccircle%20cx=%2732%27%20cy=%2725%27%20r=%2711%27%20fill=%27%23b9c4bb%27/%3E%3Cpath%20d=%27M10%2058c3-12%2012-17%2022-17s19%205%2022%2017Z%27%20fill=%27%23b9c4bb%27/%3E%3C/svg%3E";
         conta.textContent = "";
         conta.appendChild(img);
       }

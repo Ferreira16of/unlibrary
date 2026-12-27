@@ -27,23 +27,53 @@
    da conta no topo e no rodapé, sem depender do app inteiro. */
 (function () {
   "use strict";
+  /* Menu mobile, avatar e toque nas paginas estaticas: mesma regra do
+     CSS principal (o avatar nao depende de folha adotada de outra pagina). */
+  try {
+    var folhaMenu = new CSSStyleSheet();
+    folhaMenu.replaceSync(`/* ===== Menu mobile, avatar e toque (2026-12-26) =====
+   O avatar nao pode depender da folha adotada do carregador: sem ela o
+   #link-conta herdava flex:1 1 140px e virava uma pilula verde larga.
+   Aqui o tamanho fica no CSS principal. O tema vira controle segmentado
+   de largura total, nao um retangulo solto encostado na direita. */
+*{-webkit-tap-highlight-color:transparent}
+.topo .botao-conta.botao-avatar{flex:none;width:42px;height:42px;min-height:42px;padding:2px;border-radius:999px;overflow:hidden;line-height:0;font-size:0}
+.topo .botao-avatar .avatar-header{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
+@media(max-width:1024px){
+  .topo nav{padding-bottom:calc(20px + env(safe-area-inset-bottom));overscroll-behavior:contain}
+  .topo-acoes{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+  .topo-acoes .botao-pesquisa{order:1;flex:none;width:50px;height:50px}
+  .topo-acoes .botao-apoiar{order:2;flex:1 1 120px;min-height:50px}
+  .topo-acoes #link-conta{order:3}
+  .topo-acoes #link-conta:not(.botao-avatar){flex:1 1 120px;min-height:50px}
+  .topo-acoes .botao-conta.botao-avatar{width:50px;height:50px;min-height:50px}
+  .topo-acoes #link-criar{order:4;flex:1 1 120px;min-height:50px}
+  .topo-acoes .controle-tema{order:5;flex:1 1 100%;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-left:0;padding:4px;border-radius:14px}
+  .topo-acoes .controle-tema button{width:auto;height:42px;border-radius:10px}
+  html.menu-travado,html.menu-travado body{overflow:hidden}
+}`);
+    document.adoptedStyleSheets = document.adoptedStyleSheets.concat(folhaMenu);
+  } catch (e) {}
   var topo = document.querySelector(".topo");
   var botaoMenu = document.getElementById("botao-menu");
   if (topo && botaoMenu) {
     botaoMenu.addEventListener("click", function () {
       var aberto = topo.classList.toggle("menu-aberto");
+      document.documentElement.classList.toggle("menu-travado", aberto);
       botaoMenu.setAttribute("aria-expanded", String(aberto));
       botaoMenu.setAttribute("aria-label", aberto ? "Fechar menu" : "Abrir menu");
     });
     topo.querySelectorAll("nav a").forEach(function (a) {
       a.addEventListener("click", function () {
         topo.classList.remove("menu-aberto");
+        document.documentElement.classList.remove("menu-travado");
         botaoMenu.setAttribute("aria-expanded", "false");
       });
     });
     document.addEventListener("keydown", function (e) {
       if (e.key === "Escape" && topo.classList.contains("menu-aberto")) {
         topo.classList.remove("menu-aberto");
+        document.documentElement.classList.remove("menu-travado");
         botaoMenu.setAttribute("aria-expanded", "false");
         botaoMenu.focus();
       }
@@ -125,11 +155,11 @@
           var cache = JSON.parse(localStorage.getItem("unlibrary-avatar"));
           if (cache && cache.u === sessaoSalva.user.id) avatarCache = cache.src || "";
         } catch (e) {}
-        if (avatarCache) {
+        {
           var img = document.createElement("img");
           img.className = "avatar-header";
           img.alt = "";
-          img.src = avatarCache;
+          img.src = avatarCache || "data:image/svg+xml;utf8,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2064%2064%27%3E%3Crect%20width=%2764%27%20height=%2764%27%20fill=%27%23e9e2d2%27/%3E%3Ccircle%20cx=%2732%27%20cy=%2725%27%20r=%2711%27%20fill=%27%23b9c4bb%27/%3E%3Cpath%20d=%27M10%2058c3-12%2012-17%2022-17s19%205%2022%2017Z%27%20fill=%27%23b9c4bb%27/%3E%3C/svg%3E";
           linkConta.textContent = "";
           linkConta.appendChild(img);
         }

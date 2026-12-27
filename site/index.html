@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="google-site-verification" content="D_zBtfDTcrhJIURleDHkSQRISozygxSeMiE0jfKStW8" />
-<meta name="unlibrary-versao" content="2026-12-26.9">
+<meta name="unlibrary-versao" content="2026-12-26.10">
 <script>try{var t=localStorage.getItem("unlibrary-tema");if(t==="claro"||t==="escuro")document.documentElement.dataset.tema=t}catch(e){}</script>
 
 <script>
@@ -147,7 +147,7 @@ html:not(.pronto)[data-pagina-inicial="grupo"] #pagina-grupo,
 html:not(.pronto)[data-pagina-inicial="meu-kindle"] #pagina-meu-kindle,
 html:not(.pronto)[data-pagina-inicial="admin"] #pagina-admin{display:block}
 </style>
-<script src="/assets/carregador.js?v=2" data-modo="cabeca" data-extras="/assets/extras.ce8a11b6.js"></script>
+<script src="/assets/carregador.js?v=3" data-modo="cabeca" data-extras="/assets/extras.abd0a325.js"></script>
 
 <meta name="google-adsense-account" content="ca-pub-8923037253221093">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -236,7 +236,48 @@ html:not(.pronto)[data-pagina-inicial="admin"] #pagina-admin{display:block}
 @media(prefers-reduced-motion:reduce){
   .nav-painel,.nav-abrir,.nav-abrir svg{transition:none}
 }
-.hero h1{font-family:'Fraunces Hero',Fraunces,'Fraunces Fallback',Georgia,serif;min-height:2.94em}.hero .lede{min-height:4.95em}.hero-selo{min-height:32px}#contador-hero{display:inline-block;min-width:3ch;text-align:center;font-variant-numeric:tabular-nums}.secao h2{min-height:2.04em}.faixa-autores{min-height:calc(1.55em + 38px)}@media(max-width:900px){.hero h1{min-height:3.92em}}@media(max-width:520px){.hero .lede{min-height:6.6em}}</style><link rel="preload" as="style" href="/assets/inicio.354887ef.css" id="css-resto"><noscript><link rel="stylesheet" href="/assets/inicio.354887ef.css"></noscript><script>var l=document.getElementById("css-resto");l.onload=function(){l.rel="stylesheet"};if(l.sheet)l.rel="stylesheet";</script>
+.hero h1{font-family:'Fraunces Hero',Fraunces,'Fraunces Fallback',Georgia,serif;min-height:2.94em}.hero .lede{min-height:4.95em}.hero-selo{min-height:32px}#contador-hero{display:inline-block;min-width:3ch;text-align:center;font-variant-numeric:tabular-nums}.secao h2{min-height:2.04em}.faixa-autores{min-height:calc(1.55em + 38px)}@media(max-width:900px){.hero h1{min-height:3.92em}}@media(max-width:520px){.hero .lede{min-height:6.6em}}
+/* ===== Menu mobile, avatar e toque (2026-12-26) =====
+   O avatar nao pode depender da folha adotada do carregador: sem ela o
+   #link-conta herdava flex:1 1 140px e virava uma pilula verde larga.
+   Aqui o tamanho fica no CSS principal. O tema vira controle segmentado
+   de largura total, nao um retangulo solto encostado na direita. */
+*{-webkit-tap-highlight-color:transparent}
+.topo .botao-conta.botao-avatar{flex:none;width:42px;height:42px;min-height:42px;padding:2px;border-radius:999px;overflow:hidden;line-height:0;font-size:0}
+.topo .botao-avatar .avatar-header{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
+@media(max-width:1024px){
+  .topo nav{padding-bottom:calc(20px + env(safe-area-inset-bottom));overscroll-behavior:contain}
+  .topo-acoes{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+  .topo-acoes .botao-pesquisa{order:1;flex:none;width:50px;height:50px}
+  .topo-acoes .botao-apoiar{order:2;flex:1 1 120px;min-height:50px}
+  .topo-acoes #link-conta{order:3}
+  .topo-acoes #link-conta:not(.botao-avatar){flex:1 1 120px;min-height:50px}
+  .topo-acoes .botao-conta.botao-avatar{width:50px;height:50px;min-height:50px}
+  .topo-acoes #link-criar{order:4;flex:1 1 120px;min-height:50px}
+  .topo-acoes .controle-tema{order:5;flex:1 1 100%;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-left:0;padding:4px;border-radius:14px}
+  .topo-acoes .controle-tema button{width:auto;height:42px;border-radius:10px}
+  html.menu-travado,html.menu-travado body{overflow:hidden}
+}
+
+/* ===== Busca overlay no celular (2026-12-26) =====
+   Ancorada no topo (o teclado nao empurra a caixa pra fora), dica de
+   Enter/Esc so pra quem tem teclado fisico, botao Buscar e fechar no toque. */
+.busca-caixa{position:relative;max-height:calc(100dvh - 24px);overflow-y:auto;overscroll-behavior:contain}
+.busca-fechar{position:absolute;top:10px;right:10px;width:40px;height:40px;border:0;border-radius:999px;background:transparent;color:var(--texto-suave);font-size:24px;line-height:1;cursor:pointer}
+.busca-fechar:hover{color:var(--texto);background:var(--superficie-2)}
+.busca-ir{display:none}
+@media(pointer:coarse){
+  .busca-dica{display:none}
+  .busca-ir{display:flex;align-items:center;justify-content:center;width:100%;min-height:50px;margin-top:12px;border:0;border-radius:999px;background:var(--destaque-fundo);color:var(--destaque-texto);font:inherit;font-weight:800;cursor:pointer}
+}
+@media(max-width:640px){
+  .busca-fundo{height:100dvh;box-sizing:border-box;padding:max(10px,env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom))}
+  .busca-caixa{padding:18px 16px 16px;border-radius:16px}
+  .busca-rotulo{padding-right:44px}
+  .busca-dica{display:none}
+  .busca-ir{display:flex;align-items:center;justify-content:center;width:100%;min-height:50px;margin-top:12px;border:0;border-radius:999px;background:var(--destaque-fundo);color:var(--destaque-texto);font:inherit;font-weight:800;cursor:pointer}
+}
+</style><link rel="preload" as="style" href="/assets/inicio.a551f6ae.css" id="css-resto"><noscript><link rel="stylesheet" href="/assets/inicio.a551f6ae.css"></noscript><script>var l=document.getElementById("css-resto");l.onload=function(){l.rel="stylesheet"};if(l.sheet)l.rel="stylesheet";</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://unlib.vercel.app/#website","name":"UnLibrary","alternateName":["UnLibrary Clássicos","unlib"],"url":"https://unlib.vercel.app/","inLanguage":"pt-BR","description":"512 clássicos da literatura com a ortografia atualizada: leia no navegador, baixe em EPUB e PDF ou envie direto ao seu Kindle.","publisher":{"@id":"https://unlib.vercel.app/#organizacao"},"potentialAction":{"@type":"SearchAction","target":{"@type":"EntryPoint","urlTemplate":"https://unlib.vercel.app/acervo?q={search_term_string}"},"query-input":"required name=search_term_string"}},{"@type":"Organization","@id":"https://unlib.vercel.app/#organizacao","name":"UnLibrary","alternateName":"UnLibrary Clássicos","url":"https://unlib.vercel.app/","logo":{"@type":"ImageObject","url":"https://unlib.vercel.app/icon-512-v2.png","width":512,"height":512}}]}</script>
 </head>
 <body>
@@ -632,7 +673,7 @@ html:not(.pronto)[data-pagina-inicial="admin"] #pagina-admin{display:block}
 </footer>
 
 
-<script src="/assets/carregador.js?v=2" data-modo="corpo" data-app="/assets/app.1c9c432b.js" data-rotas="/assets/rotas.7532a53e.css"></script>
+<script src="/assets/carregador.js?v=3" data-modo="corpo" data-app="/assets/app.4341ecb1.js" data-rotas="/assets/rotas.1db5171a.css"></script>
 <!-- ===================== APOIAR (Pix) ===================== -->
 
 
