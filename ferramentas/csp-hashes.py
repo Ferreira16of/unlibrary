@@ -11,6 +11,12 @@ Uso, na raiz do repo:  python3 ferramentas/csp-hashes.py
 Ele varre site/**/*.html, recalcula os hashes e reescreve so o valor do
 Content-Security-Policy em site/vercel.json.
 
+UNIAO, nunca substituicao: hash que ja estava no CSP fica. HTML antigo
+em cache/SW de quem ja abriu ainda pode chegar com o bloco inline da
+versao anterior; tirar o hash velho no mesmo deploy quebra essa pagina.
+Limpeza de hash morto e frente separada, com o portao verde depois.
+Depois de rodar isto, SEMPRE: python3 ferramentas/verificar-deploy.py
+
 O unico 'unsafe-inline' que fica e style-src-attr: o app monta larguras e
 cores dinamicas em atributos style="" (progresso de leitura, graficos do
 painel), valores que nao da pra hashear. Handler inline nao existe mais
@@ -59,6 +65,21 @@ def main():
     scripts, estilos = hashes()
     caminho = SITE / "vercel.json"
     config = json.loads(caminho.read_text(encoding="utf-8"))
+    # uniao com os hashes que ja estavam no CSP (ver docstring)
+    atual = ""
+    for regra in config["headers"]:
+        if regra["source"] == "/(.*)":
+            for cabecalho in regra["headers"]:
+                if cabecalho["key"] == "Content-Security-Policy":
+                    atual = cabecalho["value"]
+    for parte in atual.split(";"):
+        parte = parte.strip()
+        if parte.startswith("script-src "):
+            scripts = sorted(set(scripts) | set(
+                re.findall(r"'sha256-([^']+)'", parte)))
+        if parte.startswith("style-src "):
+            estilos = sorted(set(estilos) | set(
+                re.findall(r"'sha256-([^']+)'", parte)))
     csp = montar_csp(scripts, estilos)
     for regra in config["headers"]:
         if regra["source"] == "/(.*)":
