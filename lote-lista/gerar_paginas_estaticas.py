@@ -455,6 +455,7 @@ def cabecalho(titulo, descricao, canonical, og_tipo="website", og_imagem=None, j
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
+<script src="/assets/conta-cabeca.js?v=1"></script>
 <script>try{{var t=localStorage.getItem("unlibrary-tema");if(t==="claro"||t==="escuro")document.documentElement.dataset.tema=t}}catch(e){{}}</script>
 <meta name="google-site-verification" content="{META_VERIFICACAO}">
 <meta name="google-adsense-account" content="{META_ADSENSE}">

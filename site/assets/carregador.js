@@ -6,6 +6,77 @@
 (function () {
   var modo = document.currentScript.dataset.modo;
   if (modo === "cabeca") {
+/* Conta antes do paint: mesma logica de conta-cabeca.js (paginas
+   estaticas), embutida aqui pra landing nao pagar outra requisicao
+   no head. Mexeu num, mexe no outro. */
+(function () {
+  "use strict";
+  var sessao = null;
+  try { sessao = JSON.parse(localStorage.getItem("unlibrary-sessao")); } catch (e) {}
+  if (!sessao || !sessao.user || !(sessao.access_token || sessao.refresh_token)) return;
+  var raiz = document.documentElement;
+  raiz.dataset.logado = "1";
+  var avatar = "";
+  try {
+    var cache = JSON.parse(localStorage.getItem("unlibrary-avatar"));
+    if (cache && cache.u === sessao.user.id && typeof cache.src === "string" &&
+        /^(data:image\/|https:\/\/)/.test(cache.src) && !/["\\\s]/.test(cache.src)) {
+      avatar = cache.src;
+      raiz.style.setProperty("--avatar-cache", 'url("' + avatar + '")');
+    }
+  } catch (e) {}
+  try {
+    var folha = new CSSStyleSheet();
+    folha.replaceSync(
+      'html[data-logado="1"] #link-criar,' +
+      'html[data-logado="1"] [data-rodape-deslogado],' +
+      'html[data-logado="1"] .hero-acoes a[href="/criar-conta"]{display:none!important}' +
+      'html[data-logado="1"] footer li:has(>a[data-rodape-logado]){display:list-item!important}' +
+      'html[data-logado="1"] [data-rodape-logado]{display:inline!important}' +
+      'html[data-logado="1"] #link-conta{font-size:0!important;line-height:0!important;' +
+      'width:42px;height:42px;min-height:42px;padding:2px!important;flex:none!important;' +
+      'border-radius:999px;overflow:hidden;background-color:var(--verde-fundo,#14532d);' +
+      'background-image:var(--avatar-cache,none);background-size:cover;background-position:center}' +
+      '@media(max-width:1024px){html[data-logado="1"] #link-conta{width:50px;height:50px}}' +
+      '.botao-avatar{padding:2px!important;border-radius:999px;overflow:hidden;line-height:0}' +
+      '.avatar-header{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}'
+    );
+    document.adoptedStyleSheets = document.adoptedStyleSheets.concat(folha);
+  } catch (e) {}
+  function acertar() {
+    var conta = document.getElementById("link-conta");
+    if (conta && !conta.dataset.contaCerta) {
+      conta.dataset.contaCerta = "1";
+      conta.href = "/conta";
+      conta.setAttribute("aria-label", "Minha conta");
+      conta.title = "Minha conta";
+      conta.classList.add("logado", "botao-avatar");
+      if (avatar && !conta.querySelector("img")) {
+        var img = document.createElement("img");
+        img.className = "avatar-header";
+        img.alt = "";
+        img.src = avatar;
+        conta.textContent = "";
+        conta.appendChild(img);
+      }
+    }
+    var criar = document.getElementById("link-criar");
+    if (criar) criar.remove();
+    document.querySelectorAll('.hero-acoes a[href="/criar-conta"]').forEach(function (a) { a.remove(); });
+    document.querySelectorAll("[data-rodape-deslogado]").forEach(function (a) {
+      var li = a.closest("li");
+      if (li) li.hidden = true; else a.hidden = true;
+    });
+    document.querySelectorAll("[data-rodape-logado]").forEach(function (a) { a.hidden = false; });
+  }
+  var observador = new MutationObserver(acertar);
+  observador.observe(raiz, { childList: true, subtree: true });
+  document.addEventListener("DOMContentLoaded", function () {
+    acertar();
+    observador.disconnect();
+  });
+})();
+
 (function(){var p=location.pathname.replace(/^\//,"").split("/")[0];
 var mapa={"":"inicio",entrar:"conta","criar-conta":"conta",confirmar:"conta",
 moderacao:"admin",numeros:"admin",colecoes:"descoberta",colecao:"descoberta",

@@ -101,28 +101,47 @@
     b.addEventListener("click", function () { aplicarTema(b.dataset.temaModo); });
   });
 
-  /* Conta: se há sessão salva, topo e rodapé mostram Minha conta. */
-  var logado = false;
-  try {
-    for (var i = 0; i < localStorage.length; i++) {
-      var chave = localStorage.key(i) || "";
-      if (/^sb-.*-auth-token$/.test(chave) && localStorage.getItem(chave)) {
-        logado = true;
-        break;
-      }
-    }
-  } catch (e) {}
+  /* Conta: a sessão da casa é "unlibrary-sessao" (a mesma que o
+     app.js lê e que o conta-cabeca.js já aplicou antes do paint).
+     Antes isto procurava "sb-*-auth-token", chave que o app nunca
+     grava, então página estática mostrava Entrar/Criar conta pra
+     quem estava logado, pra sempre. */
+  var sessaoSalva = null;
+  try { sessaoSalva = JSON.parse(localStorage.getItem("unlibrary-sessao")); } catch (e) {}
+  var logado = !!(sessaoSalva && sessaoSalva.user &&
+                  (sessaoSalva.access_token || sessaoSalva.refresh_token));
   if (logado) {
+    document.documentElement.dataset.logado = "1";
     var linkConta = document.getElementById("link-conta");
     var linkCriar = document.getElementById("link-criar");
     if (linkConta) {
       linkConta.href = "/conta";
-      linkConta.textContent = "Minha conta";
-      linkConta.classList.add("logado");
+      linkConta.setAttribute("aria-label", "Minha conta");
+      linkConta.title = "Minha conta";
+      linkConta.classList.add("logado", "botao-avatar");
+      if (!linkConta.querySelector("img")) {
+        var avatarCache = "";
+        try {
+          var cache = JSON.parse(localStorage.getItem("unlibrary-avatar"));
+          if (cache && cache.u === sessaoSalva.user.id) avatarCache = cache.src || "";
+        } catch (e) {}
+        if (avatarCache) {
+          var img = document.createElement("img");
+          img.className = "avatar-header";
+          img.alt = "";
+          img.src = avatarCache;
+          linkConta.textContent = "";
+          linkConta.appendChild(img);
+        }
+      }
     }
     if (linkCriar) linkCriar.remove();
+    document.querySelectorAll('.hero-acoes a[href="/criar-conta"]').forEach(function (a) {
+      a.remove();
+    });
     document.querySelectorAll("[data-rodape-deslogado]").forEach(function (a) {
-      a.closest("li").hidden = true;
+      var li = a.closest("li");
+      if (li) li.hidden = true; else a.hidden = true;
     });
     document.querySelectorAll("[data-rodape-logado]").forEach(function (a) {
       a.hidden = false;
