@@ -5,7 +5,11 @@
 import json
 
 def modelo(sobrelinha, titulo, destaque, corpo, botao):
-    return f'''<div style="background:#0c1510;padding:36px 16px;font-family:Arial,Helvetica,sans-serif">
+    # Preheader escondido: a linha que a caixa de entrada mostra ao
+    # lado do assunto (sem ele o cliente pesca texto qualquer).
+    previa = f"{titulo} {destaque} — UnLibrary, clássicos na grafia de hoje."
+    acao = f'''{acao}''' if botao else ""
+    return f'''<div style="display:none;max-height:0;overflow:hidden;mso-hide:all">{previa}&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;</div><div style="background:#0c1510;padding:36px 16px;font-family:Arial,Helvetica,sans-serif">
 <div style="max-width:560px;margin:0 auto;background:#14231a;border:1px solid #2a4234;border-radius:20px;padding:14px">
 <div style="border:1px solid rgba(217,164,65,.35);border-radius:14px;padding:38px 36px 34px;text-align:center">
 <div style="width:64px;height:64px;line-height:64px;border-radius:50%;background:#d9a441;color:#171408;font-family:Georgia,'Times New Roman',serif;font-style:italic;font-weight:bold;font-size:24px;text-align:center;margin:0 auto 18px">Un</div>
@@ -51,7 +55,7 @@ config = {
  "mailer_templates_reauthentication_content": modelo(
    "Confirmação", "Confirme", "que é você.",
    "Usa este código pra confirmar a ação na sua conta da UnLibrary:<br><br><span style=\"font-family:'Courier New',monospace;font-size:30px;letter-spacing:6px;color:#ece5d3\">{{ .Token }}</span>",
-   "Voltar pra UnLibrary"),
+   None),
 }
 open('/tmp/auth_config.json', 'w', encoding='utf-8').write(json.dumps(config))
 print('config gerada', len(config))

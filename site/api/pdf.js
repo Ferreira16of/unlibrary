@@ -165,7 +165,7 @@ export default async function handler(req, res) {
   if (!/^\d{1,7}$/.test(id)) {
     res.statusCode = 400;
     res.setHeader("Content-Type", "text/plain; charset=utf-8");
-    return res.end("Informe o id numerico do livro no Project Gutenberg.");
+    return res.end("Não reconheci esse pedido. Volta pra página do livro e tenta de novo.");
   }
   const titulo = (url.searchParams.get("titulo") || "Livro " + id).slice(0, 140);
   const autor = (url.searchParams.get("autor") || "").slice(0, 100);
@@ -196,13 +196,13 @@ export default async function handler(req, res) {
   if (!bruto) {
     res.statusCode = 502;
     res.setHeader("Content-Type", "text/plain; charset=utf-8");
-    return res.end("O Project Gutenberg nao respondeu agora. Tente de novo em instantes.");
+    return res.end("Não deu pra preparar este PDF agora. Tenta de novo em instantes.");
   }
   const blocos = paragrafos(limparTextoBruto(bruto));
   if (!blocos.length) {
     res.statusCode = 502;
     res.setHeader("Content-Type", "text/plain; charset=utf-8");
-    return res.end("Nao consegui ler o texto deste livro na fonte.");
+    return res.end("Não consegui preparar o texto deste livro agora. Dá pra ler aqui no navegador enquanto isso.");
   }
   const pdf = montarPDF(titulo, autor, blocos);
   const nomeArquivo = titulo.normalize("NFD").replace(/[̀-ͯ]/g, "")

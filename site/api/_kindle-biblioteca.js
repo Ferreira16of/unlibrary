@@ -85,16 +85,32 @@ function comTempo(buscar) {
 }
 function transitorio(err) {
   if (!err) return false;
-  if (err.kind === "http") return err.status === 429 || err.status >= 500;
+  // 429/503 e a protecao da Amazon pedindo pausa: retentar em
+  // segundos so prolonga o bloqueio. Quem chama aplica o freio
+  // longo e a proxima sincronizacao automatica tenta de novo.
+  if (err.kind === "http") return err.status >= 500 && err.status !== 503;
   if (err.kind === "csrf-missing") return true;
   // Rede/timeout do fetch nao tem kind nosso.
   return err.name === "TimeoutError" || err.name === "AbortError" || err instanceof TypeError;
 }
 const esperar = ms => new Promise(r => setTimeout(r, ms));
+function comTetoLib(promessa, ms, etapa) {
+  let relogio;
+  return Promise.race([
+    promessa,
+    new Promise((_, rejeita) => {
+      relogio = setTimeout(() => {
+        const err = new Error("tempo esgotado em " + etapa);
+        err.name = "TimeoutError"; err.etapa = etapa;
+        rejeita(err);
+      }, ms);
+    }),
+  ]).finally(() => clearTimeout(relogio));
+}
 
 async function csrfDaPagina(origem, headers, buscar) {
   const r = await buscar(origem + "/hz/mycd/digital-console/contentlist/booksAll/dateDsc/", { headers });
-  if (!r.ok) throw erroTipo("http", "Content list failed: " + r.status, r.status, "lista-de-conteudo");
+  if (!r.ok) throw erroTipo("http", "lista de conteudo recusada", r.status, "lista-de-conteudo");
   if (r.url && r.url.includes("/ap/signin")) throw erroTipo("cookie-exchange", "Amazon asked to sign in again", r.status, "lista-de-conteudo");
   const html = await r.text();
   const token = (html.match(/csrfToken\s*=\s*["']([^"']+)["']/) || [])[1]
@@ -125,7 +141,7 @@ async function paginaAjax(origem, headers, csrfToken, contentType, categoria, st
     headers: { ...headers, "Content-Type": "application/x-www-form-urlencoded" },
     body: corpo.toString(),
   });
-  if (!r.ok) throw erroTipo("http", "Content ownership failed: " + r.status, r.status, "ajax-" + contentType);
+  if (!r.ok) throw erroTipo("http", "listagem recusada", r.status, "ajax-" + contentType);
   const dados = await r.json().catch(() => null);
   const bloco = dados && dados.GetContentOwnershipData;
   if (!bloco || !Array.isArray(bloco.items)) throw erroTipo("unexpected-shape", "Content ownership answered without items", r.status, "ajax-" + contentType);
@@ -164,7 +180,7 @@ async function coletarAntigo(origem, headers, csrfToken, buscar) {
       headers: { ...headers, "Content-Type": "application/x-www-form-urlencoded" },
       body: corpo.toString(),
     });
-    if (!r.ok) throw erroTipo("http", "OwnershipData failed: " + r.status, r.status, "ajax-antigo");
+    if (!r.ok) throw erroTipo("http", "listagem antiga recusada", r.status, "ajax-antigo");
     const dados = await r.json().catch(() => null);
     const bloco = dados && dados.OwnershipData;
     if (!bloco || !Array.isArray(bloco.items)) throw erroTipo("unexpected-shape", "OwnershipData answered without items", r.status, "ajax-antigo");
@@ -223,7 +239,7 @@ export async function listarBibliotecaCompleta(lib, credenciais, buscarBruto = f
   const buscar = comTempo(buscarBruto);
   const config = (lib.KINDLE_LOCALES || {})[credenciais.locale] || {};
   const origem = "https://www.amazon." + (config.domain || "com.br");
-  const cookies = await lib.websiteCookies(credenciais);
+  const cookies = await comTetoLib(lib.websiteCookies(credenciais), 20000, "cookies");
   const headers = { Cookie: lib.cookieHeaderOf(cookies), "User-Agent": UA };
 
   let ultimoErro = null;
@@ -241,7 +257,7 @@ export async function listarBibliotecaCompleta(lib, credenciais, buscarBruto = f
   }
 
   try {
-    const comprados = await lib.library(credenciais);
+    const comprados = await comTetoLib(lib.library(credenciais), 30000, "biblioteca");
     return {
       titulos: (comprados || []).map(t => ({ ...t, importado: false })),
       importados: 0,

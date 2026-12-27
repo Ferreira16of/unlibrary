@@ -50,16 +50,27 @@ export default async function handler(req, res) {
   const slug = String(req.query.livro || "");
   const formato = String(req.query.formato || "").toLowerCase();
   if (!/^[a-z0-9][a-z0-9-]*$/.test(slug) || !["epub", "pdf"].includes(formato)) {
-    res.status(400).send("Pedido inválido.");
+    res.setHeader("Content-Type", "text/plain; charset=utf-8");
+    res.status(400).send("Não reconheci esse pedido de download. Volta pra página do livro e tenta de novo.");
     return;
   }
   const origem = "https://" + (req.headers["x-forwarded-host"] || req.headers.host);
   try {
-    const catalogo = await (await fetch(origem + "/catalogo-leve.json")).json();
+    const catalogo = await (await fetch(origem + "/catalogo-leve.json",
+      { signal: AbortSignal.timeout(10000) })).json();
     const livro = catalogo.find((l) => l.slug === slug);
-    if (!livro) { res.status(404).send("Livro não encontrado."); return; }
-    const arquivo = await fetch(origem + "/edicoes/" + slug + "-modernizado." + formato);
-    if (!arquivo.ok) { res.status(404).send("Arquivo não encontrado."); return; }
+    if (!livro) {
+      res.setHeader("Content-Type", "text/plain; charset=utf-8");
+      res.status(404).send("Esse livro não está no acervo da UnLibrary. Confere o endereço ou busca pelo título no acervo.");
+      return;
+    }
+    const arquivo = await fetch(origem + "/edicoes/" + slug + "-modernizado." + formato,
+      { signal: AbortSignal.timeout(30000) });
+    if (!arquivo.ok) {
+      res.setHeader("Content-Type", "text/plain; charset=utf-8");
+      res.status(404).send("O arquivo deste livro não está disponível pra baixar agora. Dá pra ler aqui no navegador enquanto isso.");
+      return;
+    }
     let corpo = Buffer.from(await arquivo.arrayBuffer());
     if (formato === "pdf") corpo = corrigirMetadadosPDF(corpo, livro.titulo, livro.autor);
     const nome = nomeBonito(livro.titulo, livro.autor, formato);
@@ -72,6 +83,7 @@ export default async function handler(req, res) {
     if (req.method === "HEAD") { res.status(200).end(); return; }
     res.status(200).send(corpo);
   } catch (e) {
-    res.status(502).send("Não deu pra preparar o download agora. Tenta de novo em instantes.");
+    res.setHeader("Content-Type", "text/plain; charset=utf-8");
+    res.status(502).send("Não deu pra preparar seu download agora. Tenta de novo em instantes — o livro continua aqui, inteiro.");
   }
 }

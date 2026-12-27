@@ -6,7 +6,7 @@ export function escaparHtml(s) {
     ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 }
 
-export function modeloEmail({ sobrelinha, titulo, tituloDestaque, corpo, botao, link, nota }) {
+export function modeloEmail({ sobrelinha, titulo, tituloDestaque, corpo, botao, link, nota, preheader }) {
   const tituloHtml = tituloDestaque
     ? `${escaparHtml(titulo)} <em style="color:#d9a441;font-style:italic">${escaparHtml(tituloDestaque)}</em>`
     : escaparHtml(titulo);
@@ -19,7 +19,13 @@ export function modeloEmail({ sobrelinha, titulo, tituloDestaque, corpo, botao, 
          <a href="${escaparHtml(link)}" style="color:#d9a441;word-break:break-all">${escaparHtml(link)}</a>
        </td></tr>`
     : "";
-  return `<!doctype html><html lang="pt-BR"><body style="margin:0;padding:0;background:#0f110e">
+  // Preheader: a linha que a caixa de entrada mostra ao lado do
+  // assunto. Sem ele, o cliente de email pesca o texto que achar
+  // (inclusive o endereco cru do botao) e o email parece spam.
+  const previa = escaparHtml(preheader ||
+    (titulo + " " + (tituloDestaque || "")).trim() + " — UnLibrary, clássicos na grafia de hoje.");
+  return `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><meta name="supported-color-schemes" content="dark"><title>${escaparHtml(titulo)} ${escaparHtml(tituloDestaque || "")} · UnLibrary</title></head><body style="margin:0;padding:0;background:#0f110e">
+<div style="display:none;max-height:0;overflow:hidden;mso-hide:all">${previa}&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#0f110e;padding:36px 16px">
 <tr><td align="center">
 <table role="presentation" width="560" cellpadding="0" cellspacing="0" style="max-width:560px;width:100%;background:#191c17;border:1px solid #33362c;border-radius:20px">

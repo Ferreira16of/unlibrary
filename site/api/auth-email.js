@@ -1,7 +1,12 @@
 // Hook de email do Supabase Auth: recebe confirmação, convite, recuperação,
-// magic link e troca de email, verifica a assinatura e envia pelo EmailJS
-// (serviço Outlook envios.unlibrary@outlook.com, nome de exibição
-// "UnLibrary • your Classic Book, on your Kindle").
+// magic link e troca de email, verifica a assinatura e envia pelo
+// AgentMail (unlibrary@agentmail.to), com EmailJS/Outlook de reserva
+// (envios.unlibrary@outlook.com). Remetentes existentes, sem dominio novo:
+// SPF/DKIM/DMARC sao dos provedores (agentmail.to tem DMARC p=reject;
+// outlook.com tem SPF e DMARC da Microsoft) e nao da pra publicar DNS
+// em dominio que nao e nosso — o que esta no nosso controle e o conteudo:
+// assunto claro, texto puro junto do HTML, preheader, link no dominio
+// do site e cabecalho de email automatico, sem cara de disparo em massa.
 // Manda o corpo bonito em message_html e o texto puro em message; o
 // template do EmailJS mostra o HTML quando ele existe
 // ({{#message_html}}{{{message_html}}}{{/message_html}}{{^message_html}}{{message}}{{/message_html}}).
@@ -66,7 +71,12 @@ export default async function handler(req, res) {
   if (!assinaturaValida(req, corpoBruto)) {
     return res.status(401).json({ error: { message: "assinatura inválida" } });
   }
-  const { user, email_data: dados } = JSON.parse(corpoBruto);
+  let pacote;
+  try { pacote = JSON.parse(corpoBruto); }
+  catch { return res.status(400).json({ error: { message: "pedido ilegível" } }); }
+  const { user, email_data: dados } = pacote;
+  if (!user || !dados || !(dados.email_new || user.email))
+    return res.status(400).json({ error: { message: "pedido incompleto" } });
   const tipo = dados.email_action_type;
   const texto = TEXTOS[tipo] || TEXTOS.signup;
   const destino = dados.email_new || user.email;
@@ -82,31 +92,50 @@ export default async function handler(req, res) {
   const mensagemHtml = modeloEmail({
     sobrelinha: texto.sobrelinha, titulo: texto.titulo, tituloDestaque: texto.destaque,
     corpo: corpoHtml, botao: texto.botao, link,
+    preheader: saudacao + texto.corpo,
   });
   const mensagem = texto.botao && link
     ? `${texto.titulo} ${texto.destaque}\n\n${saudacao}${texto.corpo}\n\n${texto.botao}:\n${link}\n\nSe não foi você que pediu, ignora este email. Nada muda na sua conta.`
     : `${texto.titulo} ${texto.destaque}\n\n${saudacao}${texto.corpo}\n\nCódigo: ${dados.token || ""}\n\nSe não foi você que pediu, ignora este email. Nada muda na sua conta.`;
   // AgentMail primeiro (rota provada do envio ao Kindle); EmailJS de reserva.
+  // Cada rota com teto de tempo e uma segunda tentativa curta em falha
+  // passageira (rede/5xx): email de conta perdido tranca a pessoa fora.
+  const esperar = ms => new Promise(r => setTimeout(r, ms));
+  async function tentar(rota, enviar) {
+    for (let vez = 1; vez <= 2; vez++) {
+      try {
+        const r = await enviar();
+        if (r.ok) return true;
+        console.error(rota, "recusou email de conta", r.status);
+        if (r.status < 500 && r.status !== 429) return false;
+      } catch (e) {
+        console.error(rota, "falhou no email de conta", e.name || "erro");
+      }
+      if (vez === 1) await esperar(1200);
+    }
+    return false;
+  }
   let enviado = false;
   if (process.env.AGENTMAIL_API_KEY && process.env.AGENTMAIL_INBOX_ID &&
       process.env.AGENTMAIL_VERIFICADO === "true") {
-    try {
-      const inbox = encodeURIComponent(process.env.AGENTMAIL_INBOX_ID);
-      const r = await fetch(`https://api.agentmail.to/v0/inboxes/${inbox}/messages/send`, {
+    const inbox = encodeURIComponent(process.env.AGENTMAIL_INBOX_ID);
+    enviado = await tentar("AgentMail", () =>
+      fetch(`https://api.agentmail.to/v0/inboxes/${inbox}/messages/send`, {
         method: "POST",
         headers: { Authorization: "Bearer " + process.env.AGENTMAIL_API_KEY,
           "Content-Type": "application/json" },
         body: JSON.stringify({ to: [destino], subject: texto.assunto,
-          text: mensagem, html: mensagemHtml }),
-      });
-      enviado = r.ok;
-      if (!r.ok) console.error("AgentMail recusou email de conta", r.status);
-    } catch (e) { console.error("AgentMail falhou no email de conta", e.message); }
+          text: mensagem, html: mensagemHtml,
+          headers: { "Auto-Submitted": "auto-generated",
+                     "X-Auto-Response-Suppress": "All" } }),
+        signal: AbortSignal.timeout(15000),
+      }));
   }
   if (!enviado) {
     const resposta = await fetch("https://api.emailjs.com/api/v1.0/email/send", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
+      signal: AbortSignal.timeout(15000),
       body: JSON.stringify({
         service_id: process.env.EMAILJS_SERVICE_ID || "service_nrg8xyc",
         template_id: process.env.EMAILJS_TEMPLATE_ID || "template_iq9fbpr",
@@ -117,7 +146,7 @@ export default async function handler(req, res) {
     });
     if (!resposta.ok) {
       console.error("EmailJS recusou email de conta", resposta.status, (await resposta.text()).slice(0, 500));
-      return res.status(502).json({ error: { message: "envio falhou" } });
+      return res.status(502).json({ error: { message: "não foi possível enviar o email agora" } });
     }
   }
   return res.status(200).json({});

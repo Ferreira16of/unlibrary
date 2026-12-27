@@ -39,6 +39,7 @@ async function supa(caminho, opcoes = {}) {
   const servico = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!servico) throw new Error("SUPABASE_SERVICE_ROLE_KEY ausente");
   const r = await fetch(SUPA_URL + caminho, {
+    signal: AbortSignal.timeout(15000),
     ...opcoes,
     headers: {
       apikey: servico,
@@ -90,6 +91,22 @@ function garantirLocaleBrasil(lib) {
 async function kindle() {
   return garantirLocaleBrasil(await import("kindle-api-ts"));
 }
+// Teto de tempo pra chamada da kindle-api-ts, que nao aceita signal:
+// sem isso uma resposta travada segura a funcao ate o limite da
+// Vercel e a pessoa ve erro generico sem motivo.
+function comTeto(promessa, ms, etapa) {
+  let relogio;
+  return Promise.race([
+    promessa,
+    new Promise((_, rejeita) => {
+      relogio = setTimeout(() => {
+        const err = new Error("tempo esgotado em " + etapa);
+        err.name = "TimeoutError"; err.etapa = etapa;
+        rejeita(err);
+      }, ms);
+    }),
+  ]).finally(() => clearTimeout(relogio));
+}
 function localeBrasil(lib) {
   garantirLocaleBrasil(lib);
   return lib && lib.KINDLE_LOCALES && lib.KINDLE_LOCALES[LOCALE_BRASIL]
@@ -117,11 +134,11 @@ function erroAmigavel(err) {
   if (status === 401 || status === 403 || tipo === "cookie-exchange")
     return "A Amazon recusou a sessão guardada. Desconecta e conecta de novo pra renovar; seu progresso guardado continua aqui.";
   if (tipo === "csrf-missing") return "A Amazon entregou uma página incompleta agora. A gente tenta de novo sozinho daqui a pouco; seu progresso guardado continua aqui.";
-  if (tipo === "unexpected-shape") return "A Amazon mudou alguma coisa do lado dela e a leitura da biblioteca falhou desta vez. Seu progresso guardado continua aqui.";
+  if (tipo === "unexpected-shape") return "A Amazon mudou alguma coisa do lado dela e a leitura do progresso falhou desta vez. Seu progresso guardado continua aqui.";
   if (err && (err.name === "TimeoutError" || err.name === "AbortError"))
     return "A Amazon demorou demais pra responder agora. A gente tenta de novo sozinho daqui a pouco; nada do que você já tem aqui se perde.";
-  if (tipo === "guardar") return "A gente leu sua biblioteca Kindle, mas não conseguiu guardar o resultado aqui agora. Nada se perdeu: a próxima sincronização traz tudo de novo.";
-  if (tipo === "http") return "A Amazon respondeu com erro " + (status || "") + " agora. A gente tenta de novo sozinho daqui a pouco; seu progresso guardado continua aqui.";
+  if (tipo === "guardar") return "A gente leu seu progresso no Kindle, mas não conseguiu guardar o resultado aqui agora. Nada se perdeu: a próxima sincronização traz tudo de novo.";
+  if (tipo === "http") return "A Amazon não respondeu direito agora. A gente tenta de novo sozinho daqui a pouco; seu progresso guardado continua aqui.";
   return "Não deu pra falar com a Amazon agora. A gente tenta de novo sozinho daqui a pouco; nada do que você já tem aqui se perde.";
 }
 function registrarErro(acao, err) {
@@ -143,7 +160,9 @@ async function usuarioDoToken(req) {
   if (!token) return null;
   const r = await fetch(SUPA_URL + "/auth/v1/user", {
     headers: { apikey: SUPA_ANON, Authorization: "Bearer " + token },
-  });
+    signal: AbortSignal.timeout(10000),
+  }).catch(() => null);
+  if (!r) return null;
   if (!r.ok) return null;
   const usuario = await r.json().catch(() => null);
   return usuario && usuario.id ? usuario : null;
@@ -155,7 +174,7 @@ function normalizar(texto) {
     .toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 }
 async function catalogo() {
-  const r = await fetch(SITE + "/catalogo-leve.json");
+  const r = await fetch(SITE + "/catalogo-leve.json", { signal: AbortSignal.timeout(10000) });
   if (!r.ok) return [];
   const dados = await r.json().catch(() => []);
   return Array.isArray(dados) ? dados : (dados.livros || []);
@@ -219,7 +238,7 @@ async function posicaoDeLeitura(lib, credenciais, linha) {
     const pdoc = await posicaoSidecar(credenciais, linha.asin, "PDOC").catch(() => undefined);
     if (typeof pdoc === "number" && pdoc > 0) return pdoc;
   }
-  return lib.readingPosition(credenciais, linha.asin);
+  return comTeto(lib.readingPosition(credenciais, linha.asin), 12000, "posicao");
 }
 
 async function sincronizarUsuario(usuarioId) {
@@ -323,13 +342,20 @@ async function sincronizarUsuarioInterno(usuarioId) {
   }
   await Promise.all([trabalhador(), trabalhador(), trabalhador(), trabalhador(), trabalhador()]);
 
-  const paraGravar = linhas.map(({ _livro, _importado, ...resto }) => resto);
+  // Regra da casa: nada da biblioteca da Amazon fica guardado nem
+  // aparece — so o progresso dos livros que casam com o acervo
+  // UnLibrary. O resto e descartado aqui e apagado do banco.
+  const paraGravar = linhas
+    .filter(l => l.slug_unlibrary)
+    .map(({ _livro, _importado, ...resto }) => resto);
   for (let i = 0; i < paraGravar.length; i += 200) {
     await supaPost("/rest/v1/kindle_biblioteca?on_conflict=user_id,asin", paraGravar.slice(i, i + 200));
   }
   if (paraGravar.length) {
     const asins = paraGravar.map(l => '"' + l.asin.replace(/"/g, "") + '"').join(",");
     await supaDelete("/rest/v1/kindle_biblioteca?user_id=eq." + usuarioId + "&asin=not.in.(" + asins + ")").catch(() => {});
+  } else {
+    await supaDelete("/rest/v1/kindle_biblioteca?user_id=eq." + usuarioId).catch(() => {});
   }
 
   // Progresso na estante: nunca diminui o que a pessoa marcou a mao.
@@ -376,7 +402,7 @@ async function sincronizarUsuarioInterno(usuarioId) {
   return {
     conectado: true,
     ultimaSync: agora,
-    total: linhas.length,
+    total: paraGravar.length,
     importados,
     casados: casados.length,
     progressoAtualizado: subirEstanteFinal.map(e => ({ slug: e.slug, estado: e.estado, progresso: e.progresso })),
@@ -391,13 +417,25 @@ function janelaEm(conexao, janelaMs) {
   const quando = ultima + janelaMs;
   return quando > Date.now() ? new Date(quando).toISOString() : null;
 }
+// Freio conforme o motivo: protecao da Amazon pede pausa longa,
+// sessao recusada nao se resolve tentando de novo (so reconectando),
+// demora/pagina incompleta espera mais que o ritmo normal.
+function janelaAutomaticaMs(conexao) {
+  if (!conexao.ultimo_erro) return 10 * 60 * 1000;
+  if (conexao.ultimo_erro_tipo === "protecao") return 2 * 60 * 60 * 1000;
+  if (conexao.ultimo_erro_tipo === "sessao") return 24 * 60 * 60 * 1000;
+  if (conexao.ultimo_erro_tipo === "demora" ||
+      conexao.ultimo_erro_tipo === "pagina-incompleta" ||
+      conexao.ultimo_erro_tipo === "mudanca-amazon") return 30 * 60 * 1000;
+  return 15 * 60 * 1000;
+}
 async function estadoDoUsuario(usuarioId) {
   const conexoes = await supaGet(
     "/rest/v1/kindle_conexoes?select=conectado_em,ultima_sync,ultima_tentativa,ultimo_erro,ultimo_erro_tipo,locale&user_id=eq." + usuarioId);
   const conexao = conexoes && conexoes[0];
   if (!conexao) return { conectado: false };
   const biblioteca = await supaGet(
-    "/rest/v1/kindle_biblioteca?select=asin,slug_unlibrary&user_id=eq." + usuarioId) || [];
+    "/rest/v1/kindle_biblioteca?select=asin,slug_unlibrary&slug_unlibrary=not.is.null&user_id=eq." + usuarioId) || [];
   return {
     conectado: true,
     conectadoEm: conexao.conectado_em,
@@ -408,7 +446,7 @@ async function estadoDoUsuario(usuarioId) {
     // Janela do freio anti-bloqueio, pra tela mostrar a espera como
     // estado normal (nunca como erro): automatica so depois de 10 min
     // da ultima atividade, manual depois de 60s.
-    proximaAutomaticaEm: janelaEm(conexao, 10 * 60 * 1000),
+    proximaAutomaticaEm: janelaEm(conexao, janelaAutomaticaMs(conexao)),
     proximaManualEm: janelaEm(conexao, 60 * 1000),
     total: biblioteca.length,
     casados: biblioteca.filter(b => b.slug_unlibrary).length,
@@ -423,17 +461,25 @@ export default async function handler(req, res) {
   if (req.method === "GET") {
     const esperado = process.env.CRON_SECRET || "";
     const recebido = String(req.headers["x-cron-secret"] || req.headers.authorization || "").replace(/^Bearer\s+/i, "");
-    if (!esperado || recebido !== esperado) return res.status(401).json({ erro: "sem autorizacao" });
-    const conexoes = await supaGet("/rest/v1/kindle_conexoes?select=user_id&order=ultima_sync.asc.nullsfirst&limit=50") || [];
-    let ok = 0, falhas = 0;
+    if (!esperado || recebido !== esperado) return res.status(401).json({ erro: "Esta chamada é só do agendamento interno da UnLibrary." });
+    const conexoes = await supaGet(
+      "/rest/v1/kindle_conexoes?select=user_id,ultima_sync,ultima_tentativa,ultimo_erro,ultimo_erro_tipo"
+      + "&order=ultima_sync.asc.nullsfirst&limit=50") || [];
+    let ok = 0, falhas = 0, adiados = 0;
+    const comeco = Date.now();
     for (const c of conexoes) {
+      // Orcamento de tempo: nao estoura o limite da funcao nem
+      // martela a Amazon; quem ficou pra tras entra no proximo cron
+      // (a ordem e da sincronizacao mais antiga pra mais nova).
+      if (Date.now() - comeco > 50000) { adiados++; continue; }
+      if (janelaEm(c, janelaAutomaticaMs(c))) { adiados++; continue; }
       try { await sincronizarUsuario(c.user_id); ok++; }
       catch (err) { falhas++; registrarErro("cron", err); }
     }
-    return res.status(200).json({ ok: true, sincronizados: ok, falhas });
+    return res.status(200).json({ ok: true, sincronizados: ok, falhas, adiados });
   }
 
-  if (req.method !== "POST") return res.status(405).json({ erro: "metodo nao permitido" });
+  if (req.method !== "POST") return res.status(405).json({ erro: "Este endereço não aceita esse tipo de pedido." });
   const usuario = await usuarioDoToken(req);
   if (!usuario) return res.status(401).json({ erro: "Entre na sua conta pra continuar." });
   const corpo = await lerCorpo(req);
@@ -452,7 +498,7 @@ export default async function handler(req, res) {
           erro: "Não deu pra preparar a ida pra Amazon agora. Tenta de novo daqui a pouco; o envio de livros pro seu Kindle continua funcionando normalmente.",
         });
       }
-      const inicio = await lib.login(locale);
+      const inicio = await comTeto(lib.login(locale), 20000, "login");
       const sessao = inicio.session;
       await supaPost("/rest/v1/kindle_sessoes_login?on_conflict=user_id", {
         user_id: usuario.id,
@@ -483,7 +529,8 @@ export default async function handler(req, res) {
         return res.status(400).json({ erro: "Esse começo de conexão venceu. Toca em conectar de novo que a gente recomeça rapidinho." });
       const lib = await kindle();
       const sessao = JSON.parse(decifrar(sessaoLogin.sessao_cifrada, usuario.id));
-      const credenciais = await lib.register(codigo, sessao, { deviceName: "UnLibrary" });
+      const credenciais = await comTeto(
+        lib.register(codigo, sessao, { deviceName: "UnLibrary" }), 30000, "registro");
       await supaPost("/rest/v1/kindle_conexoes?on_conflict=user_id", {
         user_id: usuario.id,
         credencial_cifrada: cifrar(JSON.stringify(credenciais), usuario.id),
@@ -508,7 +555,13 @@ export default async function handler(req, res) {
       // no maximo uma a cada 10 minutos, tambem no servidor, pra
       // varias abas/aparelhos nao virarem loop contra a Amazon.
       // Manual continua com a janela curta de 60 segundos.
-      const janela = corpo.automatico ? 10 * 60 * 1000 : 60 * 1000;
+      const janela = corpo.automatico
+        ? janelaAutomaticaMs({
+            ultimo_erro: estado.ultimoErro, ultimo_erro_tipo: estado.ultimoErroTipo })
+        : (estado.ultimoErroTipo === "protecao" || estado.ultimoErroTipo === "sessao")
+          ? janelaAutomaticaMs({
+              ultimo_erro: estado.ultimoErro, ultimo_erro_tipo: estado.ultimoErroTipo })
+          : 60 * 1000;
       const ultimaAtividade = Math.max(
         Date.parse(estado.ultimaSync || "") || 0,
         Date.parse(estado.ultimaTentativa || "") || 0);
@@ -525,9 +578,11 @@ export default async function handler(req, res) {
     if (acao === "biblioteca") {
       const estado = await estadoDoUsuario(usuario.id);
       if (!estado.conectado) return res.status(200).json({ ativo: true, conectado: false, titulos: [] });
+      // So progresso dos livros UnLibrary: titulo/autor/capa da
+      // Amazon nao saem daqui, nem de livro comprado ou importado.
       const titulos = await supaGet(
-        "/rest/v1/kindle_biblioteca?select=asin,titulo,autores,capa_url,read_status,origin_type,category,adquirido_em,slug_unlibrary,pct_estimado,atualizado_em"
-        + "&user_id=eq." + usuario.id + "&order=titulo.asc&limit=2000") || [];
+        "/rest/v1/kindle_biblioteca?select=slug_unlibrary,read_status,pct_estimado,atualizado_em"
+        + "&slug_unlibrary=not.is.null&user_id=eq." + usuario.id + "&order=slug_unlibrary.asc&limit=2000") || [];
       return res.status(200).json({ ativo: true, ...estado, titulos });
     }
 
@@ -550,7 +605,7 @@ export default async function handler(req, res) {
       });
     }
 
-    return res.status(400).json({ erro: "acao desconhecida" });
+    return res.status(400).json({ erro: "Não reconheci esse pedido. Atualiza a página e tenta de novo." });
   } catch (err) {
     registrarErro(acao, err);
     return res.status(502).json({ erro: erroAmigavel(err), erroTipo: tipoDoErro(err) });

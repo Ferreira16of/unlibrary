@@ -32,6 +32,7 @@ const SUPA_ANON = "sb_publishable_dX50EJ1g8dDOIUnXpt5ZMQ_GOrvXbIQ"; // publishab
 const SITE = process.env.SITE_URL || "https://unlib.vercel.app";
 const CATALOGO_URL = process.env.AVISOS_CATALOGO_URL || `${SITE}/catalogo-leve.json`;
 const LINK_CONTA = `${SITE}/conta`;
+const LINK_AVISOS = LINK_CONTA;
 const MAX_LIVROS_NO_EMAIL = 20;
 
 // ---------- catalogo / comparacao de ordem (exportado p/ teste) ----------
@@ -57,7 +58,7 @@ export function livrosNovos(catalogo, ultimaOrdemAvisada) {
 }
 
 async function baixarCatalogo() {
-  const resp = await fetch(CATALOGO_URL);
+  const resp = await fetch(CATALOGO_URL, { signal: AbortSignal.timeout(10000) });
   if (!resp.ok) throw new Error(`catalogo ${resp.status}`);
   const lista = await resp.json();
   if (!Array.isArray(lista) || !lista.length) throw new Error("catalogo vazio");
@@ -135,6 +136,9 @@ export function montarEmailNovidades(livros, { exemplo = false } = {}) {
 
 // ---------- envio via AgentMail (rota provada do Kindle) ----------
 async function enviarEmail({ para, assunto, texto, html }) {
+  // Aviso que a pessoa ligou: cabecalho de descadastro apontando pra
+  // conta (onde o interruptor vive) e marca de email automatico —
+  // e o que separa aviso legitimo de disparo na leitura do provedor.
   if (process.env.AGENTMAIL_VERIFICADO !== "true" ||
       !process.env.AGENTMAIL_API_KEY || !process.env.AGENTMAIL_INBOX_ID) {
     const erro = new Error("agentmail nao configurado");
@@ -148,7 +152,13 @@ async function enviarEmail({ para, assunto, texto, html }) {
       Authorization: "Bearer " + process.env.AGENTMAIL_API_KEY,
       "Content-Type": "application/json",
     },
-    body: JSON.stringify({ to: [para], subject: assunto, text: texto, html }),
+    body: JSON.stringify({ to: [para], subject: assunto, text: texto, html,
+      headers: {
+        "List-Unsubscribe": `<${LINK_CONTA}>`,
+        "Auto-Submitted": "auto-generated",
+        "X-Auto-Response-Suppress": "All",
+      } }),
+    signal: AbortSignal.timeout(15000),
   });
   if (!resp.ok) throw new Error(`agentmail ${resp.status}`);
   const dados = await resp.json().catch(() => ({}));
@@ -363,7 +373,7 @@ export async function avisarPedidosAtendidos(cabecalhos, catalogo, resumo) {
 async function broadcast() {
   const cabecalhos = cabecalhosServiceRole();
   if (!cabecalhos) {
-    return { status: 503, corpo: { ok: false, erro: "SUPABASE_SERVICE_ROLE_KEY ausente no servidor: broadcast indisponivel" } };
+    return { status: 503, corpo: { ok: false, erro: "Os avisos estão desligados no servidor neste momento." } };
   }
   const catalogo = await baixarCatalogo();
   const maior = maiorOrdem(catalogo);
@@ -453,16 +463,16 @@ export default async function handler(req, res) {
       const { status, corpo } = await broadcast();
       return res.status(status).json(corpo);
     }
-    if (req.method === "GET") return res.status(401).json({ erro: "sem autorizacao" });
-    if (req.method !== "POST") return res.status(405).json({ erro: "metodo nao permitido" });
+    if (req.method === "GET") return res.status(401).json({ erro: "Esta chamada é só do agendamento interno da UnLibrary." });
+    if (req.method !== "POST") return res.status(405).json({ erro: "Este endereço não aceita esse tipo de pedido." });
 
     const usuario = bearer ? await usuarioDoToken(bearer) : null;
-    if (!usuario) return res.status(401).json({ erro: "token invalido" });
+    if (!usuario) return res.status(401).json({ erro: "Sua sessão venceu. Entra de novo pra mexer nos avisos." });
     const corpoReq = await lerCorpo(req);
     const acao = corpoReq?.acao;
 
     if (acao === "ligar") {
-      if (!usuario.email) return res.status(400).json({ erro: "conta sem email" });
+      if (!usuario.email) return res.status(400).json({ erro: "Sua conta ainda não tem email confirmado pra receber avisos." });
       const catalogo = await baixarCatalogo();
       const campos = {
         user_id: usuario.id,
@@ -477,7 +487,7 @@ export default async function handler(req, res) {
       } catch (e) {
         // Preferencia salva, mas o email de confirmacao nao saiu: diz a verdade.
         return res.status(502).json({ ok: false, preferenciaSalva: true, emailEnviado: false,
-                                      erro: "avisos ligados, mas o email de confirmacao nao saiu agora" });
+                                      erro: "Avisos ligados, mas o email de confirmação não saiu agora. Ele não é necessário pra funcionar." });
       }
       return res.status(200).json({ ok: true, emailEnviado: true });
     }
@@ -497,7 +507,7 @@ export default async function handler(req, res) {
     }
 
     if (acao === "testar") {
-      if (!usuario.email) return res.status(400).json({ erro: "conta sem email" });
+      if (!usuario.email) return res.status(400).json({ erro: "Sua conta ainda não tem email confirmado pra receber avisos." });
       const catalogo = await baixarCatalogo();
       const exemplo = [...catalogo]
         .sort((a, b) => Number(b.ordem) - Number(a.ordem)).slice(0, 3).reverse();
@@ -505,9 +515,9 @@ export default async function handler(req, res) {
       return res.status(200).json({ ok: true, emailEnviado: true });
     }
 
-    return res.status(400).json({ erro: "acao desconhecida" });
+    return res.status(400).json({ erro: "Não reconheci esse pedido. Atualiza a página e tenta de novo." });
   } catch (e) {
     console.error("avisar-novidades falhou:", String(e?.message || e).slice(0, 120));
-    return res.status(500).json({ erro: "erro interno" });
+    return res.status(500).json({ erro: "Não deu pra concluir agora. Tenta de novo daqui a pouco." });
   }
 }

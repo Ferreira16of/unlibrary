@@ -64,6 +64,7 @@ async function usuarioDoToken(req, servico) {
   try {
     const r = await fetch(SUPA_URL + "/auth/v1/user", {
       headers: { apikey: servico, Authorization: cabecalho },
+      signal: AbortSignal.timeout(8000),
     });
     if (!r.ok) return null;
     const usuario = await r.json();
@@ -74,7 +75,7 @@ async function usuarioDoToken(req, servico) {
 export default async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
   if (req.method !== "POST")
-    return res.status(405).json({ erro: "metodo_nao_aceito" });
+    return res.status(405).json({ erro: "metodo_nao_aceito", mensagem: "Este endereço não aceita esse tipo de pedido." });
 
   // Só o próprio site consulta: origem de fora nem chega no banco.
   const origem = req.headers.origin || "";
@@ -82,13 +83,13 @@ export default async function handler(req, res) {
     let hospedeiro = "";
     try { hospedeiro = new URL(origem).host; } catch { /* origem torta cai fora */ }
     if (hospedeiro !== req.headers.host)
-      return res.status(403).json({ erro: "origem_nao_aceita" });
+      return res.status(403).json({ erro: "origem_nao_aceita", mensagem: "Essa consulta só sai de dentro da UnLibrary." });
   }
 
   const ip = String(req.headers["x-forwarded-for"] || "").split(",")[0].trim()
     || req.socket?.remoteAddress || "sem-ip";
   if (passouDoLimite(ip))
-    return res.status(429).json({ erro: "muitas_consultas" });
+    return res.status(429).json({ erro: "muitas_consultas", mensagem: "Muitas consultas seguidas. Espera um pouco e tenta de novo." });
 
   const corpo = await lerCorpo(req);
   const apelido = String(corpo.apelido || "").trim().toLowerCase().replace(/^@+/, "");
@@ -98,7 +99,7 @@ export default async function handler(req, res) {
     return res.status(200).json({ disponivel: false, motivo: "reservado" });
 
   const servico = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!servico) return res.status(503).json({ erro: "indisponivel" });
+  if (!servico) return res.status(503).json({ erro: "indisponivel", mensagem: "Não consegui conferir esse @ agora. Tenta de novo daqui a pouco." });
 
   try {
     const excluir = await usuarioDoToken(req, servico);
@@ -111,13 +112,13 @@ export default async function handler(req, res) {
       },
       body: JSON.stringify({ p_apelido: apelido, p_excluir: excluir }),
     });
-    if (!r.ok) return res.status(503).json({ erro: "indisponivel" });
+    if (!r.ok) return res.status(503).json({ erro: "indisponivel", mensagem: "Não consegui conferir esse @ agora. Tenta de novo daqui a pouco." });
     const disponivel = (await r.json()) === true;
     return res.status(200).json({
       disponivel,
       motivo: disponivel ? "livre" : "ocupado",
     });
   } catch {
-    return res.status(503).json({ erro: "indisponivel" });
+    return res.status(503).json({ erro: "indisponivel", mensagem: "Não consegui conferir esse @ agora. Tenta de novo daqui a pouco." });
   }
 }

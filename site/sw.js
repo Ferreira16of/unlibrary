@@ -10,7 +10,7 @@
    API e autenticação nunca passam pelo cache. EPUB/PDF: rede primeiro;
    só cai pro cache offline quando o leitor baixou o livro de propósito
    ("Baixar pra ler offline") e a rede falhou ou respondeu erro. */
-const VERSAO = "unlibrary-2026-12-27.4";
+const VERSAO = "unlibrary-2026-12-27.5";
 const CACHE_OFFLINE = "unlibrary-offline-v1";
 const ESSENCIAIS = ["/", "/catalogo-leve.json", "/favicon-v2.ico", "/icon-192-v2.png", "/icon-512-v2.png"];
 
@@ -50,7 +50,7 @@ self.addEventListener("fetch", evento => {
   const url = new URL(pedido.url);
   if (url.origin !== self.location.origin) return;
   if (url.pathname.startsWith("/api/")) return;
-  if (url.pathname === "/versao.json") return;
+  if (url.pathname === "/versao.json" || url.pathname === "/sw.js") return;
   if (/\.(epub|pdf)$/i.test(url.pathname)) {
     evento.respondWith(
       fetch(pedido)
@@ -59,7 +59,11 @@ self.addEventListener("fetch", evento => {
               .then(guardado => guardado || resposta))
         .catch(() => caches.open(CACHE_OFFLINE).then(c => c.match(pedido))
           .then(guardado => guardado ||
-            new Response("offline", { status: 503, statusText: "Sem conexão" })))
+            new Response(
+              "Você está sem conexão e este livro ainda não foi baixado pra ler offline. " +
+              "Quando a internet voltar, ele abre normalmente.",
+              { status: 503, statusText: "Sem conexão",
+                headers: { "Content-Type": "text/plain; charset=utf-8" } })))
     );
     return;
   }

@@ -207,3 +207,92 @@
     document.adoptedStyleSheets = document.adoptedStyleSheets.concat(folhaCards);
   } catch (e) {}
 })();
+
+
+/* PWA nas paginas estaticas: registra o service worker e confere a
+   versao publicada (5 min e ao voltar pra aba). Achou versao nova
+   com a pagina aberta, recarrega uma vez, calada, preservando
+   rota, posicao e texto digitado — mesmo combinado do app. */
+(function () {
+  "use strict";
+  var base = null, recarregando = false, ultimaTecla = 0, compondo = false;
+  addEventListener("keydown", function () { ultimaTecla = Date.now(); }, true);
+  addEventListener("compositionstart", function () { compondo = true; }, true);
+  addEventListener("compositionend", function () { compondo = false; ultimaTecla = Date.now(); }, true);
+  function campos() {
+    return Array.prototype.slice.call(document.querySelectorAll("input,textarea,select"));
+  }
+  function chave(c, i) { return c.id || c.name || ("campo-" + i); }
+  try {
+    var salvo = JSON.parse(sessionStorage.getItem("unlibrary-retomar") || "null");
+    if (salvo && salvo.rota === location.pathname + location.search + location.hash) {
+      sessionStorage.removeItem("unlibrary-retomar");
+      var textos = salvo.textos || {}, vezes = 0, mexeu = false;
+      addEventListener("wheel", function () { mexeu = true; }, { passive: true, once: true });
+      addEventListener("touchstart", function () { mexeu = true; }, { passive: true, once: true });
+      var relogio = setInterval(function () {
+        vezes++;
+        campos().forEach(function (c, i) {
+          var v = textos[chave(c, i)];
+          if (v == null || c.type === "password" || c.type === "file") return;
+          if (c.type === "checkbox" || c.type === "radio") c.checked = v;
+          else if (c.value !== v) {
+            c.value = v;
+            c.dispatchEvent(new Event("input", { bubbles: true }));
+            c.dispatchEvent(new Event("change", { bubbles: true }));
+          }
+        });
+        if (!mexeu && salvo.y > 0 &&
+            document.documentElement.scrollHeight > salvo.y + innerHeight / 2)
+          window.scrollTo({ top: salvo.y, behavior: "instant" });
+        if (vezes > 40) clearInterval(relogio);
+      }, 250);
+    }
+  } catch (e) {}
+  function recarregar(versao) {
+    if (compondo || Date.now() - ultimaTecla < 1500) {
+      setTimeout(function () { recarregar(versao); }, 3000);
+      return;
+    }
+    recarregando = true;
+    var textos = {};
+    campos().forEach(function (c, i) {
+      if (c.type === "password" || c.type === "file" || c.type === "hidden") return;
+      if (c.type === "checkbox" || c.type === "radio") textos[chave(c, i)] = c.checked;
+      else if (c.value) textos[chave(c, i)] = c.value;
+    });
+    try {
+      sessionStorage.setItem("unlibrary-retomar", JSON.stringify({
+        rota: location.pathname + location.search + location.hash,
+        hash: location.pathname, y: window.scrollY, textos: textos }));
+      sessionStorage.setItem("unlibrary-auto-atualizou",
+        JSON.stringify({ versao: versao, quando: Date.now(), vezes: 1 }));
+    } catch (e) {}
+    location.reload();
+  }
+  function conferir() {
+    if (recarregando || document.hidden || !navigator.onLine) return;
+    fetch("/versao.json", { cache: "no-store" })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) {
+        if (!d || !d.versao) return;
+        if (base === null) { base = d.versao; return; }
+        if (d.versao !== base) recarregar(d.versao);
+      })
+      .catch(function () {});
+  }
+  conferir();
+  setInterval(conferir, 5 * 60 * 1000);
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) conferir(); });
+  addEventListener("focus", conferir);
+  addEventListener("online", conferir);
+  addEventListener("pageshow", conferir);
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("/sw.js").then(function (reg) {
+      var atualizar = function () { reg.update().catch(function () {}); };
+      atualizar();
+      setInterval(atualizar, 5 * 60 * 1000);
+      document.addEventListener("visibilitychange", function () { if (!document.hidden) atualizar(); });
+    }).catch(function () {});
+  }
+})();

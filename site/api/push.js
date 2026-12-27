@@ -132,17 +132,17 @@ async function lerCorpo(req) {
 }
 
 export default async function handler(req, res) {
-  if (req.method !== "POST") return res.status(405).json({ erro: "metodo nao permitido" });
+  if (req.method !== "POST") return res.status(405).json({ erro: "Este endereço não aceita esse tipo de pedido." });
   const token = String(req.headers.authorization || "").replace(/^Bearer\s+/i, "");
-  if (!token) return res.status(401).json({ erro: "sem token" });
+  if (!token) return res.status(401).json({ erro: "Entre na sua conta pra mexer nos avisos." });
 
   // Valida o JWT no Supabase Auth e descobre quem e o usuario.
   const respUser = await fetch(`${SUPA_URL}/auth/v1/user`, {
     headers: { apikey: SUPA_ANON, Authorization: `Bearer ${token}` },
   });
-  if (!respUser.ok) return res.status(401).json({ erro: "token invalido" });
+  if (!respUser.ok) return res.status(401).json({ erro: "Sua sessão venceu. Entra de novo pra mexer nos avisos." });
   const usuario = await respUser.json();
-  if (!usuario?.id) return res.status(401).json({ erro: "token invalido" });
+  if (!usuario?.id) return res.status(401).json({ erro: "Sua sessão venceu. Entra de novo pra mexer nos avisos." });
 
   const cabecalhos = {
     apikey: SUPA_ANON,
@@ -160,7 +160,7 @@ export default async function handler(req, res) {
       const auth = String(a.keys?.auth || "");
       const urlOk = endpointPushValido(endpoint);
       if (!urlOk || b64uParaBuf(p256dh).length !== 65 || b64uParaBuf(auth).length < 16)
-        return res.status(400).json({ erro: "assinatura invalida" });
+        return res.status(400).json({ erro: "Não consegui registrar este aparelho pros avisos. Tenta de novo." });
       const resp = await fetch(`${SUPA_URL}/rest/v1/push_assinaturas?on_conflict=endpoint`, {
         method: "POST",
         headers: { ...cabecalhos, Prefer: "resolution=merge-duplicates,return=minimal" },
@@ -170,17 +170,17 @@ export default async function handler(req, res) {
           atualizado_em: new Date().toISOString(),
         }),
       });
-      if (!resp.ok) return res.status(502).json({ erro: "falha ao gravar assinatura" });
+      if (!resp.ok) return res.status(502).json({ erro: "Não consegui ligar os avisos neste aparelho agora. Tenta de novo daqui a pouco." });
       return res.status(200).json({ ok: true });
     }
 
     if (acao === "desassinar") {
       const endpoint = String(corpoReq.endpoint || "");
-      if (!endpoint) return res.status(400).json({ erro: "endpoint ausente" });
+      if (!endpoint) return res.status(400).json({ erro: "Não consegui identificar este aparelho pros avisos." });
       const resp = await fetch(
         `${SUPA_URL}/rest/v1/push_assinaturas?endpoint=eq.${encodeURIComponent(endpoint)}`,
         { method: "DELETE", headers: cabecalhos });
-      if (!resp.ok) return res.status(502).json({ erro: "falha ao apagar assinatura" });
+      if (!resp.ok) return res.status(502).json({ erro: "Não consegui desligar os avisos neste aparelho agora. Tenta de novo daqui a pouco." });
       return res.status(200).json({ ok: true });
     }
 
@@ -188,7 +188,7 @@ export default async function handler(req, res) {
       const resp = await fetch(
         `${SUPA_URL}/rest/v1/push_assinaturas?user_id=eq.${usuario.id}&select=id,endpoint,p256dh,auth`,
         { headers: cabecalhos });
-      if (!resp.ok) return res.status(502).json({ erro: "falha ao ler assinaturas" });
+      if (!resp.ok) return res.status(502).json({ erro: "Não consegui ler seus aparelhos de aviso agora." });
       const linhas = await resp.json();
       let enviados = 0, removidos = 0, falhas = 0;
       for (const linha of linhas) {
@@ -207,8 +207,8 @@ export default async function handler(req, res) {
       return res.status(200).json({ ok: true, total: linhas.length, enviados, removidos, falhas });
     }
 
-    return res.status(400).json({ erro: "acao desconhecida" });
+    return res.status(400).json({ erro: "Não reconheci esse pedido. Atualiza a página e tenta de novo." });
   } catch {
-    return res.status(500).json({ erro: "erro interno" });
+    return res.status(500).json({ erro: "Não deu pra concluir agora. Tenta de novo daqui a pouco." });
   }
 }
