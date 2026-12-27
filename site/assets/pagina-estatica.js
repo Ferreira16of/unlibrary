@@ -191,3 +191,19 @@
     if(desc)desc.textContent='Caminhos de leitura com ordem e progresso';
   });
 })();
+
+
+/* Cards relacionados alinhados (2026-12-27): titulo reserva duas
+   linhas e autor uma, pra grade nao desalinhar nem sobrar espaco. */
+(function () {
+  try {
+    var folhaCards = new CSSStyleSheet();
+    folhaCards.replaceSync(
+      ".relacionados{align-items:stretch}" +
+      ".rel-card{display:flex;flex-direction:column;height:100%;box-sizing:border-box}" +
+      ".rel-card strong{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.4em}" +
+      ".rel-card span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:1.45em}"
+    );
+    document.adoptedStyleSheets = document.adoptedStyleSheets.concat(folhaCards);
+  } catch (e) {}
+})();

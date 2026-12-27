@@ -106,13 +106,13 @@ details{border-bottom:1px solid var(--linha);padding:6px 0}
 summary{cursor:pointer;font-weight:750;font-size:17px;padding:12px 0;list-style-position:outside}
 details p{margin:0 0 16px;color:#33413a}
 .relacionados{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px;max-width:none}
-.rel-card{display:block;text-decoration:none;color:var(--texto);background:var(--superficie);
+.rel-card{display:flex;flex-direction:column;height:100%;box-sizing:border-box;text-decoration:none;color:var(--texto);background:var(--superficie);
 border:1px solid var(--linha);border-radius:14px;padding:14px}
 .rel-card:hover{border-color:var(--verde)}
 .rel-card img{display:block;width:100%;height:auto;aspect-ratio:2/3;object-fit:cover;
 border-radius:4px 9px 9px 4px;background:#e9dfc9;margin-bottom:12px}
-.rel-card strong{display:block;font-family:Fraunces,Georgia,serif;font-size:18px;line-height:1.2}
-.rel-card span{display:block;color:var(--suave);font-size:14px;margin-top:4px}
+.rel-card strong{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.4em;font-family:Fraunces,Georgia,serif;font-size:18px;line-height:1.2}
+.rel-card span{display:block;color:var(--suave);font-size:14px;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:1.45em}
 .lista-links{list-style:none;padding:0;margin:0}
 .lista-links li{padding:10px 0;border-bottom:1px solid var(--linha);font-size:17px}
 .lista-links li:last-child{border-bottom:0}

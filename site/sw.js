@@ -1,5 +1,5 @@
 /* UnLibrary — cache de visita repetida.
-   Restaurado em 2026-12-27.3: entre 24/12 e 27/12 este arquivo ficou
+   Restaurado em 2026-12-27.4: entre 24/12 e 27/12 este arquivo ficou
    so com a linha da VERSAO (sem fetch/push/sync) e ninguem percebeu.
    Regra de sincronia: HTML e asset sem hash sempre da rede primeiro;
    so arquivo com hash no nome (imutavel) pode vir do cache. Assim um
@@ -10,7 +10,7 @@
    API e autenticação nunca passam pelo cache. EPUB/PDF: rede primeiro;
    só cai pro cache offline quando o leitor baixou o livro de propósito
    ("Baixar pra ler offline") e a rede falhou ou respondeu erro. */
-const VERSAO = "unlibrary-2026-12-27.3";
+const VERSAO = "unlibrary-2026-12-27.4";
 const CACHE_OFFLINE = "unlibrary-offline-v1";
 const ESSENCIAIS = ["/", "/catalogo-leve.json", "/favicon-v2.ico", "/icon-192-v2.png", "/icon-512-v2.png"];
 
