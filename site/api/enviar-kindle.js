@@ -13,6 +13,7 @@
 // 5. Mailjet   MAILJET_API_KEY + MAILJET_SECRET_KEY + KINDLE_FROM_EMAIL
 // 6. Microsoft Graph MS_CLIENT_ID + MS_REFRESH_TOKEN (caixa Outlook)
 // Sem nenhuma ligada, responde 503 honesto, sem link disfarçado de envio.
+import { trocarCapaEpub } from "./_capa.js";
 
 const REMETENTE_NOME = "UnLibrary • your Classic Book, on your Kindle";
 const LIMITE_BYTES = 24 * 1024 * 1024;
@@ -38,7 +39,11 @@ async function baixarEpub(slug, base) {
   const link = `${base}/edicoes/${encodeURIComponent(slug)}-modernizado.epub`;
   const arquivo = await fetch(link);
   if (!arquivo.ok) return { erro: { status: 404, erro: "Esse livro ainda não está pronto pra envio, mas já já fica." } };
-  const bytes = Buffer.from(await arquivo.arrayBuffer());
+  let bytes = Buffer.from(await arquivo.arrayBuffer());
+  try {
+    const capaResp = await fetch(`${base}/edicoes/${encodeURIComponent(slug)}-capa.jpg`);
+    if (capaResp.ok) bytes = trocarCapaEpub(bytes, Buffer.from(await capaResp.arrayBuffer()));
+  } catch { /* capa atual é melhoria; o envio não depende dela */ }
   if (bytes.length > LIMITE_BYTES) {
     return { erro: { status: 413, erro: "Esse EPUB é grande demais pro envio direto ao Kindle. Baixa ele aqui na página do livro." } };
   }

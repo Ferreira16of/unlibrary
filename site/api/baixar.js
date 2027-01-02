@@ -1,4 +1,7 @@
-/* UnLibrary — download com nome de gente e metadados certos.
+import { trocarCapaEpub, corrigirPdfNaEntrega } from "./_capa.js";
+
+/* UnLibrary — download com nome de gente, metadados certos e a capa
+   atual da casa dentro do arquivo (EPUB e PDF).
    O arquivo no servidor tem nome de slug (1984-modernizado.pdf);
    quem baixa recebe "1984 - George Orwell - UnLibrary.pdf".
    No PDF, o título interno (o que o leitor mostra no cabeçalho)
@@ -10,41 +13,7 @@ function nomeBonito(titulo, autor, formato) {
   return partes.join(" - ") + "." + formato;
 }
 
-function escaparPDF(texto) {
-  const trocas = { "—": "-", "–": "-", "“": '"', "”": '"', "‘": "'", "’": "'", "…": "..." };
-  let saida = "";
-  for (const ch of String(texto)) {
-    if (trocas[ch]) saida += trocas[ch];
-    else if (ch.codePointAt(0) <= 255) saida += ch;
-  }
-  return saida.replace(/\\/g, "\\\\").replace(/\(/g, "\\(").replace(/\)/g, "\\)");
-}
 
-/* Os PDFs da casa nasceram sem objeto Catalog (Root apontando direto
-   pras páginas) e com título interno feio. Na entrega, uma atualização
-   incremental acrescenta Catalog + Info certos, sem regenerar o acervo. */
-function corrigirMetadadosPDF(buffer, titulo, autor) {
-  const texto = buffer.toString("latin1");
-  const trailer = texto.match(/trailer\n<< \/Size (\d+) \/Root (\d+) 0 R \/Info \d+ 0 R >>\nstartxref\n(\d+)/);
-  if (!trailer) return buffer;
-  const size = Number(trailer[1]), paginas = trailer[2], prev = trailer[3];
-  const catalogo = size, info = size + 1;
-  let extra = "\n" + catalogo + " 0 obj\n<< /Type /Catalog /Pages " + paginas +
-    " 0 R /Lang (pt-BR) >>\nendobj\n";
-  const offCatalogo = buffer.length + 1;
-  extra += info + " 0 obj\n<< /Title (" + escaparPDF(titulo + " - " + autor + " - UnLibrary") +
-    ") /Author (" + escaparPDF(autor) +
-    ") /Subject (" + escaparPDF("Edição UnLibrary com a ortografia atual") +
-    ") /Creator (UnLibrary) /Producer (UnLibrary) >>\nendobj\n";
-  const offInfo = buffer.length + extra.indexOf(info + " 0 obj");
-  const xrefPos = buffer.length + extra.length;
-  extra += "xref\n" + catalogo + " 2\n" +
-    String(offCatalogo).padStart(10, "0") + " 00000 n \n" +
-    String(offInfo).padStart(10, "0") + " 00000 n \n";
-  extra += "trailer\n<< /Size " + (info + 1) + " /Root " + catalogo +
-    " 0 R /Info " + info + " 0 R /Prev " + prev + " >>\nstartxref\n" + xrefPos + "\n%%EOF";
-  return Buffer.concat([buffer, Buffer.from(extra, "latin1")]);
-}
 
 export default async function handler(req, res) {
   const slug = String(req.query.livro || "");
@@ -72,7 +41,14 @@ export default async function handler(req, res) {
       return;
     }
     let corpo = Buffer.from(await arquivo.arrayBuffer());
-    if (formato === "pdf") corpo = corrigirMetadadosPDF(corpo, livro.titulo, livro.autor);
+    try {
+      const capaResp = await fetch(origem + "/edicoes/" + slug + "-capa.jpg",
+        { signal: AbortSignal.timeout(10000) });
+      const capa = capaResp.ok ? Buffer.from(await capaResp.arrayBuffer()) : null;
+      corpo = formato === "pdf"
+        ? corrigirPdfNaEntrega(corpo, capa, livro.titulo, livro.autor)
+        : trocarCapaEpub(corpo, capa);
+    } catch { /* capa é melhoria, nunca motivo pra falhar o download */ }
     const nome = nomeBonito(livro.titulo, livro.autor, formato);
     res.setHeader("Content-Type", formato === "pdf" ? "application/pdf" : "application/epub+zip");
     res.setHeader("Content-Disposition",
